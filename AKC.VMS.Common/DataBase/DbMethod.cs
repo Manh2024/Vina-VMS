@@ -1,0 +1,94 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace AKC.VMS.Common.DataBase
+{
+    public class DbMethod
+    {
+        public static DataTable LoadTableSetting()
+        {
+            string query =
+                @"SELECT TOP 1 *FROM VMS_SET";
+            return DbExecute.ExcuteQueryTable(query);
+        }
+
+        public static DataTable LoadTableLangData()
+        {
+            string query =
+                @"SELECT [Code] 'Code'
+                    ,[English]
+                    ,[Vietnamese]
+                    ,[Korean]
+                    ,[Chinese]
+                FROM [AKC_DB].[dbo].[VmsTranslation]";
+
+            var tb = DbExecute.ExcuteQueryTable(query);
+            return tb;
+        }
+
+        public static DataTable LoadUserByUserID(string userID)
+        {
+            string query = $"select *from Employee where UserID = '{userID}'";
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static bool UpdateProgSetting(string paramName, string value)
+        {
+            string query = $"update vms_set set {paramName} = '{value}'";
+            return DbExecute.ExecuteNonQuery(query) > 0;
+        }
+
+        public static bool UpdateProgSetting(ProgramSetting setting)
+        {
+            string query = DbQuery.GetUpdateProgSetting(setting);
+            return DbExecute.ExecuteNonQuery(query) > 0;
+        }
+
+        public static DataTable LoadTableWorkSearch(ParamsValue param)
+        {
+            string query = DbQuery.GetWorkSearch(param);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+
+        public static DataSet LoadDataSetWorkInfoDetail(ParamsValue param)
+        {
+            string queryTop = DbQuery.GetWorkInfoDetail(param, true);
+            string queryBtm = DbQuery.GetWorkInfoDetail(param, false);
+            string query = queryTop + queryBtm;
+            return DbExecute.ExcuteQueryDataSet(query);
+        }
+        public static DataTable LoadTableWorkInfoDetail(ParamsValue param)
+        {
+            string query = DbQuery.GetWorkInfoDetail(param, CommonData.IsTopLayer);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable LoadTableHoleNGInfo(ParamsValue param)
+        {
+            string query = DbQuery.GetHoleNGInfo(param, CommonData.IsTopLayer);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable LoadTableDefectCode()
+        {
+            string query =
+@"SELECT [ClassNo]
+      ,[ClassID]
+      ,[ClassName]
+      ,[ClassType]
+      ,[ClassKey]
+      ,[ClassUse]
+  FROM [AKC_DB].[dbo].[VMS_DEFECT_CODE_NAME]
+  ORDER BY ClassType, ClassNo";
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static bool UpdateDefectCode(string code, string defectID, string defectName, string defectType, string hotKey, string use)
+        {
+            string query = DbQuery.GetUpdateDefectCode(code, defectID, defectName, defectType, hotKey, use);
+            return DbExecute.ExecuteNonQuery(query) > 0;
+        }
+    }
+}

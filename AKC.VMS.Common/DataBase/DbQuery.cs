@@ -1,0 +1,308 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices.ComTypes;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace AKC.VMS.Common.DataBase
+{
+    internal class DbQuery
+    {
+
+        public static string GetUpdateProgSetting(ProgramSetting setting)
+        {
+            return string.Format(
+ @"UPDATE [dbo].[VMS_SET]
+   SET [UseAI] = '{0}'
+      ,[delayTime] = '{1}'
+      ,[pathDrillData] = '{2}'
+      ,[pathImage] = '{3}'
+      ,[pathTraining] = '{4}'
+      ,[pathModelFile] = '{5}'
+      ,[pathImageDownload] = '{6}'
+      ,[pathExcelDownload] = '{7}'
+      ,[pathItsDownload] = '{8}'
+      ,[nomalColor] = '{9}'
+      ,[defectColor] = '{10}'
+      ,[notDefectColor] = '{11}'
+      ,[manualKillColor] = '{12}'
+      ,[selectColor] = '{13}'
+      ,[defectUnitPass] = '{14}'
+      ,[pathSkipData] = '{15}'
+      ,[SkipDataColor] = '{16}'
+      ,[OtherSideColor] = '{17}'
+      ,[Unit1Defect1] = '{18}'
+      ,[SkipDataType] = '{19}'
+      ,[Language] = '{20}'"
+      , setting.UseAI
+      , setting.DelayTime
+      , setting.PathDrillData
+      , setting.PathImage
+      , setting.PathTraining
+      , setting.PathModelFile
+      , setting.PathImageDownload
+      , setting.PathExcelDownload
+      , setting.PathItsDownload
+      , setting.NomalColor.Name
+      , setting.DefectColor.Name
+      , setting.NotDefectColor.Name
+      , setting.ManualKillColor.Name
+      , setting.SelectColor.Name
+      , setting.DefectUnitPass ? 1 : 0
+      , setting.PathSkipData
+      , setting.SkipDataColor.Name
+      , setting.OtherSideColor.Name
+      , setting.Unit1Defect1 ? 1 : 0
+      , setting.SkipDataType
+      , setting.Language
+      );
+        }
+        public static string GetWorkSearch(ParamsValue param)
+        {
+            var colsName = CommonData.ColsNameTable.TbWorkSearch;
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine($" SELECT");
+            sql.AppendLine($"     TOP 1000");
+            sql.AppendLine($"      FORMAT(cast(MIN(a.Date) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
+            sql.AppendLine($"    , a.LotNo          as '{colsName.LotID}'");
+            sql.AppendLine($"    , a.Model          as '{colsName.Tool}'");
+            sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
+            sql.AppendLine($"    , b.RecipeId       as '{colsName.RecipeID}'");
+            sql.AppendLine($"    , b.TopLayer       as '{colsName.TopLayer}'");
+            sql.AppendLine($"    , b.BottomLayer    as '{colsName.BottomLayer}'");
+            sql.AppendLine($"    , b.UnitOKCount    as '{colsName.UnitOKCount}'");
+            sql.AppendLine($"    , b.StripOKCount   as '{colsName.StripOKCount}'");
+            sql.AppendLine($"    , b.PanelOKCount   as '{colsName.PanelOKCount}'");
+            sql.AppendLine($" FROM");
+            sql.AppendLine($"    IpuInspectResult a");
+            sql.AppendLine($"    LEFT OUTER JOIN McsRecipeInfo b ON a.JobId = b.JobId");
+            sql.AppendLine($" WHERE");
+            sql.AppendLine($"    1 = 1");
+
+            if (!string.IsNullOrEmpty(param.LotID))
+            {
+                sql.AppendLine($"    AND a.LotNo LIKE '%{param.LotID}%'");
+            }
+            if (!string.IsNullOrEmpty(param.Tool))
+            {
+                sql.AppendLine($"    AND a.Model = '{param.Tool}'");
+            }
+            if (!string.IsNullOrEmpty(param.JobID))
+            {
+                sql.AppendLine($"    AND a.JobId = '{param.JobID}'");
+            }
+            if (!string.IsNullOrEmpty(param.RecipeID))
+            {
+                sql.AppendLine($"    AND b.RecipeId = '{param.RecipeID}'");
+            }
+            if (!string.IsNullOrEmpty(param.BottomLayer))
+            {
+                sql.AppendLine($"    AND b.BottomLayer = '{param.BottomLayer}'");
+            }
+            if (!string.IsNullOrEmpty(param.TopLayer))
+            {
+                sql.AppendLine($"    AND b.TopLayer = '{param.TopLayer}'");
+            }
+            if (!string.IsNullOrEmpty(param.StartDate) && !string.IsNullOrEmpty(param.EndDate))
+            {
+                sql.AppendLine($"    AND a.Date BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
+            }
+            sql.AppendLine(" GROUP BY");
+            sql.AppendLine("    a.Model , a.LotNo , a.JobId , b.RecipeId , b.TopLayer ,b.BottomLayer , b.UnitOKCount , b.StripOKCount , b.PanelOKCount");
+            sql.AppendLine("");
+
+            return sql.ToString();
+        }
+        public static string GetWorkInfoDetail(ParamsValue param, bool isTopLayer)
+        {
+            var colsName = CommonData.ColsNameTable.TbWorkInfo;
+
+            var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
+
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" SELECT  ");
+            sql.AppendLine($"         a.PanelNo                       as '{colsName.PanelNo}' ");
+            sql.AppendLine($"        , ISNULL(b.InspectCnt,0)         as '{colsName.InspectionCnt}' ");
+            sql.AppendLine($"        , a.Layer                        as '{colsName.Layer}' ");
+            sql.AppendLine($"        , a.InspectResult                as '{colsName.InspectionResult}' ");
+            sql.AppendLine($"        , a.HDate                        as '{colsName.Date}' ");
+            sql.AppendLine($"        , a.HTime                        as '{colsName.Time}' ");
+            sql.AppendLine($"        , a.Tool                         as '{colsName.Tool}' ");
+            sql.AppendLine($"        , a.LotNo                        as '{colsName.LotID}' ");
+            sql.AppendLine($"        , a.JobId                        as '{colsName.JobID}' ");
+            sql.AppendLine($"        , ISNULL(b.ClassificationCnt,0)  as '{colsName.ClassificationCnt}' ");
+            sql.AppendLine("   FROM  ");
+            sql.AppendLine("    (  ");
+            sql.AppendLine("        SELECT  ");
+            sql.AppendLine("              Model as Tool  ");
+            sql.AppendLine("            , LotNo as LotNo  ");
+            sql.AppendLine("            , JobId as JobId  ");
+            sql.AppendLine("            , Layer as Layer  ");
+            sql.AppendLine("            , PanelNo as PanelNo  ");
+            sql.AppendLine("            , Date as HDate  ");
+            sql.AppendLine("            , Time as HTime  ");
+            sql.AppendLine("            , IIF(SUM(IIF(ISNULL(Result, '') = 'OK', 1, 0)) = 3, 'OK', 'NG') as InspectResult  ");
+            sql.AppendLine("          FROM  ");
+            sql.AppendLine("            IpuInspectResult  ");
+            sql.AppendLine("         WHERE  ");
+            sql.AppendLine($"               LotNo = N'{param.LotID}'  ");
+            sql.AppendLine($"           AND Model = N'{param.Tool}'  ");
+            sql.AppendLine($"           AND JobId = N'{param.JobID}'  ");
+            sql.AppendLine($"           AND Layer = N'{layer}'  ");
+            sql.AppendLine("       GROUP BY  ");
+            sql.AppendLine("            Model, LotNo, JobId, Layer, PanelNo, Date, Time  ");
+            sql.AppendLine("        ) a  ");
+            sql.AppendLine("    LEFT OUTER JOIN(  ");
+            sql.AppendLine("        SELECT  ");
+            sql.AppendLine("                Tool as Tool  ");
+            sql.AppendLine("            , LotNo as LotNo  ");
+            sql.AppendLine("            , JobId as JobId  ");
+            sql.AppendLine("            , Layer as Layer ");
+            sql.AppendLine("            , PanelNo as PanelNo  ");
+            sql.AppendLine("            , HDate as HDate  ");
+            sql.AppendLine("            , HTime as HTime  ");
+            sql.AppendLine("            , Count(*) as InspectCnt  ");
+            sql.AppendLine("            , SUM(IIF(ISNULL(DefectCode, '') != '', 1, 0)) as ClassificationCnt  ");
+            sql.AppendLine("          FROM HOLE_IMAGE_HISTORY  ");
+            sql.AppendLine("         WHERE  ");
+            sql.AppendLine($"               LotNo = N'{param.LotID}'  ");
+            sql.AppendLine($"           AND Tool = N'{param.Tool}'  ");
+            sql.AppendLine($"           AND JobId = N'{param.JobID}'  ");
+            sql.AppendLine($"           AND Layer = N'{layer}'  ");
+            sql.AppendLine("        GROUP BY  ");
+            sql.AppendLine("                Tool , LotNo , JobId  , Layer  , PanelNo  , HDate  , HTime  ");
+            sql.AppendLine("    ) b ON      a.LotNo = b.LotNo  ");
+            sql.AppendLine("            AND a.Tool = b.Tool  ");
+            sql.AppendLine("            AND a.JobId = b.JobId  ");
+            sql.AppendLine("            AND a.Layer = b.Layer  ");
+            sql.AppendLine("            AND a.PanelNo = b.PanelNo  ");
+            sql.AppendLine("            AND a.HDate = b.HDate  ");
+            sql.AppendLine("            AND a.HTime = b.HTime  ");
+            if (param.Distinct)
+            {
+                sql.AppendLine("    INNER JOIN  ");
+                sql.AppendLine("        (SELECT  ");
+                sql.AppendLine("                *  ");
+                sql.AppendLine("            FROM  ");
+                sql.AppendLine("            (SELECT  ");
+                sql.AppendLine("                    ROW_NUMBER() OVER (PARTITION BY  LotNo  ");
+                sql.AppendLine("                                                    , JobId  ");
+                sql.AppendLine("                                                    , Tool  ");
+                sql.AppendLine("                                                    , Layer  ");
+                sql.AppendLine("                                                    , PanelNo  ");
+                sql.AppendLine("                                        ORDER BY HDate ");
+                sql.AppendLine("                                            DESC, HTime  ");
+                sql.AppendLine("                                        DESC) AS NUM  ");
+                sql.AppendLine("                        , *  ");
+                sql.AppendLine("                FROM  ");
+                sql.AppendLine("                (  ");
+                sql.AppendLine("                    SELECT  ");
+                sql.AppendLine("                          Model as Tool  ");
+                sql.AppendLine("                        , LotNo as LotNo  ");
+                sql.AppendLine("                        , JobId as JobId  ");
+                sql.AppendLine("                        , Layer as Layer  ");
+                sql.AppendLine("                        , PanelNo as PanelNo  ");
+                sql.AppendLine("                        , Date as HDate  ");
+                sql.AppendLine("                        , Time as HTime  ");
+                sql.AppendLine("                     FROM  ");
+                sql.AppendLine("                        IpuInspectResult  ");
+                sql.AppendLine("                     WHERE  ");
+                sql.AppendLine($"                            LotNo = N'{param.LotID}'  ");
+                sql.AppendLine($"                        AND Model = N'{param.Tool}'  ");
+                sql.AppendLine($"                        AND JobId = N'{param.JobID}'  ");
+                sql.AppendLine($"                        AND Layer = N'{layer}'  ");
+                sql.AppendLine("                    GROUP BY ");
+                sql.AppendLine("                        Model, LotNo, JobId, Layer, PanelNo, Date, Time  ");
+                sql.AppendLine("                ) a  ");
+                sql.AppendLine("            ) b  ");
+                sql.AppendLine("            WHERE NUM = 1) c  ");
+                sql.AppendLine("         ON a.LotNo = c.LotNo  ");
+                sql.AppendLine("        AND a.Tool = c.Tool  ");
+                sql.AppendLine("        AND a.JobId = c.JobId  ");
+                sql.AppendLine("        AND a.Layer = c.Layer  ");
+                sql.AppendLine("        AND a.PanelNo = c.PanelNo  ");
+                sql.AppendLine("        AND a.HDate = c.HDate  ");
+                sql.AppendLine("        AND a.HTime = c.HTime  ");
+            }
+            sql.AppendLine("    WHERE ");
+            sql.AppendLine("          1=1 ");
+            if (param.OkOnly)
+            {
+                sql.AppendLine("      AND a.InspectResult = 'OK' ");
+            }
+            sql.AppendLine("   ORDER BY  ");
+            //sql.AppendLine("        a.HDate DESC, a.HTime DESC  ");
+            sql.AppendLine("        a.PanelNo  ");
+            sql.AppendLine(" ");
+
+            return sql.ToString();
+        }
+        public static string GetHoleNGInfo(ParamsValue param, bool isTopLayer)
+        {
+            var colsName = CommonData.ColsNameTable.TbHoleList;
+            var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine($" SELECT");
+            sql.AppendLine($"     a.PosX          as '{colsName.PosX}'");
+            sql.AppendLine($"    ,a.PosY          as '{colsName.PosY}'");
+            sql.AppendLine($"    ,a.ImagePath     as '{colsName.ImagePath}'");
+            sql.AppendLine($"    ,a.DefectCode    as '{colsName.DefectCode}'");
+            sql.AppendLine($"    ,b.ClassName     as '{colsName.DefectName}'");
+            sql.AppendLine($"    ,b.ClassID       as '{colsName.DefectID}'");
+            sql.AppendLine($"    ,b.ClassType     as '{colsName.DefectType}'");
+            sql.AppendLine($"    ,a.ISize         as '{colsName.BottomSize}'");
+            sql.AppendLine($"    ,a.OSize         as '{colsName.TopSize}'");
+            sql.AppendLine($"    ,a.Area          as '{colsName.AreaHole}'");
+            sql.AppendLine($"    ,a.Ratio         as '{colsName.RatioCircle}'");
+            sql.AppendLine($"    ,a.ISizeR        as '{colsName.BottomSizeResult}'");
+            sql.AppendLine($"    ,a.OSizeR        as '{colsName.TopSizeResult}'");
+            sql.AppendLine($"    ,a.AreaR         as '{colsName.AreaResult}'");
+            sql.AppendLine($"    ,a.RatioR        as '{colsName.RatioResult}'");
+            sql.AppendLine($"    ,a.HoleID        as '{colsName.HoleID}'");
+            sql.AppendLine($"    ,a.StripArray_X  as '{colsName.StripArray_X}'");
+            sql.AppendLine($"    ,a.StripArray_Y  as '{colsName.StripArray_Y}'");
+            sql.AppendLine($"    ,a.UnitArray_X   as '{colsName.UnitArray_X}'");
+            sql.AppendLine($"    ,a.UnitArray_Y   as '{colsName.UnitArray_Y}'");
+            sql.AppendLine($" FROM");
+            sql.AppendLine($"    HOLE_IMAGE_HISTORY              as       a");
+            sql.AppendLine($"    LEFT OUTER JOIN VMS_DEFECT_CODE_NAME       as       b");
+            sql.AppendLine($"        ON  a.DefectCode = b.ClassNo");
+            sql.AppendLine($" WHERE");
+            sql.AppendLine($"       LotNo = '{param.LotID}'  ");
+            sql.AppendLine($"   AND Tool = '{param.Tool}'  ");
+            sql.AppendLine($"   AND JobId = '{param.JobID}'  ");
+            sql.AppendLine($"   AND Layer = '{layer}'  ");
+            sql.AppendLine($"   AND PanelNo = '{param.PanelNo}'  ");
+            sql.AppendLine($"   AND HDate = '{param.Date}'  ");
+            sql.AppendLine($"   AND HTime = '{param.Time}'  ");
+            sql.AppendLine($" ORDER BY");
+            sql.AppendLine($"    CONVERT(int,StripArray_X),CONVERT(int,StripArray_Y),CONVERT(int,UnitArray_X),CONVERT(int,UnitArray_Y)");
+
+            return sql.ToString();
+        }
+        public static string GetUpdateDefectCode(string code, string defectID, string defectName, string defectType, string hotKey, string use)
+        {
+            string query;
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                query =
+                $"INSERT INTO VMS_DEFECT_CODE_NAME \r\n" +
+                $"			(ClassNo, ClassName, ClassID, ClassKey, ClassUse, ClassType) \r\n" +
+                $"	 VALUES ((SELECT CONVERT(NVARCHAR,ISNULL(MAX(CONVERT(INT,ClassNo)+1),1)) FROM VMS_DEFECT_CODE_NAME), '{defectName}','{defectID}','{hotKey}','{use}', '{defectType}')";
+            }
+            else
+            {
+                query =
+                   $"UPDATE VMS_DEFECT_CODE_NAME \r\n" +
+                   $"	SET ClassKey = '{hotKey}', \r\n" +
+                   $"		ClassUse = '{use}' \r\n" +
+                   $"WHERE ClassNo = '{code}'";
+            }
+            return query;
+        }
+    }
+}

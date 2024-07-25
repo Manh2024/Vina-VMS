@@ -1,35 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\OpenCvSharp4.runtime.win.4.7.0.20230115\build\net48\OpenCvSharp4.runtime.win.props" Condition="Exists('..\packages\OpenCvSharp4.runtime.win.4.7.0.20230115\build\net48\OpenCvSharp4.runtime.win.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{C6E59426-7A8C-4B30-BF90-1680A8561582}</ProjectGuid>
+    <ProjectGuid>{A547D7F7-1995-4B13-BA2F-2B0967226F6F}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <RootNamespace>AKC.VMS</RootNamespace>
     <AssemblyName>AKC.VMS</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
-    <TargetFrameworkProfile />
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
-    <PublishUrl>publish\</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Disk</InstallFrom>
-    <UpdateEnabled>false</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>0</ApplicationRevision>
-    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <UseApplicationTrust>false</UseApplicationTrust>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -40,8 +22,6 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -52,124 +32,16 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\x64\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>x64</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    <Prefer32Bit>false</Prefer32Bit>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
-    <OutputPath>bin\x64\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <ErrorReport>prompt</ErrorReport>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    <Prefer32Bit>false</Prefer32Bit>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ApplicationIcon>VMS_Blue.ico</ApplicationIcon>
-  </PropertyGroup>
-  <PropertyGroup />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
-    <PlatformTarget>x86</PlatformTarget>
-    <OutputPath>bin\x86\Debug\</OutputPath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
-    <PlatformTarget>x86</PlatformTarget>
-    <OutputPath>bin\x86\Release\</OutputPath>
-  </PropertyGroup>
-  <PropertyGroup>
-    <TargetZone>LocalIntranet</TargetZone>
-  </PropertyGroup>
-  <PropertyGroup>
-    <GenerateManifests>true</GenerateManifests>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
-  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Dapper, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Dapper.2.0.123\lib\net461\Dapper.dll</HintPath>
+    <Reference Include="FontAwesome.Sharp">
+      <HintPath>..\packages\FontAwesome.Sharp\FontAwesome.Sharp.dll</HintPath>
     </Reference>
-    <Reference Include="log4net, Version=2.0.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
-      <HintPath>..\packages\log4net.2.0.15\lib\net45\log4net.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Office.Interop.Excel, Version=15.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Office.Interop.Excel.15.0.4795.1001\lib\net20\Microsoft.Office.Interop.Excel.dll</HintPath>
-      <EmbedInteropTypes>True</EmbedInteropTypes>
-    </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
-    <Reference Include="OpenCvSharp, Version=1.0.0.0, Culture=neutral, PublicKeyToken=6adad1e807fea099, processorArchitecture=MSIL">
-      <HintPath>..\packages\OpenCvSharp4.4.10.0.20240616\lib\net48\OpenCvSharp.dll</HintPath>
-    </Reference>
-    <Reference Include="OpenCvSharp.Extensions, Version=1.0.0.0, Culture=neutral, PublicKeyToken=6adad1e807fea099, processorArchitecture=MSIL">
-      <HintPath>..\packages\OpenCvSharp4.Extensions.4.7.0.20230115\lib\net48\OpenCvSharp.Extensions.dll</HintPath>
-    </Reference>
-    <Reference Include="OpenCvSharp.WpfExtensions, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\OpenCvSharp4.WpfExtensions.4.7.0.20230115\lib\net48\OpenCvSharp.WpfExtensions.dll</HintPath>
-    </Reference>
-    <Reference Include="OpenTK, Version=1.1.0.0, Culture=neutral, PublicKeyToken=bad199fe84eb3df4, processorArchitecture=MSIL">
-      <HintPath>..\packages\OpenTK.1.1.2225.0\lib\net20\OpenTK.dll</HintPath>
-    </Reference>
-    <Reference Include="OpenTK.GLControl, Version=1.1.0.0, Culture=neutral, PublicKeyToken=bad199fe84eb3df4, processorArchitecture=MSIL">
-      <HintPath>..\packages\OpenTK.GLControl.1.1.2225.0\lib\net20\OpenTK.GLControl.dll</HintPath>
-    </Reference>
-    <Reference Include="PresentationCore" />
-    <Reference Include="PresentationFramework" />
     <Reference Include="System" />
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
-    </Reference>
-    <Reference Include="System.ComponentModel.Composition" />
-    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Data.Linq" />
-    <Reference Include="System.Drawing.Common, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Drawing.Common.6.0.0\lib\net461\System.Drawing.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Drawing.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Drawing.Primitives.4.3.0\lib\net45\System.Drawing.Primitives.dll</HintPath>
-      <Private>True</Private>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Design" />
+    <Reference Include="System.DirectoryServices" />
     <Reference Include="System.Management" />
-    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Runtime, Version=4.1.1.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.4.3.1\lib\net462\System.Runtime.dll</HintPath>
-      <Private>True</Private>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.3.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
-      <Private>True</Private>
-      <Private>True</Private>
-    </Reference>
-    <Reference Include="System.Security" />
-    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
-    </Reference>
     <Reference Include="System.Web" />
-    <Reference Include="System.Xaml" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -179,246 +51,69 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
-    <Reference Include="WeifenLuo.WinFormsUI.Docking, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481, processorArchitecture=MSIL">
-      <HintPath>..\packages\DockPanelSuite.3.1.0\lib\net40\WeifenLuo.WinFormsUI.Docking.dll</HintPath>
-    </Reference>
-    <Reference Include="WeifenLuo.WinFormsUI.Docking.ThemeVS2015, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481, processorArchitecture=MSIL">
-      <HintPath>..\packages\DockPanelSuite.ThemeVS2015.3.1.0\lib\net40\WeifenLuo.WinFormsUI.Docking.ThemeVS2015.dll</HintPath>
-    </Reference>
-    <Reference Include="WindowsBase" />
-    <Reference Include="ZedGraph, Version=5.1.5.28844, Culture=neutral, PublicKeyToken=02a83cbd123fcd60, processorArchitecture=MSIL">
-      <HintPath>..\packages\ZedGraph.5.1.5\lib\ZedGraph.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="view\00_common\FormComAlarm.cs">
+    <Compile Include="FormBase.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="view\00_common\FormComAlarm.Designer.cs">
-      <DependentUpon>FormComAlarm.cs</DependentUpon>
+    <Compile Include="FormBase.Designer.cs">
+      <DependentUpon>FormBase.cs</DependentUpon>
     </Compile>
-    <Compile Include="src\00_common\GeneralFunction.cs" />
-    <Compile Include="view\03_classificationManual\FormClassificationTable.cs">
+    <Compile Include="FormDialog\frmSetting.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="view\03_classificationManual\FormClassificationTable.Designer.cs">
-      <DependentUpon>FormClassificationTable.cs</DependentUpon>
+    <Compile Include="FormDialog\frmSetting.Designer.cs">
+      <DependentUpon>frmSetting.cs</DependentUpon>
     </Compile>
-    <Compile Include="src\00_common\ComDefectImageData.cs" />
-    <Compile Include="view\00_common\ComFormUtill.cs" />
-    <Compile Include="view\00_common\ComWaitUtill.cs" />
-    <Compile Include="view\00_common\control\ComColorComboBox.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="view\00_common\control\ComMenu.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="view\00_common\ComDrillDataUtil.cs" />
-    <Compile Include="view\00_common\ComIniFileUtils.cs" />
-    <Compile Include="view\00_common\control\ComNonUpdateCombo.cs">
-      <SubType>Component</SubType>
-    </Compile>
-    <Compile Include="view\00_common\layout\ComMainForm.cs">
+    <Compile Include="FormMain.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="view\00_common\layout\ComMainForm.Designer.cs">
-      <DependentUpon>ComMainForm.cs</DependentUpon>
+    <Compile Include="FormMain.Designer.cs">
+      <DependentUpon>FormMain.cs</DependentUpon>
     </Compile>
-    <Compile Include="view\00_common\layout\ComOverlayDialog.cs">
+    <Compile Include="FormView\frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="view\00_common\layout\ComOverlayDialog.Designer.cs">
-      <DependentUpon>ComOverlayDialog.cs</DependentUpon>
+    <Compile Include="FormView\frmLogin.Designer.cs">
+      <DependentUpon>frmLogin.cs</DependentUpon>
     </Compile>
-    <Compile Include="view\00_common\control\ComPagingLayout.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="view\00_common\control\ComPagingLayout.Designer.cs">
-      <DependentUpon>ComPagingLayout.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\00_common\layout\ComWaitForm.cs">
+    <Compile Include="FormView\frmDefectView.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="view\00_common\layout\ComWaitForm.Designer.cs">
-      <DependentUpon>ComWaitForm.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\04_searchWorkInfo\FormBcrInput.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\04_searchWorkInfo\FormBcrInput.Designer.cs">
-      <DependentUpon>FormBcrInput.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormClassificationManual.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormClassificationManual.Designer.cs">
-      <DependentUpon>FormClassificationManual.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\04_searchWorkInfo\FormSearchWorkInfo.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\04_searchWorkInfo\FormSearchWorkInfo.Designer.cs">
-      <DependentUpon>FormSearchWorkInfo.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormUnitManualKill.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormUnitManualKill.Designer.cs">
-      <DependentUpon>FormUnitManualKill.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\05_classificationResult\FormClassificationResult.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\05_classificationResult\FormClassificationResult.designer.cs">
-      <DependentUpon>FormClassificationResult.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\05_classificationResult\kcc\FormClassificationResultKcc.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\05_classificationResult\kcc\FormClassificationResultKcc.designer.cs">
-      <DependentUpon>FormClassificationResultKcc.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\03_classificationManual\ucPictureBox.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="view\03_classificationManual\ucPictureBox.designer.cs">
-      <DependentUpon>ucPictureBox.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\02_setting\FormClassificationCodeHotKetSetting.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\02_setting\FormClassificationCodeHotKetSetting.Designer.cs">
-      <DependentUpon>FormClassificationCodeHotKetSetting.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormSelectNotDefectCode.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormSelectNotDefectCode.Designer.cs">
-      <DependentUpon>FormSelectNotDefectCode.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\02_setting\FormClassificationCodeMng.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\02_setting\FormClassificationCodeMng.Designer.cs">
-      <DependentUpon>FormClassificationCodeMng.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\02_setting\FormSetting.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\02_setting\FormSetting.Designer.cs">
-      <DependentUpon>FormSetting.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormHoleImage.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\03_classificationManual\FormHoleImage.Designer.cs">
-      <DependentUpon>FormHoleImage.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\01_login\FormLogIn.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\01_login\FormLogIn.designer.cs">
-      <DependentUpon>FormLogIn.cs</DependentUpon>
-    </Compile>
-    <Compile Include="view\01_login\FormUserManagement.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="view\01_login\FormUserManagement.Designer.cs">
-      <DependentUpon>FormUserManagement.cs</DependentUpon>
+    <Compile Include="FormView\frmDefectView.Designer.cs">
+      <DependentUpon>frmDefectView.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="src\00_common\ComDao.cs" />
-    <Compile Include="src\00_common\ComServiceAop.cs" />
-    <Compile Include="src\05_classificationResult\FormClassificationResultController.cs" />
-    <Compile Include="src\01_login\FormLoginController.cs" />
-    <Compile Include="src\04_classificationManual\FormMainController.cs" />
-    <Compile Include="src\03_searchWorkInfo\FormSearchWorkInfoController.cs" />
-    <Compile Include="src\02_setting\FormSettingController.cs" />
-    <Compile Include="src\00_common\Enum\DongleState.cs" />
-    <Compile Include="src\00_common\Enum\LogViewMessage.cs" />
-    <Compile Include="src\00_common\Enum\UserLevel.cs" />
-    <Compile Include="src\00_common\ComGlobal.cs" />
-    <Compile Include="src\vo\ClassForClassification.cs" />
-    <Compile Include="src\vo\ClassificationResultInfo.cs" />
-    <Compile Include="src\vo\ClassificationStatus.cs" />
-    <Compile Include="src\vo\ComMenuInfo.cs" />
-    <Compile Include="src\vo\HoleImageHistory.cs" />
-    <Compile Include="src\vo\InspectResultGroup.cs" />
-    <Compile Include="src\vo\KccReportInfo.cs" />
-    <Compile Include="src\vo\UserInfo.cs" />
-    <Compile Include="src\vo\VmsSettingInfo.cs" />
-    <Compile Include="src\vo\WorkInfoDtl.cs" />
-    <Compile Include="src\vo\WorkInfoMst.cs" />
-    <Compile Include="src\05_classificationResult\FormClassificationResultMapper.cs" />
-    <Compile Include="src\01_login\FormLoginMapper.cs" />
-    <Compile Include="src\04_classificationManual\FormMainMapper.cs" />
-    <Compile Include="src\03_searchWorkInfo\FormSearchWorkInfoMapper.cs" />
-    <Compile Include="src\02_setting\FormSettingMapper.cs" />
-    <Compile Include="src\05_classificationResult\FormClassificationResultService.cs" />
-    <Compile Include="src\01_login\FormLoginService.cs" />
-    <Compile Include="src\04_classificationManual\FormMainService.cs" />
-    <Compile Include="src\03_searchWorkInfo\FormSearchWorkInfoService.cs" />
-    <Compile Include="src\02_setting\FormSettingService.cs" />
-    <Compile Include="src\05_classificationResult\FormClassificationResultServiceImpl.cs" />
-    <Compile Include="src\01_login\FormLoginServiceImpl.cs" />
-    <Compile Include="src\04_classificationManual\FormMainServiceImpl.cs" />
-    <Compile Include="src\03_searchWorkInfo\FormSearchWorkInfoServiceImpl.cs" />
-    <Compile Include="src\02_setting\FormSettingServiceImpl.cs" />
-    <EmbeddedResource Include="view\00_common\control\ComPagingLayout.resx">
-      <DependentUpon>ComPagingLayout.cs</DependentUpon>
+    <Compile Include="UserControls\ucPicDefect.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControls\ucPicDefect.Designer.cs">
+      <DependentUpon>ucPicDefect.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\ucSettingProgram.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControls\ucSettingProgram.Designer.cs">
+      <DependentUpon>ucSettingProgram.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\ucSettingDefectCode.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControls\ucSettingDefectCode.Designer.cs">
+      <DependentUpon>ucSettingDefectCode.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UserControls\ucSettingPath.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControls\ucSettingPath.Designer.cs">
+      <DependentUpon>ucSettingPath.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="FormDialog\frmSetting.resx">
+      <DependentUpon>frmSetting.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="view\00_common\FormComAlarm.resx">
-      <DependentUpon>FormComAlarm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\00_common\layout\ComWaitForm.resx">
-      <DependentUpon>ComWaitForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\03_classificationManual\FormClassificationTable.resx">
-      <DependentUpon>FormClassificationTable.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\04_searchWorkInfo\FormBcrInput.resx">
-      <DependentUpon>FormBcrInput.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\03_classificationManual\FormClassificationManual.resx">
-      <DependentUpon>FormClassificationManual.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\04_searchWorkInfo\FormSearchWorkInfo.resx">
-      <DependentUpon>FormSearchWorkInfo.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\03_classificationManual\FormUnitManualKill.resx">
-      <DependentUpon>FormUnitManualKill.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\05_classificationResult\FormClassificationResult.resx">
-      <DependentUpon>FormClassificationResult.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\05_classificationResult\kcc\FormClassificationResultKcc.resx">
-      <DependentUpon>FormClassificationResultKcc.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\03_classificationManual\ucPictureBox.resx">
-      <DependentUpon>ucPictureBox.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\02_setting\FormClassificationCodeHotKetSetting.resx">
-      <DependentUpon>FormClassificationCodeHotKetSetting.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\03_classificationManual\FormSelectNotDefectCode.resx">
-      <DependentUpon>FormSelectNotDefectCode.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\02_setting\FormClassificationCodeMng.resx">
-      <DependentUpon>FormClassificationCodeMng.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\02_setting\FormSetting.resx">
-      <DependentUpon>FormSetting.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\03_classificationManual\FormHoleImage.resx">
-      <DependentUpon>FormHoleImage.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\01_login\FormLogIn.resx">
-      <DependentUpon>FormLogIn.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="view\01_login\FormUserManagement.resx">
-      <DependentUpon>FormUserManagement.cs</DependentUpon>
+    <EmbeddedResource Include="FormMain.resx">
+      <DependentUpon>FormMain.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -430,16 +125,24 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
-    <None Include="log4net.config">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="Classification_Zeta_Weight.dcw">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Include="packages.config">
-      <SubType>Designer</SubType>
-    </None>
-    <None Include="Properties\app.manifest" />
+    <EmbeddedResource Include="FormView\frmLogin.resx">
+      <DependentUpon>frmLogin.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormView\frmDefectView.resx">
+      <DependentUpon>frmDefectView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControls\ucPicDefect.resx">
+      <DependentUpon>ucPicDefect.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControls\ucSettingProgram.resx">
+      <DependentUpon>ucSettingProgram.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControls\ucSettingDefectCode.resx">
+      <DependentUpon>ucSettingDefectCode.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControls\ucSettingPath.resx">
+      <DependentUpon>ucSettingPath.cs</DependentUpon>
+    </EmbeddedResource>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -449,58 +152,28 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-    <None Include="SqlServer.ini">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    <None Include="Config\SqlServer.ini">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="IMG\bg_menu_on.png" />
-    <Content Include="IMG\ic_ai_abort.png" />
-    <Content Include="IMG\ic_ai_apply.png" />
-    <Content Include="IMG\ic_ai_backup.png" />
-    <Content Include="IMG\ic_ai_training.png" />
-    <Content Include="IMG\ic_close.png" />
-    <Content Include="IMG\ic_end.png" />
-    <Content Include="IMG\ic_first.png" />
-    <Content Include="IMG\ic_logoin.png" />
-    <Content Include="IMG\ic_main.png" />
-    <Content Include="IMG\ic_next.png" />
-    <Content Include="IMG\ic_prev.png" />
-    <Content Include="IMG\img_logo.png" />
-    <Content Include="IMG\img_logo_01.png" />
-    <Content Include="IMG\login_logo01.png" />
-    <Content Include="IMG\parameter.png" />
-    <Content Include="IMG\result.png" />
-    <Content Include="IMG\save.png" />
-    <Content Include="IMG\VMS_03.ico" />
     <None Include="Resources\img_logo.png" />
-    <None Include="Resources\0015.gif" />
-    <Content Include="Resources\0019.gif" />
-    <Content Include="VMS_Blue.ico" />
   </ItemGroup>
   <ItemGroup>
-    <WCFMetadata Include="Connected Services\" />
+    <ProjectReference Include="..\AKC.VMS.Common\AKC.VMS.Common.csproj">
+      <Project>{29F21155-CA1E-4A01-92A6-864D4675CEED}</Project>
+      <Name>AKC.VMS.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\AKC.VMS.UICustom\AKC.VMS.UICustom.csproj">
+      <Project>{E45053B2-3A46-4B78-B01C-13B9FA85F97E}</Project>
+      <Name>AKC.VMS.UICustom</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
-      <Visible>False</Visible>
-      <ProductName>Microsoft .NET Framework 4.7.2%28x86 및 x64%29</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
+    <None Include="Resources\AKC_VINA_LOGO_2.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>이 프로젝트는 이 컴퓨터에 없는 NuGet 패키지를 참조합니다. 해당 패키지를 다운로드하려면 NuGet 패키지 복원을 사용하십시오. 자세한 내용은 http://go.microsoft.com/fwlink/?LinkID=322105를 참조하십시오. 누락된 파일은 {0}입니다.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('..\packages\OpenCvSharp4.runtime.win.4.7.0.20230115\build\net48\OpenCvSharp4.runtime.win.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\OpenCvSharp4.runtime.win.4.7.0.20230115\build\net48\OpenCvSharp4.runtime.win.props'))" />
-  </Target>
 </Project>
