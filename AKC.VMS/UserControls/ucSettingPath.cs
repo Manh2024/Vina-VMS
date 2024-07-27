@@ -80,5 +80,29 @@ namespace AKC.VMS.UserControls
                 ((sender as Control).Tag as Control).Text = folderPicker.ResultPath;
             }
         }
+        private void btnSelectConfigModel_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog1 = new OpenFileDialog
+            {
+                InitialDirectory = @"D:\",
+                Title = "Browse Json File",
+
+                CheckFileExists = true,
+                CheckPathExists = true,
+
+                DefaultExt = "Json",
+                Filter = "Json files (*.json)|*.json",
+                FilterIndex = 2,
+                RestoreDirectory = true,
+
+                ReadOnlyChecked = true,
+                ShowReadOnly = true
+            };
+
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                txtModelFilePath.Text = openFileDialog1.FileName;
+            }
+        }
     }
 }

@@ -251,6 +251,7 @@ namespace AKC.VMS
         {
             if (fSetting == null) fSetting = new frmSetting();
             fSetting.ShowDialog();
+            fDefectView.Reload_SR_Model();
             currentChildForm.Select();
         }
     }

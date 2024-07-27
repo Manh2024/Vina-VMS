@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AKC.VMS.UICustom", "AKC.VMS
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AKC.VMS.Common", "AKC.VMS.Common\AKC.VMS.Common.csproj", "{29F21155-CA1E-4A01-92A6-864D4675CEED}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AKC.VMS.AI", "AKC.VMS.AI\AKC.VMS.AI.csproj", "{E8045D08-BFAE-42F4-B9F0-28A2F35A2979}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,6 +32,10 @@ Global
 		{29F21155-CA1E-4A01-92A6-864D4675CEED}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{29F21155-CA1E-4A01-92A6-864D4675CEED}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{29F21155-CA1E-4A01-92A6-864D4675CEED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E8045D08-BFAE-42F4-B9F0-28A2F35A2979}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E8045D08-BFAE-42F4-B9F0-28A2F35A2979}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E8045D08-BFAE-42F4-B9F0-28A2F35A2979}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E8045D08-BFAE-42F4-B9F0-28A2F35A2979}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

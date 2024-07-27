@@ -1,7 +1,9 @@
 ﻿using AKC.VMS.Common;
 using AKC.VMS.Common.DataBase;
+using AKC.VMS.FormDialog;
 using AKC.VMS.UICustom;
 using AKC.VMS.UserControls;
+using AKC.VMS.AI;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -24,6 +26,10 @@ namespace AKC.VMS.FormView
         int curSelectedIndex = 0;
         int holeIn1Page = 0;
         int holeIn1Row = 0;
+
+        // Deep Learning: Super Resolution Model
+        private SR_Model sr_Model;
+
         public frmDefectView()
         {
             InitializeComponent();
@@ -35,7 +41,14 @@ namespace AKC.VMS.FormView
             flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
             flPanelDefectView.Paint += FlPanelDefectView_Paint;
         }
-
+        public void Reload_SR_Model()
+        {
+            sr_Model = new SR_Model();
+            if (sr_Model.ready == false)
+            {
+                MessageBox.Show("Super Resolution Model Init Fail !!!");
+            }
+        }
         private void FlPanelDefectView_Paint(object sender, PaintEventArgs e)
         {
             foreach (var item in flPanelDefectView.Controls)
@@ -59,6 +72,10 @@ namespace AKC.VMS.FormView
             btnShowSearchWork_Click(btnShowSearchWork, null);
             btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
             dtpStart.Value = dtpEnd.Value.AddMonths(-6);
+
+            // Init Super Resolution Model
+            Reload_SR_Model();
+
         }
         private void SetTextWorkInfo(ParamsValue param)
         {
@@ -128,6 +145,40 @@ namespace AKC.VMS.FormView
             var uc = (sender as ucPicDefect);
             var index = uc.Index;
             ChangeSelectPic(index);
+        }
+        frmHoleImage frmHoleImage = new frmHoleImage();
+        private void Uc_DoubleClick(object sender, EventArgs e)
+        {
+            //Stopwatch sw = new Stopwatch();
+            //sw.Reset();
+            //sw.Start();
+
+            var uc = (sender as ucPicDefect);
+
+            // Get BMP of Hole
+            var lr_bmp = (Bitmap)uc.Image;
+
+            Bitmap hole_bmp;
+
+            if (sr_Model.ready == true)
+            {
+                hole_bmp = sr_Model.prediction(lr_bmp);
+                if (hole_bmp == null) hole_bmp = lr_bmp;
+            }
+            else hole_bmp = lr_bmp;
+
+            if (frmHoleImage == null || frmHoleImage.IsDisposed)
+            frmHoleImage = new frmHoleImage();
+
+            frmHoleImage.Image = hole_bmp;
+            frmHoleImage.Text = "Super Resolution";
+            frmHoleImage.Show();
+
+            //frmHoleImage.BringToFront();
+            //this.Focus();
+
+            //sw.Stop();
+            //Console.WriteLine("Measure time: " + sw.Elapsed.TotalMilliseconds + " ms");
         }
         private string GetHoldIDFromFileName(string fileName)
         {
@@ -298,6 +349,7 @@ namespace AKC.VMS.FormView
                     {
                         uc = new ucPicDefect();
                         uc.Click += Uc_Click;
+                        uc.DoubleClick += Uc_DoubleClick;
                         flPanelDefectView.Controls.Add(uc);
                     }
                 }
@@ -313,7 +365,7 @@ namespace AKC.VMS.FormView
             pagingLayout1.createPaging(curPage, holeCnt, holeCntInPage);
             flPanelDefectView.Focus();
         }
-        
+
         private void OnPageChanged(int pageNo)
         {
             //flPanelDefectView.Controls.Clear();

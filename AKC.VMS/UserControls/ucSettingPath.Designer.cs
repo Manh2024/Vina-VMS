@@ -415,7 +415,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom5.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom5.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom5.UseVisualStyleBackColor = false;
-            this.buttonCustom5.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom5.Click += new System.EventHandler(this.btnSelectConfigModel_Click);
             // 
             // buttonCustom4
             // 
