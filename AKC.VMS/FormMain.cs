@@ -26,6 +26,7 @@ namespace AKC.VMS
         bool isLogin = true;
         private frmLogin fLogin;
         private frmDefectView fDefectView;
+        private frmExportITSData fExportITSData;
         private frmSetting fSetting;
         public FormMain()
         {
@@ -63,7 +64,7 @@ namespace AKC.VMS
         private void VisibleTextAllBtnMenu(bool visible)
         {
             btnMain.HideText = visible;
-            buttonCustom2.HideText = visible;
+            //buttonCustom2.HideText = visible;
             btnSetting.HideText = visible;
         }
         private void ActivateButton(object senderBtn, Color color)
@@ -253,6 +254,15 @@ namespace AKC.VMS
             fSetting.ShowDialog();
             fDefectView.Reload_SR_Model();
             currentChildForm.Select();
+        }
+
+        private void Export(object sender, EventArgs e)
+        {
+            ActivateButton(sender, Color.Turquoise);
+
+            fExportITSData = new frmExportITSData();
+                OpenChildForm(fExportITSData);
+            
         }
     }
 }

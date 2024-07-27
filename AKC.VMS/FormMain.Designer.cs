@@ -43,7 +43,7 @@
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.panelMenu = new System.Windows.Forms.Panel();
             this.btnSetting = new AKC.VMS.UICustom.ButtonCustom();
-            this.buttonCustom2 = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnExportITS = new AKC.VMS.UICustom.ButtonCustom();
             this.btnMain = new AKC.VMS.UICustom.ButtonCustom();
             this.btnShowTextBtn = new AKC.VMS.UICustom.ButtonCustom();
             this.panelDesktop = new System.Windows.Forms.Panel();
@@ -302,7 +302,7 @@
             // 
             this.panelMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
             this.panelMenu.Controls.Add(this.btnSetting);
-            this.panelMenu.Controls.Add(this.buttonCustom2);
+            this.panelMenu.Controls.Add(this.btnExportITS);
             this.panelMenu.Controls.Add(this.btnMain);
             this.panelMenu.Controls.Add(this.btnShowTextBtn);
             this.panelMenu.Dock = System.Windows.Forms.DockStyle.Left;
@@ -348,41 +348,41 @@
             this.btnSetting.UseVisualStyleBackColor = false;
             this.btnSetting.Click += new System.EventHandler(this.btnSetting_Click);
             // 
-            // buttonCustom2
+            // btnExportITS
             // 
-            this.buttonCustom2.AutoIconColor = false;
-            this.buttonCustom2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom2.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom2.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.buttonCustom2.BorderRadius = 0;
-            this.buttonCustom2.BorderSize = 0;
-            this.buttonCustom2.Checked = false;
-            this.buttonCustom2.Dock = System.Windows.Forms.DockStyle.Top;
-            this.buttonCustom2.FlatAppearance.BorderSize = 0;
-            this.buttonCustom2.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
-            this.buttonCustom2.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
-            this.buttonCustom2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.buttonCustom2.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.buttonCustom2.ForeColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom2.HideText = false;
-            this.buttonCustom2.IconChar = FontAwesome.Sharp.IconChar.FileExport;
-            this.buttonCustom2.IconColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom2.IconFont = FontAwesome.Sharp.IconFont.Regular;
-            this.buttonCustom2.IconSize = 30;
-            this.buttonCustom2.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.buttonCustom2.IsUseThemeColor = false;
-            this.buttonCustom2.Location = new System.Drawing.Point(0, 90);
-            this.buttonCustom2.Margin = new System.Windows.Forms.Padding(4);
-            this.buttonCustom2.Name = "buttonCustom2";
-            this.buttonCustom2.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            this.buttonCustom2.Size = new System.Drawing.Size(250, 45);
-            this.buttonCustom2.TabIndex = 2;
-            this.buttonCustom2.Text = "Export";
-            this.buttonCustom2.TextColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom2.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.buttonCustom2.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.buttonCustom2.UseVisualStyleBackColor = false;
-            this.buttonCustom2.Click += new System.EventHandler(this.btnMenu_Click);
+            this.btnExportITS.AutoIconColor = false;
+            this.btnExportITS.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnExportITS.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnExportITS.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnExportITS.BorderRadius = 0;
+            this.btnExportITS.BorderSize = 0;
+            this.btnExportITS.Checked = false;
+            this.btnExportITS.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnExportITS.FlatAppearance.BorderSize = 0;
+            this.btnExportITS.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnExportITS.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnExportITS.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExportITS.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnExportITS.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnExportITS.HideText = false;
+            this.btnExportITS.IconChar = FontAwesome.Sharp.IconChar.FileExport;
+            this.btnExportITS.IconColor = System.Drawing.Color.Gainsboro;
+            this.btnExportITS.IconFont = FontAwesome.Sharp.IconFont.Regular;
+            this.btnExportITS.IconSize = 30;
+            this.btnExportITS.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnExportITS.IsUseThemeColor = false;
+            this.btnExportITS.Location = new System.Drawing.Point(0, 90);
+            this.btnExportITS.Margin = new System.Windows.Forms.Padding(4);
+            this.btnExportITS.Name = "btnExportITS";
+            this.btnExportITS.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnExportITS.Size = new System.Drawing.Size(250, 45);
+            this.btnExportITS.TabIndex = 2;
+            this.btnExportITS.Text = "Export";
+            this.btnExportITS.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnExportITS.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnExportITS.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnExportITS.UseVisualStyleBackColor = false;
+            this.btnExportITS.Click += new System.EventHandler(this.Export);
             // 
             // btnMain
             // 
@@ -501,7 +501,7 @@
         private System.Windows.Forms.PictureBox pictureBox1;
         private AKC.VMS.UICustom.ButtonCustom btnShowTextBtn;
         private AKC.VMS.UICustom.ButtonCustom btnSetting;
-        private AKC.VMS.UICustom.ButtonCustom buttonCustom2;
+        private AKC.VMS.UICustom.ButtonCustom btnExportITS;
         private AKC.VMS.UICustom.ButtonCustom btnMain;
         private System.Windows.Forms.Panel panelDesktop;
         private AKC.VMS.UICustom.ButtonCustom btnMinimizeForm;
