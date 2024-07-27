@@ -165,7 +165,7 @@ namespace AKC.VMS.FormView
         {
             var uc = (sender as ucPicDefect);
             var index = uc.Index;
-            ChangeSelectPic(index);
+            SelectPic(index);
         }
         private string GetHoldIDFromFileName(string fileName)
         {
@@ -350,8 +350,13 @@ namespace AKC.VMS.FormView
             pagingLayout1.createPaging(curPage, holeCnt, holeCntInPage);
             flPanelDefectView.Focus();
         }
-        
-        private void OnPageChanged(int pageNo)
+
+        private void Uc_DoubleClick(object sender, EventArgs e)
+        {
+            
+        }
+
+        private void PageChanged(int pageNo)
         {
 
             //flPanelDefectView.Controls.Clear();

@@ -141,7 +141,6 @@
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "frmHoleImage";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Form1";
             this.TopMost = true;
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.frm_HoleImage_Keydown);
             this.panelHeader.ResumeLayout(false);

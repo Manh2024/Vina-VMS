@@ -17,7 +17,7 @@ namespace AKC.VMS.FormDialog
             get => pbHoleImage.Image;
             set => pbHoleImage.Image = value;
         }
-        public string Text
+        public new string Text
         {
             get => label1.Text; 
             set => label1.Text = value;
