@@ -32,14 +32,14 @@
             this.panelHeader = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
             this.panelMenu = new System.Windows.Forms.Panel();
-            this.panelContent = new System.Windows.Forms.Panel();
             this.btnSave = new AKC.VMS.UICustom.ButtonCustom();
             this.btnCancel = new AKC.VMS.UICustom.ButtonCustom();
             this.btnProgSettings = new AKC.VMS.UICustom.ButtonCustom();
             this.btnPathSettings = new AKC.VMS.UICustom.ButtonCustom();
             this.btnDefectCodeSetting = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
+            this.panelContent = new System.Windows.Forms.Panel();
             this.panelHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.panelMenu.SuspendLayout();
@@ -81,6 +81,36 @@
             this.pictureBox1.TabIndex = 3;
             this.pictureBox1.TabStop = false;
             // 
+            // btnCloseForm
+            // 
+            this.btnCloseForm.AutoIconColor = false;
+            this.btnCloseForm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnCloseForm.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnCloseForm.BorderColor = System.Drawing.Color.Turquoise;
+            this.btnCloseForm.BorderRadius = 0;
+            this.btnCloseForm.BorderSize = 0;
+            this.btnCloseForm.Checked = false;
+            this.btnCloseForm.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnCloseForm.FlatAppearance.BorderSize = 0;
+            this.btnCloseForm.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
+            this.btnCloseForm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCloseForm.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.btnCloseForm.HideText = false;
+            this.btnCloseForm.IconChar = FontAwesome.Sharp.IconChar.Close;
+            this.btnCloseForm.IconColor = System.Drawing.Color.White;
+            this.btnCloseForm.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnCloseForm.IconSize = 25;
+            this.btnCloseForm.ImageAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnCloseForm.IsUseThemeColor = false;
+            this.btnCloseForm.Location = new System.Drawing.Point(1147, 0);
+            this.btnCloseForm.Name = "btnCloseForm";
+            this.btnCloseForm.Size = new System.Drawing.Size(37, 37);
+            this.btnCloseForm.TabIndex = 2;
+            this.btnCloseForm.TextColor = System.Drawing.SystemColors.ControlText;
+            this.btnCloseForm.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnCloseForm.UseVisualStyleBackColor = true;
+            this.btnCloseForm.Click += new System.EventHandler(this.btnCloseForm_Click);
+            // 
             // panelMenu
             // 
             this.panelMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
@@ -93,17 +123,8 @@
             this.panelMenu.Location = new System.Drawing.Point(0, 37);
             this.panelMenu.Margin = new System.Windows.Forms.Padding(4);
             this.panelMenu.Name = "panelMenu";
-            this.panelMenu.Size = new System.Drawing.Size(250, 674);
+            this.panelMenu.Size = new System.Drawing.Size(250, 724);
             this.panelMenu.TabIndex = 1;
-            // 
-            // panelContent
-            // 
-            this.panelContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.panelContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelContent.Location = new System.Drawing.Point(250, 37);
-            this.panelContent.Name = "panelContent";
-            this.panelContent.Size = new System.Drawing.Size(934, 674);
-            this.panelContent.TabIndex = 4;
             // 
             // btnSave
             // 
@@ -125,7 +146,7 @@
             this.btnSave.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnSave.IconSize = 25;
             this.btnSave.IsUseThemeColor = false;
-            this.btnSave.Location = new System.Drawing.Point(3, 635);
+            this.btnSave.Location = new System.Drawing.Point(3, 685);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(110, 35);
             this.btnSave.TabIndex = 1;
@@ -156,7 +177,7 @@
             this.btnCancel.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnCancel.IconSize = 25;
             this.btnCancel.IsUseThemeColor = false;
-            this.btnCancel.Location = new System.Drawing.Point(134, 635);
+            this.btnCancel.Location = new System.Drawing.Point(134, 685);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(110, 35);
             this.btnCancel.TabIndex = 0;
@@ -272,41 +293,20 @@
             this.btnDefectCodeSetting.UseVisualStyleBackColor = false;
             this.btnDefectCodeSetting.Click += new System.EventHandler(this.btnSettings_Click);
             // 
-            // btnCloseForm
+            // panelContent
             // 
-            this.btnCloseForm.AutoIconColor = false;
-            this.btnCloseForm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
-            this.btnCloseForm.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
-            this.btnCloseForm.BorderColor = System.Drawing.Color.Turquoise;
-            this.btnCloseForm.BorderRadius = 0;
-            this.btnCloseForm.BorderSize = 0;
-            this.btnCloseForm.Checked = false;
-            this.btnCloseForm.Dock = System.Windows.Forms.DockStyle.Right;
-            this.btnCloseForm.FlatAppearance.BorderSize = 0;
-            this.btnCloseForm.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
-            this.btnCloseForm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCloseForm.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.btnCloseForm.HideText = false;
-            this.btnCloseForm.IconChar = FontAwesome.Sharp.IconChar.Close;
-            this.btnCloseForm.IconColor = System.Drawing.Color.White;
-            this.btnCloseForm.IconFont = FontAwesome.Sharp.IconFont.Solid;
-            this.btnCloseForm.IconSize = 25;
-            this.btnCloseForm.ImageAlign = System.Drawing.ContentAlignment.BottomRight;
-            this.btnCloseForm.IsUseThemeColor = false;
-            this.btnCloseForm.Location = new System.Drawing.Point(1147, 0);
-            this.btnCloseForm.Name = "btnCloseForm";
-            this.btnCloseForm.Size = new System.Drawing.Size(37, 37);
-            this.btnCloseForm.TabIndex = 2;
-            this.btnCloseForm.TextColor = System.Drawing.SystemColors.ControlText;
-            this.btnCloseForm.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnCloseForm.UseVisualStyleBackColor = true;
-            this.btnCloseForm.Click += new System.EventHandler(this.btnCloseForm_Click);
+            this.panelContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.panelContent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelContent.Location = new System.Drawing.Point(250, 37);
+            this.panelContent.Name = "panelContent";
+            this.panelContent.Size = new System.Drawing.Size(934, 724);
+            this.panelContent.TabIndex = 4;
             // 
             // frmSetting
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(1184, 711);
+            this.ClientSize = new System.Drawing.Size(1184, 761);
             this.Controls.Add(this.panelContent);
             this.Controls.Add(this.panelMenu);
             this.Controls.Add(this.panelHeader);

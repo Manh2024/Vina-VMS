@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using AKC.VMS.Common;
 using AKC.VMS.UserControls;
 using AKC.VMS.Common.DataBase;
+using System.Threading.Tasks;
 
 namespace AKC.VMS.FormDialog
 {
@@ -56,6 +57,10 @@ namespace AKC.VMS.FormDialog
                 currentBtn.TextAlign = ContentAlignment.MiddleLeft;
             }
         }
+        private void btnCloseForm_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
         private void OpenChild(UserControl child)
         {
 
@@ -71,13 +76,6 @@ namespace AKC.VMS.FormDialog
             panelContent.Tag = child;
             child.BringToFront();
         }
-
-
-        private void btnCloseForm_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
-
         private void btnSettings_Click(object sender, EventArgs e)
         {
             ActivateButton(sender, Color.Turquoise);
@@ -104,21 +102,30 @@ namespace AKC.VMS.FormDialog
             {
                 if (!ucDefectCode.Save())
                 {
-                    MessageBox.Show("Save defect code setting error!");
+                    MessageBox.Show("Save defect code settings error!");
+                    this.DialogResult = DialogResult.None;
+                    return;
                 }
             }
             if (ucPath != null)
             {
                 if (!ucPath.Save())
                 {
-                    MessageBox.Show("Save paths setting error!");
+                    MessageBox.Show("Save paths settings error!");
+                    this.DialogResult = DialogResult.None;
+                    return;
                 }
             }
             if (ucProgram != null)
             {
-
+                if (!ucProgram.Save())
+                {
+                    MessageBox.Show("Save program settings error!");
+                    this.DialogResult = DialogResult.None;
+                    return;
+                }
             }
-            this.Close();
+            this.DialogResult = DialogResult.OK;
         }
     }
 }

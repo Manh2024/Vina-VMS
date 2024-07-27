@@ -72,7 +72,7 @@ namespace AKC.VMS.Common
         public string Code { get; set; }
         public string ClassificationID { get; set; }
         public string DefectName { get; set; }
-        public DefectType DefectType { get; set; }
+        public DefectType? DefectType { get; set; }
         public string HotKey { get; set; }
         public bool DefectUse { get; set; }
     }
@@ -138,9 +138,9 @@ namespace AKC.VMS.Common
             public string PosY { get; } = "PosY";
             public string ImagePath { get; } = "ImagePath";
             public string DefectCode { get; } = "DefectCode";
-            public string DefectName { get; } = "DefectName";
-            public string DefectID { get; } = "DefectID";
-            public string DefectType { get; } = "DefectType";
+            //public string DefectName { get; } = "DefectName";
+            //public string DefectID { get; } = "DefectID";
+            //public string DefectType { get; } = "DefectType";
             public string BottomSize { get; } = "BottomSize";
             public string TopSize { get; } = "TopSize";
             public string AreaHole { get; } = "AreaHole";
@@ -150,10 +150,13 @@ namespace AKC.VMS.Common
             public string AreaResult { get; } = "AreaResult";
             public string RatioResult { get; } = "RatioResult";
             public string HoleID { get; } = "HoleID";
+            public string HDate { get; } = "HDate";
+            public string HTime { get; } = "HTime";
             public string StripArray_X { get; } = "StripArray_X";
             public string StripArray_Y { get; } = "StripArray_Y";
             public string UnitArray_X { get; } = "UnitArray_X";
             public string UnitArray_Y { get; } = "UnitArray_Y";
+            public string Selected { get; } = "Selected";
         }
     }
     public class ParamsValue

@@ -18,6 +18,8 @@ namespace AKC.VMS.UICustom
         private int pageViewCount = 5;
         private int pageItemCount = 20;
 
+        public int CurrentPageNo { get => currentPageNo; set => currentPageNo = value; }
+
         public delegate void PageChangedEvent(int pageNo);
         public event PageChangedEvent pageChangedEvent;
 
@@ -30,11 +32,27 @@ namespace AKC.VMS.UICustom
         {
 
         }
+
         private void init()
         {
             InitializeComponent();
         }
 
+        public bool isFocusText
+        {
+            get => txtCurPage.Focused;
+            set
+            {
+                if (value)
+                {
+                    txtCurPage.Focus();
+                }
+                else
+                {
+                    this.Parent.Focus();
+                }
+            }
+        }
         public void createPaging(int startPageNo, double itemTotalCount, double itemCountIn1Page)
         {
             int itemW = 30;
@@ -250,6 +268,12 @@ namespace AKC.VMS.UICustom
                 {
                     pageSelect(pageNo);
                 }
+                isFocusText = false;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                txtCurPage.Text = currentPageNo.ToString();
+                isFocusText = false;
             }
         }
         private bool IsNumber(string curentText, char charPress, bool integerOnly, bool allowMinus, int selectionStart, int selectionLength)

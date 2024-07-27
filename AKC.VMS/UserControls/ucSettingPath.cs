@@ -40,7 +40,14 @@ namespace AKC.VMS.UserControls
 
         private void UcSettingPath_Load(object sender, EventArgs e)
         {
-            LoadData();
+            txtDrillPath.Text = CommonData.ProgSetting.PathDrillData;
+            txtImagePath.Text = CommonData.ProgSetting.PathImage;
+            txtSkipDataPath.Text = CommonData.ProgSetting.PathSkipData;
+            txtTrainingPath.Text = CommonData.ProgSetting.PathTraining;
+            txtModelFilePath.Text = CommonData.ProgSetting.PathModelFile;
+            txtImageDownLoadPath.Text = CommonData.ProgSetting.PathImageDownload;
+            txtExcelDownloadPath.Text = CommonData.ProgSetting.PathExcelDownload;
+            txtITSDownloadPath.Text = CommonData.ProgSetting.PathItsDownload;
         }
 
         public bool Save()
@@ -60,17 +67,6 @@ namespace AKC.VMS.UserControls
             if (result)
                 CommonData.ProgSetting = curSettingPath;
             return result;
-        }
-        private void LoadData()
-        {
-            txtDrillPath.Text = CommonData.ProgSetting.PathDrillData;
-            txtImagePath.Text = CommonData.ProgSetting.PathImage;
-            txtSkipDataPath.Text = CommonData.ProgSetting.PathSkipData;
-            txtTrainingPath.Text = CommonData.ProgSetting.PathTraining;
-            txtModelFilePath.Text = CommonData.ProgSetting.PathModelFile;
-            txtImageDownLoadPath.Text = CommonData.ProgSetting.PathImageDownload;
-            txtExcelDownloadPath.Text = CommonData.ProgSetting.PathExcelDownload;
-            txtITSDownloadPath.Text = CommonData.ProgSetting.PathItsDownload;
         }
         private void btnSelectFolder_Click(object sender, EventArgs e)
         {

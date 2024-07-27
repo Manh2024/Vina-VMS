@@ -68,7 +68,7 @@
             this.panelHeader.Location = new System.Drawing.Point(0, 0);
             this.panelHeader.Margin = new System.Windows.Forms.Padding(4);
             this.panelHeader.Name = "panelHeader";
-            this.panelHeader.Size = new System.Drawing.Size(1120, 60);
+            this.panelHeader.Size = new System.Drawing.Size(1084, 60);
             this.panelHeader.TabIndex = 0;
             this.panelHeader.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.panelHeader_MouseDoubleClick);
             // 
@@ -88,7 +88,7 @@
             this.tbPanelUserInfo.Controls.Add(this.ROLE, 2, 0);
             this.tbPanelUserInfo.Controls.Add(this.USER_ID, 0, 0);
             this.tbPanelUserInfo.Controls.Add(this.lbUserID, 1, 0);
-            this.tbPanelUserInfo.Location = new System.Drawing.Point(806, 27);
+            this.tbPanelUserInfo.Location = new System.Drawing.Point(770, 27);
             this.tbPanelUserInfo.Name = "tbPanelUserInfo";
             this.tbPanelUserInfo.RowCount = 1;
             this.tbPanelUserInfo.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
@@ -189,7 +189,7 @@
             this.lbTime.AutoSize = true;
             this.lbTime.Font = new System.Drawing.Font("Century Gothic", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbTime.ForeColor = System.Drawing.Color.Azure;
-            this.lbTime.Location = new System.Drawing.Point(489, 5);
+            this.lbTime.Location = new System.Drawing.Point(471, 5);
             this.lbTime.Name = "lbTime";
             this.lbTime.Size = new System.Drawing.Size(42, 18);
             this.lbTime.TabIndex = 4;
@@ -217,7 +217,7 @@
             this.btnMaximumSizeForm.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnMaximumSizeForm.IconSize = 15;
             this.btnMaximumSizeForm.IsUseThemeColor = false;
-            this.btnMaximumSizeForm.Location = new System.Drawing.Point(1055, 3);
+            this.btnMaximumSizeForm.Location = new System.Drawing.Point(1019, 3);
             this.btnMaximumSizeForm.Name = "btnMaximumSizeForm";
             this.btnMaximumSizeForm.Size = new System.Drawing.Size(30, 24);
             this.btnMaximumSizeForm.TabIndex = 3;
@@ -247,7 +247,7 @@
             this.btnCloseForm.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnCloseForm.IconSize = 17;
             this.btnCloseForm.IsUseThemeColor = false;
-            this.btnCloseForm.Location = new System.Drawing.Point(1087, 3);
+            this.btnCloseForm.Location = new System.Drawing.Point(1051, 3);
             this.btnCloseForm.Name = "btnCloseForm";
             this.btnCloseForm.Size = new System.Drawing.Size(30, 24);
             this.btnCloseForm.TabIndex = 2;
@@ -277,7 +277,7 @@
             this.btnMinimizeForm.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnMinimizeForm.IconSize = 15;
             this.btnMinimizeForm.IsUseThemeColor = false;
-            this.btnMinimizeForm.Location = new System.Drawing.Point(1023, 3);
+            this.btnMinimizeForm.Location = new System.Drawing.Point(987, 3);
             this.btnMinimizeForm.Name = "btnMinimizeForm";
             this.btnMinimizeForm.Size = new System.Drawing.Size(30, 24);
             this.btnMinimizeForm.TabIndex = 1;
@@ -309,7 +309,7 @@
             this.panelMenu.Location = new System.Drawing.Point(0, 60);
             this.panelMenu.Margin = new System.Windows.Forms.Padding(4);
             this.panelMenu.Name = "panelMenu";
-            this.panelMenu.Size = new System.Drawing.Size(250, 651);
+            this.panelMenu.Size = new System.Drawing.Size(250, 601);
             this.panelMenu.TabIndex = 1;
             // 
             // btnSetting
@@ -460,7 +460,7 @@
             this.panelDesktop.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelDesktop.Location = new System.Drawing.Point(250, 60);
             this.panelDesktop.Name = "panelDesktop";
-            this.panelDesktop.Size = new System.Drawing.Size(870, 651);
+            this.panelDesktop.Size = new System.Drawing.Size(834, 601);
             this.panelDesktop.TabIndex = 2;
             // 
             // timerDisplayMenu
@@ -473,13 +473,13 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(1120, 711);
+            this.ClientSize = new System.Drawing.Size(1084, 661);
             this.Controls.Add(this.panelDesktop);
             this.Controls.Add(this.panelMenu);
             this.Controls.Add(this.panelHeader);
             this.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(1136, 750);
+            this.MinimumSize = new System.Drawing.Size(1100, 700);
             this.Name = "FormMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Form1";

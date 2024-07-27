@@ -55,7 +55,7 @@ namespace AKC.VMS.UserControls
                 cells[ColCode.Index].Value = defectCode.Code;
                 cells[ColDefectID.Index].Value = defectCode.ClassificationID;
                 cells[ColDefectName.Index].Value = defectCode.DefectName;
-                cells[ColDefectType.Index].Value = defectCode.DefectType.ToNameDisplay();
+                cells[ColDefectType.Index].Value = defectCode.DefectType.Value.ToNameDisplay();
                 cells[ColHotKey.Index].Value = defectCode.HotKey;
                 cells[ColUse.Index].Value = defectCode.DefectUse;
                 cells[ColSaveFlag.Index].Value = false;
@@ -158,7 +158,7 @@ namespace AKC.VMS.UserControls
                     string hotKey = cells[4].Value.NullString();
                     string use = cells[5].Value.NullString();
 
-                    bSave = DbMethod.UpdateDefectCode(code, defectID, defectName, defectType, hotKey, use);
+                    bSave = DbMethod.UpdateDefectCodeSetting(code, defectID, defectName, defectType, hotKey, use);
                     if (!bSave) break;
                 }
             }

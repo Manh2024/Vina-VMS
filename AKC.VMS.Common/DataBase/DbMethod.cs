@@ -85,10 +85,15 @@ namespace AKC.VMS.Common.DataBase
   ORDER BY ClassType, ClassNo";
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static bool UpdateDefectCode(string code, string defectID, string defectName, string defectType, string hotKey, string use)
+        public static bool UpdateDefectCodeSetting(string code, string defectID, string defectName, string defectType, string hotKey, string use)
         {
-            string query = DbQuery.GetUpdateDefectCode(code, defectID, defectName, defectType, hotKey, use);
+            string query = DbQuery.GetUpdateDefectCodeSetting(code, defectID, defectName, defectType, hotKey, use);
             return DbExecute.ExecuteNonQuery(query) > 0;
+        }
+        public static bool UpdateHoleDefectCode(int indexRow)
+        {
+            // var row = CommonData.tbnghole
+            return true;
         }
     }
 }

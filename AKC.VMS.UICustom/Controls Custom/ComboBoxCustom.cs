@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -20,6 +21,7 @@ namespace AKC.VMS.UICustom
         private Color listTextColor = DarkMode.TextColor;
         private Color borderColor = DarkMode.BorderColor;
         private int borderSize = 1;
+        private bool isColorTextbox = false;
         //Items
         private ComboBox cmbList;
         private Label lblText;
@@ -32,6 +34,8 @@ namespace AKC.VMS.UICustom
             cmbList = new ComboBox();
             lblText = new Label();
             btnIcon = new Button();
+            //cmbList.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbList.DrawItem += CmbList_DrawItem;
             this.SuspendLayout();
             //ComboBox: Dropdown list
             cmbList.BackColor = listBackColor;
@@ -73,6 +77,26 @@ namespace AKC.VMS.UICustom
             AdjustComboBoxDimensions();
         }
 
+        private void CmbList_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            //throw new NotImplementedException();
+            e.DrawBackground();
+            if (e.Index >= 0)
+            {
+                var txt = cmbList.Items[e.Index].ToString();
+                var color = Color.FromName(txt);
+                var r1 = new Rectangle(e.Bounds.Left + 1, e.Bounds.Top + 1,
+                    2 * (e.Bounds.Height - 2), e.Bounds.Height - 2);
+                var r2 = Rectangle.FromLTRB(r1.Right + 2, e.Bounds.Top,
+                    e.Bounds.Right, e.Bounds.Bottom);
+                using (var b = new SolidBrush(color))
+                    e.Graphics.FillRectangle(b, r1);
+                e.Graphics.DrawRectangle(Pens.Black, r1);
+                TextRenderer.DrawText(e.Graphics, txt, cmbList.Font, r2,
+                    cmbList.ForeColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+            }
+        }
+
         private void CmbList_SizeChanged(object sender, EventArgs e)
         {
             AdjustComboBoxDimensions();
@@ -96,6 +120,11 @@ namespace AKC.VMS.UICustom
                 OnSelectedIndexChanged.Invoke(sender, e);
             //Refresh text
             lblText.Text = cmbList.Text;
+            if (isColorTextbox && !string.IsNullOrWhiteSpace(cmbList.Text))
+            {
+                lblText.BackColor = Color.FromName(cmbList.Text);
+                lblText.ForeColor = Color.FromArgb(255 - lblText.BackColor.R, 255 - lblText.BackColor.G, 255 - lblText.BackColor.B);
+            }
         }
         //-> Items actions
         private void Icon_Click(object sender, EventArgs e)
@@ -327,6 +356,43 @@ namespace AKC.VMS.UICustom
             get { return cmbList.ValueMember; }
             set { cmbList.ValueMember = value; }
         }
+
+        public bool IsColorTextbox 
+        { 
+            get => isColorTextbox;
+            set
+            {
+                isColorTextbox = value;
+                if (value)
+                {
+                    cmbList.Items.Clear();
+                    cmbList.DrawMode = DrawMode.OwnerDrawFixed;
+                    cmbList.DropDownStyle = ComboBoxStyle.DropDownList;
+                    //Type colorType = typeof(Color);
+                    //var propertyInfos = colorType.GetProperties(BindingFlags.Static | BindingFlags.DeclaredOnly | BindingFlags.Public);
+                    //foreach (var colorName in propertyInfos)
+                    //{
+                    //    if (colorName.Name.Equals("Transparent"))
+                    //    {
+                    //        continue;
+                    //    }
+
+                    //    this.Items.Add(colorName.Name);
+                    //}
+                    var list = typeof(Color).GetProperties(BindingFlags.Static | BindingFlags.DeclaredOnly | BindingFlags.Public).Select(p => p.Name).ToList();
+                    list.Remove("Transparent");
+                    this.DataSource = list;
+
+                }
+                else
+                {
+                    cmbList.DrawMode = DrawMode.Normal;
+                    cmbList.Items.Clear();
+                }
+
+            }
+        }
+
         //->Attach label events to user control event
         private void Surface_MouseLeave(object sender, EventArgs e)
         {

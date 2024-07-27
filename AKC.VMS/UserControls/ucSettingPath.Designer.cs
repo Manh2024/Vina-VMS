@@ -67,7 +67,7 @@ namespace AKC.VMS.UserControls
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Segoe UI Semibold", 15.75F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.label1.Location = new System.Drawing.Point(92, 24);
+            this.label1.Location = new System.Drawing.Point(92, 19);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(283, 30);
             this.label1.TabIndex = 0;
@@ -77,7 +77,7 @@ namespace AKC.VMS.UserControls
             // 
             this.label2.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label2.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(24, 68);
+            this.label2.Location = new System.Drawing.Point(24, 63);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(232, 21);
             this.label2.TabIndex = 13;
@@ -91,7 +91,7 @@ namespace AKC.VMS.UserControls
             this.txtDrillPath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtDrillPath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.txtDrillPath.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.txtDrillPath.Location = new System.Drawing.Point(260, 67);
+            this.txtDrillPath.Location = new System.Drawing.Point(260, 62);
             this.txtDrillPath.Margin = new System.Windows.Forms.Padding(4);
             this.txtDrillPath.Name = "txtDrillPath";
             this.txtDrillPath.Size = new System.Drawing.Size(421, 25);
@@ -101,7 +101,7 @@ namespace AKC.VMS.UserControls
             // 
             this.label3.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label3.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(24, 101);
+            this.label3.Location = new System.Drawing.Point(24, 96);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(232, 21);
             this.label3.TabIndex = 16;
@@ -115,7 +115,7 @@ namespace AKC.VMS.UserControls
             this.txtImagePath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtImagePath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.txtImagePath.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.txtImagePath.Location = new System.Drawing.Point(260, 100);
+            this.txtImagePath.Location = new System.Drawing.Point(260, 95);
             this.txtImagePath.Margin = new System.Windows.Forms.Padding(4);
             this.txtImagePath.Name = "txtImagePath";
             this.txtImagePath.Size = new System.Drawing.Size(421, 25);
@@ -125,7 +125,7 @@ namespace AKC.VMS.UserControls
             // 
             this.label4.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label4.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(24, 134);
+            this.label4.Location = new System.Drawing.Point(24, 129);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(232, 21);
             this.label4.TabIndex = 19;
@@ -139,7 +139,7 @@ namespace AKC.VMS.UserControls
             this.txtSkipDataPath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtSkipDataPath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.txtSkipDataPath.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.txtSkipDataPath.Location = new System.Drawing.Point(260, 133);
+            this.txtSkipDataPath.Location = new System.Drawing.Point(260, 128);
             this.txtSkipDataPath.Margin = new System.Windows.Forms.Padding(4);
             this.txtSkipDataPath.Name = "txtSkipDataPath";
             this.txtSkipDataPath.Size = new System.Drawing.Size(421, 25);
@@ -471,7 +471,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom3.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.buttonCustom3.IconSize = 25;
             this.buttonCustom3.IsUseThemeColor = false;
-            this.buttonCustom3.Location = new System.Drawing.Point(688, 133);
+            this.buttonCustom3.Location = new System.Drawing.Point(688, 128);
             this.buttonCustom3.Name = "buttonCustom3";
             this.buttonCustom3.Size = new System.Drawing.Size(39, 25);
             this.buttonCustom3.TabIndex = 20;
@@ -503,7 +503,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom2.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.buttonCustom2.IconSize = 25;
             this.buttonCustom2.IsUseThemeColor = false;
-            this.buttonCustom2.Location = new System.Drawing.Point(688, 100);
+            this.buttonCustom2.Location = new System.Drawing.Point(688, 95);
             this.buttonCustom2.Name = "buttonCustom2";
             this.buttonCustom2.Size = new System.Drawing.Size(39, 25);
             this.buttonCustom2.TabIndex = 17;
@@ -535,7 +535,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom1.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.buttonCustom1.IconSize = 25;
             this.buttonCustom1.IsUseThemeColor = false;
-            this.buttonCustom1.Location = new System.Drawing.Point(688, 67);
+            this.buttonCustom1.Location = new System.Drawing.Point(688, 62);
             this.buttonCustom1.Name = "buttonCustom1";
             this.buttonCustom1.Size = new System.Drawing.Size(39, 25);
             this.buttonCustom1.TabIndex = 14;
