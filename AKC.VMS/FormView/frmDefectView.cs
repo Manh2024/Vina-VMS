@@ -27,6 +27,7 @@ namespace AKC.VMS.FormView
         int holeIn1Page = 0;
         int holeIn1Row = 0;
         DataTable tbHoleNG = CommonData.TableHoleListNG;
+        frmHoleImage frmHoleImage = new frmHoleImage();
 
         // Deep Learning: Super Resolution Model
         private SR_Model sr_Model;
@@ -166,6 +167,43 @@ namespace AKC.VMS.FormView
             var uc = (sender as ucPicDefect);
             var index = uc.Index;
             SelectPic(index);
+            if (pagingLayout1.isFocusText)
+            {
+                pagingLayout1.isFocusText = false;
+            }
+        }
+        private void Uc_DoubleClick(object sender, EventArgs e)
+        {
+            //Stopwatch sw = new Stopwatch();
+            //sw.Reset();
+            //sw.Start();
+
+            var uc = (sender as ucPicDefect);
+
+            // Get BMP of Hole
+            var lr_bmp = (Bitmap)uc.Image;
+
+            Bitmap hole_bmp;
+
+            if (sr_Model.ready == true)
+            {
+                hole_bmp = sr_Model.prediction(lr_bmp);
+                if (hole_bmp == null) hole_bmp = lr_bmp;
+            }
+            else hole_bmp = lr_bmp;
+
+            if (frmHoleImage == null || frmHoleImage.IsDisposed)
+                frmHoleImage = new frmHoleImage();
+
+            frmHoleImage.Image = hole_bmp;
+            frmHoleImage.Text = "Super Resolution";
+            frmHoleImage.Show();
+
+            //frmHoleImage.BringToFront();
+            //this.Focus();
+
+            //sw.Stop();
+            //Console.WriteLine("Measure time: " + sw.Elapsed.TotalMilliseconds + " ms");
         }
         private string GetHoldIDFromFileName(string fileName)
         {
@@ -349,11 +387,6 @@ namespace AKC.VMS.FormView
             }
             pagingLayout1.createPaging(curPage, holeCnt, holeCntInPage);
             flPanelDefectView.Focus();
-        }
-
-        private void Uc_DoubleClick(object sender, EventArgs e)
-        {
-            
         }
 
         private void PageChanged(int pageNo)
