@@ -64,7 +64,7 @@ namespace AKC.VMS
         private void VisibleTextAllBtnMenu(bool visible)
         {
             btnMain.HideText = visible;
-            //buttonCustom2.HideText = visible;
+            btnExportITS.HideText = visible;
             btnSetting.HideText = visible;
         }
         private void ActivateButton(object senderBtn, Color color)

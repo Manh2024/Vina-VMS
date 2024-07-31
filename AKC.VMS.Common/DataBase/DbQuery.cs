@@ -117,6 +117,60 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
+        public static string GetClassificatedSearch(ParamsValue param)
+        {            
+            var colsName = CommonData.ColsNameTable.TbClassificatedWorkInfo;//sử dụng cột dữ liệu khai báo cho bảng Classificated
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine($" SELECT");
+            sql.AppendLine($"     TOP 1000");
+            //sql.AppendLine($"      FORMAT(cast(MIN(a.Date) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
+            sql.AppendLine($"      a.LotNo          as '{colsName.LotID}'");
+            sql.AppendLine($"    , a.Model          as '{colsName.Tool}'");
+            sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
+           // sql.AppendLine($"    , a.RecipeId       as '{colsName.RecipeID}'");
+           // sql.AppendLine($"    , a.TopLayer       as '{colsName.TopLayer}'");
+           // sql.AppendLine($"    , a.BottomLayer    as '{colsName.BottomLayer}'");
+           // sql.AppendLine($"    , a.UnitOKCount    as '{colsName.UnitOKCount}'");
+           // sql.AppendLine($"    , a.StripOKCount   as '{colsName.StripOKCount}'");
+          //  sql.AppendLine($"    , a.PanelOKCount   as '{colsName.PanelOKCount}'");
+            sql.AppendLine($" FROM");
+            sql.AppendLine($"    IpuInspectResult a");//bảng dữ liệu sau khi phân loại cập nhật vào cho IpuInspectResult
+            sql.AppendLine($" WHERE");
+            sql.AppendLine($"    1 = 1");
+
+            if (!string.IsNullOrEmpty(param.LotID))
+            {
+                sql.AppendLine($"    AND a.LotNo LIKE '%{param.LotID}%'");
+            }
+            if (!string.IsNullOrEmpty(param.Tool))
+            {
+                sql.AppendLine($"    AND a.Model = '{param.Tool}'");
+            }
+            if (!string.IsNullOrEmpty(param.JobID))
+            {
+                sql.AppendLine($"    AND a.JobId = '{param.JobID}'");
+            }
+            if (!string.IsNullOrEmpty(param.RecipeID))
+            {
+                sql.AppendLine($"    AND b.RecipeId = '{param.RecipeID}'");
+            }
+            if (!string.IsNullOrEmpty(param.BottomLayer))
+            {
+                sql.AppendLine($"    AND b.BottomLayer = '{param.BottomLayer}'");
+            }
+            if (!string.IsNullOrEmpty(param.TopLayer))
+            {
+                sql.AppendLine($"    AND b.TopLayer = '{param.TopLayer}'");
+            }
+            if (!string.IsNullOrEmpty(param.StartDate) && !string.IsNullOrEmpty(param.EndDate))
+            {
+                sql.AppendLine($"    AND a.Date BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
+            }           
+            sql.AppendLine("");
+
+            return sql.ToString();
+        }
         public static string GetWorkInfoDetail(ParamsValue param, bool isTopLayer)
         {
             var colsName = CommonData.ColsNameTable.TbWorkInfo;

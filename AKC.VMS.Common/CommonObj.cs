@@ -82,6 +82,7 @@ namespace AKC.VMS.Common
         public ColumnsNameWorkSearch TbWorkSearch { get; } = new ColumnsNameWorkSearch();
         public ColumnsNameWorkInfo TbWorkInfo { get; } = new ColumnsNameWorkInfo();
         public ColumnsNameHoleList TbHoleList { get; } = new ColumnsNameHoleList();
+        public ColumnNameClassificatedWorkInfo TbClassificatedWorkInfo { get; set; }=new ColumnNameClassificatedWorkInfo();
         public class ColumnsNameWorkSearch
         {
             public string Date { get; } = "Date";
@@ -154,6 +155,63 @@ namespace AKC.VMS.Common
             public string StripArray_Y { get; } = "StripArray_Y";
             public string UnitArray_X { get; } = "UnitArray_X";
             public string UnitArray_Y { get; } = "UnitArray_Y";
+        }
+        public class ColumnNameClassificatedWorkInfo
+        {
+            public string Date { get; } = "Date";
+            public string Time { get; } = "Time";
+            public string Tool { get; } = "Tool";
+            public string PanelNo { get; } = "Panel No";
+            public string LotID { get; } = "Lot ID";
+            public string JobID { get; } = "Job ID";
+            public string RecipeID { get; } = "Recipe ID";
+            public string TopLayer { get; } = "Top Layer";
+            public string BottomLayer { get; } = "Bottom Layer";
+            public string Total_Unit { get; } = "Total Unit";
+            public string Total_Strip { get; } = "Total Strip";          
+            public string InspectionCnt { get; } = "Inspection Count";
+            public string InspectionResult { get; } = "Inspection Result";
+            public string ClassificationCnt { get; } = "Classification Count";
+        }
+        public class KccReportInfo
+        {
+            public int no { get; set; }
+            public string ClassNo { get; set; }
+            public string ClassID { get; set; }
+            public string ClassName { get; set; }
+
+            public int topPcb { get; set; }
+            public int topStrip { get; set; }
+            public int topPanel { get; set; }
+
+            public int bottomPcb { get; set; }
+            public int bottomStrip { get; set; }
+            public int bottomPanel { get; set; }
+            public int Total { get; set; }
+        }
+        public class ClassificationStatus : ColumnNameClassificatedWorkInfo
+        {
+            public int no { get; set; }
+
+            public string StripArray_X { get; set; }
+            public string StripArray_Y { get; set; }
+            public string UnitArray_X { get; set; }
+            public string UnitArray_Y { get; set; }
+            public string PosX { get; set; }
+            public string PosY { get; set; }
+
+            public string ClassNo { get; set; }
+            public string ClassID { get; set; }
+            public string ClassName { get; set; }
+            public string ClassType { get; set; }
+            public int TotalCnt { get; set; }
+        }
+        public class ColumnNameClassificationToITS : ColumnNameClassificatedWorkInfo
+        {
+            public KccReportInfo kccReportInfoList;
+            public ClassificationStatus ClassificationList;
+            public List<string> TopITS { get; set; }
+            public List<string> BottomITS { get;set; }
         }
     }
     public class ParamsValue

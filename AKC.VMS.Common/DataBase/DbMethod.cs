@@ -54,7 +54,11 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetWorkSearch(param);
             return DbExecute.ExcuteQueryTable(query);
         }
-
+        public static DataTable LoadTableClassificatedSearch(ParamsValue param)
+        {
+            string query = DbQuery.GetClassificatedSearch(param);
+            return DbExecute.ExcuteQueryTable(query);
+        }
         public static DataSet LoadDataSetWorkInfoDetail(ParamsValue param)
         {
             string queryTop = DbQuery.GetWorkInfoDetail(param, true);
