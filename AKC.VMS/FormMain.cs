@@ -140,6 +140,7 @@ namespace AKC.VMS
             }
             else
             {
+                //log out
                 isLogin = !isLogin;
                 //tbPanelUserInfo.Visible = false;
                 //btnLogInOut.Location = new Point(btnLogInOut.Location.X + tbPanelUserInfo.Width, btnLogInOut.Location.Y);
@@ -154,6 +155,12 @@ namespace AKC.VMS
                 //panelMenu.Visible = false;
 
                 WindowState = FormWindowState.Normal;
+
+                if (fSetting != null)
+                {
+                    fSetting.Dispose();
+                    fSetting = null;
+                }
 
                 fLogin = new frmLogin();
                 fLogin.FormClosed += FrmLogin_FormClosed;
@@ -250,8 +257,9 @@ namespace AKC.VMS
 
         private void btnSetting_Click(object sender, EventArgs e)
         {
-            if (fSetting == null) fSetting = new frmSetting();
+            if (fSetting == null || fSetting.IsDisposed) fSetting = new frmSetting();
             fSetting.ShowDialog();
+            fDefectView.Reload_SR_Model();
             currentChildForm.Select();
         }
 

@@ -15,6 +15,7 @@ namespace AKC.VMS.Common
         public static ColumnsTableName ColsNameTable { get; } = new ColumnsTableName();
         public static bool IsTopLayer { get; set; } = true;
         public static List<DefectCode> DefectCodes { get; } = new List<DefectCode>();
+        public static DataTable TableHoleListNG { get; set; } = new DataTable();
 
         public static bool LoadProgSetting()
         {
@@ -44,7 +45,7 @@ namespace AKC.VMS.Common
                 ProgSetting.OtherSideColor = row[paramsName.OtherSideColor].ToColorFromName();
                 ProgSetting.Unit1Defect1 = row[paramsName.Unit1Defect1].NullString() == "1";
                 ProgSetting.SkipDataType = row[paramsName.SkipDataType].NullString();
-                ProgSetting.Language = row[paramsName.Language].ToEnum<Language>();
+                ProgSetting.Language = row[paramsName.Language].ToEnum<Language>().Value;
                 if (ProgSetting.Language == Language.None) ProgSetting.Language = Language.English;//default lang
             }
             return true;
@@ -62,15 +63,16 @@ namespace AKC.VMS.Common
                 {
                     foreach (DataRow row in tb.Rows)
                     {
-                         DefectCodes.Add(new DefectCode
-                        {
-                            Code = row[0].NullString(),
-                            ClassificationID = row[1].NullString(),
-                            DefectName = row[2].NullString(),
-                            DefectType = (DefectType)row[3].ToInt(),
-                            HotKey = row[4].NullString(),
-                            DefectUse = bool.Parse(row[5].NullString())
-                        });
+                         DefectCodes.Add(
+                             new DefectCode
+                             {
+                                 Code = row[0].NullString(),
+                                 ClassificationID = row[1].NullString(),
+                                 DefectName = row[2].NullString(),
+                                 DefectType = (DefectType)row[3].ToInt(),
+                                 HotKey = row[4].NullString(),
+                                 DefectUse = bool.Parse(row[5].NullString())
+                             });
                         
                     }
                     return true;

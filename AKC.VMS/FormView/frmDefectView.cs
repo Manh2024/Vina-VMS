@@ -1,7 +1,9 @@
 ﻿using AKC.VMS.Common;
 using AKC.VMS.Common.DataBase;
+using AKC.VMS.FormDialog;
 using AKC.VMS.UICustom;
 using AKC.VMS.UserControls;
+using AKC.VMS.AI;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -24,18 +26,34 @@ namespace AKC.VMS.FormView
         int curSelectedIndex = 0;
         int holeIn1Page = 0;
         int holeIn1Row = 0;
+        DataTable tbHoleNG = CommonData.TableHoleListNG;
+        frmHoleImage frmHoleImage = new frmHoleImage();
+
+        // Deep Learning: Super Resolution Model
+        private SR_Model sr_Model;
+
         public frmDefectView()
         {
             InitializeComponent();
-
             Init();
 
-            pagingLayout1.pageChangedEvent += OnPageChanged;
+            pagingLayout1.pageChangedEvent += PageChanged;
 
             flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
             flPanelDefectView.Paint += FlPanelDefectView_Paint;
         }
-
+        public void Reload_SR_Model()
+        {
+            sr_Model = new SR_Model();
+            if (sr_Model.ready == false)
+            {
+                MessageBox.Show("Super Resolution Model Init Fail !!!");
+            }
+        }
+        public void RefreshPage()
+        {
+            PageChanged(pagingLayout1.CurrentPageNo);
+        }
         private void FlPanelDefectView_Paint(object sender, PaintEventArgs e)
         {
             foreach (var item in flPanelDefectView.Controls)
@@ -59,6 +77,10 @@ namespace AKC.VMS.FormView
             btnShowSearchWork_Click(btnShowSearchWork, null);
             btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
             dtpStart.Value = dtpEnd.Value.AddMonths(-6);
+
+            // Init Super Resolution Model
+            Reload_SR_Model();
+
         }
         private void SetTextWorkInfo(ParamsValue param)
         {
@@ -85,49 +107,103 @@ namespace AKC.VMS.FormView
                 }
             }
         }
-        private void SelectPic(int index, bool isSelect)
+        //private void SelectPic(int index, bool isSelect)
+        //{
+        //    //if (index < 0) index = 0;
+        //    //if (index >= ucPicDefects.Count) index = ucPicDefects.Count - 1;
+        //    //ucPicDefects[index].IsSelected = isSelect;
+        //    //if (isSelect)
+        //    //{
+        //    //    curSelectedIndex = index;
+        //    //    pagingLayout1.SelectItem(index);
+        //    //    flPanelDefectView.Invalidate();
+        //    //}
+        //    if (index < 0) index = 0;
+        //    if (index >= tbHoleNG.Rows.Count) index = tbHoleNG.Rows.Count - 1;
+        //    tbHoleNG.Rows[index][selected] = isSelect;
+
+        //    var uc = GetUcDefect(index);
+        //    if (uc != null)
+        //    {
+        //        uc.IsSelected = isSelect;
+        //    }
+        //    if (isSelect)
+        //    {
+        //        curSelectedIndex = index;
+        //        pagingLayout1.SelectItem(index);
+        //        flPanelDefectView.Invalidate();
+        //    }
+        //}
+        private void SelectPic(int index)
         {
-            //if (index < 0) index = 0;
-            //if (index >= ucPicDefects.Count) index = ucPicDefects.Count - 1;
-            //ucPicDefects[index].IsSelected = isSelect;
-            //if (isSelect)
-            //{
-            //    curSelectedIndex = index;
-            //    pagingLayout1.SelectItem(index);
-            //    flPanelDefectView.Invalidate();
-            //}
+            if (tbHoleNG.Rows.Count == 0) return;
+            var colNameSelected = CommonData.ColsNameTable.TbHoleList.Selected;
             if (index < 0) index = 0;
-            if (index >= tbHoleNG.Rows.Count) index = tbHoleNG.Rows.Count - 1;
-            tbHoleNG.Rows[index][selected] = isSelect;
-            foreach (ucPicDefect uc in flPanelDefectView.Controls)
+            else if (index >= tbHoleNG.Rows.Count) index = tbHoleNG.Rows.Count - 1;
+
+            tbHoleNG.Rows[index][colNameSelected] = true;
+            var uc = GetUcDefect(index);
+            if (uc != null)
             {
-                if (uc.Index == index) uc.IsSelected = isSelect;
+                uc.IsSelected = true;
             }
-            if (isSelect)
-            {
-                curSelectedIndex = index;
-                pagingLayout1.SelectItem(index);
-                flPanelDefectView.Invalidate();
-            }
-        }
-        private void ChangeSelectPic(int index)
-        {
+
             if (index != curSelectedIndex)
             {
-                SelectPic(curSelectedIndex, false);
-                SelectPic(index, true);
-                
+                tbHoleNG.Rows[curSelectedIndex][colNameSelected] = false;
+                var uc1 = GetUcDefect(curSelectedIndex);
+                if (uc1 != null)
+                {
+                    uc1.IsSelected = false;
+                }
+                curSelectedIndex = index;
             }
+
+            pagingLayout1.SelectItem(index);
+            flPanelDefectView.Invalidate();
         }
         private void Uc_Click(object sender, EventArgs e)
         {
-            //var uc = (sender as ucPicDefect);
-            //var index = ucPicDefects.IndexOf(uc);
-            //ChangeSelectPic(index);
-
             var uc = (sender as ucPicDefect);
             var index = uc.Index;
-            ChangeSelectPic(index);
+            SelectPic(index);
+            if (pagingLayout1.isFocusText)
+            {
+                pagingLayout1.isFocusText = false;
+            }
+        }
+        private void Uc_DoubleClick(object sender, EventArgs e)
+        {
+            //Stopwatch sw = new Stopwatch();
+            //sw.Reset();
+            //sw.Start();
+
+            var uc = (sender as ucPicDefect);
+
+            // Get BMP of Hole
+            var lr_bmp = (Bitmap)uc.Image;
+
+            Bitmap hole_bmp;
+
+            if (sr_Model.ready == true)
+            {
+                hole_bmp = sr_Model.prediction(lr_bmp);
+                if (hole_bmp == null) hole_bmp = lr_bmp;
+            }
+            else hole_bmp = lr_bmp;
+
+            if (frmHoleImage == null || frmHoleImage.IsDisposed)
+                frmHoleImage = new frmHoleImage();
+
+            frmHoleImage.Image = hole_bmp;
+            frmHoleImage.Text = "Super Resolution";
+            frmHoleImage.Show();
+
+            //frmHoleImage.BringToFront();
+            //this.Focus();
+
+            //sw.Stop();
+            //Console.WriteLine("Measure time: " + sw.Elapsed.TotalMilliseconds + " ms");
         }
         private string GetHoldIDFromFileName(string fileName)
         {
@@ -139,8 +215,7 @@ namespace AKC.VMS.FormView
             }
             return holdID;
         }
-        DataTable tbHoleNG = new DataTable();
-        string selected = "Selected";
+
         /// <summary>
         /// 
         /// </summary>
@@ -202,7 +277,6 @@ namespace AKC.VMS.FormView
             {
                 imgFromPath = true;
                 tbHoleNG = DbMethod.LoadTableHoleNGInfo(param);
-                tbHoleNG.Columns.Add(selected, typeof(bool));
             }
             else//tb from 3 file .insp
             {
@@ -292,12 +366,13 @@ namespace AKC.VMS.FormView
                     holeIn1Page = holeCntInPage;
                     holeIn1Row = x;
                     curPage = curSelectedIndex / holeCntInPage + 1;
-                    
+
                     flPanelDefectView.Controls.Clear();
                     for (int i = 0; i < holeCntInPage; i++)
                     {
                         uc = new ucPicDefect();
                         uc.Click += Uc_Click;
+                        uc.DoubleClick += Uc_DoubleClick;
                         flPanelDefectView.Controls.Add(uc);
                     }
                 }
@@ -307,15 +382,16 @@ namespace AKC.VMS.FormView
                 foreach (Control item in flPanelDefectView.Controls)
                 {
                     item.Visible = false;
-                    flPanelDefectView.Invalidate();
                 }
+                flPanelDefectView.Invalidate();
             }
             pagingLayout1.createPaging(curPage, holeCnt, holeCntInPage);
             flPanelDefectView.Focus();
         }
-        
-        private void OnPageChanged(int pageNo)
+
+        private void PageChanged(int pageNo)
         {
+
             //flPanelDefectView.Controls.Clear();
             //if (holeIn1Page > 0)
             //{
@@ -347,101 +423,256 @@ namespace AKC.VMS.FormView
 
                 if (indexEndPage > tbHoleNG.Rows.Count) indexEndPage = tbHoleNG.Rows.Count;
 
-                var colsName = CommonData.ColsNameTable.TbHoleList;
-                var pathFolderImgs = CommonMethod.GetPathImagesFolder(curWorkInfo);
                 for (int i = 0; i < flPanelDefectView.Controls.Count; i++)
                 {
-                    int indexRow = i + indexStartPage;
+                    int rowIndex = i + indexStartPage;
                     ucPicDefect uc = flPanelDefectView.Controls[i] as ucPicDefect;
-                    
-                    if (indexRow >= indexEndPage) { uc.Visible = false; continue; }
+
+                    if (rowIndex >= indexEndPage) { uc.Visible = false; continue; }
                     else uc.Visible = true;
-
-                    DataRow row = tbHoleNG.Rows[indexRow];
-                    uc.Index = indexRow;
-                    bool.TryParse(row[selected].NullString(), out bool bSelected);
-                    uc.IsSelected = bSelected;
-                    string ngState = "";
-                    if (row[colsName.TopSizeResult].NullString() == "NG")
-                        ngState = "TopNG: " + row[colsName.TopSize].NullString() + "µm";
-                    else if (row[colsName.BottomSizeResult].NullString() == "NG")
-                        ngState = "BtmNG: " + row[colsName.BottomSize].NullString() + "µm";
-                    else if (row[colsName.AreaResult].NullString() == "NG")
-                        ngState = "AreaNG: " + row[colsName.AreaHole].NullString() + "%";
-                    else if (row[colsName.RatioResult].NullString() == "NG")
-                        ngState = "RatioNG: " + row[colsName.RatioCircle].NullString();
-                    uc.NgState = ngState;
-                    uc.ImagePath = Path.Combine(pathFolderImgs, row[colsName.ImagePath].NullString());
-
-                    var defectName = "";
-                    var color = CommonData.ProgSetting.NomalColor;
-                    var code = row[colsName.DefectCode].NullString();
-                    if (CommonData.DefectCodes.Count(d => d.Code == code) > 0)
-                    {
-                        var defectCode = CommonData.DefectCodes.First(d => d.Code == code);
-                        defectName = defectCode.DefectName;
-                        var type = defectCode.DefectType;
-                        switch (type)
-                        {
-                            case DefectType.Defect:
-                            case DefectType.PassDefect:
-                                color = CommonData.ProgSetting.DefectColor; break;
-                            case DefectType.NotDefect:
-                                color = CommonData.ProgSetting.NotDefectColor; break;
-                            case DefectType.ManualKill:
-                                color = CommonData.ProgSetting.ManualKillColor; break;
-                        }
-                    }
-                    uc.DefectName = defectName;
-                    uc.BackColorDefectName = color;
+                    SetUcDefectParam(uc, rowIndex);
                 }
 
                 if (indexStartPage > curSelectedIndex || indexEndPage <= curSelectedIndex)
-                    ChangeSelectPic(indexStartPage);
+                {
+                    SelectPic(indexStartPage);
+                }
                 else
                 {
-                    SelectPic(curSelectedIndex, true);
+                    SelectPic(curSelectedIndex);
                 }
             }
-
         }
-        
+        private void SetUcChangeDefectCode(int rowIndex)
+        {
+            var uc = GetUcDefect(rowIndex);
+            SetUcChangeDefectCode(uc, rowIndex);
+        }
+        private void SetUcChangeDefectCode(ucPicDefect uc, int rowIndex)
+        {
+            if (uc != null)
+            {
+                DataRow row = tbHoleNG.Rows[rowIndex];
+
+                var colNames = CommonData.ColsNameTable.TbHoleList;
+                Color color;
+                var code = GetDefectCodeFromCode(row[colNames.DefectCode].NullString());
+
+                var defectName = code.DefectName.NullString();
+                var type = code.DefectType;
+                switch (type)
+                {
+                    case DefectType.Defect:
+                    case DefectType.PassDefect:
+                        color = CommonData.ProgSetting.DefectColor; break;
+                    case DefectType.NotDefect:
+                        color = CommonData.ProgSetting.NotDefectColor; break;
+                    case DefectType.ManualKill:
+                        color = CommonData.ProgSetting.ManualKillColor; break;
+                    default:
+                        color = CommonData.ProgSetting.NomalColor; break;
+                }
+                uc.DefectName = defectName;
+                uc.BackColorDefectName = color;
+            }
+        }
+        private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
+        {
+            if (uc == null) return;
+            var colsName = CommonData.ColsNameTable.TbHoleList;
+            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curWorkInfo);
+            DataRow row = tbHoleNG.Rows[rowIndex];
+            uc.Index = rowIndex;
+            bool.TryParse(row[colsName.Selected].NullString(), out bool bSelected);
+            uc.IsSelected = bSelected;
+            string ngState = "";
+            if (row[colsName.TopSizeResult].NullString() == "NG")
+                ngState = "TopNG: " + row[colsName.TopSize].NullString() + "µm";
+            else if (row[colsName.BottomSizeResult].NullString() == "NG")
+                ngState = "BtmNG: " + row[colsName.BottomSize].NullString() + "µm";
+            else if (row[colsName.AreaResult].NullString() == "NG")
+                ngState = "AreaNG: " + row[colsName.AreaHole].NullString() + "%";
+            else if (row[colsName.RatioResult].NullString() == "NG")
+                ngState = "RatioNG: " + row[colsName.RatioCircle].NullString();
+            uc.NgState = ngState;
+            uc.ImagePath = Path.Combine(pathFolderImgs, row[colsName.ImagePath].NullString());
+
+            SetUcChangeDefectCode(uc, rowIndex);
+        }
+        private ucPicDefect GetUcDefect(int index)
+        {
+            ucPicDefect uc = null;
+            foreach (ucPicDefect ucc in flPanelDefectView.Controls)
+            {
+                if (ucc.Index == index)
+                {
+                    uc = ucc;
+                    break;
+                }
+            }
+            return uc;
+        }
+        private DefectCode GetDefectCodeFromCode(string code)
+        {
+            return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code)?? new DefectCode();
+        }
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (pagingLayout1.isFocusText)
+                return base.ProcessCmdKey(ref msg, keyData);
             if (keyData == Keys.Left)
             {
                 var selectIndex = curSelectedIndex - 1;
-                ChangeSelectPic(selectIndex);
-                
+                SelectPic(selectIndex);
+
             }
             else if (keyData == Keys.Right)
             {
                 var selectIndex = curSelectedIndex + 1;
-                ChangeSelectPic(selectIndex);
+                SelectPic(selectIndex);
             }
             else if (keyData == Keys.Up)
             {
                 var selectIndex = curSelectedIndex - holeIn1Row;
-                ChangeSelectPic(selectIndex);
+                SelectPic(selectIndex);
             }
             else if (keyData == Keys.Down)
             {
                 var selectIndex = curSelectedIndex + holeIn1Row;
-                ChangeSelectPic(selectIndex);
+                SelectPic(selectIndex);
             }
             else if (keyData == Keys.PageUp)
             {
                 var selectIndex = curSelectedIndex - holeIn1Page;
-                ChangeSelectPic(selectIndex);
+                SelectPic(selectIndex);
             }
             else if (keyData == Keys.PageDown)
             {
                 var selectIndex = curSelectedIndex + holeIn1Page;
-                ChangeSelectPic(selectIndex);
+                SelectPic(selectIndex);
+            }
+            else
+            {
+                string key = keyData.KeyToString();
+                if (CommonData.DefectCodes.Count(d => d.HotKey == key && d.DefectUse) > 0)
+                {
+                    if (tbHoleNG.Rows.Count > 0)
+                    {
+                        //Check other side      
+                        //need update
+
+                        //load func
+                        bool defectUnitPass = CommonData.ProgSetting.DefectUnitPass;
+                        bool unit1Defect1 = CommonData.ProgSetting.Unit1Defect1;
+
+                        var defectCode = CommonData.DefectCodes.First(d => d.HotKey == key && d.DefectUse);
+                        string codePressKey = defectCode.Code;
+                        var defectTypePressKey = defectCode.DefectType;
+
+                        var colNames = CommonData.ColsNameTable.TbHoleList;
+                        DataRow curRow = tbHoleNG.Rows[curSelectedIndex];
+                        string selectedCode = curRow[colNames.DefectCode].NullString();
+
+                        if (IsDefectType(curRow, DefectType.ManualKill))
+                        {
+                            MessageBox.Show("Hole này đã được phân loại manual kill");//need update
+                        }
+                        else
+                        {
+                            //trường hợp not defect hoặc không chọn function nào
+                            if (defectTypePressKey == DefectType.NotDefect || !defectUnitPass && !unit1Defect1)
+                            {
+                                //if(update database)
+                                curRow[colNames.DefectCode] = codePressKey;
+                                SetUcChangeDefectCode(curSelectedIndex);
+                                SelectPic(curSelectedIndex + 1);
+                            }
+                            //trường hợp là defect và chọn một trong các function
+                            else
+                            {
+                                //var allHoleInUnit = tbHoleNG.AsEnumerable()
+                                //    .Count(r => IsSameUnit(r, curRow)
+                                //             && IsDefectType(r, DefectType.Defect));
+
+                                bool haveDefect = false;
+                                int startIndexInUnit = -1;
+                                int countHoleInUnit = 0;
+
+                                for (int i = 0; i < tbHoleNG.Rows.Count; i++)
+                                {
+                                    var r = tbHoleNG.Rows[i];
+                                    if (IsSameUnit(r, curRow))
+                                    {
+                                        if (startIndexInUnit < 0)
+                                        {
+                                            startIndexInUnit = i;
+                                        }
+                                        countHoleInUnit++;
+                                        if (unit1Defect1 && IsDefectType(r, DefectType.Defect))
+                                        {
+                                            haveDefect = true;
+                                        }
+                                    }
+                                    else if (startIndexInUnit >= 0) 
+                                        break; //do đã order by unit từ lúc get bảng tbHoleNG. nếu không order thì bỏ dòng này.
+                                }
+                                if (unit1Defect1 && haveDefect)
+                                {
+                                    MessageBox.Show("unit này đã có hole là 'Defect', không thể chọn lại do chọn unit1defect1 ");//need update
+                                }
+                                else
+                                {
+                                    curRow[colNames.DefectCode] = codePressKey;
+                                    SetUcChangeDefectCode(curSelectedIndex);
+                                    if (defectUnitPass && countHoleInUnit > 1)
+                                    {
+                                        var codePassDefect = CommonData.DefectCodes.First
+                                            (d => d.DefectType == DefectType.PassDefect && d.DefectUse).Code;
+                                        for (int i = startIndexInUnit; i < startIndexInUnit + countHoleInUnit; i++)
+                                        {
+                                            if (i != curSelectedIndex && tbHoleNG.Rows[i][colNames.DefectCode].NullString() == "")
+                                            {
+                                                tbHoleNG.Rows[i][colNames.DefectCode] = codePassDefect;
+                                                SetUcChangeDefectCode(i);
+                                            }
+                                        }
+                                        SelectPic(startIndexInUnit + countHoleInUnit);
+                                    }
+                                    else
+                                    {
+                                        SelectPic(curSelectedIndex + 1);
+                                    }
+
+                                }
+
+
+                            }
+                        }
+
+
+                    }
+                }
             }
             return base.ProcessCmdKey(ref msg, keyData);
         }
+        private bool IsSameUnit(DataRow r1, DataRow r2)
+        {
+            string colStripX = CommonData.ColsNameTable.TbHoleList.StripArray_X;
+            string colStripY = CommonData.ColsNameTable.TbHoleList.StripArray_Y;
+            string colUnitX = CommonData.ColsNameTable.TbHoleList.UnitArray_X;
+            string colUnitY = CommonData.ColsNameTable.TbHoleList.UnitArray_Y;
 
+            return r1[colStripX].Equals(r2[colStripX])
+                && r1[colStripY].Equals(r2[colStripY])
+                && r1[colUnitX].Equals(r2[colUnitX])
+                && r1[colUnitY].Equals(r2[colUnitY]);
+        }
+        private bool IsDefectType(DataRow row, DefectType defectType)
+        {
+            string col = CommonData.ColsNameTable.TbHoleList.DefectCode;
+            var type = GetDefectCodeFromCode(row[col].NullString()).DefectType;
+            return type == defectType;
+        }
         private void btnShowDefectView_Click(object sender, EventArgs e)
         {
             btnShowDefectView.BackColor = panelDefectView.BackColor;

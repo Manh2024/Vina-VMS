@@ -290,7 +290,7 @@ namespace AKC.VMS.Common.DataBase
             }
             sql.AppendLine("   ORDER BY  ");
             //sql.AppendLine("        a.HDate DESC, a.HTime DESC  ");
-            sql.AppendLine("        a.PanelNo  ");
+            sql.AppendLine("        a.PanelNo, a.HDate desc, a.HTime desc  ");
             sql.AppendLine(" ");
 
             return sql.ToString();
@@ -299,15 +299,16 @@ namespace AKC.VMS.Common.DataBase
         {
             var colsName = CommonData.ColsNameTable.TbHoleList;
             var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
+            
             StringBuilder sql = new StringBuilder();
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     a.PosX          as '{colsName.PosX}'");
             sql.AppendLine($"    ,a.PosY          as '{colsName.PosY}'");
             sql.AppendLine($"    ,a.ImagePath     as '{colsName.ImagePath}'");
             sql.AppendLine($"    ,a.DefectCode    as '{colsName.DefectCode}'");
-            sql.AppendLine($"    ,b.ClassName     as '{colsName.DefectName}'");
-            sql.AppendLine($"    ,b.ClassID       as '{colsName.DefectID}'");
-            sql.AppendLine($"    ,b.ClassType     as '{colsName.DefectType}'");
+            //sql.AppendLine($"    ,b.ClassName     as '{colsName.DefectName}'");
+            //sql.AppendLine($"    ,b.ClassID       as '{colsName.DefectID}'");
+            //sql.AppendLine($"    ,b.ClassType     as '{colsName.DefectType}'");
             sql.AppendLine($"    ,a.ISize         as '{colsName.BottomSize}'");
             sql.AppendLine($"    ,a.OSize         as '{colsName.TopSize}'");
             sql.AppendLine($"    ,a.Area          as '{colsName.AreaHole}'");
@@ -317,10 +318,13 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"    ,a.AreaR         as '{colsName.AreaResult}'");
             sql.AppendLine($"    ,a.RatioR        as '{colsName.RatioResult}'");
             sql.AppendLine($"    ,a.HoleID        as '{colsName.HoleID}'");
+            sql.AppendLine($"    ,a.HDate         as '{colsName.HDate}'");
+            sql.AppendLine($"    ,a.HTime         as '{colsName.HTime}'");
             sql.AppendLine($"    ,a.StripArray_X  as '{colsName.StripArray_X}'");
             sql.AppendLine($"    ,a.StripArray_Y  as '{colsName.StripArray_Y}'");
             sql.AppendLine($"    ,a.UnitArray_X   as '{colsName.UnitArray_X}'");
             sql.AppendLine($"    ,a.UnitArray_Y   as '{colsName.UnitArray_Y}'");
+            sql.AppendLine($"    ,'false'         as '{colsName.Selected}'");
             sql.AppendLine($" FROM");
             sql.AppendLine($"    HOLE_IMAGE_HISTORY              as       a");
             sql.AppendLine($"    LEFT OUTER JOIN VMS_DEFECT_CODE_NAME       as       b");
@@ -338,7 +342,7 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
-        public static string GetUpdateDefectCode(string code, string defectID, string defectName, string defectType, string hotKey, string use)
+        public static string GetUpdateDefectCodeSetting(string code, string defectID, string defectName, string defectType, string hotKey, string use)
         {
             string query;
             if (string.IsNullOrWhiteSpace(code))

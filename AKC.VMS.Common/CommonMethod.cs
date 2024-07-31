@@ -17,11 +17,13 @@ namespace AKC.VMS.Common
         #region Extension Methods
         public static double ToDouble(this object value)
         {
+            if (value == null) return 0;
             double.TryParse(value.ToString(), out double result);
             return result;
         }
         public static int ToInt(this object value)
         {
+            if (value == null) return 0;
             int.TryParse(value.ToString(), out int result);
             return result;
         }
@@ -34,15 +36,29 @@ namespace AKC.VMS.Common
             }
             return result;
         }
+        public static string KeyToString(this Keys key)
+        {
+            string str = null;
+            if (key >= Keys.A && key <= Keys.Z || key >= Keys.D0 && key <= Keys.D9)
+            {
+                str = ((char)key).ToString();
+            }
+            else if (key >= Keys.NumPad0 && key <= Keys.NumPad9)
+            {
+                str = ((char)('0' + (key - Keys.NumPad0))).ToString();
+            }
+            return str;
+        }
         public static Color ToColorFromName(this object value)
         {
             var result = Color.FromName(value.ToString());
             return result;
         }
-        public static EnumName ToEnum<EnumName>(this object value) where EnumName : struct
+        public static EnumName? ToEnum<EnumName>(this object value) where EnumName : struct
         {
-            Enum.TryParse(value.NullString().Replace(" ", ""), out EnumName tenum);
-            return tenum;
+            if (Enum.TryParse(value.NullString().Replace(" ", ""), out EnumName tenum))
+                return tenum;
+            return null;
         }
         public static string ToNameDisplay(this DefectType type)
         {

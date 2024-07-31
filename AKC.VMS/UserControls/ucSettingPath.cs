@@ -40,7 +40,14 @@ namespace AKC.VMS.UserControls
 
         private void UcSettingPath_Load(object sender, EventArgs e)
         {
-            LoadData();
+            txtDrillPath.Text = CommonData.ProgSetting.PathDrillData;
+            txtImagePath.Text = CommonData.ProgSetting.PathImage;
+            txtSkipDataPath.Text = CommonData.ProgSetting.PathSkipData;
+            txtTrainingPath.Text = CommonData.ProgSetting.PathTraining;
+            txtModelFilePath.Text = CommonData.ProgSetting.PathModelFile;
+            txtImageDownLoadPath.Text = CommonData.ProgSetting.PathImageDownload;
+            txtExcelDownloadPath.Text = CommonData.ProgSetting.PathExcelDownload;
+            txtITSDownloadPath.Text = CommonData.ProgSetting.PathItsDownload;
         }
 
         public bool Save()
@@ -61,23 +68,36 @@ namespace AKC.VMS.UserControls
                 CommonData.ProgSetting = curSettingPath;
             return result;
         }
-        private void LoadData()
-        {
-            txtDrillPath.Text = CommonData.ProgSetting.PathDrillData;
-            txtImagePath.Text = CommonData.ProgSetting.PathImage;
-            txtSkipDataPath.Text = CommonData.ProgSetting.PathSkipData;
-            txtTrainingPath.Text = CommonData.ProgSetting.PathTraining;
-            txtModelFilePath.Text = CommonData.ProgSetting.PathModelFile;
-            txtImageDownLoadPath.Text = CommonData.ProgSetting.PathImageDownload;
-            txtExcelDownloadPath.Text = CommonData.ProgSetting.PathExcelDownload;
-            txtITSDownloadPath.Text = CommonData.ProgSetting.PathItsDownload;
-        }
         private void btnSelectFolder_Click(object sender, EventArgs e)
         {
             //folderPicker = new FolderPicker();
             if (folderPicker.ShowDialog() == DialogResult.OK)
             {
                 ((sender as Control).Tag as Control).Text = folderPicker.ResultPath;
+            }
+        }
+        private void btnSelectConfigModel_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog1 = new OpenFileDialog
+            {
+                InitialDirectory = @"D:\",
+                Title = "Browse Json File",
+
+                CheckFileExists = true,
+                CheckPathExists = true,
+
+                DefaultExt = "Json",
+                Filter = "Json files (*.json)|*.json",
+                FilterIndex = 2,
+                RestoreDirectory = true,
+
+                ReadOnlyChecked = true,
+                ShowReadOnly = true
+            };
+
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
+            {
+                txtModelFilePath.Text = openFileDialog1.FileName;
             }
         }
     }
