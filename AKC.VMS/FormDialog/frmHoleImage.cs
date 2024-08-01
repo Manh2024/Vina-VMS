@@ -31,7 +31,8 @@ namespace AKC.VMS.FormDialog
         public frmHoleImage()
         {
             InitializeComponent();
-            AllowMoveFormByControl(panelHeader, FormBorderStyle.None);
+            AllowMoveFormByControl(panelHeader, FormBorderStyle.Sizable);
+            pbHoleImage.SizeMode = PictureBoxSizeMode.Zoom;
 
             pbHoleImage.Paint += pbHoleImage_Paint;
             pbHoleImage.MouseWheel += pbHoleImage_MouseWheel;

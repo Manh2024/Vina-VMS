@@ -26,7 +26,7 @@ namespace AKC.VMS
         bool isLogin = true;
         private frmLogin fLogin;
         private frmDefectView fDefectView;
-        private frmExport fExport;
+        private frmExportITSData fExport;
         private frmSetting fSetting;
         public FormMain()
         {
@@ -273,7 +273,7 @@ namespace AKC.VMS
         {
             ActivateButton(sender, Color.Turquoise);
 
-            fExport = new frmExport();
+            fExport = new frmExportITSData();
                 OpenChildForm(fExport);
             
         }
