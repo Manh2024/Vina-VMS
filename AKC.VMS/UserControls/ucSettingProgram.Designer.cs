@@ -348,7 +348,7 @@
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(106, 21);
             this.label10.TabIndex = 30;
-            this.label10.Text = "Defect Type:";
+            this.label10.Text = "Skip Data Type:";
             this.label10.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // ucSettingProgram

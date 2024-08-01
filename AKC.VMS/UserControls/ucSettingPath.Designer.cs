@@ -319,7 +319,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom6.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom6.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom6.UseVisualStyleBackColor = false;
-            this.buttonCustom6.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom6.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // buttonCustom7
             // 
@@ -351,7 +351,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom7.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom7.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom7.UseVisualStyleBackColor = false;
-            this.buttonCustom7.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom7.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // buttonCustom8
             // 
@@ -383,7 +383,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom8.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom8.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom8.UseVisualStyleBackColor = false;
-            this.buttonCustom8.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom8.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // buttonCustom5
             // 
@@ -415,7 +415,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom5.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom5.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom5.UseVisualStyleBackColor = false;
-            this.buttonCustom5.Click += new System.EventHandler(this.btnSelectConfigModel_Click);
+            this.buttonCustom5.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // buttonCustom4
             // 
@@ -447,7 +447,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom4.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom4.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom4.UseVisualStyleBackColor = false;
-            this.buttonCustom4.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom4.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // buttonCustom3
             // 
@@ -479,7 +479,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom3.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom3.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom3.UseVisualStyleBackColor = false;
-            this.buttonCustom3.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom3.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // buttonCustom2
             // 
@@ -511,7 +511,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom2.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom2.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom2.UseVisualStyleBackColor = false;
-            this.buttonCustom2.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom2.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // buttonCustom1
             // 
@@ -543,7 +543,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom1.TextColor = System.Drawing.Color.Gainsboro;
             this.buttonCustom1.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.buttonCustom1.UseVisualStyleBackColor = false;
-            this.buttonCustom1.Click += new System.EventHandler(this.btnSelectFolder_Click);
+            this.buttonCustom1.Click += new System.EventHandler(this.btnSelect_Click);
             // 
             // ucSettingPath
             // 

@@ -211,6 +211,7 @@ namespace AKC.VMS.UICustom
             this.txtCurPage.Name = "txtCurPage";
             this.txtCurPage.Size = new System.Drawing.Size(28, 18);
             this.txtCurPage.TabIndex = 12;
+            this.txtCurPage.TabStop = false;
             this.txtCurPage.Text = "1000";
             this.txtCurPage.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
             this.txtCurPage.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtCurPage_KeyDown);

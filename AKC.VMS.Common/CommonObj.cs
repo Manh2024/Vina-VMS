@@ -33,7 +33,7 @@ namespace AKC.VMS.Common
         public bool Unit1Defect1 { get; set; }
         public string PathSkipData { get; set; }
         public string SkipDataType { get; set; }
-        public Color NomalColor { get; set; }
+        public Color NormalColor { get; set; }
         public Color ManualKillColor { get; set; }
         public Color SelectColor { get; set; }
         public Color SkipDataColor { get; set; }
@@ -59,7 +59,7 @@ namespace AKC.VMS.Common
             Unit1Defect1 = src.Unit1Defect1;
             PathSkipData = src.PathSkipData;
             SkipDataType = src.SkipDataType;
-            NomalColor = src.NomalColor;
+            NormalColor = src.NormalColor;
             ManualKillColor = src.ManualKillColor;
             SelectColor = src.SelectColor;
             SkipDataColor = src.SkipDataColor;
@@ -150,8 +150,8 @@ namespace AKC.VMS.Common
             public string AreaResult { get; } = "AreaResult";
             public string RatioResult { get; } = "RatioResult";
             public string HoleID { get; } = "HoleID";
-            public string HDate { get; } = "HDate";
-            public string HTime { get; } = "HTime";
+            //public string HDate { get; } = "HDate";
+            //public string HTime { get; } = "HTime";
             public string StripArray_X { get; } = "StripArray_X";
             public string StripArray_Y { get; } = "StripArray_Y";
             public string UnitArray_X { get; } = "UnitArray_X";
@@ -206,6 +206,11 @@ namespace AKC.VMS.Common
                 Time = Time,
                 PanelNo = PanelNo
             };
+        }
+        public struct Shape
+        {
+            public string ID { get; set; }
+            //public 
         }
     }
 

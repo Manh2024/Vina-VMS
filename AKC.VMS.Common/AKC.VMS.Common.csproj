@@ -44,6 +44,7 @@
   <ItemGroup>
     <Compile Include="DataBase\DbMethod.cs" />
     <Compile Include="DataBase\DbQuery.cs" />
+    <Compile Include="Tool\FileHelper.cs" />
     <Compile Include="TranslateHelper.cs" />
     <Compile Include="CommonObj.cs" />
     <Compile Include="CommonData.cs" />

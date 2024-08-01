@@ -357,6 +357,7 @@ namespace AKC.VMS.UICustom
             set { cmbList.ValueMember = value; }
         }
 
+        [Localizable(true)]
         public bool IsColorTextbox 
         { 
             get => isColorTextbox;
@@ -365,7 +366,6 @@ namespace AKC.VMS.UICustom
                 isColorTextbox = value;
                 if (value)
                 {
-                    cmbList.Items.Clear();
                     cmbList.DrawMode = DrawMode.OwnerDrawFixed;
                     cmbList.DropDownStyle = ComboBoxStyle.DropDownList;
                     //Type colorType = typeof(Color);
