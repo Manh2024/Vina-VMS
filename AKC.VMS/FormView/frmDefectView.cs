@@ -19,7 +19,6 @@ using System.Windows.Forms;
 using AKC.VMS.Common.Tool;
 using System.Threading;
 using System.Reflection;
-using System.Web.UI.WebControls;
 
 namespace AKC.VMS.FormView
 {
@@ -38,6 +37,7 @@ namespace AKC.VMS.FormView
         bool usePathImage = true;
 
         DataTable tbHolesCSV;
+        Task<DataTable> TaskGetHolesCSV;
         ColumnsTableName.ColumnsNameHoleList colTbHoles;
 
         private CancellationTokenSource cts;
@@ -768,11 +768,12 @@ namespace AKC.VMS.FormView
                 {
                     holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
                     areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
-                    pbUnit.Image = Properties.Resources.Loading01;
-                    pbStrip.Image = Properties.Resources.Loading01;
-                    pbPanel.Image = Properties.Resources.Loading01;
-                    tbHolesCSV = await FileHelper.ConvertCsvToDataTable(pathcsv, token);
 
+                    TaskGetHolesCSV = FileHelper.ConvertCsvToDataTable(pathcsv, token);
+
+                    tbHolesCSV = await TaskGetHolesCSV;
+                    string unitSample = string.Empty;
+                    string stripSample = string.Empty;
                     //group row to dic
                     foreach (DataRow row in tbHolesCSV.Rows)
                     {
@@ -783,11 +784,13 @@ namespace AKC.VMS.FormView
 
                             if (!holesPanel.ContainsKey(rStrip))
                             {
+                                if (stripSample == "") stripSample = rStrip;
                                 holesPanel[rStrip] = new Dictionary<string, List<DataRow>>();
                                 areaPanel[rStrip] = new Dictionary<string, float[]>();
                             }
                             if (!holesPanel[rStrip].ContainsKey(rUnit))
                             {
+                                if (unitSample == "") unitSample = rUnit;
                                 holesPanel[rStrip][rUnit] = new List<DataRow>();
                                 areaPanel[rStrip][rUnit] = new float[4];
                             }
@@ -804,6 +807,12 @@ namespace AKC.VMS.FormView
                             areaPanel[strip.Key][unit.Key][indexYMin] = listHoleUnit.Min(r => r[7].ToFloat());//yMin
                             areaPanel[strip.Key][unit.Key][indexYMax] = listHoleUnit.Max(r => r[7].ToFloat());//yMax
                         }
+                    //make image
+                    var tUnit = GetImgUnitSample(pbUnit, stripSample, unitSample);
+                    var tStrip = GetImgStripSample(pbStrip, stripSample);
+                    imgUnit = await tUnit;
+                    imgStrip = await tStrip;
+
 
                     pbUnit.Image = null;
                     pbStrip.Image = null;
@@ -819,28 +828,94 @@ namespace AKC.VMS.FormView
         Bitmap imgStrip;
         Bitmap imgPanel;
 
-
         Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
         Dictionary<string, Dictionary<string, float[]>> areaPanel;
         PointF pointSelected;
         string curStrip;
         string curUnit;
+        private async Task<Bitmap> GetImgUnitSample(PictureBox pic, string stripName, string unitName)
+        {
+            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            await Task.Run(() =>
+            {
+                if (holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
+                    && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
+                {
+                    var g = Graphics.FromImage(bm);
+
+                    var fValues = areaPanel[stripName][unitName];
+                    float xMin = fValues[indexXMin];
+                    float xMax = fValues[indexXMax];
+                    float yMin = fValues[indexYMin];
+                    float yMax = fValues[indexYMax];
+
+                    float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+
+                    var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
+                    var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+
+                    float radius = 2;
+                    foreach (DataRow row in listHoleUnit)
+                    {
+                        var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
+                        var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                        var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
+                        g.FillEllipse(Brushes.Gainsboro, rect);
+                    }
+                }
+            });
+            return bm;
+        }
+        private async Task<Bitmap> GetImgStripSample(PictureBox pic, string stripName)
+        {
+            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            await Task.Run(() =>
+            {
+                if (holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
+                {
+                    var g = Graphics.FromImage(bm);
+
+                    var s = areaPanel[stripName];
+                    float xMin = s.Min(u => u.Value[indexXMin]);
+                    float xMax = s.Max(u => u.Value[indexXMax]);
+                    float yMin = s.Min(u => u.Value[indexYMin]);
+                    float yMax = s.Max(u => u.Value[indexYMax]);
+
+                    float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+
+                    var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
+                    var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+
+                    float radius = 1f;
+
+
+                    foreach (var listHoleUnit in strip.Values)
+                        foreach (DataRow row in listHoleUnit)
+                        {
+                            var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
+                            var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                            var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
+                            g.FillEllipse(Brushes.Gainsboro, rect);
+                        }
+                }
+            });
+            return bm;
+        }
         private void pbUnit_Paint(object sender, PaintEventArgs e)
         {
-            if (holesPanel != null)
+            if (areaPanel != null)
             {
                 var g = e.Graphics;
                 var pic = (sender as PictureBox);
-                if (!holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip))
+                if (!areaPanel.TryGetValue(curStrip, out var strip))
                 {
                     return;
                 }
-                if (!strip.TryGetValue(curUnit, out List<DataRow> listHoleUnit))
+                if (!strip.TryGetValue(curUnit, out var fValues))
                 {
                     return;
                 }
 
-                var fValues = areaPanel[curStrip][curUnit];
                 float xMin = fValues[indexXMin];
                 float xMax = fValues[indexXMax];
                 float yMin = fValues[indexYMin];
@@ -852,13 +927,14 @@ namespace AKC.VMS.FormView
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
 
                 float radius = 2;
-                foreach (DataRow row in listHoleUnit)
-                {
-                    var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
-                    var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
-                    var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
-                    g.FillEllipse(Brushes.Gainsboro, rect);
-                }
+                //foreach (DataRow row in listHoleUnit)
+                //{
+                //    var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
+                //    var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                //    var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
+                //    g.FillEllipse(Brushes.Gainsboro, rect);
+                //}
+                if (imgUnit != null) g.DrawImageUnscaled(imgUnit, 0, 0);
 
                 var tbHoleNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
                 foreach (DataRow row in tbHoleNGInUnit)
@@ -879,7 +955,55 @@ namespace AKC.VMS.FormView
         }
         private void pbStrip_Paint(object sender, PaintEventArgs e)
         {
+            if (areaPanel != null)
+            {
+                var g = e.Graphics;
+                var pic = (sender as PictureBox);
+                if (!areaPanel.TryGetValue(curStrip, out var strip))
+                {
+                    return;
+                }
 
+                //var strip = areaPanel[curStrip];
+                float xMin = strip.Min(u => u.Value[indexXMin]);
+                float xMax = strip.Max(u => u.Value[indexXMax]);
+                float yMin = strip.Min(u => u.Value[indexYMin]);
+                float yMax = strip.Max(u => u.Value[indexYMax]);
+
+                float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+
+                var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
+                var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+
+                float radius = 1f;
+
+
+                //foreach (var listHoleUnit in strip.Values)
+                //    foreach (DataRow row in listHoleUnit)
+                //    {
+                //        var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
+                //        var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                //        var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
+                //        g.FillEllipse(Brushes.Gainsboro, rect);
+                //    }
+                if (imgStrip != null) g.DrawImageUnscaled(imgStrip, 0, 0);
+
+                var tbHoleNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
+                foreach (DataRow row in tbHoleNGInStrip)
+                {
+                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, ratio, offsetX);
+                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMax, ratio, offsetY);
+                    var rect = new RectangleF(x - radius * 3, y - radius, radius * 6, radius * 6);
+                    g.FillEllipse(Brushes.Red, rect);
+                }
+                if (!pointSelected.IsEmpty)
+                {
+                    var x = (pointSelected.X - xMin) * ratio + offsetX;
+                    var y = (yMax - pointSelected.Y) * ratio + offsetY;
+                    var rect = new RectangleF(x - radius * 3, y - radius, radius * 6, radius * 6);
+                    g.FillEllipse(Brushes.Lime, rect);
+                }
+            }
         }
         const int indexXMin = 0;
         const int indexXMax = 1;
@@ -887,7 +1011,7 @@ namespace AKC.VMS.FormView
         const int indexYMax = 3;
         private void pbPanel_Paint(object sender, PaintEventArgs e)
         {
-            if (holesPanel != null && areaPanel.Count > 0 && curUnit != "")
+            if (areaPanel != null && areaPanel.Count > 0 && curUnit != "")
             {
                 var g = e.Graphics;
                 var pic = (sender as PictureBox);
@@ -961,7 +1085,7 @@ namespace AKC.VMS.FormView
                             g.FillRectangle(brush, rect);
                             brush.Dispose();
                         }
-                        
+
                         g.DrawRectangle(Pens.White, rect.X, rect.Y, rect.Width, rect.Height);
                     }
             }
@@ -1029,6 +1153,14 @@ namespace AKC.VMS.FormView
         private void dgvWorkInfoListPanel_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
+
+            if (!TaskGetHolesCSV.IsCompleted)
+            {
+                pbUnit.Image = Properties.Resources.Loading01;
+                pbStrip.Image = Properties.Resources.Loading01;
+                pbPanel.Image = Properties.Resources.Loading01;
+            }
+
             curSelectedIndex = 0;
             var dgv = sender as DataGridView;
             var row = dgv.Rows[e.RowIndex];
