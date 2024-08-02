@@ -808,16 +808,11 @@ namespace AKC.VMS.FormView
                             areaPanel[strip.Key][unit.Key][indexYMax] = listHoleUnit.Max(r => r[7].ToFloat());//yMax
                         }
                     //make image
-                    var tUnit = GetImgUnitSample(pbUnit, stripSample, unitSample);
-                    var tStrip = GetImgStripSample(pbStrip, stripSample);
-                    imgUnit = await tUnit;
-                    imgStrip = await tStrip;
-
+                    GetImgSample(stripSample, unitSample);
 
                     pbUnit.Image = null;
                     pbStrip.Image = null;
                     pbPanel.Image = null;
-                    //pbUnit.Invalidate();
                 }
                 catch
                 {
@@ -833,12 +828,19 @@ namespace AKC.VMS.FormView
         PointF pointSelected;
         string curStrip;
         string curUnit;
+        private async void GetImgSample(string stripSample, string unitSample)
+        {
+            var tUnit = GetImgUnitSample(pbUnit, stripSample, unitSample);
+            var tStrip = GetImgStripSample(pbStrip, stripSample);
+            imgUnit = await tUnit;
+            imgStrip = await tStrip;
+        }
         private async Task<Bitmap> GetImgUnitSample(PictureBox pic, string stripName, string unitName)
         {
             Bitmap bm = new Bitmap(pic.Width, pic.Height);
             await Task.Run(() =>
             {
-                if (holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
+                if (holesPanel!= null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
                     && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
                 {
                     var g = Graphics.FromImage(bm);
@@ -871,7 +873,7 @@ namespace AKC.VMS.FormView
             Bitmap bm = new Bitmap(pic.Width, pic.Height);
             await Task.Run(() =>
             {
-                if (holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
+                if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
                 {
                     var g = Graphics.FromImage(bm);
 

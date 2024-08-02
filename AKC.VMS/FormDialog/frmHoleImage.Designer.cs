@@ -51,7 +51,7 @@
             this.panelHeader.Location = new System.Drawing.Point(0, 0);
             this.panelHeader.Margin = new System.Windows.Forms.Padding(4);
             this.panelHeader.Name = "panelHeader";
-            this.panelHeader.Size = new System.Drawing.Size(445, 37);
+            this.panelHeader.Size = new System.Drawing.Size(495, 37);
             this.panelHeader.TabIndex = 0;
             // 
             // label1
@@ -97,7 +97,7 @@
             this.btnCloseForm.IconSize = 25;
             this.btnCloseForm.ImageAlign = System.Drawing.ContentAlignment.BottomRight;
             this.btnCloseForm.IsUseThemeColor = false;
-            this.btnCloseForm.Location = new System.Drawing.Point(408, 0);
+            this.btnCloseForm.Location = new System.Drawing.Point(458, 0);
             this.btnCloseForm.Name = "btnCloseForm";
             this.btnCloseForm.Size = new System.Drawing.Size(37, 37);
             this.btnCloseForm.TabIndex = 2;
@@ -111,7 +111,7 @@
             this.pbHoleImage.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pbHoleImage.Location = new System.Drawing.Point(0, 0);
             this.pbHoleImage.Name = "pbHoleImage";
-            this.pbHoleImage.Size = new System.Drawing.Size(445, 445);
+            this.pbHoleImage.Size = new System.Drawing.Size(495, 495);
             this.pbHoleImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbHoleImage.TabIndex = 1;
             this.pbHoleImage.TabStop = false;
@@ -122,7 +122,7 @@
             this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel1.Location = new System.Drawing.Point(0, 37);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(445, 445);
+            this.panel1.Size = new System.Drawing.Size(495, 495);
             this.panel1.TabIndex = 2;
             // 
             // frmHoleImage
@@ -130,7 +130,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.ClientSize = new System.Drawing.Size(445, 482);
+            this.ClientSize = new System.Drawing.Size(495, 532);
             this.Controls.Add(this.panel1);
             this.Controls.Add(this.panelHeader);
             this.Font = new System.Drawing.Font("Century Gothic", 9.75F);

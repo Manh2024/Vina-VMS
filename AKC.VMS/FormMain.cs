@@ -32,7 +32,7 @@ namespace AKC.VMS
         {
             InitializeComponent();
 
-            AllowMoveFormByControl(panelHeader, FormBorderStyle.Sizable);
+            AllowMoveFormByControl(new Control[] {panelHeader, lbTime, pictureBox1}, FormBorderStyle.Sizable);
 
             leftBorderBtn = new Panel();
             panelMenu.Controls.Add(leftBorderBtn);
