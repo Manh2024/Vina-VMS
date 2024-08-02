@@ -46,7 +46,7 @@ namespace AKC.VMS.Common.DataBase
       , setting.PathImageDownload
       , setting.PathExcelDownload
       , setting.PathItsDownload
-      , setting.NomalColor.Name
+      , setting.NormalColor.Name
       , setting.DefectColor.Name
       , setting.NotDefectColor.Name
       , setting.ManualKillColor.Name
@@ -113,7 +113,7 @@ namespace AKC.VMS.Common.DataBase
             }
             sql.AppendLine(" GROUP BY");
             sql.AppendLine("    a.Model , a.LotNo , a.JobId , b.RecipeId , b.TopLayer ,b.BottomLayer , b.UnitOKCount , b.StripOKCount , b.PanelOKCount");
-            sql.AppendLine("");
+            sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.Date) as date), 'yyyy-MM-dd') desc");
 
             return sql.ToString();
         }
@@ -318,8 +318,8 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"    ,a.AreaR         as '{colsName.AreaResult}'");
             sql.AppendLine($"    ,a.RatioR        as '{colsName.RatioResult}'");
             sql.AppendLine($"    ,a.HoleID        as '{colsName.HoleID}'");
-            sql.AppendLine($"    ,a.HDate         as '{colsName.HDate}'");
-            sql.AppendLine($"    ,a.HTime         as '{colsName.HTime}'");
+            //sql.AppendLine($"    ,a.HDate         as '{colsName.HDate}'");
+            //sql.AppendLine($"    ,a.HTime         as '{colsName.HTime}'");
             sql.AppendLine($"    ,a.StripArray_X  as '{colsName.StripArray_X}'");
             sql.AppendLine($"    ,a.StripArray_Y  as '{colsName.StripArray_Y}'");
             sql.AppendLine($"    ,a.UnitArray_X   as '{colsName.UnitArray_X}'");
@@ -338,7 +338,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"   AND HDate = '{param.Date}'  ");
             sql.AppendLine($"   AND HTime = '{param.Time}'  ");
             sql.AppendLine($" ORDER BY");
-            sql.AppendLine($"    CONVERT(int,StripArray_X),CONVERT(int,StripArray_Y),CONVERT(int,UnitArray_X),CONVERT(int,UnitArray_Y)");
+            sql.AppendLine($"    CONVERT(int,StripArray_X),CONVERT(int,StripArray_Y),CONVERT(int,UnitArray_X),CONVERT(int,UnitArray_Y),HoleID");
 
             return sql.ToString();
         }

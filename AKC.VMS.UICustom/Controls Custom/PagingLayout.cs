@@ -43,14 +43,18 @@ namespace AKC.VMS.UICustom
             get => txtCurPage.Focused;
             set
             {
-                if (value)
+                try
                 {
-                    txtCurPage.Focus();
+                    if (value)
+                    {
+                        txtCurPage.Focus();
+                    }
+                    else
+                    {
+                        this.Parent.Focus();
+                    }
                 }
-                else
-                {
-                    this.Parent.Focus();
-                }
+                catch { }
             }
         }
         public void createPaging(int startPageNo, double itemTotalCount, double itemCountIn1Page)

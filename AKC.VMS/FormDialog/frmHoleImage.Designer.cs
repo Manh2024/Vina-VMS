@@ -43,7 +43,6 @@
             // panelHeader
             // 
             this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
-            this.panelHeader.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelHeader.Controls.Add(this.label1);
             this.panelHeader.Controls.Add(this.pictureBox1);
             this.panelHeader.Controls.Add(this.btnCloseForm);
@@ -72,7 +71,7 @@
             this.pictureBox1.Image = global::AKC.VMS.Properties.Resources.AKC_VINA_LOGO_2;
             this.pictureBox1.Location = new System.Drawing.Point(0, 0);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(35, 35);
+            this.pictureBox1.Size = new System.Drawing.Size(35, 37);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 3;
             this.pictureBox1.TabStop = false;
@@ -98,9 +97,9 @@
             this.btnCloseForm.IconSize = 25;
             this.btnCloseForm.ImageAlign = System.Drawing.ContentAlignment.BottomRight;
             this.btnCloseForm.IsUseThemeColor = false;
-            this.btnCloseForm.Location = new System.Drawing.Point(406, 0);
+            this.btnCloseForm.Location = new System.Drawing.Point(408, 0);
             this.btnCloseForm.Name = "btnCloseForm";
-            this.btnCloseForm.Size = new System.Drawing.Size(37, 35);
+            this.btnCloseForm.Size = new System.Drawing.Size(37, 37);
             this.btnCloseForm.TabIndex = 2;
             this.btnCloseForm.TextColor = System.Drawing.SystemColors.ControlText;
             this.btnCloseForm.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -112,14 +111,13 @@
             this.pbHoleImage.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pbHoleImage.Location = new System.Drawing.Point(0, 0);
             this.pbHoleImage.Name = "pbHoleImage";
-            this.pbHoleImage.Size = new System.Drawing.Size(443, 443);
+            this.pbHoleImage.Size = new System.Drawing.Size(445, 445);
             this.pbHoleImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbHoleImage.TabIndex = 1;
             this.pbHoleImage.TabStop = false;
             // 
             // panel1
             // 
-            this.panel1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panel1.Controls.Add(this.pbHoleImage);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel1.Location = new System.Drawing.Point(0, 37);
@@ -136,7 +134,6 @@
             this.Controls.Add(this.panel1);
             this.Controls.Add(this.panelHeader);
             this.Font = new System.Drawing.Font("Century Gothic", 9.75F);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.KeyPreview = true;
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "frmHoleImage";

@@ -30,8 +30,8 @@ namespace AKC.VMS.FormView
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.panelCenterView = new System.Windows.Forms.Panel();
             this.panelSearch = new System.Windows.Forms.Panel();
@@ -71,9 +71,12 @@ namespace AKC.VMS.FormView
             this.panelLeft = new System.Windows.Forms.Panel();
             this.dgvWorkInfoListPanel = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel7 = new System.Windows.Forms.Panel();
+            this.checkBox2 = new System.Windows.Forms.CheckBox();
+            this.checkBox1 = new System.Windows.Forms.CheckBox();
             this.chkbDistinct = new System.Windows.Forms.CheckBox();
             this.chkbOkOnly = new System.Windows.Forms.CheckBox();
             this.panel6 = new System.Windows.Forms.Panel();
+            this.button1 = new System.Windows.Forms.Button();
             this.btnShowWorkInfoBottom = new AKC.VMS.UICustom.ButtonCustom();
             this.btnShowWorkInfoTop = new AKC.VMS.UICustom.ButtonCustom();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
@@ -89,7 +92,10 @@ namespace AKC.VMS.FormView
             this.label10 = new System.Windows.Forms.Label();
             this.txtInfoTool = new System.Windows.Forms.TextBox();
             this.label9 = new System.Windows.Forms.Label();
-            this.panelRight = new System.Windows.Forms.Panel();
+            this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
+            this.pbUnit = new System.Windows.Forms.PictureBox();
+            this.pbPanel = new System.Windows.Forms.PictureBox();
+            this.pbStrip = new System.Windows.Forms.PictureBox();
             this.tableLayoutPanel1.SuspendLayout();
             this.panelCenterView.SuspendLayout();
             this.panelSearch.SuspendLayout();
@@ -106,6 +112,10 @@ namespace AKC.VMS.FormView
             this.panel7.SuspendLayout();
             this.panel6.SuspendLayout();
             this.groupBox3.SuspendLayout();
+            this.tableLayoutPanel2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pbUnit)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbPanel)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbStrip)).BeginInit();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -117,13 +127,13 @@ namespace AKC.VMS.FormView
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 29.60813F));
             this.tableLayoutPanel1.Controls.Add(this.panelCenterView, 1, 0);
             this.tableLayoutPanel1.Controls.Add(this.panelLeft, 0, 0);
-            this.tableLayoutPanel1.Controls.Add(this.panelRight, 2, 0);
+            this.tableLayoutPanel1.Controls.Add(this.tableLayoutPanel2, 2, 0);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 1;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 544F));
+            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 587F));
             this.tableLayoutPanel1.Size = new System.Drawing.Size(1721, 588);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
@@ -191,18 +201,19 @@ namespace AKC.VMS.FormView
             this.dgvWorkSearchList.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkSearchList.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkSearchList.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             this.dgvWorkSearchList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkSearchList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkSearchList.EnableHeadersVisualStyles = false;
             this.dgvWorkSearchList.Location = new System.Drawing.Point(0, 15);
+            this.dgvWorkSearchList.MultiSelect = false;
             this.dgvWorkSearchList.Name = "dgvWorkSearchList";
             this.dgvWorkSearchList.ReadOnly = true;
             this.dgvWorkSearchList.RowHeadersVisible = false;
@@ -495,8 +506,10 @@ namespace AKC.VMS.FormView
             // 
             this.pagingLayout1.AutoSize = true;
             this.pagingLayout1.BackColor = System.Drawing.Color.Transparent;
+            this.pagingLayout1.CurrentPageNo = 0;
             this.pagingLayout1.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pagingLayout1.ForeColor = System.Drawing.Color.Gainsboro;
+            this.pagingLayout1.isFocusText = false;
             this.pagingLayout1.Location = new System.Drawing.Point(0, 123);
             this.pagingLayout1.Name = "pagingLayout1";
             this.pagingLayout1.Size = new System.Drawing.Size(815, 37);
@@ -694,14 +707,14 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkInfoListPanel.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkInfoListPanel.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle6;
             this.dgvWorkInfoListPanel.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkInfoListPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkInfoListPanel.EnableHeadersVisualStyles = false;
@@ -721,10 +734,13 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvWorkInfoListPanel.Size = new System.Drawing.Size(374, 275);
             this.dgvWorkInfoListPanel.TabIndex = 9;
+            this.dgvWorkInfoListPanel.TabStop = false;
             this.dgvWorkInfoListPanel.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvWorkInfoListPanel_CellDoubleClick);
             // 
             // panel7
             // 
+            this.panel7.Controls.Add(this.checkBox2);
+            this.panel7.Controls.Add(this.checkBox1);
             this.panel7.Controls.Add(this.chkbDistinct);
             this.panel7.Controls.Add(this.chkbOkOnly);
             this.panel7.Dock = System.Windows.Forms.DockStyle.Top;
@@ -732,6 +748,32 @@ namespace AKC.VMS.FormView
             this.panel7.Name = "panel7";
             this.panel7.Size = new System.Drawing.Size(374, 30);
             this.panel7.TabIndex = 8;
+            // 
+            // checkBox2
+            // 
+            this.checkBox2.AutoSize = true;
+            this.checkBox2.Checked = true;
+            this.checkBox2.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.checkBox2.Location = new System.Drawing.Point(272, 7);
+            this.checkBox2.Name = "checkBox2";
+            this.checkBox2.Size = new System.Drawing.Size(94, 21);
+            this.checkBox2.TabIndex = 3;
+            this.checkBox2.Text = "usePathImg";
+            this.checkBox2.UseVisualStyleBackColor = true;
+            this.checkBox2.CheckedChanged += new System.EventHandler(this.checkBox2_CheckedChanged);
+            // 
+            // checkBox1
+            // 
+            this.checkBox1.AutoSize = true;
+            this.checkBox1.Checked = true;
+            this.checkBox1.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.checkBox1.Location = new System.Drawing.Point(201, 7);
+            this.checkBox1.Name = "checkBox1";
+            this.checkBox1.Size = new System.Drawing.Size(65, 21);
+            this.checkBox1.TabIndex = 2;
+            this.checkBox1.Text = "UseDB";
+            this.checkBox1.UseVisualStyleBackColor = true;
+            this.checkBox1.CheckedChanged += new System.EventHandler(this.checkBox2_CheckedChanged);
             // 
             // chkbDistinct
             // 
@@ -762,6 +804,7 @@ namespace AKC.VMS.FormView
             // panel6
             // 
             this.panel6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.panel6.Controls.Add(this.button1);
             this.panel6.Controls.Add(this.btnShowWorkInfoBottom);
             this.panel6.Controls.Add(this.btnShowWorkInfoTop);
             this.panel6.Dock = System.Windows.Forms.DockStyle.Top;
@@ -769,6 +812,17 @@ namespace AKC.VMS.FormView
             this.panel6.Name = "panel6";
             this.panel6.Size = new System.Drawing.Size(374, 37);
             this.panel6.TabIndex = 7;
+            // 
+            // button1
+            // 
+            this.button1.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.button1.Location = new System.Drawing.Point(279, 8);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(75, 23);
+            this.button1.TabIndex = 2;
+            this.button1.Text = "open";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
             // btnShowWorkInfoBottom
             // 
@@ -1020,13 +1074,68 @@ namespace AKC.VMS.FormView
             this.label9.Text = "Tool (Model):";
             this.label9.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
-            // panelRight
+            // tableLayoutPanel2
             // 
-            this.panelRight.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelRight.Location = new System.Drawing.Point(1213, 4);
-            this.panelRight.Name = "panelRight";
-            this.panelRight.Size = new System.Drawing.Size(504, 580);
-            this.panelRight.TabIndex = 5;
+            this.tableLayoutPanel2.ColumnCount = 2;
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel2.Controls.Add(this.pbUnit, 0, 3);
+            this.tableLayoutPanel2.Controls.Add(this.pbPanel, 0, 1);
+            this.tableLayoutPanel2.Controls.Add(this.pbStrip, 1, 1);
+            this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel2.Location = new System.Drawing.Point(1210, 1);
+            this.tableLayoutPanel2.Margin = new System.Windows.Forms.Padding(0);
+            this.tableLayoutPanel2.Name = "tableLayoutPanel2";
+            this.tableLayoutPanel2.RowCount = 4;
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 40F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 60F));
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(510, 586);
+            this.tableLayoutPanel2.TabIndex = 5;
+            // 
+            // pbUnit
+            // 
+            this.pbUnit.BackColor = System.Drawing.Color.Black;
+            this.pbUnit.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.tableLayoutPanel2.SetColumnSpan(this.pbUnit, 2);
+            this.pbUnit.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbUnit.Location = new System.Drawing.Point(0, 275);
+            this.pbUnit.Margin = new System.Windows.Forms.Padding(0);
+            this.pbUnit.Name = "pbUnit";
+            this.pbUnit.Size = new System.Drawing.Size(510, 311);
+            this.pbUnit.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.pbUnit.TabIndex = 0;
+            this.pbUnit.TabStop = false;
+            this.pbUnit.Paint += new System.Windows.Forms.PaintEventHandler(this.pbUnit_Paint);
+            // 
+            // pbPanel
+            // 
+            this.pbPanel.BackColor = System.Drawing.Color.Black;
+            this.pbPanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pbPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbPanel.Location = new System.Drawing.Point(0, 34);
+            this.pbPanel.Margin = new System.Windows.Forms.Padding(0);
+            this.pbPanel.Name = "pbPanel";
+            this.pbPanel.Size = new System.Drawing.Size(255, 207);
+            this.pbPanel.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.pbPanel.TabIndex = 1;
+            this.pbPanel.TabStop = false;
+            this.pbPanel.Paint += new System.Windows.Forms.PaintEventHandler(this.pbPanel_Paint);
+            // 
+            // pbStrip
+            // 
+            this.pbStrip.BackColor = System.Drawing.Color.Black;
+            this.pbStrip.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pbStrip.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbStrip.Location = new System.Drawing.Point(255, 34);
+            this.pbStrip.Margin = new System.Windows.Forms.Padding(0);
+            this.pbStrip.Name = "pbStrip";
+            this.pbStrip.Size = new System.Drawing.Size(255, 207);
+            this.pbStrip.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.pbStrip.TabIndex = 2;
+            this.pbStrip.TabStop = false;
+            this.pbStrip.Paint += new System.Windows.Forms.PaintEventHandler(this.pbStrip_Paint);
             // 
             // frmDefectView
             // 
@@ -1060,6 +1169,10 @@ namespace AKC.VMS.FormView
             this.panel6.ResumeLayout(false);
             this.groupBox3.ResumeLayout(false);
             this.groupBox3.PerformLayout();
+            this.tableLayoutPanel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.pbUnit)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbPanel)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbStrip)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -1074,7 +1187,6 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Panel panelCenterView;
         private System.Windows.Forms.Panel panelLeft;
-        private System.Windows.Forms.Panel panelRight;
         private System.Windows.Forms.Panel panelSearch;
         private System.Windows.Forms.Panel panel1;
         private UICustom.ButtonCustom btnShowDefectView;
@@ -1124,5 +1236,12 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.TextBox txtInfoRecipeID;
         private System.Windows.Forms.Label label11;
         private Panel1 panelDefectView;
+        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.CheckBox checkBox2;
+        private System.Windows.Forms.CheckBox checkBox1;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
+        private System.Windows.Forms.PictureBox pbUnit;
+        private System.Windows.Forms.PictureBox pbPanel;
+        private System.Windows.Forms.PictureBox pbStrip;
     }
 }

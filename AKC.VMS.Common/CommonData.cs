@@ -34,7 +34,7 @@ namespace AKC.VMS.Common
                 ProgSetting.PathImageDownload = row[paramsName.pathImageDownload].NullString();
                 ProgSetting.PathExcelDownload = row[paramsName.pathExcelDownload].NullString();
                 ProgSetting.PathItsDownload = row[paramsName.pathItsDownload].NullString();
-                ProgSetting.NomalColor = row[paramsName.nomalColor].ToColorFromName();
+                ProgSetting.NormalColor = row[paramsName.nomalColor].ToColorFromName();
                 ProgSetting.DefectColor = row[paramsName.defectColor].ToColorFromName();
                 ProgSetting.NotDefectColor = row[paramsName.notDefectColor].ToColorFromName();
                 ProgSetting.ManualKillColor = row[paramsName.manualKillColor].ToColorFromName();

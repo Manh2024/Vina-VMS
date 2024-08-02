@@ -4,6 +4,7 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -25,6 +26,12 @@ namespace AKC.VMS.Common
         {
             if (value == null) return 0;
             int.TryParse(value.ToString(), out int result);
+            return result;
+        }
+        public static float ToFloat(this object value)
+        {
+            if (value == null) return 0;
+            float.TryParse(value.ToString(), out float result);
             return result;
         }
         public static string NullString(this object value)
@@ -92,9 +99,9 @@ namespace AKC.VMS.Common
 
             } while (queue.Count > 0);
         }
-        #endregion
-        #region Methods
-        private static string GetPathInspecLayer(ParamsValue param)
+
+
+        private static string GetPathInspecLayer(this ParamsValue param)
         {
             try
             {
@@ -111,43 +118,67 @@ namespace AKC.VMS.Common
                 return null;
             }
         }
-        public static string GetPathImagesFolder(ParamsValue param)
+        public static string GetPathImagesFolder(this ParamsValue param)
         {
             string pathInspecLayer = GetPathInspecLayer(param);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "Image", param.Time);
         }
-        public static string[] GetPathImageFiles(ParamsValue param, string extention)
+        public static string[] GetPathImageFilesWithoutExt(this ParamsValue param)
         {
             string[] pathFiles = new string[3];
             string pathFolder = GetPathImagesFolder(param);
             for (int i = 1; i <= 3; i++)
             {
-                pathFiles[i] = Path.Combine(pathFolder, param.Time + "_" + i + extention);
+                pathFiles[i - 1] = Path.Combine(pathFolder, param.Time + "_" + i);
             }
             return pathFiles;
         }
-        public static string GetPathInspFolder(ParamsValue param)
+        public static string GetPathInspFolder(this ParamsValue param)
         {
             string pathInspecLayer = GetPathInspecLayer(param);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "CSV");
         }
-        public static string[] GetPathInspFiles(ParamsValue param)
+        public static string[] GetPathInspFiles(this ParamsValue param)
         {
             string[] pathFiles = new string[3];
             string pathFolder = GetPathInspFolder(param);
             for (int i = 1; i <=3; i++)
             {
-                pathFiles[i] = Path.Combine(pathFolder, param.Time + "_" + i + ".insp");
+                pathFiles[i - 1] = Path.Combine(pathFolder, param.Time + "_" + i + ".insp");
             }
             return pathFiles;
         }
-        public static string GetPathCSVDrillDataFile(ParamsValue param)
+        public static string GetPathClassificationFile(this ParamsValue param)
+        {
+            string pathFolder = GetPathInspFolder(param);
+            return Path.Combine(pathFolder, param.Time + "_Classification.result");
+        }
+        public static string GetPathCSVDrillDataFile(this ParamsValue param)
         {
             var layer = CommonData.IsTopLayer ? param.TopLayer : param.BottomLayer;
             var path = Path.Combine(CommonData.ProgSetting.PathDrillData, param.Tool + "_" + layer, "0.csv");
             return path;
+        }
+        #endregion
+        #region Methods
+        public static DataTable GetTableFromColumnNameClass(this object obj)
+        {
+            DataTable dt = new DataTable();
+            Type type = obj.GetType();
+
+            PropertyInfo[] properties = type.GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                if (property.PropertyType == typeof(string) && property.CanRead)
+                {
+                    string value = (string)property.GetValue(obj);
+                    dt.Columns.Add(value);
+                }
+            }
+            return dt;
         }
         #endregion
     }

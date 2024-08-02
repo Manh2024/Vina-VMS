@@ -28,7 +28,7 @@ namespace AKC.VMS.UserControls
             chkbDefectUnitPass.Checked = CommonData.ProgSetting.DefectUnitPass;
             chkbUnit1Defect1.Checked = CommonData.ProgSetting.Unit1Defect1;
 
-            cbNomalColor.SelectedItem = CommonData.ProgSetting.NomalColor.Name;
+            cbNomalColor.SelectedItem = CommonData.ProgSetting.NormalColor.Name;
             cbDefectColor.SelectedItem = CommonData.ProgSetting.DefectColor.Name;
             cbNotDefectColor.SelectedItem = CommonData.ProgSetting.NotDefectColor.Name;
             cbManualKillColor.SelectedItem = CommonData.ProgSetting.ManualKillColor.Name;
@@ -43,7 +43,7 @@ namespace AKC.VMS.UserControls
                 SkipDataType = cbSkipDataType.Text,
                 DefectUnitPass = chkbDefectUnitPass.Checked,
                 Unit1Defect1 = chkbUnit1Defect1.Checked,
-                NomalColor = Color.FromName(cbNomalColor.Text),
+                NormalColor = Color.FromName(cbNomalColor.Text),
                 DefectColor = Color.FromName(cbDefectColor.Text),
                 NotDefectColor = Color.FromName(cbNotDefectColor.Text),
                 ManualKillColor = Color.FromName(cbManualKillColor.Text),

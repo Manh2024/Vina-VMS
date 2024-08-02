@@ -53,6 +53,7 @@ namespace AKC.VMS.UserControls
         public Color BackColorSelected { get => backColorSelected; set => backColorSelected = value; }
         public Color ForeColorSelected { get => foreColorSelected; set => foreColorSelected = value; }
         public int Index { get; set; }
+        public string HoleID { get; set; }
         
 
         private void TableLayoutPanel1_Paint(object sender, PaintEventArgs e)

@@ -26,7 +26,7 @@ namespace AKC.VMS
         bool isLogin = true;
         private frmLogin fLogin;
         private frmDefectView fDefectView;
-        private frmExportITSData fExportITSData;
+        private frmExportITSData fExport;
         private frmSetting fSetting;
         public FormMain()
         {
@@ -258,17 +258,23 @@ namespace AKC.VMS
         private void btnSetting_Click(object sender, EventArgs e)
         {
             if (fSetting == null || fSetting.IsDisposed) fSetting = new frmSetting();
-            fSetting.ShowDialog();
-            fDefectView.Reload_SR_Model();
-            currentChildForm.Select();
+            if (fSetting.ShowDialog() == DialogResult.OK)
+            {
+                fDefectView.Reload_SR_Model();
+                if (currentChildForm is frmDefectView fd)
+                {
+                    fd.RefreshPage();
+                    fd.Focus();
+                }
+            }
         }
 
         private void Export(object sender, EventArgs e)
         {
             ActivateButton(sender, Color.Turquoise);
 
-            fExportITSData = new frmExportITSData();
-                OpenChildForm(fExportITSData);
+            fExport = new frmExportITSData();
+                OpenChildForm(fExport);
             
         }
     }
