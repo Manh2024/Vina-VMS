@@ -52,7 +52,7 @@ namespace AKC.VMS.FormView
         Bitmap imgPanel;
         Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
         Dictionary<string, Dictionary<string, float[]>> areaPanel;
-        DataTable tbHoleNG = CommonData.TableHoleListNG;
+        DataTable tbHoleNG = new DataTable();
         Dictionary<string, Bitmap> holeImages = new Dictionary<string, Bitmap>();
         frmHoleImage frmHoleImage = new frmHoleImage();
 
@@ -881,10 +881,14 @@ namespace AKC.VMS.FormView
         private void Save()
         {
             if (!changeFlag) return;
+            SplashWaitForm.Show();
             //lưu vào db
             if (useGetTbFromDb)
             {
-                //ở đây
+                foreach (DataRow row in tbHoleNG.Rows)
+                {
+                    DbMethod.UpdateHoleDefectCode(curParam.Date, curParam.Time, row[colTbHoles.HoleID].NullString(), row[colTbHoles.DefectCode].NullString());
+                }
             }
             //lưu vào file .result
             else
@@ -898,6 +902,7 @@ namespace AKC.VMS.FormView
 
             RefreshViewPage();
             changeFlag = false;
+            SplashWaitForm.Close();
         }
         private void InitWhenChangeModel()
         {
