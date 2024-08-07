@@ -39,7 +39,7 @@ namespace AKC.VMS.UserControls
         }
         private void ChangeDisplayByUserLevel(UserLevel level)
         {
-            
+
         }
         private void LoadListDefectCode()
         {
@@ -55,7 +55,7 @@ namespace AKC.VMS.UserControls
                 cells[ColCode.Index].Value = defectCode.Code;
                 cells[ColDefectID.Index].Value = defectCode.ClassificationID;
                 cells[ColDefectName.Index].Value = defectCode.DefectName;
-                cells[ColDefectType.Index].Value = defectCode.DefectType.Value.ToNameDisplay();
+                cells[ColDefectType.Index].Value = defectCode.DefectType.ToNameDisplay();
                 cells[ColHotKey.Index].Value = defectCode.HotKey;
                 cells[ColUse.Index].Value = defectCode.DefectUse;
                 cells[ColSaveFlag.Index].Value = false;
@@ -143,29 +143,51 @@ namespace AKC.VMS.UserControls
             if (e.ColumnIndex == ColUse.Index)
                 dgvDefectCodeList.EndEdit();
         }
+        private bool isValid()
+        {
+            bool isValid = false;
+            //đảm bảo có not defect
+            foreach (DataGridViewRow row in dgvDefectCodeList.Rows)
+            {
+                if ((bool)row.Cells[ColUse.Index].Value && row.Cells[ColDefectType.Index].Value.ToEnum<DefectType>() == DefectType.NotDefect)
+                {
+                    isValid = true;
+                    break;
+                }
+            }
+
+            return isValid;
+        }
         public bool Save()
         {
-            bool bSave = true;
+            bool bSave;
+            if (!isValid())
+            {
+                bSave = false;
+                MessageBox.Show("Phải có ít nhất một 'Not Defect' được sử dụng!");
+                return bSave;
+            }
             foreach (DataGridViewRow row in dgvDefectCodeList.Rows)
             {
                 var cells = row.Cells;
                 if ((bool)cells[ColSaveFlag.Index].Value)
                 {
-                    string code = cells[0].Value.NullString();
-                    string defectID = cells[1].Value.NullString();
-                    string defectName = cells[2].Value.NullString();
-                    string defectType = ((int)cells[3].Value.ToEnum<DefectType>()).ToString();
-                    string hotKey = cells[4].Value.NullString();
-                    string use = cells[5].Value.NullString();
+                    string code = cells[ColCode.Index].Value.NullString();
+                    string defectID = cells[ColDefectID.Index].Value.NullString();
+                    string defectName = cells[ColDefectName.Index].Value.NullString();
+                    string defectType = ((int)(cells[ColDefectType.Index].Value.ToEnum<DefectType>() ?? 0)).ToString();
+                    string hotKey = cells[ColHotKey.Index].Value.NullString();
+                    string use = cells[ColUse.Index].Value.NullString();
 
                     bSave = DbMethod.UpdateDefectCodeSetting(code, defectID, defectName, defectType, hotKey, use);
-                    if (!bSave) break;
+                    if (!bSave)
+                    {
+                        MessageBox.Show("Lưu dữ liệu lên database thất bại!");
+                        return bSave;
+                    }
                 }
             }
-            if (bSave)
-            {
-                bSave = CommonData.LoadDefectCode();
-            }
+            bSave = CommonData.LoadDefectCode();   
             return bSave;
         }
     }

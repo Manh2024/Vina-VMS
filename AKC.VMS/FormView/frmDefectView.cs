@@ -19,16 +19,39 @@ using System.Windows.Forms;
 using AKC.VMS.Common.Tool;
 using System.Threading;
 using System.Reflection;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace AKC.VMS.FormView
 {
     public partial class frmDefectView : FormBase
     {
-        ParamsValue curWorkInfo;
-        //List<ucPicDefect> ucPicDefects = new List<ucPicDefect>();
+        #region Consts
+        const int idxXMin = 0;
+        const int idxXMax = 1;
+        const int idxYMin = 2;
+        const int idxYMax = 3;
+        const float radiusHoleUnit = 2f;
+        const float radiusHoleStrip = 1f;
+
+        private readonly DefectCode dcNew = new DefectCode();
+        #endregion
+
+        #region Field
+        PointF pointSelected;
+        string curStrip = "";
+        string curUnit = "";
+        ParamsValue curParam;
+        string curPathCsv = "";
         int curSelectedIndex = 0;
+
         int holeIn1Page = 0;
         int holeIn1Row = 0;
+
+        Bitmap imgUnit;
+        Bitmap imgStrip;
+        Bitmap imgPanel;
+        Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
+        Dictionary<string, Dictionary<string, float[]>> areaPanel;
         DataTable tbHoleNG = CommonData.TableHoleListNG;
         Dictionary<string, Bitmap> holeImages = new Dictionary<string, Bitmap>();
         frmHoleImage frmHoleImage = new frmHoleImage();
@@ -42,31 +65,159 @@ namespace AKC.VMS.FormView
 
         private CancellationTokenSource cts;
 
+        bool changeFlag = false;
+
         // Deep Learning: Super Resolution Model
         private SR_Model sr_Model;
+        #endregion
 
         public frmDefectView()
         {
             InitializeComponent();
             Init();
         }
-        private void Init()
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            panelDefectView.Dock = DockStyle.Fill;
-            panelSearch.Dock = DockStyle.Fill;
-            //btnShowDefectView_Click(btnShowSearchWork, null);
-            btnShowSearchWork_Click(btnShowSearchWork, null);
-            btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
-            dtpStart.Value = dtpEnd.Value.AddMonths(-12);
+            if (pagingLayout1.isFocusText)
+                return base.ProcessCmdKey(ref msg, keyData);
+            if (keyData == Keys.Left)
+            {
+                var selectIndex = curSelectedIndex - 1;
+                SelectPic(selectIndex);
 
-            // Init Super Resolution Model
-            Reload_SR_Model();
+            }
+            else if (keyData == Keys.Right)
+            {
+                var selectIndex = curSelectedIndex + 1;
+                SelectPic(selectIndex);
+            }
+            else if (keyData == Keys.Up)
+            {
+                var selectIndex = curSelectedIndex - holeIn1Row;
+                SelectPic(selectIndex);
+            }
+            else if (keyData == Keys.Down)
+            {
+                var selectIndex = curSelectedIndex + holeIn1Row;
+                SelectPic(selectIndex);
+            }
+            else if (keyData == Keys.PageUp)
+            {
+                var selectIndex = curSelectedIndex - holeIn1Page;
+                SelectPic(selectIndex);
+            }
+            else if (keyData == Keys.PageDown)
+            {
+                var selectIndex = curSelectedIndex + holeIn1Page;
+                SelectPic(selectIndex);
+            }
+            else
+            {
+                string key = keyData.KeyToString();
+                if (CommonData.DefectCodes.Count(d => d.HotKey == key && d.DefectUse) > 0)
+                {
+                    if (tbHoleNG.Rows.Count > 0)
+                    {
+                        //Check other side      
+                        //need update
 
-            pagingLayout1.pageChangedEvent += PageChanged;
-            flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
-            flPanelDefectView.Paint += FlPanelDefectView_Paint;
-            colTbHoles = CommonData.ColsNameTable.TbHoleList;
+                        //load func
+                        bool defectUnitPass = CommonData.ProgSetting.DefectUnitPass;
+                        bool unit1Defect1 = CommonData.ProgSetting.Unit1Defect1;
+
+                        var defectCode = CommonData.DefectCodes.First(d => d.HotKey == key && d.DefectUse);
+                        string codePressKey = defectCode.Code;
+                        var defectTypePressKey = defectCode.DefectType;
+
+                        DataRow curRow = tbHoleNG.Rows[curSelectedIndex];
+                        string selectedCode = curRow[colTbHoles.DefectCode].NullString();
+
+                        if (IsDefectType(curRow, DefectType.ManualKill))
+                        {
+                            MessageBox.Show("Hole này đã được phân loại manual kill");//need update
+                        }
+                        else
+                        {
+                            //trường hợp not defect hoặc không chọn function nào
+                            if (defectTypePressKey == DefectType.NotDefect || !defectUnitPass && !unit1Defect1)
+                            {
+                                changeFlag = true;
+                                //if(update database)
+                                curRow[colTbHoles.DefectCode] = codePressKey;
+                                SetUcChangeDefectCode(curSelectedIndex);
+                                SelectPic(curSelectedIndex + 1);
+                            }
+                            //trường hợp là defect và chọn một trong các function
+                            else
+                            {
+                                //var allHoleInUnit = tbHoleNG.AsEnumerable()
+                                //    .Count(r => IsSameUnit(r, curRow)
+                                //             && IsDefectType(r, DefectType.Defect));
+
+                                bool haveDefect = false;
+                                int startIndexInUnit = -1;
+                                int countHoleInUnit = 0;
+
+                                for (int i = 0; i < tbHoleNG.Rows.Count; i++)
+                                {
+                                    var r = tbHoleNG.Rows[i];
+                                    if (IsSameUnit(r, curRow))
+                                    {
+                                        if (startIndexInUnit < 0)
+                                        {
+                                            startIndexInUnit = i;
+                                        }
+                                        countHoleInUnit++;
+                                        if (unit1Defect1 && IsDefectType(r, DefectType.Defect))
+                                        {
+                                            haveDefect = true;
+                                        }
+                                    }
+                                    else if (startIndexInUnit >= 0)
+                                        break; //do đã order by unit từ lúc get bảng tbHoleNG. nếu không order thì bỏ dòng này.
+                                }
+                                if (unit1Defect1 && haveDefect)
+                                {
+                                    MessageBox.Show("unit này đã có hole là 'Defect', không thể chọn lại do chọn unit1defect1 ");//need update
+                                }
+                                else
+                                {
+                                    changeFlag = true;
+                                    curRow[colTbHoles.DefectCode] = codePressKey;
+                                    SetUcChangeDefectCode(curSelectedIndex);
+                                    if (defectUnitPass && countHoleInUnit > 1)
+                                    {
+                                        var codePassDefect = CommonData.DefectCodes.First
+                                            (d => d.DefectType == DefectType.PassDefect && d.DefectUse).Code;
+                                        for (int i = startIndexInUnit; i < startIndexInUnit + countHoleInUnit; i++)
+                                        {
+                                            if (i != curSelectedIndex && tbHoleNG.Rows[i][colTbHoles.DefectCode].NullString() == "")
+                                            {
+                                                tbHoleNG.Rows[i][colTbHoles.DefectCode] = codePassDefect;
+                                                SetUcChangeDefectCode(i);
+                                            }
+                                        }
+                                        SelectPic(startIndexInUnit + countHoleInUnit);
+                                    }
+                                    else
+                                    {
+                                        SelectPic(curSelectedIndex + 1);
+                                    }
+
+                                }
+
+
+                            }
+                        }
+
+
+                    }
+                }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
+
         public async void Reload_SR_Model()
         {
             using (var task = Task.Run(() =>
@@ -81,26 +232,37 @@ namespace AKC.VMS.FormView
                 await task;
             }
         }
-        public void RefreshPage()
+        public void RefreshViewPage()
         {
             PageChanged(pagingLayout1.CurrentPageNo);
         }
-        private void FlPanelDefectView_Paint(object sender, PaintEventArgs e)
+        public void CheckAndSaveChangePanelData()
         {
-            foreach (var item in flPanelDefectView.Controls)
+            //Check change flag to save
+            if (changeFlag && MessageBox.Show($"Some changes have not been saved!\r\nDo you want to save?", "Warning!", MessageBoxButtons.OKCancel) == DialogResult.OK)
             {
-                if (item is ucPicDefect uc)
-                {
-                    if (uc.Visible && uc.IsSelected)
-                    {
-                        using (Pen pen = new Pen(uc.BackColorSelected, 2))
-                            e.Graphics.DrawRectangle(pen, new Rectangle(uc.Bounds.X - 1, uc.Bounds.Y - 1, uc.Bounds.Width + 2, uc.Bounds.Height + 2));
-                    }
-                }
+                Save();
             }
+            changeFlag = false;
         }
 
+        private void Init()
+        {
+            panelDefectView.Dock = DockStyle.Fill;
+            panelSearch.Dock = DockStyle.Fill;
+            
+            btnShowSearchWork_Click(btnShowSearchWork, null);
+            btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
+            dtpStart.Value = dtpEnd.Value.AddMonths(-12);
 
+            // Init Super Resolution Model
+            Reload_SR_Model();
+
+            pagingLayout1.pageChangedEvent += PageChanged;
+            flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
+            flPanelDefectView.Paint += FlPanelDefectView_Paint;
+            colTbHoles = CommonData.ColsNameTable.TbHoleList;
+        }
         private void SetTextWorkInfo(ParamsValue param)
         {
             ParamsValue paramsValue;
@@ -126,6 +288,7 @@ namespace AKC.VMS.FormView
                 }
             }
         }
+        
         private string GetStripKey(DataRow r)
         {
             return $"{r[colTbHoles.StripArray_X]}.{r[colTbHoles.StripArray_Y]}";
@@ -134,7 +297,6 @@ namespace AKC.VMS.FormView
         {
             return $"{GetStripKey(r)}.{r[colTbHoles.UnitArray_X]}.{r[colTbHoles.UnitArray_Y]}";
         }
-
         private void SelectPic(int index)
         {
             if (tbHoleNG.Rows.Count == 0) return;
@@ -214,17 +376,13 @@ namespace AKC.VMS.FormView
             }
             return holdID;
         }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="tableFromDB">True: lấy data hole NG từ database, false: từ file .insp</param>
-        /// <param name="imgFromPath">True: lấy ảnh từ path img, false: lấy ảnh từ file .cimage</param>
-
         private void ShowHoleList(ParamsValue param)
         {
-            using (Task task1 = new Task(() =>
+            using (Task task1 = Task.Run(() =>
             {
+                ClearTable(tbHoleNG);
+                pointSelected = Point.Empty;
+
                 if (useGetTbFromDb)//tb from database
                 {
                     tbHoleNG = DbMethod.LoadTableHoleNGInfo(param);
@@ -249,7 +407,7 @@ namespace AKC.VMS.FormView
                     }
                 }
             }))
-            using (Task task2 = new Task(() =>
+            using (Task task2 = Task.Run(() =>
             {
                 if (usePathImage)//from path img
                 {
@@ -261,9 +419,6 @@ namespace AKC.VMS.FormView
                 }
             }))
             {
-                task1.Start();
-                task2.Start();
-
                 task1.Wait();
                 task2.Wait();
             }
@@ -272,30 +427,6 @@ namespace AKC.VMS.FormView
         }
         private void ChangeDisplayDefectView()
         {
-            //var parent = flPanelDefectView;
-            //var holeCnt = ucPicDefects.Count;
-            //var curPage = 1;
-            //var holeCntInPage = 0;
-            //if (holeCnt > 0)
-            //{
-            //    var uc = ucPicDefects[0];
-            //    var w = uc.Width + uc.Margin.Left + uc.Margin.Right;
-            //    var h = uc.Height + uc.Margin.Top + uc.Margin.Bottom;
-
-            //    var x = parent.Width / w;
-            //    var y = parent.Height / h;
-            //    holeCntInPage = x * y;
-            //    if (holeCntInPage > 0)
-            //    {
-            //        holeIn1Page = holeCntInPage;
-            //        holeIn1Row = x;
-            //        curPage = curSelectedIndex / holeCntInPage + 1;
-            //        SelectPic(curSelectedIndex, true);
-            //    }
-            //}
-            //pagingLayout1.createPaging(curPage, holeCnt, holeCntInPage);
-            //flPanelDefectView.Focus();
-
             if (tbHoleNG == null) return;
             var parent = flPanelDefectView;
             var holeCnt = tbHoleNG.Rows.Count;
@@ -333,38 +464,13 @@ namespace AKC.VMS.FormView
                     item.Visible = false;
                 }
                 flPanelDefectView.Invalidate();
+                RedrawImage();
             }
             pagingLayout1.createPaging(curPage, holeCnt, holeCntInPage);
             flPanelDefectView.Focus();
         }
-
         private void PageChanged(int pageNo)
         {
-
-            //flPanelDefectView.Controls.Clear();
-            //if (holeIn1Page > 0)
-            //{
-            //    int indexStartPage = (pageNo - 1) * holeIn1Page;
-            //    int indexEndPage = indexStartPage + holeIn1Page;
-
-            //    if (indexEndPage > ucPicDefects.Count) indexEndPage = ucPicDefects.Count;
-            //    //flPanelDefectView.Visible = false;
-            //    flPanelDefectView.SuspendLayout();
-            //    for (int i = indexStartPage; i < indexEndPage; i++)
-            //    {
-            //        var uc = ucPicDefects[i];
-            //        //uc.Index = i;
-            //        //if (uc.Image ==null)
-            //        //   uc.Image = images[i];
-            //        flPanelDefectView.Controls.Add(uc);
-            //    }
-            //    flPanelDefectView.ResumeLayout(false);
-            //    flPanelDefectView.PerformLayout();
-            //    flPanelDefectView.Visible = true;
-            //    if (indexStartPage > curSelectedIndex || indexEndPage <= curSelectedIndex)
-            //        ChangeSelectPic(indexStartPage);
-            //}
-
             if (holeIn1Page > 0)
             {
                 int indexStartPage = (pageNo - 1) * holeIn1Page;
@@ -403,7 +509,6 @@ namespace AKC.VMS.FormView
             {
                 DataRow row = tbHoleNG.Rows[rowIndex];
 
-
                 var code = GetDefectCodeFromCode(row[colTbHoles.DefectCode].NullString());
 
                 var defectName = code.DefectName.NullString();
@@ -413,36 +518,10 @@ namespace AKC.VMS.FormView
                 uc.BackColorDefectName = color;
             }
         }
-        private Color GetColorFromDefectType(DefectType? type)
-        {
-            Color color;
-            switch (type)
-            {
-                case DefectType.Defect:
-                case DefectType.PassDefect:
-                    color = CommonData.ProgSetting.DefectColor; break;
-                case DefectType.NotDefect:
-                    color = CommonData.ProgSetting.NotDefectColor; break;
-                case DefectType.ManualKill:
-                    color = CommonData.ProgSetting.ManualKillColor; break;
-                default:
-                    color = CommonData.ProgSetting.NormalColor; break;
-            }
-            return color;
-        }
-        private DefectType? GetDefectType(string code)
-        {
-            DefectCode dc = GetDefectCodeFromCode(code);
-            return dc.DefectType;
-        }
-        private DefectType? GetDefectType(DataRow row)
-        {
-            return GetDefectType(row[colTbHoles.DefectCode].NullString());
-        }
         private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
         {
             if (uc == null) return;
-            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curWorkInfo);
+            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam);
             DataRow row = tbHoleNG.Rows[rowIndex];
             uc.Index = rowIndex;
             uc.HoleID = row[colTbHoles.HoleID].NullString();
@@ -472,12 +551,8 @@ namespace AKC.VMS.FormView
 
             if (usePathImage)
             {
-                string imagePath;
-                if (useGetTbFromDb)
-                {
-                    imagePath = row[colTbHoles.ImagePath].NullString();
-                }
-                else
+                string imagePath = row[colTbHoles.ImagePath].NullString();
+                if (string.IsNullOrWhiteSpace(imagePath))
                 {
                     imagePath = $"Q({row[colTbHoles.StripArray_X]},{row[colTbHoles.StripArray_Y]})_U({row[colTbHoles.UnitArray_X]},{row[colTbHoles.UnitArray_Y]})_{row[colTbHoles.HoleID]}_{ngType}.bmp";
                 }
@@ -494,7 +569,33 @@ namespace AKC.VMS.FormView
 
             SetUcChangeDefectCode(uc, rowIndex);
         }
-        DefectCode dcNew { get; } = new DefectCode();
+
+        private Color GetColorFromDefectType(DefectType? type)
+        {
+            Color color;
+            switch (type)
+            {
+                case DefectType.Defect:
+                case DefectType.PassDefect:
+                    color = CommonData.ProgSetting.DefectColor; break;
+                case DefectType.NotDefect:
+                    color = CommonData.ProgSetting.NotDefectColor; break;
+                case DefectType.ManualKill:
+                    color = CommonData.ProgSetting.ManualKillColor; break;
+                default:
+                    color = CommonData.ProgSetting.NormalColor; break;
+            }
+            return color;
+        }
+        private DefectType? GetDefectType(string code)
+        {
+            DefectCode dc = GetDefectCodeFromCode(code);
+            return dc.DefectType;
+        }
+        private DefectType? GetDefectType(DataRow row)
+        {
+            return GetDefectType(row[colTbHoles.DefectCode].NullString());
+        }
         private ucPicDefect GetUcDefect(int index)
         {
             ucPicDefect uc = null;
@@ -512,144 +613,7 @@ namespace AKC.VMS.FormView
         {
             return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
         }
-        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-        {
-            if (pagingLayout1.isFocusText)
-                return base.ProcessCmdKey(ref msg, keyData);
-            if (keyData == Keys.Left)
-            {
-                var selectIndex = curSelectedIndex - 1;
-                SelectPic(selectIndex);
-
-            }
-            else if (keyData == Keys.Right)
-            {
-                var selectIndex = curSelectedIndex + 1;
-                SelectPic(selectIndex);
-            }
-            else if (keyData == Keys.Up)
-            {
-                var selectIndex = curSelectedIndex - holeIn1Row;
-                SelectPic(selectIndex);
-            }
-            else if (keyData == Keys.Down)
-            {
-                var selectIndex = curSelectedIndex + holeIn1Row;
-                SelectPic(selectIndex);
-            }
-            else if (keyData == Keys.PageUp)
-            {
-                var selectIndex = curSelectedIndex - holeIn1Page;
-                SelectPic(selectIndex);
-            }
-            else if (keyData == Keys.PageDown)
-            {
-                var selectIndex = curSelectedIndex + holeIn1Page;
-                SelectPic(selectIndex);
-            }
-            else
-            {
-                string key = keyData.KeyToString();
-                if (CommonData.DefectCodes.Count(d => d.HotKey == key && d.DefectUse) > 0)
-                {
-                    if (tbHoleNG.Rows.Count > 0)
-                    {
-                        //Check other side      
-                        //need update
-
-                        //load func
-                        bool defectUnitPass = CommonData.ProgSetting.DefectUnitPass;
-                        bool unit1Defect1 = CommonData.ProgSetting.Unit1Defect1;
-
-                        var defectCode = CommonData.DefectCodes.First(d => d.HotKey == key && d.DefectUse);
-                        string codePressKey = defectCode.Code;
-                        var defectTypePressKey = defectCode.DefectType;
-
-                        DataRow curRow = tbHoleNG.Rows[curSelectedIndex];
-                        string selectedCode = curRow[colTbHoles.DefectCode].NullString();
-
-                        if (IsDefectType(curRow, DefectType.ManualKill))
-                        {
-                            MessageBox.Show("Hole này đã được phân loại manual kill");//need update
-                        }
-                        else
-                        {
-                            //trường hợp not defect hoặc không chọn function nào
-                            if (defectTypePressKey == DefectType.NotDefect || !defectUnitPass && !unit1Defect1)
-                            {
-                                //if(update database)
-                                curRow[colTbHoles.DefectCode] = codePressKey;
-                                SetUcChangeDefectCode(curSelectedIndex);
-                                SelectPic(curSelectedIndex + 1);
-                            }
-                            //trường hợp là defect và chọn một trong các function
-                            else
-                            {
-                                //var allHoleInUnit = tbHoleNG.AsEnumerable()
-                                //    .Count(r => IsSameUnit(r, curRow)
-                                //             && IsDefectType(r, DefectType.Defect));
-
-                                bool haveDefect = false;
-                                int startIndexInUnit = -1;
-                                int countHoleInUnit = 0;
-
-                                for (int i = 0; i < tbHoleNG.Rows.Count; i++)
-                                {
-                                    var r = tbHoleNG.Rows[i];
-                                    if (IsSameUnit(r, curRow))
-                                    {
-                                        if (startIndexInUnit < 0)
-                                        {
-                                            startIndexInUnit = i;
-                                        }
-                                        countHoleInUnit++;
-                                        if (unit1Defect1 && IsDefectType(r, DefectType.Defect))
-                                        {
-                                            haveDefect = true;
-                                        }
-                                    }
-                                    else if (startIndexInUnit >= 0)
-                                        break; //do đã order by unit từ lúc get bảng tbHoleNG. nếu không order thì bỏ dòng này.
-                                }
-                                if (unit1Defect1 && haveDefect)
-                                {
-                                    MessageBox.Show("unit này đã có hole là 'Defect', không thể chọn lại do chọn unit1defect1 ");//need update
-                                }
-                                else
-                                {
-                                    curRow[colTbHoles.DefectCode] = codePressKey;
-                                    SetUcChangeDefectCode(curSelectedIndex);
-                                    if (defectUnitPass && countHoleInUnit > 1)
-                                    {
-                                        var codePassDefect = CommonData.DefectCodes.First
-                                            (d => d.DefectType == DefectType.PassDefect && d.DefectUse).Code;
-                                        for (int i = startIndexInUnit; i < startIndexInUnit + countHoleInUnit; i++)
-                                        {
-                                            if (i != curSelectedIndex && tbHoleNG.Rows[i][colTbHoles.DefectCode].NullString() == "")
-                                            {
-                                                tbHoleNG.Rows[i][colTbHoles.DefectCode] = codePassDefect;
-                                                SetUcChangeDefectCode(i);
-                                            }
-                                        }
-                                        SelectPic(startIndexInUnit + countHoleInUnit);
-                                    }
-                                    else
-                                    {
-                                        SelectPic(curSelectedIndex + 1);
-                                    }
-
-                                }
-
-
-                            }
-                        }
-
-
-                    }
-                }
-            }
-            return base.ProcessCmdKey(ref msg, keyData);
-        }
+        
         private bool IsSameUnit(DataRow r1, DataRow r2)
         {
             string colStripX = colTbHoles.StripArray_X;
@@ -668,97 +632,23 @@ namespace AKC.VMS.FormView
             var type = GetDefectCodeFromCode(row[col].NullString()).DefectType;
             return type == defectType;
         }
-        private void btnShowDefectView_Click(object sender, EventArgs e)
+
+        private void ChangeTopBotLayer(bool isTop)
         {
-            btnShowDefectView.BackColor = panelDefectView.BackColor;
-            btnShowDefectView.ForeColor = Color.Violet;
-            btnShowDefectView.IconColor = Color.Plum;
-            btnShowDefectView.BorderSize = 0;
-            btnShowDefectView.Checked = true;
-
-            btnShowSearchWork.BackColor = Color.Transparent;
-            btnShowSearchWork.ForeColor = Color.Gainsboro;
-            btnShowSearchWork.IconColor = Color.Gainsboro;
-            btnShowSearchWork.BorderSize = 1;
-            btnShowSearchWork.Checked = false;
-
-            panelDefectView.Visible = true;
-            panelSearch.Visible = false;
-        }
-
-        private void btnShowSearchWork_Click(object sender, EventArgs e)
-        {
-            btnShowSearchWork.BackColor = panelSearch.BackColor;
-            btnShowSearchWork.ForeColor = Color.Violet;
-            btnShowSearchWork.IconColor = Color.Plum;
-            btnShowSearchWork.BorderSize = 0;
-            btnShowSearchWork.Checked = true;
-
-            btnShowDefectView.BackColor = Color.Transparent;
-            btnShowDefectView.ForeColor = Color.Gainsboro;
-            btnShowDefectView.IconColor = Color.Gainsboro;
-            btnShowDefectView.BorderSize = 1;
-            btnShowDefectView.Checked = false;
-
-            panelSearch.Visible = true;
-            panelDefectView.Visible = false;
-        }
-
-        private void btnSearch_Click(object sender, EventArgs e)
-        {
-            using (var tb = DbMethod.LoadTableWorkSearch(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, txtTopLayer.Text, txtBottomLayer.Text, dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
+            if (isTop != CommonData.IsTopLayer)
             {
-                dgvWorkSearchList.DataSource = tb;
-                //dgvWorkSearchList.Columns[CommonData.ColumnsTableName.ColsNameWorkSearch.LotID].AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
+                CommonData.IsTopLayer = isTop;
+                InitWhenChangeModel();
+                ReadCSVDrillData();
             }
+            btnShowWorkInfoTop.Checked = isTop;
+            btnShowWorkInfoBottom.Checked = !isTop;
         }
-
-        private void dgvWorkSearchList_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0) return;
-            var dgv = sender as DataGridView;
-            var row = dgv.Rows[e.RowIndex];
-
-            var colsName = CommonData.ColsNameTable.TbWorkSearch;
-
-            if (curWorkInfo == null) curWorkInfo = new ParamsValue();
-            curWorkInfo.LotID = row.Cells[colsName.LotID].Value.NullString();
-            curWorkInfo.Tool = row.Cells[colsName.Tool].Value.NullString();
-            curWorkInfo.JobID = row.Cells[colsName.JobID].Value.NullString();
-            curWorkInfo.RecipeID = row.Cells[colsName.RecipeID].Value.NullString();
-            curWorkInfo.TopLayer = row.Cells[colsName.TopLayer].Value.NullString();
-            curWorkInfo.BottomLayer = row.Cells[colsName.BottomLayer].Value.NullString();
-            curWorkInfo.OkOnly = chkbOkOnly.Checked;
-            curWorkInfo.Distinct = chkbDistinct.Checked;
-
-            SetTextWorkInfo(curWorkInfo);
-            SetListWorkDetail(curWorkInfo);
-
-            //Load file csv background
-            ReadCSVDrillData();
-        }
-        private bool IsTopLayer
-        {
-            get => CommonData.IsTopLayer;
-            set
-            {
-
-                if (value != CommonData.IsTopLayer)
-                {
-                    CommonData.IsTopLayer = value;
-                    InitControls();
-                    ReadCSVDrillData();
-                }
-                btnShowWorkInfoTop.Checked = value;
-                btnShowWorkInfoBottom.Checked = !value;
-            }
-        }
-        string curPathCsv = "";
         private async void ReadCSVDrillData()
         {
-            if (curWorkInfo != null)
+            if (curParam != null)
             {
-                var pathcsv = CommonMethod.GetPathCSVDrillDataFile(curWorkInfo);
+                var pathcsv = CommonMethod.GetPathCSVDrillDataFile(curParam);
                 if (pathcsv == curPathCsv) { return; }
                 curPathCsv = pathcsv;
                 cts?.Cancel();
@@ -766,149 +656,313 @@ namespace AKC.VMS.FormView
                 var token = cts.Token;
                 try
                 {
-                    holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-                    areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
 
+                    imgUnit = null;
+                    imgStrip = null;
+
+                    if (!tbHolesCSV.IsNullOrEmpty())
+                    {
+                        tbHolesCSV.Clear();
+                        tbHolesCSV.Dispose();
+                    }
                     TaskGetHolesCSV = FileHelper.ConvertCsvToDataTable(pathcsv, token);
 
                     tbHolesCSV = await TaskGetHolesCSV;
-                    string unitSample = string.Empty;
-                    string stripSample = string.Empty;
-                    //group row to dic
-                    foreach (DataRow row in tbHolesCSV.Rows)
+                    if (!token.IsCancellationRequested)
                     {
-                        if ((row[2].ToString() != "0" || row[3].ToString() != "0") && (row[4].ToString() != "0" || row[5].ToString() != "0"))
+                        string unitSample = string.Empty;
+                        string stripSample = string.Empty;
+                        await Task.Run(() =>
                         {
-                            string rStrip = $"{row[2]}.{row[3]}";
-                            string rUnit = $"{rStrip}.{row[4]}.{row[5]}";
+                            holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
+                            areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
+                            //group row to dic
+                            foreach (DataRow row in tbHolesCSV.Rows)
+                            {
+                                if (token.IsCancellationRequested)
+                                {
+                                    holesPanel.Clear();
+                                    areaPanel.Clear();
+                                    break;
+                                }
+                                if ((row[2].ToString() != "0" || row[3].ToString() != "0") && (row[4].ToString() != "0" || row[5].ToString() != "0"))
+                                {
+                                    string rStrip = $"{row[2]}.{row[3]}";
+                                    string rUnit = $"{rStrip}.{row[4]}.{row[5]}";
 
-                            if (!holesPanel.ContainsKey(rStrip))
-                            {
-                                if (stripSample == "") stripSample = rStrip;
-                                holesPanel[rStrip] = new Dictionary<string, List<DataRow>>();
-                                areaPanel[rStrip] = new Dictionary<string, float[]>();
+                                    if (!holesPanel.ContainsKey(rStrip))
+                                    {
+                                        if (stripSample == "") stripSample = rStrip;
+                                        holesPanel[rStrip] = new Dictionary<string, List<DataRow>>();
+                                        areaPanel[rStrip] = new Dictionary<string, float[]>();
+                                    }
+                                    if (!holesPanel[rStrip].ContainsKey(rUnit))
+                                    {
+                                        if (unitSample == "") unitSample = rUnit;
+                                        holesPanel[rStrip][rUnit] = new List<DataRow>();
+                                        areaPanel[rStrip][rUnit] = new float[4];
+                                    }
+                                    holesPanel[rStrip][rUnit].Add(row);
+                                }
                             }
-                            if (!holesPanel[rStrip].ContainsKey(rUnit))
+                            //set min max coordinate for each unit
+                            foreach (var strip in holesPanel)
                             {
-                                if (unitSample == "") unitSample = rUnit;
-                                holesPanel[rStrip][rUnit] = new List<DataRow>();
-                                areaPanel[rStrip][rUnit] = new float[4];
+                                if (token.IsCancellationRequested)
+                                {
+                                    areaPanel.Clear();
+                                    break;
+                                }
+                                foreach (var unit in strip.Value)
+                                {
+                                    if (token.IsCancellationRequested)
+                                    {
+                                        areaPanel.Clear();
+                                        break;
+                                    }
+                                    var listHoleUnit = unit.Value;
+                                    areaPanel[strip.Key][unit.Key][idxXMin] = listHoleUnit.Min(r => r[6].ToFloat());//xMin
+                                    areaPanel[strip.Key][unit.Key][idxXMax] = listHoleUnit.Max(r => r[6].ToFloat());//xMax
+                                    areaPanel[strip.Key][unit.Key][idxYMin] = listHoleUnit.Min(r => r[7].ToFloat());//yMin
+                                    areaPanel[strip.Key][unit.Key][idxYMax] = listHoleUnit.Max(r => r[7].ToFloat());//yMax
+                                }
                             }
-                            holesPanel[rStrip][rUnit].Add(row);
-                        }
+                            //make image
+                            if (!token.IsCancellationRequested)
+                                GetImgSample(stripSample, unitSample, token);
+                        }, token);
                     }
-                    //set min max coordinate for each unit
-                    foreach (var strip in holesPanel)
-                        foreach (var unit in strip.Value)
-                        {
-                            var listHoleUnit = unit.Value;
-                            areaPanel[strip.Key][unit.Key][indexXMin] = listHoleUnit.Min(r => r[6].ToFloat());//xMin
-                            areaPanel[strip.Key][unit.Key][indexXMax] = listHoleUnit.Max(r => r[6].ToFloat());//xMax
-                            areaPanel[strip.Key][unit.Key][indexYMin] = listHoleUnit.Min(r => r[7].ToFloat());//yMin
-                            areaPanel[strip.Key][unit.Key][indexYMax] = listHoleUnit.Max(r => r[7].ToFloat());//yMax
-                        }
-                    //make image
-                    GetImgSample(stripSample, unitSample);
-
-                    pbUnit.Image = null;
-                    pbStrip.Image = null;
-                    pbPanel.Image = null;
                 }
                 catch
                 {
                 }
             }
         }
-        Bitmap imgUnit;
-        Bitmap imgStrip;
-        Bitmap imgPanel;
 
-        Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
-        Dictionary<string, Dictionary<string, float[]>> areaPanel;
-        PointF pointSelected;
-        string curStrip;
-        string curUnit;
-        private async void GetImgSample(string stripSample, string unitSample)
+        private async void GetImgSample(string stripSample, string unitSample, CancellationToken token)
         {
-            var tUnit = GetImgUnitSample(pbUnit, stripSample, unitSample);
-            var tStrip = GetImgStripSample(pbStrip, stripSample);
-            imgUnit = await tUnit;
-            imgStrip = await tStrip;
-        }
-        private async Task<Bitmap> GetImgUnitSample(PictureBox pic, string stripName, string unitName)
-        {
-            Bitmap bm = new Bitmap(pic.Width, pic.Height);
-            await Task.Run(() =>
+            using (var task1 = GetImgUnitSampleAsync(pbUnit, stripSample, unitSample, token))
+            using (var task2 = GetImgStripSampleAsync(pbStrip, stripSample, token))
             {
-                if (holesPanel!= null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
-                    && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
+                imgUnit = await task1;
+                pbUnit.Image = null;
+                pbPanel.Image = null;
+                imgStrip = await task2;
+                pbStrip.Image = null;
+            }
+        }
+        private void GetImgUnitSample(PictureBox pic, string stripName, string unitName)
+        {
+            imgUnit = new Bitmap(pic.Width, pic.Height);
+            if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
+                && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
+            {
+                using (var g = Graphics.FromImage(imgUnit))
                 {
-                    var g = Graphics.FromImage(bm);
-
                     var fValues = areaPanel[stripName][unitName];
-                    float xMin = fValues[indexXMin];
-                    float xMax = fValues[indexXMax];
-                    float yMin = fValues[indexYMin];
-                    float yMax = fValues[indexYMax];
+                    float xMin = fValues[idxXMin];
+                    float xMax = fValues[idxXMax];
+                    float yMin = fValues[idxYMin];
+                    float yMax = fValues[idxYMax];
 
                     float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
 
                     var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                     var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
 
-                    float radius = 2;
                     foreach (DataRow row in listHoleUnit)
                     {
                         var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
                         var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
-                        var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
-                        g.FillEllipse(Brushes.Gainsboro, rect);
+                        DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
                     }
                 }
-            });
-            return bm;
+            }
         }
-        private async Task<Bitmap> GetImgStripSample(PictureBox pic, string stripName)
+        private void GetImgStripSample(PictureBox pic, string stripName)
         {
-            Bitmap bm = new Bitmap(pic.Width, pic.Height);
-            await Task.Run(() =>
+            imgStrip = new Bitmap(pic.Width, pic.Height);
+            if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
             {
-                if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
+                using (var g = Graphics.FromImage(imgStrip))
                 {
-                    var g = Graphics.FromImage(bm);
-
                     var s = areaPanel[stripName];
-                    float xMin = s.Min(u => u.Value[indexXMin]);
-                    float xMax = s.Max(u => u.Value[indexXMax]);
-                    float yMin = s.Min(u => u.Value[indexYMin]);
-                    float yMax = s.Max(u => u.Value[indexYMax]);
+                    float xMin = s.Min(u => u.Value[idxXMin]);
+                    float xMax = s.Max(u => u.Value[idxXMax]);
+                    float yMin = s.Min(u => u.Value[idxYMin]);
+                    float yMax = s.Max(u => u.Value[idxYMax]);
 
                     float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
 
                     var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                     var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
-
-                    float radius = 1f;
-
 
                     foreach (var listHoleUnit in strip.Values)
                         foreach (DataRow row in listHoleUnit)
                         {
                             var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
                             var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
-                            var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
-                            g.FillEllipse(Brushes.Gainsboro, rect);
+                            DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
                         }
                 }
-            });
+            }
+        }
+        private async Task<Bitmap> GetImgUnitSampleAsync(PictureBox pic, string stripName, string unitName, CancellationToken token)
+        {
+            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            await Task.Run(() =>
+            {
+                if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
+                    && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
+                {
+                    using (var g = Graphics.FromImage(bm))
+                    {
+                        var fValues = areaPanel[stripName][unitName];
+                        float xMin = fValues[idxXMin];
+                        float xMax = fValues[idxXMax];
+                        float yMin = fValues[idxYMin];
+                        float yMax = fValues[idxYMax];
+
+                        float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+
+                        var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
+                        var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+
+                        foreach (DataRow row in listHoleUnit)
+                        {
+                            if (token.IsCancellationRequested) break;
+                            var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
+                            var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                            DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
+                        }
+                    }
+                }
+            }, token);
             return bm;
+        }
+        private async Task<Bitmap> GetImgStripSampleAsync(PictureBox pic, string stripName, CancellationToken token)
+        {
+            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            await Task.Run(() =>
+            {
+                if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
+                {
+                    using (var g = Graphics.FromImage(bm))
+                    {
+                        var s = areaPanel[stripName];
+                        float xMin = s.Min(u => u.Value[idxXMin]);
+                        float xMax = s.Max(u => u.Value[idxXMax]);
+                        float yMin = s.Min(u => u.Value[idxYMin]);
+                        float yMax = s.Max(u => u.Value[idxYMax]);
+
+                        float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+
+                        var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
+                        var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+
+                        foreach (var listHoleUnit in strip.Values)
+                        {
+                            if (token.IsCancellationRequested) break;
+                            foreach (DataRow row in listHoleUnit)
+                            {
+                                if (token.IsCancellationRequested) break;
+                                var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
+                                var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                                DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
+                            }
+                        }
+                    }
+                }
+            }, token);
+
+            return bm;
+        }
+
+        private void Save()
+        {
+            if (!changeFlag) return;
+            //lưu vào db
+            if (useGetTbFromDb)
+            {
+                //ở đây
+            }
+            //lưu vào file .result
+            else
+            {
+                string fileName = CommonMethod.GetPathClassificationFile(curParam);
+                FileHelper.WriteResultClassification(tbHoleNG, fileName);
+            }
+
+            //kiểm tra xem đã phân loại xong chưa
+            //lưu lại file báo cáo nếu đã phân loại xong.
+
+            RefreshViewPage();
+            changeFlag = false;
+        }
+        private void InitWhenChangeModel()
+        {
+            CheckAndSaveChangePanelData();
+
+            foreach (Control item in flPanelDefectView.Controls)
+            {
+                item.Visible = false;
+            }
+            curUnit = "";
+            curStrip = "";
+            ClearTable(tbHoleNG);
+            RedrawImage();
+            flPanelDefectView.Invalidate();
+        }
+     
+        private void ClearTable(DataTable dt)
+        {
+            if (!dt.IsNullOrEmpty())
+            {
+                dt.Clear();
+                dt.Dispose();
+            }
+        }
+        private void RedrawImage()
+        {
+            pbUnit.Invalidate();
+            pbStrip.Invalidate();
+            pbPanel.Invalidate();
+        }
+
+        //paint
+        private float GetXCoordinate(float x, float xMin, float ratio, float offsetX)
+        {
+            return (x - xMin) * ratio + offsetX;
+        }
+        private float GetYCoordinate(float y, float yMax, float ratio, float offsetY)
+        {
+            return (yMax - y) * ratio + offsetY;
+        }
+        private void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
+        {
+            var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
+            g.FillEllipse(brush, rect);
+        }
+        private void FlPanelDefectView_Paint(object sender, PaintEventArgs e)
+        {
+            foreach (var item in flPanelDefectView.Controls)
+            {
+                if (item is ucPicDefect uc)
+                {
+                    if (uc.Visible && uc.IsSelected)
+                    {
+                        using (Pen pen = new Pen(uc.BackColorSelected, 2))
+                            e.Graphics.DrawRectangle(pen, new Rectangle(uc.Bounds.X - 1, uc.Bounds.Y - 1, uc.Bounds.Width + 2, uc.Bounds.Height + 2));
+                    }
+                }
+            }
         }
         private void pbUnit_Paint(object sender, PaintEventArgs e)
         {
-            if (areaPanel != null)
+            var pic = (sender as PictureBox);
+            if (pic.Image != null) return;
+            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && imgUnit != null)
             {
-                var g = e.Graphics;
-                var pic = (sender as PictureBox);
                 if (!areaPanel.TryGetValue(curStrip, out var strip))
                 {
                     return;
@@ -918,111 +972,94 @@ namespace AKC.VMS.FormView
                     return;
                 }
 
-                float xMin = fValues[indexXMin];
-                float xMax = fValues[indexXMax];
-                float yMin = fValues[indexYMin];
-                float yMax = fValues[indexYMax];
+                var g = e.Graphics;
+                float xMin = fValues[idxXMin];
+                float xMax = fValues[idxXMax];
+                float yMin = fValues[idxYMin];
+                float yMax = fValues[idxYMax];
 
-                float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                float ratio = Math.Min(pic.Width / ((xMax - xMin) * 1.05f), pic.Height / ((yMax - yMin) * 1.05f));
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
 
-                float radius = 2;
-                //foreach (DataRow row in listHoleUnit)
-                //{
-                //    var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
-                //    var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
-                //    var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
-                //    g.FillEllipse(Brushes.Gainsboro, rect);
-                //}
-                if (imgUnit != null) g.DrawImageUnscaled(imgUnit, 0, 0);
+                if (Math.Abs(pic.Width - imgUnit.Width) > 4 || Math.Abs(pic.Height - imgUnit.Height) > 4)
+                {
+                    GetImgUnitSample(pic, curStrip, curUnit);
+                }
+                g.DrawImage(imgUnit, 0, 0, pic.Width, pic.Height);
 
-                var tbHoleNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
-                foreach (DataRow row in tbHoleNGInUnit)
+                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
+                foreach (DataRow row in holesNGInUnit)
                 {
                     var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, ratio, offsetX);
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMax, ratio, offsetY);
-                    var rect = new RectangleF(x - radius * 2, y - radius, radius * 4, radius * 4);
-                    g.FillEllipse(Brushes.Red, rect);
+                    DrawCircle(g, x, y, radiusHoleUnit * 2, Brushes.Red);
                 }
                 if (!pointSelected.IsEmpty)
                 {
                     var x = (pointSelected.X - xMin) * ratio + offsetX;
                     var y = (yMax - pointSelected.Y) * ratio + offsetY;
-                    var rect = new RectangleF(x - radius * 2, y - radius, radius * 4, radius * 4);
-                    g.FillEllipse(Brushes.Lime, rect);
+                    DrawCircle(g, x, y, radiusHoleUnit * 2, Brushes.Lime);
                 }
             }
         }
         private void pbStrip_Paint(object sender, PaintEventArgs e)
         {
-            if (areaPanel != null)
+            var pic = (sender as PictureBox);
+            if (pic.Image != null) return;
+            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && imgStrip != null)
             {
-                var g = e.Graphics;
-                var pic = (sender as PictureBox);
                 if (!areaPanel.TryGetValue(curStrip, out var strip))
                 {
                     return;
                 }
 
-                //var strip = areaPanel[curStrip];
-                float xMin = strip.Min(u => u.Value[indexXMin]);
-                float xMax = strip.Max(u => u.Value[indexXMax]);
-                float yMin = strip.Min(u => u.Value[indexYMin]);
-                float yMax = strip.Max(u => u.Value[indexYMax]);
+                var g = e.Graphics;
 
-                float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                float xMin = strip.Min(u => u.Value[idxXMin]);
+                float xMax = strip.Max(u => u.Value[idxXMax]);
+                float yMin = strip.Min(u => u.Value[idxYMin]);
+                float yMax = strip.Max(u => u.Value[idxYMax]);
+
+                float ratio = Math.Min(pic.Width / ((xMax - xMin) * 1.05f), pic.Height / ((yMax - yMin) * 1.05f));
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
 
-                float radius = 1f;
+                if (Math.Abs(pic.Width - imgStrip.Width) > 4 || Math.Abs(pic.Height - imgStrip.Height) > 4)
+                {
+                    GetImgStripSample(pic, curStrip);
+                }
+                g.DrawImage(imgStrip, 0, 0, pic.Width, pic.Height);
 
-
-                //foreach (var listHoleUnit in strip.Values)
-                //    foreach (DataRow row in listHoleUnit)
-                //    {
-                //        var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
-                //        var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
-                //        var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
-                //        g.FillEllipse(Brushes.Gainsboro, rect);
-                //    }
-                if (imgStrip != null) g.DrawImageUnscaled(imgStrip, 0, 0);
-
-                var tbHoleNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
-                foreach (DataRow row in tbHoleNGInStrip)
+                var holesNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
+                foreach (DataRow row in holesNGInStrip)
                 {
                     var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, ratio, offsetX);
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMax, ratio, offsetY);
-                    var rect = new RectangleF(x - radius * 3, y - radius, radius * 6, radius * 6);
-                    g.FillEllipse(Brushes.Red, rect);
+                    DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Red);
                 }
                 if (!pointSelected.IsEmpty)
                 {
                     var x = (pointSelected.X - xMin) * ratio + offsetX;
                     var y = (yMax - pointSelected.Y) * ratio + offsetY;
-                    var rect = new RectangleF(x - radius * 3, y - radius, radius * 6, radius * 6);
-                    g.FillEllipse(Brushes.Lime, rect);
+                    DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Lime);
                 }
             }
         }
-        const int indexXMin = 0;
-        const int indexXMax = 1;
-        const int indexYMin = 2;
-        const int indexYMax = 3;
         private void pbPanel_Paint(object sender, PaintEventArgs e)
         {
-            if (areaPanel != null && areaPanel.Count > 0 && curUnit != "")
+            var pic = (sender as PictureBox);
+            if (pic.Image != null) return;
+            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && areaPanel.Count > 0 && curUnit != "" && imgUnit != null)
             {
                 var g = e.Graphics;
-                var pic = (sender as PictureBox);
 
-
-                float xMin = areaPanel.Min(s => s.Value.Min(u => u.Value[indexXMin]));
-                float xMax = areaPanel.Max(s => s.Value.Max(u => u.Value[indexXMax]));
-                float yMin = areaPanel.Min(s => s.Value.Min(u => u.Value[indexYMin]));
-                float yMax = areaPanel.Max(s => s.Value.Max(u => u.Value[indexYMax]));
+                float xMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxXMin]));
+                float xMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxXMax]));
+                float yMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxYMin]));
+                float yMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxYMax]));
 
                 float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
 
@@ -1068,10 +1105,10 @@ namespace AKC.VMS.FormView
                     foreach (var areaUnit in areaStrip.Value)
                     {
                         var fUnit = areaUnit.Value;
-                        var x = (fUnit[indexXMin] - xMin) * ratio + offsetX;
-                        var y = (yMax - fUnit[indexYMax]) * ratio + offsetY;
-                        var w = (fUnit[indexXMax] - fUnit[indexXMin]) * ratio - 1;
-                        var h = (fUnit[indexYMax] - fUnit[indexYMin]) * ratio - 1;
+                        var x = (fUnit[idxXMin] - xMin) * ratio + offsetX;
+                        var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
+                        var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
+                        var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
                         var rect = new RectangleF(x, y, w, h);
 
                         if (areaUnit.Key == curUnit)
@@ -1092,14 +1129,53 @@ namespace AKC.VMS.FormView
                     }
             }
         }
-        private float GetXCoordinate(float x, float xMin, float ratio, float offsetX)
+        //end paint
+
+        private void btnShowDefectView_Click(object sender, EventArgs e)
         {
-            return (x - xMin) * ratio + offsetX;
+            btnShowDefectView.BackColor = panelDefectView.BackColor;
+            btnShowDefectView.ForeColor = Color.Violet;
+            btnShowDefectView.IconColor = Color.Plum;
+            btnShowDefectView.BorderSize = 0;
+            btnShowDefectView.Checked = true;
+
+            btnShowSearchWork.BackColor = Color.Transparent;
+            btnShowSearchWork.ForeColor = Color.Gainsboro;
+            btnShowSearchWork.IconColor = Color.Gainsboro;
+            btnShowSearchWork.BorderSize = 1;
+            btnShowSearchWork.Checked = false;
+
+            panelDefectView.Visible = true;
+            panelSearch.Visible = false;
         }
-        private float GetYCoordinate(float y, float yMax, float ratio, float offsetY)
+
+        private void btnShowSearchWork_Click(object sender, EventArgs e)
         {
-            return (yMax - y) * ratio + offsetY;
+            btnShowSearchWork.BackColor = panelSearch.BackColor;
+            btnShowSearchWork.ForeColor = Color.Violet;
+            btnShowSearchWork.IconColor = Color.Plum;
+            btnShowSearchWork.BorderSize = 0;
+            btnShowSearchWork.Checked = true;
+
+            btnShowDefectView.BackColor = Color.Transparent;
+            btnShowDefectView.ForeColor = Color.Gainsboro;
+            btnShowDefectView.IconColor = Color.Gainsboro;
+            btnShowDefectView.BorderSize = 1;
+            btnShowDefectView.Checked = false;
+
+            panelSearch.Visible = true;
+            panelDefectView.Visible = false;
         }
+
+        private void btnSearch_Click(object sender, EventArgs e)
+        {
+            using (var tb = DbMethod.LoadTableWorkSearch(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, txtTopLayer.Text, txtBottomLayer.Text, dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
+            {
+                dgvWorkSearchList.DataSource = tb;
+                //dgvWorkSearchList.Columns[CommonData.ColumnsTableName.ColsNameWorkSearch.LotID].AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
+            }
+        }
+
         private void OptionWorkListDisp_CheckedChanged(object sender, EventArgs e)
         {
             if (sender is ButtonCustom btn)
@@ -1110,7 +1186,7 @@ namespace AKC.VMS.FormView
                     btn.ForeColor = Color.Violet;
                     btn.IconColor = Color.Plum;
                     btn.BorderSize = 0;
-                    SetListWorkDetail(curWorkInfo);
+                    SetListWorkDetail(curParam);
                 }
                 else
                 {
@@ -1122,39 +1198,69 @@ namespace AKC.VMS.FormView
             }
             else
             {
-                curWorkInfo.OkOnly = chkbOkOnly.Checked;
-                curWorkInfo.Distinct = chkbDistinct.Checked;
-                SetListWorkDetail(curWorkInfo);
+                if (curParam != null)
+                {
+                    curParam.OkOnly = chkbOkOnly.Checked;
+                    curParam.Distinct = chkbDistinct.Checked;
+                }
+                SetListWorkDetail(curParam);
             }
         }
 
-        private void txtInfoTool_TextChanged(object sender, EventArgs e)
-        {
-            InitControls();
-        }
-        private void InitControls()
-        {
-            foreach (Control item in flPanelDefectView.Controls)
-            {
-                item.Visible = false;
-            }
-            tbHoleNG.Clear();
-            curUnit = "";
-            curStrip = "";
-            pbUnit.Invalidate();
-            pbStrip.Invalidate();
-            pbPanel.Invalidate();
-            flPanelDefectView.Invalidate();
-        }
         private void btnShowWorkInfo_Click(object sender, EventArgs e)
         {
-            IsTopLayer = sender.Equals(btnShowWorkInfoTop);
+            bool isTop = sender.Equals(btnShowWorkInfoTop);
+            ChangeTopBotLayer(isTop);
         }
+        
+        private void dgvWorkSearchList_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
 
+            var dgv = sender as DataGridView;
+            var row = dgv.Rows[e.RowIndex];
 
+            var colsName = CommonData.ColsNameTable.TbWorkSearch;
+            if (curParam == null) curParam = new ParamsValue();
+
+            string lotID = row.Cells[colsName.LotID].Value.NullString();
+            string Tool = row.Cells[colsName.Tool].Value.NullString();
+            string JobID = row.Cells[colsName.JobID].Value.NullString();
+            string RecipeID = row.Cells[colsName.RecipeID].Value.NullString();
+            string TopLayer = row.Cells[colsName.TopLayer].Value.NullString();
+            string BottomLayer = row.Cells[colsName.BottomLayer].Value.NullString();
+
+            if (curParam.LotID != lotID ||
+                curParam.Tool != Tool ||
+                curParam.JobID != JobID ||
+                curParam.RecipeID != RecipeID ||
+                curParam.TopLayer != TopLayer ||
+                curParam.BottomLayer != BottomLayer)
+            {
+                curParam.LotID = lotID;
+                curParam.Tool = Tool;
+                curParam.JobID = JobID;
+                curParam.RecipeID = RecipeID;
+                curParam.TopLayer = TopLayer;
+                curParam.BottomLayer = BottomLayer;
+                curParam.OkOnly = chkbOkOnly.Checked;
+                curParam.Distinct = chkbDistinct.Checked;
+
+                InitWhenChangeModel();
+
+                SetTextWorkInfo(curParam);
+                SetListWorkDetail(curParam);
+
+                //Load file csv background
+                ReadCSVDrillData();
+            }
+        }
+        
         private void dgvWorkInfoListPanel_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
+
+            CheckAndSaveChangePanelData();
 
             if (!TaskGetHolesCSV.IsCompleted)
             {
@@ -1162,31 +1268,18 @@ namespace AKC.VMS.FormView
                 pbStrip.Image = Properties.Resources.Loading01;
                 pbPanel.Image = Properties.Resources.Loading01;
             }
-
             curSelectedIndex = 0;
-            var dgv = sender as DataGridView;
-            var row = dgv.Rows[e.RowIndex];
-
-            var colsName = CommonData.ColsNameTable.TbWorkInfo;
-
             btnShowDefectView_Click(btnShowDefectView, null);
 
-            curWorkInfo.Date = row.Cells[colsName.Date].Value.NullString();
-            curWorkInfo.Time = row.Cells[colsName.Time].Value.NullString();
-            curWorkInfo.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
-
-            ShowHoleList(curWorkInfo);
-
-
-            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curWorkInfo);
-            //var dirInfo = new DirectoryInfo(pathFolderImgs)''
-            //var pathImgs = dirInfo.get(pathFolderImgs, "*.bmp");
-
-
-        }
-
-        private void buttonCustom3_Click(object sender, EventArgs e)
-        {
+            var dgv = sender as DataGridView;
+            var row = dgv.Rows[e.RowIndex];
+            var colsName = CommonData.ColsNameTable.TbWorkInfo;
+            curParam.Date = row.Cells[colsName.Date].Value.NullString();
+            curParam.Time = row.Cells[colsName.Time].Value.NullString();
+            curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
+            SplashWaitForm.Show();
+            ShowHoleList(curParam);
+            SplashWaitForm.Close();
         }
 
         private void flPanelDefectView_Resize(object sender, EventArgs e)
@@ -1198,7 +1291,7 @@ namespace AKC.VMS.FormView
         {
             var row = dgvWorkInfoListPanel.CurrentRow;
             var colsName = CommonData.ColsNameTable.TbWorkInfo;
-            ParamsValue paramsValue = curWorkInfo.Copy();
+            ParamsValue paramsValue = curParam.Copy();
             paramsValue.Date = row.Cells[colsName.Date].Value.NullString();
             paramsValue.Time = row.Cells[colsName.Time].Value.NullString();
             paramsValue.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
@@ -1213,6 +1306,70 @@ namespace AKC.VMS.FormView
             usePathImage = checkBox2.Checked;
         }
 
+        private void frmDefectView_Resize(object sender, EventArgs e)
+        {
+        }
 
+        private void btnClearAll_Click(object sender, EventArgs e)
+        {
+            if (tbHoleNG.IsNullOrEmpty()) return;
+            foreach (DataRow row in tbHoleNG.Rows)
+            {
+                row[colTbHoles.DefectCode] = "";
+            }
+            PageChanged(1);
+            changeFlag = true;
+        }
+
+        private void btnPassDefectCancel_Click(object sender, EventArgs e)
+        {
+            var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
+            foreach (DataRow row in holesNGInUnit)
+            {
+                if (GetDefectType(row) == DefectType.PassDefect)
+                {
+                    if (!changeFlag) changeFlag = true;
+                    row[colTbHoles.DefectCode] = "";
+                }
+            }
+            if (changeFlag)
+            {
+                RefreshViewPage();
+            }
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            if (tbHoleNG.IsNullOrEmpty()) return;
+            frmSelectNotDefect f = new frmSelectNotDefect();
+            var result = f.ShowDialog();
+            if (result == DialogResult.OK)
+            {
+                if (f.DefectCodeSelected != "")
+                {
+                    foreach(DataRow row in tbHoleNG.Rows)
+                    {
+                        if (GetDefectType(row) == null)
+                        {
+                            if (!changeFlag) changeFlag = true;
+                            row[colTbHoles.DefectCode] = f.DefectCodeSelected;
+                        }
+                    }
+                }
+                Save();
+            }
+        }
+
+        private void btnImgDownload_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void frmDefectView_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            CheckAndSaveChangePanelData();
+        }
+
+        
     }
 }

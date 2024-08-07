@@ -30,8 +30,8 @@ namespace AKC.VMS.FormView
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.panelCenterView = new System.Windows.Forms.Panel();
             this.panelSearch = new System.Windows.Forms.Panel();
@@ -62,9 +62,10 @@ namespace AKC.VMS.FormView
             this.flPanelDefectView = new AKC.VMS.UICustom.FlowLayoutPanelCustom();
             this.pagingLayout1 = new AKC.VMS.UICustom.PagingLayout();
             this.panel2 = new System.Windows.Forms.Panel();
-            this.buttonCustom5 = new AKC.VMS.UICustom.ButtonCustom();
-            this.buttonCustom4 = new AKC.VMS.UICustom.ButtonCustom();
-            this.buttonCustom3 = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnPassDefectCancel = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnImgDownload = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnSave = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnClearAll = new AKC.VMS.UICustom.ButtonCustom();
             this.panel1 = new System.Windows.Forms.Panel();
             this.btnShowSearchWork = new AKC.VMS.UICustom.ButtonCustom();
             this.btnShowDefectView = new AKC.VMS.UICustom.ButtonCustom();
@@ -201,14 +202,14 @@ namespace AKC.VMS.FormView
             this.dgvWorkSearchList.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkSearchList.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkSearchList.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvWorkSearchList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkSearchList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkSearchList.EnableHeadersVisualStyles = false;
@@ -441,9 +442,9 @@ namespace AKC.VMS.FormView
             this.btnSearch.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnSearch.IconSize = 30;
             this.btnSearch.IsUseThemeColor = false;
-            this.btnSearch.Location = new System.Drawing.Point(272, 43);
+            this.btnSearch.Location = new System.Drawing.Point(266, 43);
             this.btnSearch.Name = "btnSearch";
-            this.btnSearch.Size = new System.Drawing.Size(96, 64);
+            this.btnSearch.Size = new System.Drawing.Size(109, 64);
             this.btnSearch.TabIndex = 6;
             this.btnSearch.Text = "Search";
             this.btnSearch.TextColor = System.Drawing.Color.Gainsboro;
@@ -498,7 +499,7 @@ namespace AKC.VMS.FormView
             this.flPanelDefectView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flPanelDefectView.Location = new System.Drawing.Point(0, 0);
             this.flPanelDefectView.Name = "flPanelDefectView";
-            this.flPanelDefectView.Size = new System.Drawing.Size(815, 123);
+            this.flPanelDefectView.Size = new System.Drawing.Size(815, 113);
             this.flPanelDefectView.TabIndex = 3;
             this.flPanelDefectView.Resize += new System.EventHandler(this.flPanelDefectView_Resize);
             // 
@@ -510,105 +511,153 @@ namespace AKC.VMS.FormView
             this.pagingLayout1.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pagingLayout1.ForeColor = System.Drawing.Color.Gainsboro;
             this.pagingLayout1.isFocusText = false;
-            this.pagingLayout1.Location = new System.Drawing.Point(0, 123);
+            this.pagingLayout1.Location = new System.Drawing.Point(0, 113);
             this.pagingLayout1.Name = "pagingLayout1";
             this.pagingLayout1.Size = new System.Drawing.Size(815, 37);
             this.pagingLayout1.TabIndex = 1;
             // 
             // panel2
             // 
-            this.panel2.AutoSize = true;
             this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.panel2.Controls.Add(this.buttonCustom5);
-            this.panel2.Controls.Add(this.buttonCustom4);
-            this.panel2.Controls.Add(this.buttonCustom3);
+            this.panel2.Controls.Add(this.btnPassDefectCancel);
+            this.panel2.Controls.Add(this.btnImgDownload);
+            this.panel2.Controls.Add(this.btnSave);
+            this.panel2.Controls.Add(this.btnClearAll);
             this.panel2.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panel2.Location = new System.Drawing.Point(0, 160);
+            this.panel2.Location = new System.Drawing.Point(0, 150);
             this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(815, 37);
+            this.panel2.Size = new System.Drawing.Size(815, 47);
             this.panel2.TabIndex = 2;
             // 
-            // buttonCustom5
+            // btnPassDefectCancel
             // 
-            this.buttonCustom5.AutoIconColor = false;
-            this.buttonCustom5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom5.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom5.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.buttonCustom5.BorderRadius = 10;
-            this.buttonCustom5.BorderSize = 1;
-            this.buttonCustom5.Checked = false;
-            this.buttonCustom5.FlatAppearance.BorderSize = 0;
-            this.buttonCustom5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.buttonCustom5.ForeColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom5.HideText = false;
-            this.buttonCustom5.IconChar = FontAwesome.Sharp.IconChar.None;
-            this.buttonCustom5.IconColor = System.Drawing.Color.Black;
-            this.buttonCustom5.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.buttonCustom5.IconSize = 25;
-            this.buttonCustom5.IsUseThemeColor = false;
-            this.buttonCustom5.Location = new System.Drawing.Point(238, 5);
-            this.buttonCustom5.Name = "buttonCustom5";
-            this.buttonCustom5.Size = new System.Drawing.Size(110, 28);
-            this.buttonCustom5.TabIndex = 4;
-            this.buttonCustom5.Text = "buttonCustom5";
-            this.buttonCustom5.TextColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom5.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.buttonCustom5.UseVisualStyleBackColor = true;
+            this.btnPassDefectCancel.AutoIconColor = false;
+            this.btnPassDefectCancel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnPassDefectCancel.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnPassDefectCancel.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnPassDefectCancel.BorderRadius = 5;
+            this.btnPassDefectCancel.BorderSize = 1;
+            this.btnPassDefectCancel.Checked = false;
+            this.btnPassDefectCancel.FlatAppearance.BorderSize = 0;
+            this.btnPassDefectCancel.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnPassDefectCancel.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnPassDefectCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPassDefectCancel.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnPassDefectCancel.ForeColor = System.Drawing.Color.HotPink;
+            this.btnPassDefectCancel.HideText = false;
+            this.btnPassDefectCancel.IconChar = FontAwesome.Sharp.IconChar.BroomWide;
+            this.btnPassDefectCancel.IconColor = System.Drawing.Color.HotPink;
+            this.btnPassDefectCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnPassDefectCancel.IconSize = 25;
+            this.btnPassDefectCancel.IsUseThemeColor = false;
+            this.btnPassDefectCancel.Location = new System.Drawing.Point(126, 4);
+            this.btnPassDefectCancel.Name = "btnPassDefectCancel";
+            this.btnPassDefectCancel.Size = new System.Drawing.Size(184, 39);
+            this.btnPassDefectCancel.TabIndex = 6;
+            this.btnPassDefectCancel.Text = "Pass Defect Cancel";
+            this.btnPassDefectCancel.TextColor = System.Drawing.Color.HotPink;
+            this.btnPassDefectCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnPassDefectCancel.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnPassDefectCancel.UseVisualStyleBackColor = false;
+            this.btnPassDefectCancel.Click += new System.EventHandler(this.btnPassDefectCancel_Click);
             // 
-            // buttonCustom4
+            // btnImgDownload
             // 
-            this.buttonCustom4.AutoIconColor = false;
-            this.buttonCustom4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom4.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom4.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.buttonCustom4.BorderRadius = 10;
-            this.buttonCustom4.BorderSize = 1;
-            this.buttonCustom4.Checked = false;
-            this.buttonCustom4.FlatAppearance.BorderSize = 0;
-            this.buttonCustom4.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.buttonCustom4.ForeColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom4.HideText = false;
-            this.buttonCustom4.IconChar = FontAwesome.Sharp.IconChar.None;
-            this.buttonCustom4.IconColor = System.Drawing.Color.Black;
-            this.buttonCustom4.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.buttonCustom4.IconSize = 25;
-            this.buttonCustom4.IsUseThemeColor = false;
-            this.buttonCustom4.Location = new System.Drawing.Point(122, 6);
-            this.buttonCustom4.Name = "buttonCustom4";
-            this.buttonCustom4.Size = new System.Drawing.Size(110, 28);
-            this.buttonCustom4.TabIndex = 3;
-            this.buttonCustom4.Text = "buttonCustom4";
-            this.buttonCustom4.TextColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom4.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.buttonCustom4.UseVisualStyleBackColor = true;
+            this.btnImgDownload.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnImgDownload.AutoIconColor = false;
+            this.btnImgDownload.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnImgDownload.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnImgDownload.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnImgDownload.BorderRadius = 5;
+            this.btnImgDownload.BorderSize = 1;
+            this.btnImgDownload.Checked = false;
+            this.btnImgDownload.FlatAppearance.BorderSize = 0;
+            this.btnImgDownload.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnImgDownload.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnImgDownload.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnImgDownload.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnImgDownload.ForeColor = System.Drawing.Color.GhostWhite;
+            this.btnImgDownload.HideText = false;
+            this.btnImgDownload.IconChar = FontAwesome.Sharp.IconChar.Download;
+            this.btnImgDownload.IconColor = System.Drawing.Color.Turquoise;
+            this.btnImgDownload.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnImgDownload.IconSize = 25;
+            this.btnImgDownload.IsUseThemeColor = false;
+            this.btnImgDownload.Location = new System.Drawing.Point(648, 3);
+            this.btnImgDownload.Name = "btnImgDownload";
+            this.btnImgDownload.Size = new System.Drawing.Size(164, 39);
+            this.btnImgDownload.TabIndex = 5;
+            this.btnImgDownload.Text = "Images Download";
+            this.btnImgDownload.TextColor = System.Drawing.Color.GhostWhite;
+            this.btnImgDownload.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnImgDownload.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnImgDownload.UseVisualStyleBackColor = false;
+            this.btnImgDownload.Click += new System.EventHandler(this.btnImgDownload_Click);
             // 
-            // buttonCustom3
+            // btnSave
             // 
-            this.buttonCustom3.AutoIconColor = false;
-            this.buttonCustom3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom3.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.buttonCustom3.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.buttonCustom3.BorderRadius = 10;
-            this.buttonCustom3.BorderSize = 1;
-            this.buttonCustom3.Checked = false;
-            this.buttonCustom3.FlatAppearance.BorderSize = 0;
-            this.buttonCustom3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.buttonCustom3.ForeColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom3.HideText = false;
-            this.buttonCustom3.IconChar = FontAwesome.Sharp.IconChar.None;
-            this.buttonCustom3.IconColor = System.Drawing.Color.Black;
-            this.buttonCustom3.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.buttonCustom3.IconSize = 25;
-            this.buttonCustom3.IsUseThemeColor = false;
-            this.buttonCustom3.Location = new System.Drawing.Point(6, 6);
-            this.buttonCustom3.Name = "buttonCustom3";
-            this.buttonCustom3.Size = new System.Drawing.Size(110, 28);
-            this.buttonCustom3.TabIndex = 2;
-            this.buttonCustom3.Text = "buttonCustom3";
-            this.buttonCustom3.TextColor = System.Drawing.Color.Gainsboro;
-            this.buttonCustom3.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.buttonCustom3.UseVisualStyleBackColor = true;
-            this.buttonCustom3.Click += new System.EventHandler(this.buttonCustom3_Click);
+            this.btnSave.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnSave.AutoIconColor = false;
+            this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnSave.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnSave.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnSave.BorderRadius = 5;
+            this.btnSave.BorderSize = 1;
+            this.btnSave.Checked = false;
+            this.btnSave.FlatAppearance.BorderSize = 0;
+            this.btnSave.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnSave.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSave.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSave.ForeColor = System.Drawing.Color.GhostWhite;
+            this.btnSave.HideText = false;
+            this.btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisks;
+            this.btnSave.IconColor = System.Drawing.Color.Turquoise;
+            this.btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnSave.IconSize = 25;
+            this.btnSave.IsUseThemeColor = false;
+            this.btnSave.Location = new System.Drawing.Point(524, 4);
+            this.btnSave.Name = "btnSave";
+            this.btnSave.Size = new System.Drawing.Size(120, 39);
+            this.btnSave.TabIndex = 4;
+            this.btnSave.Text = "Save";
+            this.btnSave.TextColor = System.Drawing.Color.GhostWhite;
+            this.btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnSave.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnSave.UseVisualStyleBackColor = false;
+            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
+            // 
+            // btnClearAll
+            // 
+            this.btnClearAll.AutoIconColor = false;
+            this.btnClearAll.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnClearAll.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnClearAll.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnClearAll.BorderRadius = 5;
+            this.btnClearAll.BorderSize = 1;
+            this.btnClearAll.Checked = false;
+            this.btnClearAll.FlatAppearance.BorderSize = 0;
+            this.btnClearAll.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnClearAll.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnClearAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnClearAll.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnClearAll.ForeColor = System.Drawing.Color.HotPink;
+            this.btnClearAll.HideText = false;
+            this.btnClearAll.IconChar = FontAwesome.Sharp.IconChar.BroomWide;
+            this.btnClearAll.IconColor = System.Drawing.Color.HotPink;
+            this.btnClearAll.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnClearAll.IconSize = 25;
+            this.btnClearAll.IsUseThemeColor = false;
+            this.btnClearAll.Location = new System.Drawing.Point(2, 4);
+            this.btnClearAll.Name = "btnClearAll";
+            this.btnClearAll.Size = new System.Drawing.Size(120, 39);
+            this.btnClearAll.TabIndex = 2;
+            this.btnClearAll.Text = "Clear All";
+            this.btnClearAll.TextColor = System.Drawing.Color.HotPink;
+            this.btnClearAll.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnClearAll.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnClearAll.UseVisualStyleBackColor = false;
+            this.btnClearAll.Click += new System.EventHandler(this.btnClearAll_Click);
             // 
             // panel1
             // 
@@ -693,6 +742,7 @@ namespace AKC.VMS.FormView
             this.panelLeft.Controls.Add(this.panel6);
             this.panelLeft.Controls.Add(this.groupBox3);
             this.panelLeft.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelLeft.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
             this.panelLeft.Location = new System.Drawing.Point(4, 4);
             this.panelLeft.Name = "panelLeft";
             this.panelLeft.Size = new System.Drawing.Size(374, 580);
@@ -707,14 +757,14 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkInfoListPanel.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkInfoListPanel.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvWorkInfoListPanel.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkInfoListPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkInfoListPanel.EnableHeadersVisualStyles = false;
@@ -756,7 +806,7 @@ namespace AKC.VMS.FormView
             this.checkBox2.CheckState = System.Windows.Forms.CheckState.Checked;
             this.checkBox2.Location = new System.Drawing.Point(272, 7);
             this.checkBox2.Name = "checkBox2";
-            this.checkBox2.Size = new System.Drawing.Size(94, 21);
+            this.checkBox2.Size = new System.Drawing.Size(100, 21);
             this.checkBox2.TabIndex = 3;
             this.checkBox2.Text = "usePathImg";
             this.checkBox2.UseVisualStyleBackColor = true;
@@ -769,7 +819,7 @@ namespace AKC.VMS.FormView
             this.checkBox1.CheckState = System.Windows.Forms.CheckState.Checked;
             this.checkBox1.Location = new System.Drawing.Point(201, 7);
             this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(65, 21);
+            this.checkBox1.Size = new System.Drawing.Size(66, 21);
             this.checkBox1.TabIndex = 2;
             this.checkBox1.Text = "UseDB";
             this.checkBox1.UseVisualStyleBackColor = true;
@@ -780,6 +830,7 @@ namespace AKC.VMS.FormView
             this.chkbDistinct.AutoSize = true;
             this.chkbDistinct.Checked = true;
             this.chkbDistinct.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkbDistinct.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.chkbDistinct.Location = new System.Drawing.Point(125, 4);
             this.chkbDistinct.Name = "chkbDistinct";
             this.chkbDistinct.Size = new System.Drawing.Size(69, 21);
@@ -793,6 +844,7 @@ namespace AKC.VMS.FormView
             this.chkbOkOnly.AutoSize = true;
             this.chkbOkOnly.Checked = true;
             this.chkbOkOnly.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkbOkOnly.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.chkbOkOnly.Location = new System.Drawing.Point(0, 4);
             this.chkbOkOnly.Name = "chkbOkOnly";
             this.chkbOkOnly.Size = new System.Drawing.Size(75, 21);
@@ -932,7 +984,6 @@ namespace AKC.VMS.FormView
             this.txtInfoBottomLayer.ReadOnly = true;
             this.txtInfoBottomLayer.Size = new System.Drawing.Size(242, 20);
             this.txtInfoBottomLayer.TabIndex = 25;
-            this.txtInfoBottomLayer.TextChanged += new System.EventHandler(this.txtInfoTool_TextChanged);
             // 
             // label14
             // 
@@ -958,7 +1009,6 @@ namespace AKC.VMS.FormView
             this.txtInfoTopLayer.ReadOnly = true;
             this.txtInfoTopLayer.Size = new System.Drawing.Size(242, 20);
             this.txtInfoTopLayer.TabIndex = 23;
-            this.txtInfoTopLayer.TextChanged += new System.EventHandler(this.txtInfoTool_TextChanged);
             // 
             // label13
             // 
@@ -984,7 +1034,6 @@ namespace AKC.VMS.FormView
             this.txtInfoLotID.ReadOnly = true;
             this.txtInfoLotID.Size = new System.Drawing.Size(242, 20);
             this.txtInfoLotID.TabIndex = 21;
-            this.txtInfoLotID.TextChanged += new System.EventHandler(this.txtInfoTool_TextChanged);
             // 
             // label12
             // 
@@ -1010,7 +1059,6 @@ namespace AKC.VMS.FormView
             this.txtInfoRecipeID.ReadOnly = true;
             this.txtInfoRecipeID.Size = new System.Drawing.Size(242, 20);
             this.txtInfoRecipeID.TabIndex = 19;
-            this.txtInfoRecipeID.TextChanged += new System.EventHandler(this.txtInfoTool_TextChanged);
             // 
             // label11
             // 
@@ -1036,7 +1084,6 @@ namespace AKC.VMS.FormView
             this.txtInfoJobID.ReadOnly = true;
             this.txtInfoJobID.Size = new System.Drawing.Size(242, 20);
             this.txtInfoJobID.TabIndex = 17;
-            this.txtInfoJobID.TextChanged += new System.EventHandler(this.txtInfoTool_TextChanged);
             // 
             // label10
             // 
@@ -1062,7 +1109,6 @@ namespace AKC.VMS.FormView
             this.txtInfoTool.ReadOnly = true;
             this.txtInfoTool.Size = new System.Drawing.Size(242, 20);
             this.txtInfoTool.TabIndex = 15;
-            this.txtInfoTool.TextChanged += new System.EventHandler(this.txtInfoTool_TextChanged);
             // 
             // label9
             // 
@@ -1104,7 +1150,7 @@ namespace AKC.VMS.FormView
             this.pbUnit.Margin = new System.Windows.Forms.Padding(0);
             this.pbUnit.Name = "pbUnit";
             this.pbUnit.Size = new System.Drawing.Size(510, 311);
-            this.pbUnit.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.pbUnit.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbUnit.TabIndex = 0;
             this.pbUnit.TabStop = false;
             this.pbUnit.Paint += new System.Windows.Forms.PaintEventHandler(this.pbUnit_Paint);
@@ -1118,7 +1164,7 @@ namespace AKC.VMS.FormView
             this.pbPanel.Margin = new System.Windows.Forms.Padding(0);
             this.pbPanel.Name = "pbPanel";
             this.pbPanel.Size = new System.Drawing.Size(255, 207);
-            this.pbPanel.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.pbPanel.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbPanel.TabIndex = 1;
             this.pbPanel.TabStop = false;
             this.pbPanel.Paint += new System.Windows.Forms.PaintEventHandler(this.pbPanel_Paint);
@@ -1132,7 +1178,7 @@ namespace AKC.VMS.FormView
             this.pbStrip.Margin = new System.Windows.Forms.Padding(0);
             this.pbStrip.Name = "pbStrip";
             this.pbStrip.Size = new System.Drawing.Size(255, 207);
-            this.pbStrip.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.pbStrip.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbStrip.TabIndex = 2;
             this.pbStrip.TabStop = false;
             this.pbStrip.Paint += new System.Windows.Forms.PaintEventHandler(this.pbStrip_Paint);
@@ -1149,6 +1195,8 @@ namespace AKC.VMS.FormView
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "frmDefectView";
             this.Text = "DefectView";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.frmDefectView_FormClosing);
+            this.Resize += new System.EventHandler(this.frmDefectView_Resize);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.panelCenterView.ResumeLayout(false);
             this.panelSearch.ResumeLayout(false);
@@ -1191,9 +1239,7 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.Panel panel1;
         private UICustom.ButtonCustom btnShowDefectView;
         private UICustom.ButtonCustom btnShowSearchWork;
-        private UICustom.ButtonCustom buttonCustom3;
-        private UICustom.ButtonCustom buttonCustom5;
-        private UICustom.ButtonCustom buttonCustom4;
+        private UICustom.ButtonCustom btnClearAll;
         private FlowLayoutPanelCustom flPanelDefectView;
         private UICustom.ButtonCustom btnSearch;
         private System.Windows.Forms.Label label3;
@@ -1243,5 +1289,8 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.PictureBox pbUnit;
         private System.Windows.Forms.PictureBox pbPanel;
         private System.Windows.Forms.PictureBox pbStrip;
+        private ButtonCustom btnImgDownload;
+        private ButtonCustom btnSave;
+        private ButtonCustom btnPassDefectCancel;
     }
 }

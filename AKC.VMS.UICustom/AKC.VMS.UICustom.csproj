@@ -47,6 +47,7 @@
   <ItemGroup>
     <Compile Include="Class\BaseColor.cs" />
     <Compile Include="Class\FolderPicker.cs" />
+    <Compile Include="Class\SplashWaitForm.cs" />
     <Compile Include="Common\CommonUI.cs" />
     <Compile Include="Controls Custom\ComboBoxCustom.cs">
       <SubType>UserControl</SubType>
@@ -75,6 +76,12 @@
     <Compile Include="Controls Custom\PanelGradient.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Controls Custom\WaitForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Controls Custom\WaitForm.Designer.cs">
+      <DependentUpon>WaitForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Interface\IIcon.cs" />
     <Compile Include="Interface\ITheme.cs" />
     <Compile Include="Class\MenuColorTable.cs" />
@@ -95,11 +102,23 @@
     <Compile Include="Controls Custom\ToolStripCustom.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
     <Service Include="{94E38DFF-614B-4cbd-B67C-F211BB35CE8B}" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Controls Custom\PagingLayout.resx">
       <DependentUpon>PagingLayout.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls Custom\WaitForm.resx">
+      <DependentUpon>WaitForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

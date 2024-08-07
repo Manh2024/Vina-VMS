@@ -35,6 +35,7 @@ namespace AKC.VMS.UserControls
             cbSelectColor.SelectedItem = CommonData.ProgSetting.SelectColor.Name;
             cbSkipDataColor.SelectedItem = CommonData.ProgSetting.SkipDataColor.Name;
             cbOtherSideColor.SelectedItem = CommonData.ProgSetting.OtherSideColor.Name;
+            
         }
         public bool Save()
         {

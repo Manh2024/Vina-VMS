@@ -33,7 +33,7 @@ namespace AKC.VMS.Common.Tool
         {
             return new StreamWriter(path);
         }
-        private static void WriteTableToFile(DataTable dataTable, string fileName)
+        public static void WriteResultClassification(DataTable dataTable, string fileName)
         {
             try
             {
@@ -108,6 +108,8 @@ namespace AKC.VMS.Common.Tool
             dt.Columns[colsName.StripArray_Y].DataType = typeof(int);
             dt.Columns[colsName.UnitArray_X].DataType = typeof(int);
             dt.Columns[colsName.UnitArray_Y].DataType = typeof(int);
+
+            DataTable[] dts = new DataTable[pathInsp.Length];
             //index of column in file insp
             byte ID = 0;
             byte DX = 4;
@@ -126,61 +128,70 @@ namespace AKC.VMS.Common.Tool
             byte UnitX = 23;
             byte UnitY = 24;
 
-            foreach (string path in pathInsp)
-            {
-                if (!File.Exists(path)) 
-                    continue;
-                string pathFile = path;
-                try
-                {
-                    bool isLockFile = IsFileLocked(pathFile);
-                    if (isLockFile)
-                    {
-                        var pathTemp = Path.GetTempFileName();
-                        File.Copy(pathFile, pathTemp, true);
-                        pathFile = pathTemp;
-                    }
 
-                    var lines = ReadAllLines(pathFile, true);
-                    for (int i = 1; i < lines.Length; i++)
+            Parallel.For(0, pathInsp.Length, (i) =>
+            {
+                string pathFile = pathInsp[i];
+                dts[i] = dt.Clone();
+                if (File.Exists(pathFile))
+                {
+                    try
                     {
-                        var line = lines[i];
-                        var splLine = line.Split(',');
-                        if (splLine.Length > UnitY && splLine[Result] == "NG")
+                        bool isLockFile = IsFileLocked(pathFile);
+                        if (isLockFile)
                         {
-                            var r = dt.Rows.Add();
-                            r[colsName.HoleID] = splLine[ID];
-                            r[colsName.PosX] = splLine[DX];
-                            r[colsName.PosY] = splLine[DY];
-                            r[colsName.TopSize] = splLine[TopSize];
-                            r[colsName.RatioCircle] = splLine[Ratio];
-                            r[colsName.BottomSize] = splLine[BottomSize];
-                            r[colsName.AreaHole] = splLine[Area];
-                            r[colsName.TopSizeResult] = splLine[TopSizeR];
-                            r[colsName.RatioResult] = splLine[RatioR];
-                            r[colsName.BottomSizeResult] = splLine[BottomSizeR];
-                            r[colsName.AreaResult] = splLine[AreaR];
-                            r[colsName.StripArray_X] = splLine[StripX].ToInt();
-                            r[colsName.StripArray_Y] = splLine[StripY].ToInt();
-                            r[colsName.UnitArray_X] = splLine[UnitX].ToInt();
-                            r[colsName.UnitArray_Y] = splLine[UnitY].ToInt();
+                            var pathTemp = Path.GetTempFileName();
+                            File.Copy(pathFile, pathTemp, true);
+                            pathFile = pathTemp;
+                        }
+
+                        var lines = ReadAllLines(pathFile, true);
+                        for (int j = 1; j < lines.Length; j++)
+                        {
+                            var line = lines[j];
+                            var splLine = line.Split(',');
+                            if (splLine.Length > UnitY && splLine[Result] == "NG")
+                            {
+                                var r = dts[i].Rows.Add();
+                                r[colsName.HoleID] = splLine[ID];
+                                r[colsName.PosX] = splLine[DX];
+                                r[colsName.PosY] = splLine[DY];
+                                r[colsName.TopSize] = splLine[TopSize];
+                                r[colsName.RatioCircle] = splLine[Ratio];
+                                r[colsName.BottomSize] = splLine[BottomSize];
+                                r[colsName.AreaHole] = splLine[Area];
+                                r[colsName.TopSizeResult] = splLine[TopSizeR];
+                                r[colsName.RatioResult] = splLine[RatioR];
+                                r[colsName.BottomSizeResult] = splLine[BottomSizeR];
+                                r[colsName.AreaResult] = splLine[AreaR];
+                                r[colsName.StripArray_X] = splLine[StripX].ToInt();
+                                r[colsName.StripArray_Y] = splLine[StripY].ToInt();
+                                r[colsName.UnitArray_X] = splLine[UnitX].ToInt();
+                                r[colsName.UnitArray_Y] = splLine[UnitY].ToInt();
+                            }
+                        }
+                        if (isLockFile)
+                        {
+                            File.Delete(pathFile);
                         }
                     }
-                    if (isLockFile)
+                    catch (Exception ex)
                     {
-                        File.Delete(pathFile);
+                        MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Read file insp err!");
                     }
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Read file insp err!");
-                }
+            });
+            foreach (var d in dts)
+            {
+                dt.Merge(d);
+                d.Clear();
+                d.Dispose();
             }
             DataView dv = dt.DefaultView;
             dv.Sort = $"{colsName.StripArray_X},{colsName.StripArray_Y},{colsName.UnitArray_X},{colsName.UnitArray_Y},{colsName.HoleID}";
             dt = dv.ToTable();
 
-            WriteTableToFile(dt, pathResult);
+            WriteResultClassification(dt, pathResult);
             return dt;
         }
         public static Dictionary<string, Bitmap> GetHoleImages(string[] pathFiles)
@@ -189,27 +200,23 @@ namespace AKC.VMS.Common.Tool
             var dicHoleImages = new Dictionary<string, Bitmap>();
             if (pathFiles.Length == 0) return dicHoleImages;
 
-            Task[] tasks = new Task[pathFiles.Length];
-            for (int i = 0; i< pathFiles.Length; i++)
+            Parallel.For(0, pathFiles.Length, (i) =>
             {
-                int a = i;
-                tasks[a] = Task.Run(() => 
+                string pathFile = pathFiles[i];
+                try
                 {
-                    //var dic = new Dictionary<string, Bitmap>();
-                    string path = pathFiles[a];
-                    try
+                    bool isCompressed = false;
+                    if (File.Exists(pathFile + ".image"))
                     {
-                        var pathFile = path;
-                        bool isCompressed = false;
-                        if (File.Exists(path + ".image"))
-                        {
-                            pathFile = path + ".image";
-                        }
-                        else if (File.Exists(path + ".cimage"))
-                        {
-                            pathFile = path + ".cimage";
-                            isCompressed = true;
-                        }
+                        pathFile += ".image";
+                    }
+                    else if (File.Exists(pathFile + ".cimage"))
+                    {
+                        pathFile += ".cimage";
+                        isCompressed = true;
+                    }
+                    if (File.Exists(pathFile))
+                    {
                         bool isLockFile = IsFileLocked(pathFile);
                         if (isLockFile)
                         {
@@ -258,23 +265,17 @@ namespace AKC.VMS.Common.Tool
                         {
                             File.Delete(pathFile);
                         }
-                       
                     }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Get hole images err!");
-                    }
-                    //return dic;
                 }
-                );
-                
-            }
-            
-            Task.WaitAll(tasks);
-
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Get hole images err!");
+                }
+            });
             //Console.WriteLine(aa.Elapsed.ToString());
             return dicHoleImages;
         }
+
         public static async Task<DataTable> ConvertCsvToDataTable(string pathFile, CancellationToken token)
         {
             DataTable dataTable = new DataTable();
@@ -319,7 +320,7 @@ namespace AKC.VMS.Common.Tool
                             //    dr[i] = rows[i];
                             //}
                             dataTable.Rows.Add(rows);
-                            
+
                         }
                     }
                 }
@@ -332,7 +333,7 @@ namespace AKC.VMS.Common.Tool
                     File.Delete(pathFile);
                 }
             }, token);
-            
+
             return dataTable;
         }
         public static string[] Decompress(string compressedString)

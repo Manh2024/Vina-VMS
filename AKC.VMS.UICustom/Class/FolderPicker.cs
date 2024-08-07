@@ -36,7 +36,7 @@ public class FolderPicker
         return options;
     }
 
-    // for all .NET
+
     public virtual DialogResult ShowDialog(IntPtr owner = new IntPtr(), bool throwOnError = false)
     {
         var dialog = (IFileOpenDialog)new FileOpenDialog();
@@ -69,7 +69,11 @@ public class FolderPicker
 
         if (owner == IntPtr.Zero)
         {
-            owner = Process.GetCurrentProcess().MainWindowHandle;
+            owner = GetForegroundWindow();
+            if (owner == IntPtr.Zero)
+            {
+                owner = Process.GetCurrentProcess().MainWindowHandle;
+            }
             if (owner == IntPtr.Zero)
             {
                 owner = GetDesktopWindow();
@@ -114,7 +118,8 @@ public class FolderPicker
 
     [DllImport("user32")]
     private static extern IntPtr GetDesktopWindow();
-
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 #pragma warning disable IDE1006 // Naming Styles
     private const int ERROR_CANCELLED = unchecked((int)0x800704C7);
 #pragma warning restore IDE1006 // Naming Styles

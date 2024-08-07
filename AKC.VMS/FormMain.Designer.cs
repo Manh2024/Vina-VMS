@@ -483,6 +483,7 @@
             this.Name = "FormMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Form1";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormMain_FormClosing);
             this.SizeChanged += new System.EventHandler(this.FormMain_SizeChanged);
             this.panelHeader.ResumeLayout(false);
             this.panelHeader.PerformLayout();
