@@ -31,7 +31,7 @@ namespace AKC.VMS.FormDialog
         public frmHoleImage()
         {
             InitializeComponent();
-            AllowMoveFormByControl(panelHeader, FormBorderStyle.Sizable);
+            AllowMoveFormByControl(panelHeader, FormBorderStyle.FixedSingle);
             pbHoleImage.SizeMode = PictureBoxSizeMode.Zoom;
 
             pbHoleImage.Paint += pbHoleImage_Paint;
@@ -42,10 +42,10 @@ namespace AKC.VMS.FormDialog
         }
 
         #region Drawing Methods
-        readonly float zoomFactorMin = 1.0f;
-        readonly float zoomFactorMax = 5.0f;
+        readonly float zoomFactorMin = 1f;
+        readonly float zoomFactorMax = 50.0f;
         private float zoomFactor = 1.0f;
-        private float zoomStep = 0.1f;
+        private float zoomStep = 0.3f;
         private RectangleF imageRect = RectangleF.Empty;
         private PointF imageLocation = PointF.Empty;
         private PointF mouseLocation = PointF.Empty;

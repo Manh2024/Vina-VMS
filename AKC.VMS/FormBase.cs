@@ -17,7 +17,7 @@ namespace AKC.VMS
         public FormBase()
         {
             //InitializeComponent();
-            this.Load += FormBase_Load; ;
+            this.Load += FormBase_Load;
             DoubleBuffered = true;
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
@@ -25,11 +25,11 @@ namespace AKC.VMS
 
         private void FormBase_Load(object sender, EventArgs e)
         {
-            //try
+            try
             {
                 this.TranslateAllControls();
             }
-            //catch { }
+            catch { }
         }
 
         [DllImport("user32.DLL", EntryPoint = "ReleaseCapture")]
@@ -49,7 +49,17 @@ namespace AKC.VMS
             this.DoubleBuffered = true;
             this.FormBorderStyle = formBorderStyle;
         }
-
+        protected void AllowMoveFormByControl(Control[] controls, FormBorderStyle formBorderStyle)
+        {
+            foreach (Control control in controls)
+            {
+                control.MouseDown += Control_MouseDown;
+            }
+            this.Text = string.Empty;
+            this.ControlBox = false;
+            this.DoubleBuffered = true;
+            this.FormBorderStyle = formBorderStyle;
+        }
         private void Control_MouseDown(object sender, MouseEventArgs e)
         {
             ReleaseCapture();
