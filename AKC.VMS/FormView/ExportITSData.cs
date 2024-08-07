@@ -37,7 +37,7 @@ namespace AKC.VMS.FormView
         private void btnSearchClassificated_Click(object sender, EventArgs e)
         {
             //search thông tin dữ liệu mà đã được Phân loại
-            using (var tb = DbMethod.LoadTableClassificatedSearch(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, txtTopLayer.Text, txtBottomLayer.Text, dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
+            using (var tb = DbMethod.LoadTableClassificatedSearch(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, "", "", dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
             {
                 dgvClassificatedSearchInfo.DataSource = tb;                
             }
@@ -60,7 +60,7 @@ namespace AKC.VMS.FormView
             curWorkInfo.LotID = row.Cells[colsNameClassificated.LotID].Value.NullString();
             curWorkInfo.Tool = row.Cells[colsNameClassificated.Tool].Value.NullString();
             curWorkInfo.JobID = row.Cells[colsNameClassificated.JobID].Value.NullString();
-            //curWorkInfo.RecipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();
+            curWorkInfo.RecipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();
             //curWorkInfo.TopLayer = row.Cells[colsNameClassificated.TopLayer].Value.NullString();
             //curWorkInfo.BottomLayer = row.Cells[colsNameClassificated.BottomLayer].Value.NullString();
             //curWorkInfo.OkOnly = chkbOkOnly.Checked;
@@ -78,9 +78,7 @@ namespace AKC.VMS.FormView
             txtModel.Text = paramsValue.Tool;
             txt_JobID.Text = paramsValue.JobID;
             txt_RecipeID.Text = paramsValue.RecipeID;
-            txt_LotID.Text = paramsValue.LotID;
-            txt_TopLayer.Text = paramsValue.TopLayer;
-            txt_bottomLayer.Text = paramsValue.BottomLayer;
+            txt_LotID.Text = paramsValue.LotID;           
         }
         private void SetWorkPanelInfoList(ParamsValue param)//lấy dữ liệu cho vào list
         {

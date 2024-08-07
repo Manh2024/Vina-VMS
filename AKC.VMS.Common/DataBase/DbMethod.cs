@@ -59,6 +59,21 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetClassificatedSearch(param);
             return DbExecute.ExcuteQueryTable(query);
         }
+        public static DataTable InsertIntoClassification_Result(ParamsValue param,DataTable defect)
+        {
+            string query = DbQuery.InsertIntoClassification_Result(param,defect);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable ClearClassificationResult(ParamsValue param)
+        {
+            string query = DbQuery.ClearClassificationResult(param);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable CheckExistClassificationResult(ParamsValue param)
+        {
+            string query = DbQuery.CheckExistClassificationResult(param);
+            return DbExecute.ExcuteQueryTable(query);
+        }
         public static DataSet LoadDataSetWorkInfoDetail(ParamsValue param)
         {
             string queryTop = DbQuery.GetWorkInfoDetail(param, true);

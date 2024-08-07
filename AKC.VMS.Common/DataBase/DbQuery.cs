@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
@@ -120,22 +121,21 @@ namespace AKC.VMS.Common.DataBase
         public static string GetClassificatedSearch(ParamsValue param)
         {            
             var colsName = CommonData.ColsNameTable.TbClassificatedWorkInfo;//sử dụng cột dữ liệu khai báo cho bảng Classificated
-            StringBuilder sql = new StringBuilder();
+            StringBuilder sql = new StringBuilder();            
 
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     TOP 1000");
-            //sql.AppendLine($"      FORMAT(cast(MIN(a.Date) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
-            sql.AppendLine($"      a.LotNo          as '{colsName.LotID}'");
-            sql.AppendLine($"    , a.Model          as '{colsName.Tool}'");
+            sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
+            sql.AppendLine($"    , a.HTime          as '{colsName.Time}'");
+            sql.AppendLine($"    , a.LotNo          as '{colsName.LotID}'");
+            sql.AppendLine($"    , a.Tool           as '{colsName.Tool}'");
             sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
-           // sql.AppendLine($"    , a.RecipeId       as '{colsName.RecipeID}'");
-           // sql.AppendLine($"    , a.TopLayer       as '{colsName.TopLayer}'");
-           // sql.AppendLine($"    , a.BottomLayer    as '{colsName.BottomLayer}'");
-           // sql.AppendLine($"    , a.UnitOKCount    as '{colsName.UnitOKCount}'");
-           // sql.AppendLine($"    , a.StripOKCount   as '{colsName.StripOKCount}'");
-          //  sql.AppendLine($"    , a.PanelOKCount   as '{colsName.PanelOKCount}'");
+            sql.AppendLine($"    , a.PanelNo        as '{colsName.PanelNo}'");
+            sql.AppendLine($"    , a.Layer          as '{"Layer"}'");
+            sql.AppendLine($"    , b.RecipeId       as '{colsName.RecipeID}'");                         
             sql.AppendLine($" FROM");
-            sql.AppendLine($"    IpuInspectResult a");//bảng dữ liệu sau khi phân loại cập nhật vào cho IpuInspectResult
+            sql.AppendLine($"    ClassificationResult a");
+            sql.AppendLine($"    LEFT OUTER JOIN McsRecipeInfo b ON a.JobId = b.JobId");
             sql.AppendLine($" WHERE");
             sql.AppendLine($"    1 = 1");
 
@@ -155,19 +155,14 @@ namespace AKC.VMS.Common.DataBase
             {
                 sql.AppendLine($"    AND b.RecipeId = '{param.RecipeID}'");
             }
-            if (!string.IsNullOrEmpty(param.BottomLayer))
-            {
-                sql.AppendLine($"    AND b.BottomLayer = '{param.BottomLayer}'");
-            }
-            if (!string.IsNullOrEmpty(param.TopLayer))
-            {
-                sql.AppendLine($"    AND b.TopLayer = '{param.TopLayer}'");
-            }
+                        
             if (!string.IsNullOrEmpty(param.StartDate) && !string.IsNullOrEmpty(param.EndDate))
             {
-                sql.AppendLine($"    AND a.Date BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
-            }           
-            sql.AppendLine("");
+                sql.AppendLine($"    AND a.HDate BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
+            }
+            sql.AppendLine(" GROUP BY");
+            sql.AppendLine("    a.HTime,a.Tool , a.LotNo,a.PanelNo , a.JobId , b.RecipeId,a.Layer ");
+            sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
 
             return sql.ToString();
         }
@@ -361,6 +356,97 @@ namespace AKC.VMS.Common.DataBase
                    $"WHERE ClassNo = '{code}'";
             }
             return query;
+        }
+        public static string InsertIntoClassification_Result(ParamsValue param,DataTable defect)
+        {
+            StringBuilder sql = new StringBuilder();
+           
+            sql.AppendLine(" INSERT INTO");
+            sql.AppendLine("     ClassificationResult ");
+            sql.AppendLine("     ( ");
+            sql.AppendLine("       HDate ");
+            sql.AppendLine("     , HTime ");
+            sql.AppendLine("     , Tool ");
+            sql.AppendLine("     , Layer ");
+            sql.AppendLine("     , PanelNo ");
+            sql.AppendLine("     , LotNo ");          
+            sql.AppendLine("     , PosX ");
+            sql.AppendLine("     , PosY ");          
+            sql.AppendLine("     , ImagePath ");        
+            sql.AppendLine("     , DefectCode ");
+            sql.AppendLine("     , HoleID ");
+            sql.AppendLine("     , StripArray_X ");
+            sql.AppendLine("     , StripArray_Y ");
+            sql.AppendLine("     , UnitArray_X ");
+            sql.AppendLine("     , UnitArray_Y ");       
+            sql.AppendLine("     , JobID");            
+            sql.AppendLine("     ) ");
+            sql.AppendLine("  VALUES ");
+           for(int i=0;i<defect.Rows.Count;i++)
+            {
+                StringBuilder insert = new StringBuilder();
+                insert.AppendLine("     ( ");
+                insert.AppendLine("       '" + param.Date+"'");
+                insert.AppendLine("       ,'" + param.Time+"'");
+                insert.AppendLine("       ,'" + param.Tool + "'");
+                if (CommonData.IsTopLayer) insert.AppendLine("       ,'" + param.TopLayer + "'");
+                else insert.AppendLine("       ,'" + param.BottomLayer + "'");
+                insert.AppendLine("       ,'" + param.PanelNo + "'");
+                insert.AppendLine("       ,'" + param.LotID + "'");
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[0] + "'");//posx
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[1] + "'");//posy
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[2] + "'");//imagepath
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[3] + "'");//defectcode
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[12] + "'");//holeid
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[13] + "'");
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[14] + "'");
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[15] + "'");
+                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[16] + "'");
+                insert.AppendLine("       ,'" + param.JobID + "'");
+                insert.AppendLine("     ) ");
+                if (i!=defect.Rows.Count - 1)
+                {
+                    insert.AppendLine(",");
+                }
+                
+                sql.Append(insert.ToString());
+            }
+            sql.AppendLine(" ;");
+            return sql.ToString();
+        }
+        public static string ClearClassificationResult(ParamsValue param)
+        {
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" DELETE FROM");
+            sql.AppendLine("     ClassificationResult ");
+            sql.AppendLine("     WHERE ");
+            sql.AppendLine("       HDate= '" + param.Date + "'");
+            sql.AppendLine("     AND HTime= '" + param.Time + "'");
+            sql.AppendLine("     AND Tool= '" + param.Tool + "'");
+            sql.AppendLine("     AND PanelNO= '" + param.PanelNo + "'");
+            sql.AppendLine("     AND LotNO= '" + param.LotID + "'");
+            sql.AppendLine("     AND JobID= '" + param.JobID + "'");
+            if(CommonData.IsTopLayer) sql.AppendLine("     AND Layer= '" + param.TopLayer + "';");
+            else sql.AppendLine("     AND Layer= '" + param.BottomLayer + "';");
+
+            return sql.ToString();
+        }
+        public static string CheckExistClassificationResult(ParamsValue param)
+        {
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" Select * FROM");
+            sql.AppendLine("     ClassificationResult ");
+            sql.AppendLine("     WHERE ");
+            sql.AppendLine("       HDate= '" + param.Date + "'");
+            sql.AppendLine("     AND HTime= '" + param.Time + "'");
+            sql.AppendLine("     AND Tool= '" + param.Tool + "'");
+            sql.AppendLine("     AND PanelNO= '" + param.PanelNo + "'");
+            sql.AppendLine("     AND LotNO= '" + param.LotID + "'");
+            sql.AppendLine("     AND JobID= '" + param.JobID + "'");
+            if (CommonData.IsTopLayer) sql.AppendLine("     AND Layer= '" + param.TopLayer + "';");
+            else sql.AppendLine("     AND Layer= '" + param.BottomLayer + "';");
+
+            return sql.ToString();
         }
     }
 }

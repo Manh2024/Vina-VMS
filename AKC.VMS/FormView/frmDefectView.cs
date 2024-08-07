@@ -65,7 +65,7 @@ namespace AKC.VMS.FormView
 
         private CancellationTokenSource cts;
 
-        bool changeFlag = false;
+        bool changeFlag = true;
 
         // Deep Learning: Super Resolution Model
         private SR_Model sr_Model;
@@ -884,7 +884,14 @@ namespace AKC.VMS.FormView
             //lưu vào db
             if (useGetTbFromDb)
             {
-                //ở đây
+                var CkClassification = DbMethod.CheckExistClassificationResult(curParam);
+                if (CkClassification != null)
+                {
+                    DbMethod.ClearClassificationResult(curParam);   
+                }
+                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG);
+                //lưu vào file classification,file result, file its report
+                var x = holesPanel;
             }
             //lưu vào file .result
             else
@@ -897,7 +904,7 @@ namespace AKC.VMS.FormView
             //lưu lại file báo cáo nếu đã phân loại xong.
 
             RefreshViewPage();
-            changeFlag = false;
+            changeFlag = true;
         }
         private void InitWhenChangeModel()
         {
