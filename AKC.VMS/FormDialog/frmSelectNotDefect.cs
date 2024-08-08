@@ -1,23 +1,13 @@
-﻿using AKC.VMS.UICustom;
-using AKC.VMS.FormView;
-using FontAwesome.Sharp;
-using System;
-using System.Drawing;
+﻿using System;
 using System.Windows.Forms;
 using AKC.VMS.Common;
-using AKC.VMS.UserControls;
-using AKC.VMS.Common.DataBase;
-using System.Threading.Tasks;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
-using System.Reflection.Emit;
 using System.Linq;
-using System.Reflection;
 
 namespace AKC.VMS.FormDialog
 {
     public partial class frmSelectNotDefect : FormBase
     {
-        public string DefectCodeSelected { get; private set; } = "";
+        public string NotDefectCodeSelected { get; private set; } = "";
         public frmSelectNotDefect()
         {
             InitializeComponent();
@@ -57,7 +47,7 @@ namespace AKC.VMS.FormDialog
         {
             if (dgvNotDefectList.CurrentRow.Index >= 0)
             {
-                DefectCodeSelected = dgvNotDefectList.CurrentRow.Cells["Code"].Value.ToString();
+                NotDefectCodeSelected = dgvNotDefectList.CurrentRow.Cells["Code"].Value.ToString();
                 DialogResult = DialogResult.OK;
             }
             else

@@ -38,6 +38,9 @@
             this.gbAddDefectCode = new System.Windows.Forms.GroupBox();
             this.label4 = new System.Windows.Forms.Label();
             this.txtDefectID = new System.Windows.Forms.TextBox();
+            this.btnAddDefect = new AKC.VMS.UICustom.ButtonCustom();
+            this.cbHotKey = new AKC.VMS.UICustom.ComboBoxCustom();
+            this.cbDefectType = new AKC.VMS.UICustom.ComboBoxCustom();
             this.dgvDefectCodeList = new AKC.VMS.UICustom.DataGridViewCustom();
             this.ColCode = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.ColDefectID = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -46,9 +49,6 @@
             this.ColHotKey = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.ColUse = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.ColSaveFlag = new System.Windows.Forms.DataGridViewCheckBoxColumn();
-            this.btnAddDefect = new AKC.VMS.UICustom.ButtonCustom();
-            this.cbHotKey = new AKC.VMS.UICustom.ComboBoxCustom();
-            this.cbDefectType = new AKC.VMS.UICustom.ComboBoxCustom();
             this.gbAddDefectCode.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvDefectCodeList)).BeginInit();
             this.SuspendLayout();
@@ -153,6 +153,77 @@
             this.txtDefectID.Size = new System.Drawing.Size(145, 25);
             this.txtDefectID.TabIndex = 1;
             // 
+            // btnAddDefect
+            // 
+            this.btnAddDefect.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddDefect.AutoIconColor = false;
+            this.btnAddDefect.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.btnAddDefect.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.btnAddDefect.BorderColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnAddDefect.BorderRadius = 0;
+            this.btnAddDefect.BorderSize = 1;
+            this.btnAddDefect.Checked = false;
+            this.btnAddDefect.FlatAppearance.BorderSize = 0;
+            this.btnAddDefect.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnAddDefect.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnAddDefect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddDefect.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnAddDefect.HideText = false;
+            this.btnAddDefect.IconChar = FontAwesome.Sharp.IconChar.None;
+            this.btnAddDefect.IconColor = System.Drawing.Color.Black;
+            this.btnAddDefect.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnAddDefect.IconSize = 25;
+            this.btnAddDefect.IsUseThemeColor = false;
+            this.btnAddDefect.Location = new System.Drawing.Point(854, 13);
+            this.btnAddDefect.Name = "btnAddDefect";
+            this.btnAddDefect.Size = new System.Drawing.Size(93, 84);
+            this.btnAddDefect.TabIndex = 18;
+            this.btnAddDefect.Text = "Add";
+            this.btnAddDefect.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnAddDefect.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnAddDefect.UseVisualStyleBackColor = false;
+            this.btnAddDefect.Click += new System.EventHandler(this.btnAddDefect_Click);
+            // 
+            // cbHotKey
+            // 
+            this.cbHotKey.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbHotKey.BorderColor = System.Drawing.Color.DimGray;
+            this.cbHotKey.BorderSize = 1;
+            this.cbHotKey.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbHotKey.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbHotKey.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.cbHotKey.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.cbHotKey.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
+            this.cbHotKey.IsColorTextbox = false;
+            this.cbHotKey.ListBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbHotKey.ListTextColor = System.Drawing.Color.Gainsboro;
+            this.cbHotKey.Location = new System.Drawing.Point(389, 60);
+            this.cbHotKey.MinimumSize = new System.Drawing.Size(50, 27);
+            this.cbHotKey.Name = "cbHotKey";
+            this.cbHotKey.Padding = new System.Windows.Forms.Padding(1);
+            this.cbHotKey.Size = new System.Drawing.Size(130, 27);
+            this.cbHotKey.TabIndex = 4;
+            // 
+            // cbDefectType
+            // 
+            this.cbDefectType.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbDefectType.BorderColor = System.Drawing.Color.DimGray;
+            this.cbDefectType.BorderSize = 1;
+            this.cbDefectType.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbDefectType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbDefectType.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.cbDefectType.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.cbDefectType.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
+            this.cbDefectType.IsColorTextbox = false;
+            this.cbDefectType.ListBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbDefectType.ListTextColor = System.Drawing.Color.Gainsboro;
+            this.cbDefectType.Location = new System.Drawing.Point(389, 24);
+            this.cbDefectType.MinimumSize = new System.Drawing.Size(50, 27);
+            this.cbDefectType.Name = "cbDefectType";
+            this.cbDefectType.Padding = new System.Windows.Forms.Padding(1);
+            this.cbDefectType.Size = new System.Drawing.Size(130, 27);
+            this.cbDefectType.TabIndex = 3;
+            // 
             // dgvDefectCodeList
             // 
             this.dgvDefectCodeList.AllowUserToAddRows = false;
@@ -217,12 +288,11 @@
             // 
             // ColDefectName
             // 
-            this.ColDefectName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            this.ColDefectName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.ColDefectName.HeaderText = "Defect Name";
             this.ColDefectName.MinimumWidth = 200;
             this.ColDefectName.Name = "ColDefectName";
             this.ColDefectName.ReadOnly = true;
-            this.ColDefectName.Width = 200;
             // 
             // ColDefectType
             // 
@@ -280,75 +350,6 @@
             this.ColSaveFlag.HeaderText = "SaveFlag";
             this.ColSaveFlag.Name = "ColSaveFlag";
             this.ColSaveFlag.Visible = false;
-            // 
-            // btnAddDefect
-            // 
-            this.btnAddDefect.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAddDefect.AutoIconColor = false;
-            this.btnAddDefect.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
-            this.btnAddDefect.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
-            this.btnAddDefect.BorderColor = System.Drawing.Color.DarkSlateBlue;
-            this.btnAddDefect.BorderRadius = 0;
-            this.btnAddDefect.BorderSize = 1;
-            this.btnAddDefect.Checked = false;
-            this.btnAddDefect.FlatAppearance.BorderSize = 0;
-            this.btnAddDefect.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
-            this.btnAddDefect.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
-            this.btnAddDefect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddDefect.ForeColor = System.Drawing.Color.Gainsboro;
-            this.btnAddDefect.HideText = false;
-            this.btnAddDefect.IconChar = FontAwesome.Sharp.IconChar.None;
-            this.btnAddDefect.IconColor = System.Drawing.Color.Black;
-            this.btnAddDefect.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.btnAddDefect.IconSize = 25;
-            this.btnAddDefect.IsUseThemeColor = false;
-            this.btnAddDefect.Location = new System.Drawing.Point(854, 13);
-            this.btnAddDefect.Name = "btnAddDefect";
-            this.btnAddDefect.Size = new System.Drawing.Size(93, 84);
-            this.btnAddDefect.TabIndex = 18;
-            this.btnAddDefect.Text = "Add";
-            this.btnAddDefect.TextColor = System.Drawing.Color.Gainsboro;
-            this.btnAddDefect.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnAddDefect.UseVisualStyleBackColor = false;
-            this.btnAddDefect.Click += new System.EventHandler(this.btnAddDefect_Click);
-            // 
-            // cbHotKey
-            // 
-            this.cbHotKey.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
-            this.cbHotKey.BorderColor = System.Drawing.Color.DimGray;
-            this.cbHotKey.BorderSize = 1;
-            this.cbHotKey.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.cbHotKey.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbHotKey.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.cbHotKey.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.cbHotKey.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
-            this.cbHotKey.ListBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
-            this.cbHotKey.ListTextColor = System.Drawing.Color.Gainsboro;
-            this.cbHotKey.Location = new System.Drawing.Point(389, 60);
-            this.cbHotKey.MinimumSize = new System.Drawing.Size(50, 27);
-            this.cbHotKey.Name = "cbHotKey";
-            this.cbHotKey.Padding = new System.Windows.Forms.Padding(1);
-            this.cbHotKey.Size = new System.Drawing.Size(130, 27);
-            this.cbHotKey.TabIndex = 4;
-            // 
-            // cbDefectType
-            // 
-            this.cbDefectType.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
-            this.cbDefectType.BorderColor = System.Drawing.Color.DimGray;
-            this.cbDefectType.BorderSize = 1;
-            this.cbDefectType.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.cbDefectType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbDefectType.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.cbDefectType.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.cbDefectType.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
-            this.cbDefectType.ListBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
-            this.cbDefectType.ListTextColor = System.Drawing.Color.Gainsboro;
-            this.cbDefectType.Location = new System.Drawing.Point(389, 24);
-            this.cbDefectType.MinimumSize = new System.Drawing.Size(50, 27);
-            this.cbDefectType.Name = "cbDefectType";
-            this.cbDefectType.Padding = new System.Windows.Forms.Padding(1);
-            this.cbDefectType.Size = new System.Drawing.Size(130, 27);
-            this.cbDefectType.TabIndex = 3;
             // 
             // ucSettingDefectCode
             // 

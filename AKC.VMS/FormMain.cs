@@ -263,7 +263,7 @@ namespace AKC.VMS
                 fDefectView.Reload_SR_Model();
                 if (currentChildForm is frmDefectView fd)
                 {
-                    fd.RefreshViewPage();
+                    fd.UpdateSettingChange();
                     fd.Focus();
                 }
             }

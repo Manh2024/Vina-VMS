@@ -96,13 +96,13 @@ namespace AKC.VMS.Common.DataBase
         public static int ExecuteNonQuery(string query)
         {
             try
-            { 
-            using (var connection = DbConnection.GetConnection())
-            using (var cmd = DbConnection.GetCommand(connection, query, CommandType.Text))
             {
-                connection.Open();
-                return cmd.ExecuteNonQuery();
-            }
+                using (var connection = DbConnection.GetConnection())
+                using (var cmd = DbConnection.GetCommand(connection, query, CommandType.Text))
+                {
+                    connection.Open();
+                    return cmd.ExecuteNonQuery();
+                }
             }
             catch
             {
@@ -131,6 +131,39 @@ namespace AKC.VMS.Common.DataBase
                 return null;
             }
         }
+        public static bool BulkCopy(DataTable src, string desTableName, string[] srcColsName, string[] desColsName)
+        {
+            try
+            {
+                if (srcColsName != null && srcColsName.Length != desColsName.Length) return false;
+
+                using (var connection = DbConnection.GetConnection())
+                using (SqlBulkCopy bulkCopy = new SqlBulkCopy(connection))
+                {
+                    connection.Open();
+                    bulkCopy.DestinationTableName = desTableName;
+
+                    if (srcColsName != null)
+                    {
+                        for (int i = 0; i < srcColsName.Length; i++)
+                        {
+                            bulkCopy.ColumnMappings.Add(srcColsName[i], desColsName[i]);
+                        }
+                    }
+                    bulkCopy.WriteToServer(src);
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        public static bool BulkCopy(DataTable src, string desTableName)
+        {
+            return BulkCopy(src, desTableName, null, null);
+        }
         private static bool IsValidParams(string[] paramsName, object[] paramsValue)
         {
             if (paramsName is null && paramsValue is null)
@@ -139,7 +172,7 @@ namespace AKC.VMS.Common.DataBase
                 return false;
             else if (paramsName.Length == paramsValue.Length)
                 return true;
-            else 
+            else
                 return false;
         }
     }

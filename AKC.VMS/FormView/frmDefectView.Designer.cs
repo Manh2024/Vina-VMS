@@ -30,8 +30,10 @@ namespace AKC.VMS.FormView
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.panelCenterView = new System.Windows.Forms.Panel();
             this.panelSearch = new System.Windows.Forms.Panel();
@@ -62,6 +64,7 @@ namespace AKC.VMS.FormView
             this.flPanelDefectView = new AKC.VMS.UICustom.FlowLayoutPanelCustom();
             this.pagingLayout1 = new AKC.VMS.UICustom.PagingLayout();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.btnManualKill = new AKC.VMS.UICustom.ButtonCustom();
             this.btnPassDefectCancel = new AKC.VMS.UICustom.ButtonCustom();
             this.btnImgDownload = new AKC.VMS.UICustom.ButtonCustom();
             this.btnSave = new AKC.VMS.UICustom.ButtonCustom();
@@ -94,9 +97,25 @@ namespace AKC.VMS.FormView
             this.txtInfoTool = new System.Windows.Forms.TextBox();
             this.label9 = new System.Windows.Forms.Label();
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
-            this.pbUnit = new System.Windows.Forms.PictureBox();
-            this.pbPanel = new System.Windows.Forms.PictureBox();
+            this.groupBox5 = new System.Windows.Forms.GroupBox();
+            this.dgvClfResult = new AKC.VMS.UICustom.DataGridViewCustom();
+            this.colNoResult = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNameResult = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCount = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.panel10 = new System.Windows.Forms.Panel();
             this.pbStrip = new System.Windows.Forms.PictureBox();
+            this.lbStripNo = new System.Windows.Forms.Label();
+            this.panel9 = new System.Windows.Forms.Panel();
+            this.pbPanel = new System.Windows.Forms.PictureBox();
+            this.lbPanelNo = new System.Windows.Forms.Label();
+            this.panel8 = new System.Windows.Forms.Panel();
+            this.pbUnit = new System.Windows.Forms.PictureBox();
+            this.lbUnitNo = new System.Windows.Forms.Label();
+            this.groupBox4 = new System.Windows.Forms.GroupBox();
+            this.dgvHotKey = new AKC.VMS.UICustom.DataGridViewCustom();
+            this.colNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colKey = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.tableLayoutPanel1.SuspendLayout();
             this.panelCenterView.SuspendLayout();
             this.panelSearch.SuspendLayout();
@@ -114,9 +133,16 @@ namespace AKC.VMS.FormView
             this.panel6.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pbUnit)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pbPanel)).BeginInit();
+            this.groupBox5.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvClfResult)).BeginInit();
+            this.panel10.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pbStrip)).BeginInit();
+            this.panel9.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pbPanel)).BeginInit();
+            this.panel8.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pbUnit)).BeginInit();
+            this.groupBox4.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvHotKey)).BeginInit();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -135,7 +161,7 @@ namespace AKC.VMS.FormView
             this.tableLayoutPanel1.RowCount = 1;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 587F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(1721, 588);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(1808, 588);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // panelCenterView
@@ -144,9 +170,9 @@ namespace AKC.VMS.FormView
             this.panelCenterView.Controls.Add(this.panelDefectView);
             this.panelCenterView.Controls.Add(this.panel1);
             this.panelCenterView.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelCenterView.Location = new System.Drawing.Point(385, 4);
+            this.panelCenterView.Location = new System.Drawing.Point(404, 4);
             this.panelCenterView.Name = "panelCenterView";
-            this.panelCenterView.Size = new System.Drawing.Size(821, 580);
+            this.panelCenterView.Size = new System.Drawing.Size(863, 580);
             this.panelCenterView.TabIndex = 3;
             // 
             // panelSearch
@@ -157,7 +183,7 @@ namespace AKC.VMS.FormView
             this.panelSearch.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelSearch.Location = new System.Drawing.Point(0, 35);
             this.panelSearch.Name = "panelSearch";
-            this.panelSearch.Size = new System.Drawing.Size(821, 318);
+            this.panelSearch.Size = new System.Drawing.Size(863, 318);
             this.panelSearch.TabIndex = 3;
             // 
             // panel4
@@ -166,7 +192,7 @@ namespace AKC.VMS.FormView
             this.panel4.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel4.Location = new System.Drawing.Point(0, 218);
             this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(821, 100);
+            this.panel4.Size = new System.Drawing.Size(863, 100);
             this.panel4.TabIndex = 3;
             // 
             // groupBox2
@@ -177,7 +203,7 @@ namespace AKC.VMS.FormView
             this.groupBox2.ForeColor = System.Drawing.Color.Gainsboro;
             this.groupBox2.Location = new System.Drawing.Point(0, 0);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(821, 100);
+            this.groupBox2.Size = new System.Drawing.Size(863, 100);
             this.groupBox2.TabIndex = 1;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "List Work Infomation";
@@ -190,7 +216,7 @@ namespace AKC.VMS.FormView
             this.panel5.Location = new System.Drawing.Point(3, 31);
             this.panel5.Name = "panel5";
             this.panel5.Padding = new System.Windows.Forms.Padding(0, 15, 0, 0);
-            this.panel5.Size = new System.Drawing.Size(815, 66);
+            this.panel5.Size = new System.Drawing.Size(857, 66);
             this.panel5.TabIndex = 0;
             // 
             // dgvWorkSearchList
@@ -202,14 +228,14 @@ namespace AKC.VMS.FormView
             this.dgvWorkSearchList.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkSearchList.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkSearchList.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             this.dgvWorkSearchList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkSearchList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkSearchList.EnableHeadersVisualStyles = false;
@@ -227,7 +253,7 @@ namespace AKC.VMS.FormView
             this.dgvWorkSearchList.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvWorkSearchList.RowTemplate.Height = 30;
             this.dgvWorkSearchList.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvWorkSearchList.Size = new System.Drawing.Size(815, 51);
+            this.dgvWorkSearchList.Size = new System.Drawing.Size(857, 51);
             this.dgvWorkSearchList.TabIndex = 0;
             this.dgvWorkSearchList.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvWorkSearchList_CellDoubleClick);
             // 
@@ -236,7 +262,7 @@ namespace AKC.VMS.FormView
             this.panel3.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel3.Location = new System.Drawing.Point(0, 203);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(821, 15);
+            this.panel3.Size = new System.Drawing.Size(863, 15);
             this.panel3.TabIndex = 2;
             // 
             // groupBox1
@@ -263,7 +289,7 @@ namespace AKC.VMS.FormView
             this.groupBox1.ForeColor = System.Drawing.Color.Gainsboro;
             this.groupBox1.Location = new System.Drawing.Point(0, 0);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(821, 203);
+            this.groupBox1.Size = new System.Drawing.Size(863, 203);
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Search parameter";
@@ -275,7 +301,7 @@ namespace AKC.VMS.FormView
             this.txtBottomLayer.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtBottomLayer.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtBottomLayer.ForeColor = System.Drawing.Color.GhostWhite;
-            this.txtBottomLayer.Location = new System.Drawing.Point(696, 161);
+            this.txtBottomLayer.Location = new System.Drawing.Point(738, 161);
             this.txtBottomLayer.Margin = new System.Windows.Forms.Padding(4);
             this.txtBottomLayer.Name = "txtBottomLayer";
             this.txtBottomLayer.Size = new System.Drawing.Size(118, 25);
@@ -285,7 +311,7 @@ namespace AKC.VMS.FormView
             // 
             this.label7.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.label7.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label7.Location = new System.Drawing.Point(589, 163);
+            this.label7.Location = new System.Drawing.Point(631, 163);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(106, 21);
             this.label7.TabIndex = 20;
@@ -299,7 +325,7 @@ namespace AKC.VMS.FormView
             this.txtTopLayer.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtTopLayer.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtTopLayer.ForeColor = System.Drawing.Color.GhostWhite;
-            this.txtTopLayer.Location = new System.Drawing.Point(696, 121);
+            this.txtTopLayer.Location = new System.Drawing.Point(738, 121);
             this.txtTopLayer.Margin = new System.Windows.Forms.Padding(4);
             this.txtTopLayer.Name = "txtTopLayer";
             this.txtTopLayer.Size = new System.Drawing.Size(118, 25);
@@ -309,7 +335,7 @@ namespace AKC.VMS.FormView
             // 
             this.label8.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.label8.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.Location = new System.Drawing.Point(589, 123);
+            this.label8.Location = new System.Drawing.Point(631, 123);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(106, 21);
             this.label8.TabIndex = 18;
@@ -323,7 +349,7 @@ namespace AKC.VMS.FormView
             this.txtRecipeID.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtRecipeID.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtRecipeID.ForeColor = System.Drawing.Color.GhostWhite;
-            this.txtRecipeID.Location = new System.Drawing.Point(400, 161);
+            this.txtRecipeID.Location = new System.Drawing.Point(421, 161);
             this.txtRecipeID.Margin = new System.Windows.Forms.Padding(4);
             this.txtRecipeID.Name = "txtRecipeID";
             this.txtRecipeID.Size = new System.Drawing.Size(118, 25);
@@ -333,7 +359,7 @@ namespace AKC.VMS.FormView
             // 
             this.label6.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.label6.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label6.Location = new System.Drawing.Point(293, 163);
+            this.label6.Location = new System.Drawing.Point(314, 163);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(106, 21);
             this.label6.TabIndex = 16;
@@ -347,7 +373,7 @@ namespace AKC.VMS.FormView
             this.txtJobID.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtJobID.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtJobID.ForeColor = System.Drawing.Color.GhostWhite;
-            this.txtJobID.Location = new System.Drawing.Point(400, 121);
+            this.txtJobID.Location = new System.Drawing.Point(421, 121);
             this.txtJobID.Margin = new System.Windows.Forms.Padding(4);
             this.txtJobID.Name = "txtJobID";
             this.txtJobID.Size = new System.Drawing.Size(118, 25);
@@ -357,7 +383,7 @@ namespace AKC.VMS.FormView
             // 
             this.label5.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.label5.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(293, 123);
+            this.label5.Location = new System.Drawing.Point(314, 123);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(106, 21);
             this.label5.TabIndex = 14;
@@ -515,10 +541,12 @@ namespace AKC.VMS.FormView
             this.pagingLayout1.Name = "pagingLayout1";
             this.pagingLayout1.Size = new System.Drawing.Size(815, 37);
             this.pagingLayout1.TabIndex = 1;
+            this.pagingLayout1.KeyDown += new System.Windows.Forms.KeyEventHandler(this.pagingLayout1_KeyDown);
             // 
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.panel2.Controls.Add(this.btnManualKill);
             this.panel2.Controls.Add(this.btnPassDefectCancel);
             this.panel2.Controls.Add(this.btnImgDownload);
             this.panel2.Controls.Add(this.btnSave);
@@ -528,6 +556,38 @@ namespace AKC.VMS.FormView
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(815, 47);
             this.panel2.TabIndex = 2;
+            // 
+            // btnManualKill
+            // 
+            this.btnManualKill.AutoIconColor = false;
+            this.btnManualKill.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnManualKill.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnManualKill.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnManualKill.BorderRadius = 5;
+            this.btnManualKill.BorderSize = 1;
+            this.btnManualKill.Checked = false;
+            this.btnManualKill.FlatAppearance.BorderSize = 0;
+            this.btnManualKill.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnManualKill.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnManualKill.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnManualKill.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnManualKill.ForeColor = System.Drawing.Color.HotPink;
+            this.btnManualKill.HideText = false;
+            this.btnManualKill.IconChar = FontAwesome.Sharp.IconChar.UserEdit;
+            this.btnManualKill.IconColor = System.Drawing.Color.PaleVioletRed;
+            this.btnManualKill.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnManualKill.IconSize = 25;
+            this.btnManualKill.IsUseThemeColor = false;
+            this.btnManualKill.Location = new System.Drawing.Point(313, 4);
+            this.btnManualKill.Name = "btnManualKill";
+            this.btnManualKill.Size = new System.Drawing.Size(120, 39);
+            this.btnManualKill.TabIndex = 7;
+            this.btnManualKill.Text = "Manual Kill";
+            this.btnManualKill.TextColor = System.Drawing.Color.HotPink;
+            this.btnManualKill.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnManualKill.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnManualKill.UseVisualStyleBackColor = false;
+            this.btnManualKill.Click += new System.EventHandler(this.btnManualKill_Click);
             // 
             // btnPassDefectCancel
             // 
@@ -545,9 +605,9 @@ namespace AKC.VMS.FormView
             this.btnPassDefectCancel.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnPassDefectCancel.ForeColor = System.Drawing.Color.HotPink;
             this.btnPassDefectCancel.HideText = false;
-            this.btnPassDefectCancel.IconChar = FontAwesome.Sharp.IconChar.BroomWide;
-            this.btnPassDefectCancel.IconColor = System.Drawing.Color.HotPink;
-            this.btnPassDefectCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnPassDefectCancel.IconChar = FontAwesome.Sharp.IconChar.PaintbrushPencil;
+            this.btnPassDefectCancel.IconColor = System.Drawing.Color.PaleVioletRed;
+            this.btnPassDefectCancel.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnPassDefectCancel.IconSize = 25;
             this.btnPassDefectCancel.IsUseThemeColor = false;
             this.btnPassDefectCancel.Location = new System.Drawing.Point(126, 4);
@@ -560,6 +620,8 @@ namespace AKC.VMS.FormView
             this.btnPassDefectCancel.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnPassDefectCancel.UseVisualStyleBackColor = false;
             this.btnPassDefectCancel.Click += new System.EventHandler(this.btnPassDefectCancel_Click);
+            this.btnPassDefectCancel.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnPassDefectCancel.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // btnImgDownload
             // 
@@ -580,7 +642,7 @@ namespace AKC.VMS.FormView
             this.btnImgDownload.HideText = false;
             this.btnImgDownload.IconChar = FontAwesome.Sharp.IconChar.Download;
             this.btnImgDownload.IconColor = System.Drawing.Color.Turquoise;
-            this.btnImgDownload.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnImgDownload.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnImgDownload.IconSize = 25;
             this.btnImgDownload.IsUseThemeColor = false;
             this.btnImgDownload.Location = new System.Drawing.Point(648, 3);
@@ -593,6 +655,8 @@ namespace AKC.VMS.FormView
             this.btnImgDownload.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnImgDownload.UseVisualStyleBackColor = false;
             this.btnImgDownload.Click += new System.EventHandler(this.btnImgDownload_Click);
+            this.btnImgDownload.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnImgDownload.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // btnSave
             // 
@@ -613,7 +677,7 @@ namespace AKC.VMS.FormView
             this.btnSave.HideText = false;
             this.btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisks;
             this.btnSave.IconColor = System.Drawing.Color.Turquoise;
-            this.btnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnSave.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnSave.IconSize = 25;
             this.btnSave.IsUseThemeColor = false;
             this.btnSave.Location = new System.Drawing.Point(524, 4);
@@ -626,6 +690,8 @@ namespace AKC.VMS.FormView
             this.btnSave.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnSave.UseVisualStyleBackColor = false;
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
+            this.btnSave.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnSave.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // btnClearAll
             // 
@@ -644,8 +710,8 @@ namespace AKC.VMS.FormView
             this.btnClearAll.ForeColor = System.Drawing.Color.HotPink;
             this.btnClearAll.HideText = false;
             this.btnClearAll.IconChar = FontAwesome.Sharp.IconChar.BroomWide;
-            this.btnClearAll.IconColor = System.Drawing.Color.HotPink;
-            this.btnClearAll.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnClearAll.IconColor = System.Drawing.Color.PaleVioletRed;
+            this.btnClearAll.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnClearAll.IconSize = 25;
             this.btnClearAll.IsUseThemeColor = false;
             this.btnClearAll.Location = new System.Drawing.Point(2, 4);
@@ -658,6 +724,8 @@ namespace AKC.VMS.FormView
             this.btnClearAll.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnClearAll.UseVisualStyleBackColor = false;
             this.btnClearAll.Click += new System.EventHandler(this.btnClearAll_Click);
+            this.btnClearAll.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnClearAll.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // panel1
             // 
@@ -668,7 +736,7 @@ namespace AKC.VMS.FormView
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Margin = new System.Windows.Forms.Padding(0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(821, 35);
+            this.panel1.Size = new System.Drawing.Size(863, 35);
             this.panel1.TabIndex = 4;
             // 
             // btnShowSearchWork
@@ -702,6 +770,8 @@ namespace AKC.VMS.FormView
             this.btnShowSearchWork.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnShowSearchWork.UseVisualStyleBackColor = false;
             this.btnShowSearchWork.Click += new System.EventHandler(this.btnShowSearchWork_Click);
+            this.btnShowSearchWork.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnShowSearchWork.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // btnShowDefectView
             // 
@@ -734,6 +804,8 @@ namespace AKC.VMS.FormView
             this.btnShowDefectView.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnShowDefectView.UseVisualStyleBackColor = false;
             this.btnShowDefectView.Click += new System.EventHandler(this.btnShowDefectView_Click);
+            this.btnShowDefectView.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnShowDefectView.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // panelLeft
             // 
@@ -745,7 +817,7 @@ namespace AKC.VMS.FormView
             this.panelLeft.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
             this.panelLeft.Location = new System.Drawing.Point(4, 4);
             this.panelLeft.Name = "panelLeft";
-            this.panelLeft.Size = new System.Drawing.Size(374, 580);
+            this.panelLeft.Size = new System.Drawing.Size(393, 580);
             this.panelLeft.TabIndex = 4;
             // 
             // dgvWorkInfoListPanel
@@ -757,14 +829,14 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkInfoListPanel.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkInfoListPanel.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle6;
             this.dgvWorkInfoListPanel.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkInfoListPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkInfoListPanel.EnableHeadersVisualStyles = false;
@@ -782,10 +854,12 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvWorkInfoListPanel.RowTemplate.Height = 30;
             this.dgvWorkInfoListPanel.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvWorkInfoListPanel.Size = new System.Drawing.Size(374, 275);
+            this.dgvWorkInfoListPanel.Size = new System.Drawing.Size(393, 275);
             this.dgvWorkInfoListPanel.TabIndex = 9;
             this.dgvWorkInfoListPanel.TabStop = false;
             this.dgvWorkInfoListPanel.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvWorkInfoListPanel_CellDoubleClick);
+            this.dgvWorkInfoListPanel.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.dgvWorkInfoListPanel.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // panel7
             // 
@@ -796,7 +870,7 @@ namespace AKC.VMS.FormView
             this.panel7.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel7.Location = new System.Drawing.Point(0, 275);
             this.panel7.Name = "panel7";
-            this.panel7.Size = new System.Drawing.Size(374, 30);
+            this.panel7.Size = new System.Drawing.Size(393, 30);
             this.panel7.TabIndex = 8;
             // 
             // checkBox2
@@ -862,7 +936,7 @@ namespace AKC.VMS.FormView
             this.panel6.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel6.Location = new System.Drawing.Point(0, 238);
             this.panel6.Name = "panel6";
-            this.panel6.Size = new System.Drawing.Size(374, 37);
+            this.panel6.Size = new System.Drawing.Size(393, 37);
             this.panel6.TabIndex = 7;
             // 
             // button1
@@ -910,6 +984,8 @@ namespace AKC.VMS.FormView
             this.btnShowWorkInfoBottom.UseVisualStyleBackColor = false;
             this.btnShowWorkInfoBottom.CheckedChanged += new AKC.VMS.UICustom.ButtonCustom.CheckedChangeEvent(this.OptionWorkListDisp_CheckedChanged);
             this.btnShowWorkInfoBottom.Click += new System.EventHandler(this.btnShowWorkInfo_Click);
+            this.btnShowWorkInfoBottom.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnShowWorkInfoBottom.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // btnShowWorkInfoTop
             // 
@@ -945,6 +1021,8 @@ namespace AKC.VMS.FormView
             this.btnShowWorkInfoTop.UseVisualStyleBackColor = false;
             this.btnShowWorkInfoTop.CheckedChanged += new AKC.VMS.UICustom.ButtonCustom.CheckedChangeEvent(this.OptionWorkListDisp_CheckedChanged);
             this.btnShowWorkInfoTop.Click += new System.EventHandler(this.btnShowWorkInfo_Click);
+            this.btnShowWorkInfoTop.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnShowWorkInfoTop.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 
             // groupBox3
             // 
@@ -965,7 +1043,7 @@ namespace AKC.VMS.FormView
             this.groupBox3.ForeColor = System.Drawing.Color.Gainsboro;
             this.groupBox3.Location = new System.Drawing.Point(0, 0);
             this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(374, 238);
+            this.groupBox3.Size = new System.Drawing.Size(393, 238);
             this.groupBox3.TabIndex = 4;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Work Infomation";
@@ -982,7 +1060,7 @@ namespace AKC.VMS.FormView
             this.txtInfoBottomLayer.Margin = new System.Windows.Forms.Padding(4);
             this.txtInfoBottomLayer.Name = "txtInfoBottomLayer";
             this.txtInfoBottomLayer.ReadOnly = true;
-            this.txtInfoBottomLayer.Size = new System.Drawing.Size(242, 20);
+            this.txtInfoBottomLayer.Size = new System.Drawing.Size(261, 20);
             this.txtInfoBottomLayer.TabIndex = 25;
             // 
             // label14
@@ -1007,7 +1085,7 @@ namespace AKC.VMS.FormView
             this.txtInfoTopLayer.Margin = new System.Windows.Forms.Padding(4);
             this.txtInfoTopLayer.Name = "txtInfoTopLayer";
             this.txtInfoTopLayer.ReadOnly = true;
-            this.txtInfoTopLayer.Size = new System.Drawing.Size(242, 20);
+            this.txtInfoTopLayer.Size = new System.Drawing.Size(261, 20);
             this.txtInfoTopLayer.TabIndex = 23;
             // 
             // label13
@@ -1032,7 +1110,7 @@ namespace AKC.VMS.FormView
             this.txtInfoLotID.Margin = new System.Windows.Forms.Padding(4);
             this.txtInfoLotID.Name = "txtInfoLotID";
             this.txtInfoLotID.ReadOnly = true;
-            this.txtInfoLotID.Size = new System.Drawing.Size(242, 20);
+            this.txtInfoLotID.Size = new System.Drawing.Size(261, 20);
             this.txtInfoLotID.TabIndex = 21;
             // 
             // label12
@@ -1057,7 +1135,7 @@ namespace AKC.VMS.FormView
             this.txtInfoRecipeID.Margin = new System.Windows.Forms.Padding(4);
             this.txtInfoRecipeID.Name = "txtInfoRecipeID";
             this.txtInfoRecipeID.ReadOnly = true;
-            this.txtInfoRecipeID.Size = new System.Drawing.Size(242, 20);
+            this.txtInfoRecipeID.Size = new System.Drawing.Size(261, 20);
             this.txtInfoRecipeID.TabIndex = 19;
             // 
             // label11
@@ -1082,7 +1160,7 @@ namespace AKC.VMS.FormView
             this.txtInfoJobID.Margin = new System.Windows.Forms.Padding(4);
             this.txtInfoJobID.Name = "txtInfoJobID";
             this.txtInfoJobID.ReadOnly = true;
-            this.txtInfoJobID.Size = new System.Drawing.Size(242, 20);
+            this.txtInfoJobID.Size = new System.Drawing.Size(261, 20);
             this.txtInfoJobID.TabIndex = 17;
             // 
             // label10
@@ -1107,7 +1185,7 @@ namespace AKC.VMS.FormView
             this.txtInfoTool.Margin = new System.Windows.Forms.Padding(4);
             this.txtInfoTool.Name = "txtInfoTool";
             this.txtInfoTool.ReadOnly = true;
-            this.txtInfoTool.Size = new System.Drawing.Size(242, 20);
+            this.txtInfoTool.Size = new System.Drawing.Size(261, 20);
             this.txtInfoTool.TabIndex = 15;
             // 
             // label9
@@ -1125,70 +1203,297 @@ namespace AKC.VMS.FormView
             this.tableLayoutPanel2.ColumnCount = 2;
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel2.Controls.Add(this.pbUnit, 0, 3);
-            this.tableLayoutPanel2.Controls.Add(this.pbPanel, 0, 1);
-            this.tableLayoutPanel2.Controls.Add(this.pbStrip, 1, 1);
+            this.tableLayoutPanel2.Controls.Add(this.groupBox5, 1, 0);
+            this.tableLayoutPanel2.Controls.Add(this.panel10, 1, 1);
+            this.tableLayoutPanel2.Controls.Add(this.panel9, 0, 1);
+            this.tableLayoutPanel2.Controls.Add(this.panel8, 0, 2);
+            this.tableLayoutPanel2.Controls.Add(this.groupBox4, 0, 0);
             this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel2.Location = new System.Drawing.Point(1210, 1);
+            this.tableLayoutPanel2.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.tableLayoutPanel2.Location = new System.Drawing.Point(1271, 1);
             this.tableLayoutPanel2.Margin = new System.Windows.Forms.Padding(0);
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
-            this.tableLayoutPanel2.RowCount = 4;
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 40F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 60F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(510, 586);
+            this.tableLayoutPanel2.RowCount = 3;
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(536, 586);
             this.tableLayoutPanel2.TabIndex = 5;
+            // 
+            // groupBox5
+            // 
+            this.groupBox5.Controls.Add(this.dgvClfResult);
+            this.groupBox5.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupBox5.ForeColor = System.Drawing.Color.DodgerBlue;
+            this.groupBox5.Location = new System.Drawing.Point(269, 0);
+            this.groupBox5.Margin = new System.Windows.Forms.Padding(1, 0, 0, 0);
+            this.groupBox5.Name = "groupBox5";
+            this.groupBox5.Padding = new System.Windows.Forms.Padding(3, 5, 3, 3);
+            this.groupBox5.Size = new System.Drawing.Size(267, 146);
+            this.groupBox5.TabIndex = 7;
+            this.groupBox5.TabStop = false;
+            this.groupBox5.Text = "Classification Result";
+            // 
+            // dgvClfResult
+            // 
+            this.dgvClfResult.AllowUserToAddRows = false;
+            this.dgvClfResult.AllowUserToDeleteRows = false;
+            this.dgvClfResult.AllowUserToResizeRows = false;
+            this.dgvClfResult.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.dgvClfResult.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvClfResult.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
+            this.dgvClfResult.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvClfResult.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            this.dgvClfResult.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvClfResult.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colNoResult,
+            this.colNameResult,
+            this.colCount});
+            this.dgvClfResult.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvClfResult.EnableHeadersVisualStyles = false;
+            this.dgvClfResult.Location = new System.Drawing.Point(3, 21);
+            this.dgvClfResult.Margin = new System.Windows.Forms.Padding(0);
+            this.dgvClfResult.Name = "dgvClfResult";
+            this.dgvClfResult.ReadOnly = true;
+            this.dgvClfResult.RowHeadersVisible = false;
+            this.dgvClfResult.RowTemplate.DefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.dgvClfResult.RowTemplate.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dgvClfResult.RowTemplate.DefaultCellStyle.ForeColor = System.Drawing.Color.Gainsboro;
+            this.dgvClfResult.RowTemplate.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.dgvClfResult.RowTemplate.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            this.dgvClfResult.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvClfResult.RowTemplate.Height = 23;
+            this.dgvClfResult.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvClfResult.Size = new System.Drawing.Size(261, 122);
+            this.dgvClfResult.TabIndex = 6;
+            this.dgvClfResult.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.dgvClfResult.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
+            // 
+            // colNoResult
+            // 
+            this.colNoResult.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.colNoResult.HeaderText = "No.";
+            this.colNoResult.Name = "colNoResult";
+            this.colNoResult.ReadOnly = true;
+            this.colNoResult.Width = 50;
+            // 
+            // colNameResult
+            // 
+            this.colNameResult.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colNameResult.HeaderText = "Defect Name";
+            this.colNameResult.Name = "colNameResult";
+            this.colNameResult.ReadOnly = true;
+            // 
+            // colCount
+            // 
+            this.colCount.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.colCount.HeaderText = "Count";
+            this.colCount.Name = "colCount";
+            this.colCount.ReadOnly = true;
+            this.colCount.Width = 63;
+            // 
+            // panel10
+            // 
+            this.panel10.BackColor = System.Drawing.Color.Black;
+            this.panel10.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel10.Controls.Add(this.pbStrip);
+            this.panel10.Controls.Add(this.lbStripNo);
+            this.panel10.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel10.Location = new System.Drawing.Point(268, 146);
+            this.panel10.Margin = new System.Windows.Forms.Padding(0);
+            this.panel10.Name = "panel10";
+            this.panel10.Size = new System.Drawing.Size(268, 146);
+            this.panel10.TabIndex = 5;
+            // 
+            // pbStrip
+            // 
+            this.pbStrip.BackColor = System.Drawing.Color.Black;
+            this.pbStrip.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbStrip.Location = new System.Drawing.Point(0, 0);
+            this.pbStrip.Margin = new System.Windows.Forms.Padding(0);
+            this.pbStrip.Name = "pbStrip";
+            this.pbStrip.Size = new System.Drawing.Size(266, 124);
+            this.pbStrip.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbStrip.TabIndex = 0;
+            this.pbStrip.TabStop = false;
+            this.pbStrip.Paint += new System.Windows.Forms.PaintEventHandler(this.pbStrip_Paint);
+            // 
+            // lbStripNo
+            // 
+            this.lbStripNo.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lbStripNo.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbStripNo.ForeColor = System.Drawing.Color.DodgerBlue;
+            this.lbStripNo.Location = new System.Drawing.Point(0, 124);
+            this.lbStripNo.Name = "lbStripNo";
+            this.lbStripNo.Size = new System.Drawing.Size(266, 20);
+            this.lbStripNo.TabIndex = 0;
+            this.lbStripNo.Text = "Strip No:";
+            // 
+            // panel9
+            // 
+            this.panel9.BackColor = System.Drawing.Color.Black;
+            this.panel9.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panel9.Controls.Add(this.pbPanel);
+            this.panel9.Controls.Add(this.lbPanelNo);
+            this.panel9.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel9.Location = new System.Drawing.Point(0, 146);
+            this.panel9.Margin = new System.Windows.Forms.Padding(0);
+            this.panel9.Name = "panel9";
+            this.panel9.Size = new System.Drawing.Size(268, 146);
+            this.panel9.TabIndex = 4;
+            // 
+            // pbPanel
+            // 
+            this.pbPanel.BackColor = System.Drawing.Color.Black;
+            this.pbPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbPanel.Location = new System.Drawing.Point(0, 0);
+            this.pbPanel.Margin = new System.Windows.Forms.Padding(0);
+            this.pbPanel.Name = "pbPanel";
+            this.pbPanel.Size = new System.Drawing.Size(266, 124);
+            this.pbPanel.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbPanel.TabIndex = 0;
+            this.pbPanel.TabStop = false;
+            this.pbPanel.Paint += new System.Windows.Forms.PaintEventHandler(this.pbPanel_Paint);
+            // 
+            // lbPanelNo
+            // 
+            this.lbPanelNo.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lbPanelNo.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbPanelNo.ForeColor = System.Drawing.Color.DodgerBlue;
+            this.lbPanelNo.Location = new System.Drawing.Point(0, 124);
+            this.lbPanelNo.Name = "lbPanelNo";
+            this.lbPanelNo.Size = new System.Drawing.Size(266, 20);
+            this.lbPanelNo.TabIndex = 0;
+            this.lbPanelNo.Text = "Panel No:";
+            // 
+            // panel8
+            // 
+            this.panel8.BackColor = System.Drawing.Color.Black;
+            this.panel8.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.tableLayoutPanel2.SetColumnSpan(this.panel8, 2);
+            this.panel8.Controls.Add(this.pbUnit);
+            this.panel8.Controls.Add(this.lbUnitNo);
+            this.panel8.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel8.Location = new System.Drawing.Point(0, 292);
+            this.panel8.Margin = new System.Windows.Forms.Padding(0);
+            this.panel8.Name = "panel8";
+            this.panel8.Size = new System.Drawing.Size(536, 294);
+            this.panel8.TabIndex = 3;
             // 
             // pbUnit
             // 
             this.pbUnit.BackColor = System.Drawing.Color.Black;
-            this.pbUnit.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.tableLayoutPanel2.SetColumnSpan(this.pbUnit, 2);
             this.pbUnit.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pbUnit.Location = new System.Drawing.Point(0, 275);
+            this.pbUnit.Location = new System.Drawing.Point(0, 0);
             this.pbUnit.Margin = new System.Windows.Forms.Padding(0);
             this.pbUnit.Name = "pbUnit";
-            this.pbUnit.Size = new System.Drawing.Size(510, 311);
+            this.pbUnit.Size = new System.Drawing.Size(534, 272);
             this.pbUnit.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbUnit.TabIndex = 0;
             this.pbUnit.TabStop = false;
             this.pbUnit.Paint += new System.Windows.Forms.PaintEventHandler(this.pbUnit_Paint);
             // 
-            // pbPanel
+            // lbUnitNo
             // 
-            this.pbPanel.BackColor = System.Drawing.Color.Black;
-            this.pbPanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pbPanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pbPanel.Location = new System.Drawing.Point(0, 34);
-            this.pbPanel.Margin = new System.Windows.Forms.Padding(0);
-            this.pbPanel.Name = "pbPanel";
-            this.pbPanel.Size = new System.Drawing.Size(255, 207);
-            this.pbPanel.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pbPanel.TabIndex = 1;
-            this.pbPanel.TabStop = false;
-            this.pbPanel.Paint += new System.Windows.Forms.PaintEventHandler(this.pbPanel_Paint);
+            this.lbUnitNo.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lbUnitNo.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbUnitNo.ForeColor = System.Drawing.Color.DodgerBlue;
+            this.lbUnitNo.Location = new System.Drawing.Point(0, 272);
+            this.lbUnitNo.Name = "lbUnitNo";
+            this.lbUnitNo.Size = new System.Drawing.Size(534, 20);
+            this.lbUnitNo.TabIndex = 0;
+            this.lbUnitNo.Text = "Unit No:";
             // 
-            // pbStrip
+            // groupBox4
             // 
-            this.pbStrip.BackColor = System.Drawing.Color.Black;
-            this.pbStrip.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pbStrip.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pbStrip.Location = new System.Drawing.Point(255, 34);
-            this.pbStrip.Margin = new System.Windows.Forms.Padding(0);
-            this.pbStrip.Name = "pbStrip";
-            this.pbStrip.Size = new System.Drawing.Size(255, 207);
-            this.pbStrip.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pbStrip.TabIndex = 2;
-            this.pbStrip.TabStop = false;
-            this.pbStrip.Paint += new System.Windows.Forms.PaintEventHandler(this.pbStrip_Paint);
+            this.groupBox4.Controls.Add(this.dgvHotKey);
+            this.groupBox4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupBox4.ForeColor = System.Drawing.Color.DodgerBlue;
+            this.groupBox4.Location = new System.Drawing.Point(0, 0);
+            this.groupBox4.Margin = new System.Windows.Forms.Padding(0, 0, 1, 0);
+            this.groupBox4.Name = "groupBox4";
+            this.groupBox4.Padding = new System.Windows.Forms.Padding(3, 5, 3, 3);
+            this.groupBox4.Size = new System.Drawing.Size(267, 146);
+            this.groupBox4.TabIndex = 6;
+            this.groupBox4.TabStop = false;
+            this.groupBox4.Text = "Classification Hot key";
+            // 
+            // dgvHotKey
+            // 
+            this.dgvHotKey.AllowUserToAddRows = false;
+            this.dgvHotKey.AllowUserToDeleteRows = false;
+            this.dgvHotKey.AllowUserToResizeRows = false;
+            this.dgvHotKey.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.dgvHotKey.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvHotKey.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
+            this.dgvHotKey.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvHotKey.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
+            this.dgvHotKey.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvHotKey.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colNo,
+            this.colName,
+            this.colKey});
+            this.dgvHotKey.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvHotKey.EnableHeadersVisualStyles = false;
+            this.dgvHotKey.Location = new System.Drawing.Point(3, 21);
+            this.dgvHotKey.Margin = new System.Windows.Forms.Padding(0);
+            this.dgvHotKey.Name = "dgvHotKey";
+            this.dgvHotKey.ReadOnly = true;
+            this.dgvHotKey.RowHeadersVisible = false;
+            this.dgvHotKey.RowTemplate.DefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.dgvHotKey.RowTemplate.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dgvHotKey.RowTemplate.DefaultCellStyle.ForeColor = System.Drawing.Color.Gainsboro;
+            this.dgvHotKey.RowTemplate.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.dgvHotKey.RowTemplate.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            this.dgvHotKey.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvHotKey.RowTemplate.Height = 23;
+            this.dgvHotKey.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvHotKey.Size = new System.Drawing.Size(261, 122);
+            this.dgvHotKey.TabIndex = 6;
+            this.dgvHotKey.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.dgvHotKey.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
+            // 
+            // colNo
+            // 
+            this.colNo.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.colNo.HeaderText = "No.";
+            this.colNo.Name = "colNo";
+            this.colNo.ReadOnly = true;
+            this.colNo.Width = 50;
+            // 
+            // colName
+            // 
+            this.colName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colName.HeaderText = "Defect Name";
+            this.colName.Name = "colName";
+            this.colName.ReadOnly = true;
+            // 
+            // colKey
+            // 
+            this.colKey.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.colKey.HeaderText = "Key";
+            this.colKey.Name = "colKey";
+            this.colKey.ReadOnly = true;
+            this.colKey.Width = 50;
             // 
             // frmDefectView
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.ClientSize = new System.Drawing.Size(1721, 588);
+            this.ClientSize = new System.Drawing.Size(1808, 588);
             this.Controls.Add(this.tableLayoutPanel1);
             this.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.ForeColor = System.Drawing.Color.Gainsboro;
@@ -1196,6 +1501,7 @@ namespace AKC.VMS.FormView
             this.Name = "frmDefectView";
             this.Text = "DefectView";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.frmDefectView_FormClosing);
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.frmDefectView_KeyDown);
             this.Resize += new System.EventHandler(this.frmDefectView_Resize);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.panelCenterView.ResumeLayout(false);
@@ -1218,9 +1524,16 @@ namespace AKC.VMS.FormView
             this.groupBox3.ResumeLayout(false);
             this.groupBox3.PerformLayout();
             this.tableLayoutPanel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.pbUnit)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pbPanel)).EndInit();
+            this.groupBox5.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvClfResult)).EndInit();
+            this.panel10.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pbStrip)).EndInit();
+            this.panel9.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.pbPanel)).EndInit();
+            this.panel8.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.pbUnit)).EndInit();
+            this.groupBox4.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvHotKey)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -1287,10 +1600,27 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.CheckBox checkBox1;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
         private System.Windows.Forms.PictureBox pbUnit;
-        private System.Windows.Forms.PictureBox pbPanel;
-        private System.Windows.Forms.PictureBox pbStrip;
         private ButtonCustom btnImgDownload;
         private ButtonCustom btnSave;
         private ButtonCustom btnPassDefectCancel;
+        private System.Windows.Forms.Panel panel8;
+        private System.Windows.Forms.Label lbUnitNo;
+        private System.Windows.Forms.Panel panel10;
+        private System.Windows.Forms.PictureBox pbStrip;
+        private System.Windows.Forms.Label lbStripNo;
+        private System.Windows.Forms.Panel panel9;
+        private System.Windows.Forms.PictureBox pbPanel;
+        private System.Windows.Forms.Label lbPanelNo;
+        private DataGridViewCustom dgvHotKey;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colKey;
+        private System.Windows.Forms.GroupBox groupBox5;
+        private DataGridViewCustom dgvClfResult;
+        private System.Windows.Forms.GroupBox groupBox4;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNoResult;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNameResult;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCount;
+        private ButtonCustom btnManualKill;
     }
 }

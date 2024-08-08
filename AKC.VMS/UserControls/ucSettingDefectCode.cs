@@ -74,6 +74,8 @@ namespace AKC.VMS.UserControls
         {
             if (e.RowIndex < 0 || e.ColumnIndex == ColSaveFlag.Index) return;
             dgvDefectCodeList[ColSaveFlag.Index, e.RowIndex].Value = true;
+
+            //Chỉ được chọn một manual kill và một pass defect
             if (e.ColumnIndex == ColUse.Index && (bool)dgvDefectCodeList[ColUse.Index, e.RowIndex].Value)
             {
                 var defectType = dgvDefectCodeList[ColDefectType.Index, e.RowIndex].Value.NullString();
@@ -145,18 +147,34 @@ namespace AKC.VMS.UserControls
         }
         private bool isValid()
         {
-            bool isValid = false;
+            bool isValidNotDefect = false;
+            bool isValidHotkey = true;
             //đảm bảo có not defect
             foreach (DataGridViewRow row in dgvDefectCodeList.Rows)
             {
-                if ((bool)row.Cells[ColUse.Index].Value && row.Cells[ColDefectType.Index].Value.ToEnum<DefectType>() == DefectType.NotDefect)
+                if ((bool)row.Cells[ColUse.Index].Value)
                 {
-                    isValid = true;
-                    break;
+                    if (!isValidNotDefect && row.Cells[ColDefectType.Index].Value.ToEnum<DefectType>() == DefectType.NotDefect)
+                    {
+                        isValidNotDefect = true;
+                    }
+
+                    if (isValidHotkey && !string.IsNullOrEmpty((string)row.Cells[ColHotKey.Index].Value))
+                        foreach (DataGridViewRow r2 in dgvDefectCodeList.Rows)
+                        {
+                            if ((bool)r2.Cells[ColUse.Index].Value && row.Index != r2.Index && (string)row.Cells[ColHotKey.Index].Value == (string)r2.Cells[ColHotKey.Index].Value)
+                            {
+                                isValidHotkey = false;
+
+                            }
+                        }
+
                 }
             }
+            if (!isValidNotDefect) MessageBox.Show("Chưa có 'Not Defect' nào được sử dụng!");
+            if (!isValidHotkey) MessageBox.Show("Các hotkey đang sử dụng không được trùng nhau!");
 
-            return isValid;
+            return isValidNotDefect && isValidHotkey;
         }
         public bool Save()
         {
@@ -164,7 +182,6 @@ namespace AKC.VMS.UserControls
             if (!isValid())
             {
                 bSave = false;
-                MessageBox.Show("Phải có ít nhất một 'Not Defect' được sử dụng!");
                 return bSave;
             }
             foreach (DataGridViewRow row in dgvDefectCodeList.Rows)
@@ -187,7 +204,7 @@ namespace AKC.VMS.UserControls
                     }
                 }
             }
-            bSave = CommonData.LoadDefectCode();   
+            bSave = CommonData.LoadDefectCode();
             return bSave;
         }
     }

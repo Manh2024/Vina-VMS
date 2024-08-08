@@ -40,13 +40,13 @@ namespace AKC.VMS.Common.DataBase
         public static bool UpdateProgSetting(string paramName, string value)
         {
             string query = $"update vms_set set {paramName} = '{value}'";
-            return DbExecute.ExecuteNonQuery(query) > 0;
+            return DbExecute.ExecuteNonQuery(query) >= 0;
         }
 
         public static bool UpdateProgSetting(ProgramSetting setting)
         {
             string query = DbQuery.GetUpdateProgSetting(setting);
-            return DbExecute.ExecuteNonQuery(query) > 0;
+            return DbExecute.ExecuteNonQuery(query) >= 0;
         }
 
         public static DataTable LoadTableWorkSearch(ParamsValue param)
@@ -88,17 +88,56 @@ namespace AKC.VMS.Common.DataBase
         public static bool UpdateDefectCodeSetting(string code, string defectID, string defectName, string defectType, string hotKey, string use)
         {
             string query = DbQuery.GetUpdateDefectCodeSetting(code, defectID, defectName, defectType, hotKey, use);
-            return DbExecute.ExecuteNonQuery(query) > 0;
+            return DbExecute.ExecuteNonQuery(query) >= 0;
         }
         public static bool UpdateHoleDefectCode(string date, string time, string holeID, string defectCode)
         {
             string query = string.Format(
 @"UPDATE HOLE_IMAGE_HISTORY
-SET DefectCode = '{0}'
-WHERE HDate = '{1}'
+    SET DefectCode = '{0}'
+  WHERE   HDate = '{1}'
 	AND HTime = '{2}'
 	AND HoleID = '{3}'", defectCode, date, time, holeID);
-            return DbExecute.ExecuteNonQuery(query) > 0;
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
+        public static bool UpdateHoleDefectCode(ParamsValue param, DataRow rowTbHoleNG, string defectCode)
+        {
+            var col = CommonData.ColsNameTable.TbHoleList;
+            return UpdateHoleDefectCode(param.Date, param.Time, rowTbHoleNG[col.HoleID].NullString(), defectCode);
+        }
+        public static bool UpdateHolesDefectPass(ParamsValue param, DataRow rowTbHoleNG, string codePassDefect)
+        {
+            var col = CommonData.ColsNameTable.TbHoleList;
+            string stripX = rowTbHoleNG[col.StripArray_X].NullString();
+            string stripY = rowTbHoleNG[col.StripArray_Y].NullString();
+            string unitX = rowTbHoleNG[col.UnitArray_X].NullString();
+            string unitY = rowTbHoleNG[col.UnitArray_Y].NullString();
+            string query = DbQuery.GetUpdateHolesDefectPass(param, stripX, stripY, unitX, unitY, codePassDefect);
+
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
+        public static bool UpdateClearAllDefectCode(ParamsValue param)
+        {
+            string query = DbQuery.GetUpdateClearAllDefectCode(param);
+
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
+        public static bool UpdatePassDefectCancel(ParamsValue param, DataRow rowTbHoleNG)
+        {
+            var col = CommonData.ColsNameTable.TbHoleList;
+            string stripX = rowTbHoleNG[col.StripArray_X].NullString();
+            string stripY = rowTbHoleNG[col.StripArray_Y].NullString();
+            string unitX = rowTbHoleNG[col.UnitArray_X].NullString();
+            string unitY = rowTbHoleNG[col.UnitArray_Y].NullString();
+            string query = DbQuery.GetUpdatePassDefectCancel(param, stripX, stripY, unitX, unitY);
+
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
+        public static bool UpdateNotDefectAll(ParamsValue param, string notDefectCode)
+        {
+            string query = DbQuery.GetUpdateNotDefectAll(param, notDefectCode);
+
+            return DbExecute.ExecuteNonQuery(query) >= 0;
         }
     }
 }
