@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AKC.VMS.Common.DataBase;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Diagnostics;
@@ -12,6 +13,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
 
 namespace AKC.VMS.Common.Tool
 {
@@ -37,6 +39,7 @@ namespace AKC.VMS.Common.Tool
         {
             try
             {
+                
                 using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
                 {
                     // Ghi tiêu đề các cột vào file CSV
@@ -63,6 +66,162 @@ namespace AKC.VMS.Common.Tool
                         }
                         sw.Write(sw.NewLine);
                     }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+        }
+        public static void WriteClassificationFile(DataTable dataTable, DataTable defectcode, string fileName)
+        {
+            var groupedData = dataTable.AsEnumerable()
+                .GroupBy(row => row.ItemArray[3])
+                .OrderBy(grp => grp.Count())
+                .ToDictionary(
+                             grp => grp.Count(), 
+                             grp => grp.First().ItemArray[3].ToString()
+                );           
+            try
+            {
+                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
+                {
+                    for (int i = 0; i < defectcode.Rows.Count; i++)
+                    {
+                        foreach (var dic in groupedData)
+                        {
+                            if (defectcode.Rows[i].ItemArray[0].ToString() == dic.Value)
+                            {
+                                sw.Write(defectcode.Rows[i].ItemArray[1].ToString()+","+ defectcode.Rows[i].ItemArray[2].ToString()+","+dic.Key.ToString());
+                                sw.Write(sw.NewLine);
+                            }                            
+                        }
+                        if (i == defectcode.Rows.Count - 1) sw.Write("Total,," + dataTable.Rows.Count.ToString());
+                    }
+                  
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+        }
+        public static void WriteITSFile (ParamsValue curparam,DataTable dataTable, DataTable defectcode, string fileName,List<string> stripNumber,string state)
+        {
+            //chỉ lấy số lượng hole là defect trong bảng phân loại
+            DataTable dataDefect = dataTable.Clone();           
+
+            for (int k = 0; k < dataTable.Rows.Count; k++)
+            {
+                for (int h = 0; h < defectcode.Rows.Count; h++)
+                {
+                    if ((dataTable.Rows[k].ItemArray[3].ToString() == defectcode.Rows[h].ItemArray[0].ToString()) && (defectcode.Rows[h].ItemArray[5].ToString() =="10"))
+                    {
+                        dataDefect.Rows.Add(dataTable.Rows[k].ItemArray);
+                    }
+                }
+            }
+            var groupedData = dataDefect.AsEnumerable()
+                .GroupBy(row =>  new { column13=row.ItemArray[13].ToString(),column14= row.ItemArray[14].ToString() })
+                .OrderBy(grp =>grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
+                .ThenBy(grp => grp.First().ItemArray[14].ToString())
+                .ToDictionary(
+                             grp => $"{grp.Key.column13}.{grp.Key.column14}",
+                             grp => grp.ToList()
+                );            
+            try
+            {
+                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
+                {
+                    sw.Write(dataDefect.Rows.Count.ToString() + "," + curparam.LotID + "," + curparam.PanelNo);
+                    sw.Write(sw.NewLine);
+                    for (int i = 0; i < stripNumber.Count; i++)
+                    {
+                        string count = "0";
+                        foreach (var dic in groupedData)
+                        {
+                            if (dic.Key.ToString() == stripNumber[i].ToString()) count=dic.Value.Count.ToString();
+                        }
+                        sw.Write(count + "," + curparam.LotID + "," + curparam.PanelNo + "," + state + "," + (char)(i + 65));
+                        sw.Write(sw.NewLine);
+
+                        foreach (var dic in groupedData) 
+                        {                           
+                            if (dic.Key.ToString() == stripNumber[i].ToString())
+                            {
+                                for(int j = 0; j < dic.Value.Count; j++)
+                                {
+                                    var defectName = DbMethod.GetDefectName(dic.Value[j].ItemArray[3].ToString());
+                                    sw.Write(curparam.LotID + "," + curparam.PanelNo + "," + state + "," + (char)(i + 65) + "," + dic.Value[j].ItemArray[15] + "," + dic.Value[j].ItemArray[16] + "," + defectName.Rows[0].ItemArray[1] + "," + (float.Parse(dic.Value[j].ItemArray[0].ToString()) / 1000).ToString() + "," + (float.Parse(dic.Value[j].ItemArray[1].ToString()) / 1000).ToString());
+                                    sw.Write(sw.NewLine);
+                                }
+                            }
+                        }                        
+                        sw.Write( curparam.LotID + "," + curparam.PanelNo + "," + state + "," + (char)(i + 65)+","+ "EOS");
+                        sw.Write(sw.NewLine);
+                    }                   
+                    sw.Write(curparam.LotID + "," + curparam.PanelNo + "," + state + "," + "EOP");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+        }
+        public static void WriteResultClass(ParamsValue curparam, DataTable dataDefect, DataTable defectcode, string fileName, List<string> stripNumber,List<string> unitNumber, string state)
+        {
+
+            var groupedDataStrip = dataDefect.AsEnumerable()
+               .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
+               .OrderBy(grp => grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
+               .ThenBy(grp => grp.First().ItemArray[14].ToString())
+               .ToDictionary(
+                            grp => $"{grp.Key.column13}.{grp.Key.column14}",
+                            grp => grp.ToList()
+               );
+            var groupedDataUnit = dataDefect.AsEnumerable()
+                .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
+                .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
+                .ThenBy(grp => grp.First().ItemArray[16].ToString())
+                .ToDictionary(
+                             grp => $"{grp.Key.column15}.{grp.Key.column16}",
+                             grp => grp.ToList()
+                );
+            try
+            {
+                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
+                {
+                    sw.Write(curparam.PanelNo);
+                    sw.Write(sw.NewLine);
+                    sw.Write(unitNumber.Count.ToString());
+                    sw.Write(sw.NewLine);
+                    sw.Write(groupedDataUnit.Count.ToString());
+                    sw.Write(sw.NewLine);
+                    sw.Write(((int)(100 - ((float)groupedDataUnit.Count / unitNumber.Count * 100))).ToString() + "%");
+                    sw.Write(sw.NewLine);
+                    sw.Write(stripNumber.Count.ToString());
+                    sw.Write(sw.NewLine);
+                    sw.Write(groupedDataStrip.Count.ToString());
+                    sw.Write(sw.NewLine);
+                    sw.Write(((int)(100 - ((float)groupedDataStrip.Count / stripNumber.Count * 100))).ToString() + "%");
+                    sw.Write(sw.NewLine);
+                    sw.Write("100%");
+                    sw.Write(sw.NewLine);
+                    sw.Write("0");
+                    sw.Write(sw.NewLine);
+                    sw.Write(curparam.LotID);
+                    sw.Write(sw.NewLine);
+                    sw.Write(curparam.Tool);
+                    sw.Write(sw.NewLine);
+                    sw.Write(curparam.JobID);
+                    sw.Write(sw.NewLine);
+                    sw.Write(curparam.RecipeID);
+                    sw.Write(sw.NewLine);
+                    sw.Write(curparam.TopLayer);
+                    sw.Write(sw.NewLine);
+                    sw.Write(curparam.BottomLayer);
+                    sw.Write(sw.NewLine);
+                    
                 }
             }
             catch (Exception ex)

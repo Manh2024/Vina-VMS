@@ -448,5 +448,22 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
+        public static string GetDefectCode()
+        {
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" Select * FROM");
+            sql.AppendLine("     VMS_DEFECT_CODE_NAME ");
+            sql.AppendLine("     WHERE 1=1;");   
+            return sql.ToString();
+        }
+        public static string GetDefectName(string DefectNo)
+        {
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" Select * FROM");
+            sql.AppendLine("     VMS_DEFECT_CODE_NAME ");
+            sql.AppendLine("     WHERE ClassNo= '"+DefectNo+"'");
+            sql.AppendLine(";");
+            return sql.ToString();
+        }
     }
 }

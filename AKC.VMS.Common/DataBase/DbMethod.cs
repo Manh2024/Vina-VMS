@@ -74,6 +74,16 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.CheckExistClassificationResult(param);
             return DbExecute.ExcuteQueryTable(query);
         }
+        public static DataTable GetDefectCode()
+        {
+            string query = DbQuery.GetDefectCode();
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable GetDefectName(string DefecNo)
+        {
+            string query = DbQuery.GetDefectName(DefecNo);
+            return DbExecute.ExcuteQueryTable(query);
+        }
         public static DataSet LoadDataSetWorkInfoDetail(ParamsValue param)
         {
             string queryTop = DbQuery.GetWorkInfoDetail(param, true);

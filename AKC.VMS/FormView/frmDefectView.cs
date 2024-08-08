@@ -890,8 +890,9 @@ namespace AKC.VMS.FormView
                     DbMethod.ClearClassificationResult(curParam);   
                 }
                 DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG);
+                ClassifitionResultSaveToFile();
                 //lưu vào file classification,file result, file its report
-                var x = holesPanel;
+
             }
             //lưu vào file .result
             else
@@ -904,7 +905,7 @@ namespace AKC.VMS.FormView
             //lưu lại file báo cáo nếu đã phân loại xong.
 
             RefreshViewPage();
-            changeFlag = true;
+            changeFlag = false;
         }
         private void InitWhenChangeModel()
         {
@@ -1376,7 +1377,59 @@ namespace AKC.VMS.FormView
         {
             CheckAndSaveChangePanelData();
         }
+        
+        private void ClassifitionResultSaveToFile()
+        {
+            string fileName = CommonMethod.GetPathInspFolder(curParam);
+            string[] filesToDelete = Directory.GetFiles(fileName, "*.dat");
+            foreach (string file in filesToDelete)
+            {
+                try
+                {
+                    File.Delete(file);
+                }
+                catch(Exception ex)
+                {
 
+                }            
+            }
+            List<string> StripNumber = new List<string>();
+            List<string> UnitNumber = new List<string>();
+            string state;
+            state = CommonData.IsTopLayer ? "T" : "B";
+            for (int i = 0; i < holesPanel.Count; i++) 
+            {
+                StripNumber.Add(holesPanel.ElementAt(i).Key);
+                if (i == 0)
+                {
+                    for(int j=0;j<holesPanel.ElementAt(i).Value.Count();j++)
+                    {
+                        UnitNumber.Add((holesPanel.ElementAt(i).Value.ElementAt(j).Key).Replace(holesPanel.ElementAt(i).Key+".",""));
+                    }
+                }
+            }
+            //path file để lưu dữ liệu           
+            string classification_pathfile = Path.Combine(fileName, state+"Classificate.dat");
+            string Result_pathfile = Path.Combine(fileName, state+"Result.dat");
+            string ITS_pathfile = Path.Combine(fileName, state + "ITS.dat");
+            var vmsDefectcode = DbMethod.GetDefectCode();
+            //chỉ lấy số lượng hole là defect trong bảng phân loại
+            DataTable dataDefect = tbHoleNG.Clone();
+          
+            for (int k = 0; k < tbHoleNG.Rows.Count; k++)
+            {
+                for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
+                {
+                    if ((tbHoleNG.Rows[k].ItemArray[3].ToString() == vmsDefectcode.Rows[h].ItemArray[0].ToString()) && (vmsDefectcode.Rows[h].ItemArray[5].ToString() == "10"))
+                    {
+                        dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
+                    }
+                }
+            }
+            FileHelper.WriteClassificationFile(tbHoleNG,vmsDefectcode, classification_pathfile);
+            FileHelper.WriteITSFile(curParam,dataDefect, vmsDefectcode, ITS_pathfile,StripNumber,state);
+            FileHelper.WriteResultClass(curParam,dataDefect, vmsDefectcode, Result_pathfile, StripNumber,UnitNumber, state);
+        }
         
     }
 }
