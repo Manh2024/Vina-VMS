@@ -42,8 +42,11 @@ namespace AKC.VMS.FormView
 
         private CancellationTokenSource cts;
 
-        // Deep Learning: Super Resolution Model
+        // Deep Learning:
+        // ---- Super Resolution Model
         private SR_Model sr_Model;
+        // ---- Classification Model
+        private Classification_Model classif_Model;
 
         public frmDefectView()
         {
@@ -72,9 +75,14 @@ namespace AKC.VMS.FormView
             using (var task = Task.Run(() =>
             {
                 sr_Model = new SR_Model();
+                classif_Model = new Classification_Model();
                 if (sr_Model.ready == false)
                 {
                     MessageBox.Show("Super Resolution Model Init Fail !!!");
+                }
+                if (classif_Model.ready == false)
+                {
+                    MessageBox.Show("Classification Model Init Fail !!!");
                 }
             }))
             {
@@ -180,14 +188,27 @@ namespace AKC.VMS.FormView
         }
         private void Uc_DoubleClick(object sender, EventArgs e)
         {
+            Stopwatch sw = new Stopwatch();
+
             var uc = (sender as ucPicDefect);
             var lr_bmp = (Bitmap)uc.Image;
 
+            // Using Classification Model
+            sw.Start();
+            string NG_Type = classif_Model.prediction(lr_bmp);
+            sw.Stop();
+
+            string classification_time = sw.ElapsedMilliseconds.ToString();
+            sw.Restart();
+
+            // Using Super Resolution Model
             Bitmap hole_bmp;
 
             if (sr_Model.ready == true)
             {
+                sw.Start();
                 hole_bmp = sr_Model.prediction(lr_bmp);
+                sw.Stop();
                 if (hole_bmp == null) hole_bmp = lr_bmp;
             }
             else hole_bmp = lr_bmp;
@@ -195,8 +216,13 @@ namespace AKC.VMS.FormView
             if (frmHoleImage == null || frmHoleImage.IsDisposed)
                 frmHoleImage = new frmHoleImage();
 
+            string super_resolution_time = sw.ElapsedMilliseconds.ToString();
+            sw.Restart();
+            string log = "NG Type: " + NG_Type + " - Time Classific|SR: " + classification_time + "ms" + "|" + super_resolution_time + "ms";
+
             frmHoleImage.Image = hole_bmp;
-            frmHoleImage.Text = "Super Resolution";
+            //frmHoleImage.Text = "Super Resolution";
+            frmHoleImage.Text = log;
             frmHoleImage.Show();
             flPanelDefectView.Focus();
             if (pagingLayout1.isFocusText)
