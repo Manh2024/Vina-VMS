@@ -90,10 +90,15 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetUpdateDefectCodeSetting(code, defectID, defectName, defectType, hotKey, use);
             return DbExecute.ExecuteNonQuery(query) > 0;
         }
-        public static bool UpdateHoleDefectCode(int indexRow)
+        public static bool UpdateHoleDefectCode(string date, string time, string holeID, string defectCode)
         {
-            // var row = CommonData.tbnghole
-            return true;
+            string query = string.Format(
+@"UPDATE HOLE_IMAGE_HISTORY
+SET DefectCode = '{0}'
+WHERE HDate = '{1}'
+	AND HTime = '{2}'
+	AND HoleID = '{3}'", defectCode, date, time, holeID);
+            return DbExecute.ExecuteNonQuery(query) > 0;
         }
     }
 }

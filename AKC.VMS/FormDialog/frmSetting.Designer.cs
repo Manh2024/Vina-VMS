@@ -90,6 +90,7 @@
             this.btnCloseForm.BorderRadius = 0;
             this.btnCloseForm.BorderSize = 0;
             this.btnCloseForm.Checked = false;
+            this.btnCloseForm.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCloseForm.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnCloseForm.FlatAppearance.BorderSize = 0;
             this.btnCloseForm.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));

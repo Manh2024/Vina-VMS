@@ -36,12 +36,8 @@ namespace AKC.VMS.Common
         }
         public static string NullString(this object value)
         {
-            string result = string.Empty;
-            if (value != null)
-            {
-                result = value.ToString();
-            }
-            return result;
+            if (value == null) return string.Empty;
+            return value.ToString();
         }
         public static string KeyToString(this Keys key)
         {
@@ -66,6 +62,11 @@ namespace AKC.VMS.Common
             if (Enum.TryParse(value.NullString().Replace(" ", ""), out EnumName tenum))
                 return tenum;
             return null;
+        }
+        public static string ToNameDisplay(this DefectType? type)
+        {
+            if (type == null) return string.Empty;
+            return type.Value.ToNameDisplay();
         }
         public static string ToNameDisplay(this DefectType type)
         {

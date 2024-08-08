@@ -263,7 +263,7 @@ namespace AKC.VMS
                 fDefectView.Reload_SR_Model();
                 if (currentChildForm is frmDefectView fd)
                 {
-                    fd.RefreshPage();
+                    fd.RefreshViewPage();
                     fd.Focus();
                 }
             }
@@ -276,6 +276,14 @@ namespace AKC.VMS
             fExport = new frmExportITSData();
                 OpenChildForm(fExport);
             
+        }
+
+        private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (currentChildForm is frmDefectView fd)
+            {
+                fd.CheckAndSaveChangePanelData();
+            }
         }
     }
 }

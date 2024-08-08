@@ -17,7 +17,7 @@ namespace AKC.VMS
         public FormBase()
         {
             //InitializeComponent();
-            this.Load += FormBase_Load; ;
+            this.Load += FormBase_Load;
             DoubleBuffered = true;
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
@@ -25,11 +25,11 @@ namespace AKC.VMS
 
         private void FormBase_Load(object sender, EventArgs e)
         {
-            //try
+            try
             {
                 this.TranslateAllControls();
             }
-            //catch { }
+            catch { }
         }
 
         [DllImport("user32.DLL", EntryPoint = "ReleaseCapture")]
