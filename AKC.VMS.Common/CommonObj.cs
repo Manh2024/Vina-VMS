@@ -168,14 +168,8 @@ namespace AKC.VMS.Common
             public string LotID { get; } = "Lot ID";
             public string JobID { get; } = "Job ID";
             public string RecipeID { get; } = "Recipe ID";
-            public string TopLayer { get; } = "Top Layer";
-            public string BottomLayer { get; } = "Bottom Layer";
-            public string Total_Unit { get; } = "Total Unit";
-            public string Total_Strip { get; } = "Total Strip";          
-            public string InspectionCnt { get; } = "Inspection Count";
-            public string InspectionResult { get; } = "Inspection Result";
-            public string ClassificationCnt { get; } = "Classification Count";
-        }
+            public string Layer{ get; } = "Layer";       
+        }       
         public class KccReportInfo
         {
             public int no { get; set; }

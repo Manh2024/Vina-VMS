@@ -204,9 +204,7 @@ namespace AKC.VMS.Common.Tool
                     sw.Write(groupedDataStrip.Count.ToString());
                     sw.Write(sw.NewLine);
                     sw.Write(((int)(100 - ((float)groupedDataStrip.Count / stripNumber.Count * 100))).ToString() + "%");
-                    sw.Write(sw.NewLine);
-                    sw.Write("100%");
-                    sw.Write(sw.NewLine);
+                    sw.Write(sw.NewLine);                   
                     sw.Write("0");
                     sw.Write(sw.NewLine);
                     sw.Write(curparam.LotID);
