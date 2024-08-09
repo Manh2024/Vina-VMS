@@ -253,20 +253,20 @@ namespace AKC.VMS.Common.Tool
                 }
                 foreach(var sub in Output_1)
                 {
-                foreach(var element in sub.Value)//gom theo unit
-                {
-                    var groupDefect = element.Value.AsEnumerable()
-                     .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
-                     .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
-                     .ThenBy(grp => grp.First().ItemArray[16].ToString())
-                     .ToDictionary(
-                                  grp => $"{grp.Key.column15}.{grp.Key.column16}",
-                                  grp => grp.ToList()
-                     );
-                    var temp = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-                    temp.Add(element.Key, groupDefect);
-                    Output.Add(sub.Key, temp);
-                }
+                    foreach(var element in sub.Value)//gom theo unit
+                    {
+                        var groupDefect = element.Value.AsEnumerable()
+                         .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
+                         .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
+                         .ThenBy(grp => grp.First().ItemArray[16].ToString())
+                         .ToDictionary(
+                                      grp => $"{grp.Key.column15}.{grp.Key.column16}",
+                                      grp => grp.ToList()
+                         );
+                        var temp = new Dictionary<string, Dictionary<string, List<DataRow>>>();
+                        temp.Add(element.Key, groupDefect);
+                        Output.Add(element.Key, temp);//lỗi
+                    }
                 
                 }
             var groupedDataStrip = dataClassificated.AsEnumerable()
