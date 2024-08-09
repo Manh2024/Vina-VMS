@@ -182,6 +182,11 @@ namespace AKC.VMS.Common
             }
             return dt;
         }
+        public static float GetRatio(float width, float height, float xMax, float xMin, float yMax, float yMin)
+        {
+            float margin = 1.05f;
+            return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
+        }
         #endregion
     }
 }

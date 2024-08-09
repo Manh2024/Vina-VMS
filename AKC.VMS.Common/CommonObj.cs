@@ -78,10 +78,11 @@ namespace AKC.VMS.Common
     }
     public class ColumnsTableName
     {
-        public ColumnsSettingProgParamName TbSettingParam { get; } = new ColumnsSettingProgParamName();
+        public ColumnsNameSettingProg TbSettingParam { get; } = new ColumnsNameSettingProg();
         public ColumnsNameWorkSearch TbWorkSearch { get; } = new ColumnsNameWorkSearch();
         public ColumnsNameWorkInfo TbWorkInfo { get; } = new ColumnsNameWorkInfo();
-        public ColumnsNameHoleList TbHoleList { get; } = new ColumnsNameHoleList();
+        public ColumnsNameHoleHistory TbHoleList { get; } = new ColumnsNameHoleHistory();
+        public ColumnsNameManualKill TbManualKill { get; } = new ColumnsNameManualKill();
         public class ColumnsNameWorkSearch
         {
             public string Date { get; } = "Date";
@@ -108,7 +109,7 @@ namespace AKC.VMS.Common
             public string InspectionResult { get; } = "Inspection Result";
             public string ClassificationCnt { get; } = "Classification Count";
         }
-        public class ColumnsSettingProgParamName
+        public class ColumnsNameSettingProg
         {
             public string UseAI { get; } = "UseAI";
             public string delayTime { get; } = "delayTime";
@@ -132,7 +133,7 @@ namespace AKC.VMS.Common
             public string OtherSideColor { get; } = "OtherSideColor";
             public string Language { get; } = "Language";
         }
-        public class ColumnsNameHoleList
+        public class ColumnsNameHoleHistory
         {
             public string PosX { get; } = "PosX";
             public string PosY { get; } = "PosY";
@@ -157,6 +158,17 @@ namespace AKC.VMS.Common
             public string UnitArray_X { get; } = "UnitArray_X";
             public string UnitArray_Y { get; } = "UnitArray_Y";
             public string Selected { get; } = "Selected";
+        }
+        public class ColumnsNameManualKill
+        {
+            public string LotID { get; } = "Lot ID";
+            public string PanelNo { get; } = "Panel No.";
+            public string Tool { get; } = "Tool";
+            public string JobID { get; } = "Job ID";
+            public string StripArray_X { get; } = "StripArray_X";
+            public string StripArray_Y { get; } = "StripArray_Y";
+            public string UnitArray_X { get; } = "UnitArray_X";
+            public string UnitArray_Y { get; } = "UnitArray_Y";
         }
     }
     public class ParamsValue

@@ -23,7 +23,7 @@ namespace AKC.VMS.FormDialog
 
         private void frmSelectNotDefect_Load(object sender, EventArgs e)
         {
-            var list = CommonData.DefectCodes.Where(d => d.DefectType == DefectType.NotDefect && d.DefectUse).ToArray();
+            var list = CommonData.DefectCodes.Where(d => d.DefectType == DefectType.NotDefect && d.DefectUse);
             dgvNotDefectList.Columns.Add("Code", "Code");
             dgvNotDefectList.Columns.Add("ClassficationID", "Classfication ID");
             dgvNotDefectList.Columns.Add("DefectName", "Defect Name");
@@ -32,6 +32,10 @@ namespace AKC.VMS.FormDialog
             foreach (DataGridViewColumn column in dgvNotDefectList.Columns)
             {
                 column.SortMode = DataGridViewColumnSortMode.Automatic;
+                if (column.Name == "DefectName")
+                    column.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                else
+                    column.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
             }
             foreach (var item in list)
             {

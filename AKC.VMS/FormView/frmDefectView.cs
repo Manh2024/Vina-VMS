@@ -18,12 +18,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using AKC.VMS.Common.Tool;
 using System.Threading;
-using System.Reflection;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
-using System.Reflection.Emit;
-using System.Web.UI.WebControls;
-using static System.ComponentModel.Design.ObjectSelectorEditor;
 
 namespace AKC.VMS.FormView
 {
@@ -65,7 +59,7 @@ namespace AKC.VMS.FormView
 
         DataTable tbHolesCSV;
         Task<DataTable> TaskGetHolesCSV;
-        ColumnsTableName.ColumnsNameHoleList colTbHoles;
+        ColumnsTableName.ColumnsNameHoleHistory colTbHoles;
 
         private CancellationTokenSource cts;
 
@@ -229,7 +223,7 @@ namespace AKC.VMS.FormView
                                         {
                                             for (int i = startIndexInUnit; i < startIndexInUnit + countHoleInUnit; i++)
                                             {
-                                                if (i != curSelectedIndex && tbHoleNG.Rows[i][colTbHoles.DefectCode].NullString() == "")
+                                                if (i != curSelectedIndex && GetDefectType(tbHoleNG.Rows[i]) == null)
                                                 {
                                                     tbHoleNG.Rows[i][colTbHoles.DefectCode] = codePassDefect;
                                                     //SetUcChangeDefectCode(i);
@@ -321,7 +315,8 @@ namespace AKC.VMS.FormView
         }
         private void UpdateClfCount()
         {
-
+            dgvClfResult.Rows.Clear();
+            if (tbHoleNG.IsNullOrEmpty()) return;
             var groupedData = from r in tbHoleNG.AsEnumerable()
                               group r by new { DefectCode = r[colTbHoles.DefectCode].NullString() } into g
                               orderby GetDefectType(g.Key.DefectCode)
@@ -332,7 +327,6 @@ namespace AKC.VMS.FormView
                                   Count = g.Count(),
 
                               };
-            dgvClfResult.Rows.Clear();
             foreach (var item in groupedData)
             {
                 int rIndex = dgvClfResult.Rows.Add();
@@ -526,8 +520,9 @@ namespace AKC.VMS.FormView
             }
             return holdID;
         }
-        private void ShowHoleList(ParamsValue param)
+        private void LoadHolesData(ParamsValue param)
         {
+            SplashWaitForm.Show();
             using (Task task1 = Task.Run(() =>
             {
                 ClearTable(tbHoleNG);
@@ -543,6 +538,9 @@ namespace AKC.VMS.FormView
                 }
                 else//tb from 3 file .insp
                 {
+                    //Get unit manual kill
+
+
                     var pathResult = CommonMethod.GetPathClassificationFile(param);
                     if (File.Exists(pathResult))
                     {
@@ -555,7 +553,10 @@ namespace AKC.VMS.FormView
                         //read insp file và tạo file result
                         tbHoleNG = FileHelper.ReadInspFileToTable(pathFiles, pathResult);
                     }
+
+                    //merge unit manual kill vao tbholeng
                 }
+
             }))
             using (Task task2 = Task.Run(() =>
             {
@@ -573,6 +574,11 @@ namespace AKC.VMS.FormView
                 task2.Wait();
             }
             UpdateClfCount();
+            SplashWaitForm.Close();
+        }
+        private void ShowHoleList(ParamsValue param)
+        {
+            LoadHolesData(param);
             ChangeDisplayDefectView();
         }
         private void ChangeDisplayDefectView()
@@ -1083,6 +1089,8 @@ namespace AKC.VMS.FormView
             lbPanelNo.Text = "";
             lbStripNo.Text = "";
             lbUnitNo.Text = "";
+
+            dgvClfResult.Rows.Clear();
         }
 
         private void ClearTable(DataTable dt)
@@ -1109,11 +1117,7 @@ namespace AKC.VMS.FormView
         {
             return (yMax - y) * ratio + offsetY;
         }
-        private float GetRatio(float width, float height, float xMax, float xMin, float yMax, float yMin)
-        {
-            float margin = 1.05f;
-            return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
-        }
+
         private void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
         {
             var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
@@ -1154,7 +1158,7 @@ namespace AKC.VMS.FormView
                 float yMin = fValues[idxYMin];
                 float yMax = fValues[idxYMax];
 
-                float ratio = GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
@@ -1198,7 +1202,7 @@ namespace AKC.VMS.FormView
                 float yMin = strip.Min(u => u.Value[idxYMin]);
                 float yMax = strip.Max(u => u.Value[idxYMax]);
 
-                float ratio = GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
@@ -1237,7 +1241,7 @@ namespace AKC.VMS.FormView
                 float yMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxYMin]));
                 float yMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxYMax]));
 
-                float ratio = GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
@@ -1285,23 +1289,22 @@ namespace AKC.VMS.FormView
                         var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
-                        var rect = new RectangleF(x, y, w, h);
 
                         if (areaUnit.Key == curUnit)
                         {
                             //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
                             var brush = new SolidBrush(CommonData.ProgSetting.SelectColor);
-                            g.FillRectangle(brush, rect);
+                            g.FillRectangle(brush, x, y, w, h);
                             brush.Dispose();
                         }
                         else if (dicUnitsType.ContainsKey(areaUnit.Key))
                         {
                             var brush = new SolidBrush(GetColorFromDefectType(dicUnitsType[areaUnit.Key]));
-                            g.FillRectangle(brush, rect);
+                            g.FillRectangle(brush, x, y, w, h);
                             brush.Dispose();
                         }
 
-                        g.DrawRectangle(Pens.White, rect.X, rect.Y, rect.Width, rect.Height);
+                        g.DrawRectangle(Pens.White, x, y, w, h);
                     }
             }
         }
@@ -1453,9 +1456,8 @@ namespace AKC.VMS.FormView
             curParam.Date = row.Cells[colsName.Date].Value.NullString();
             curParam.Time = row.Cells[colsName.Time].Value.NullString();
             curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
-            SplashWaitForm.Show();
+
             ShowHoleList(curParam);
-            SplashWaitForm.Close();
         }
 
         private void flPanelDefectView_Resize(object sender, EventArgs e)
@@ -1543,7 +1545,14 @@ namespace AKC.VMS.FormView
         }
         private void btnManualKill_Click(object sender, EventArgs e)
         {
-
+            if (tbHoleNG.IsNullOrEmpty()) return;
+            frmManualKill f = new frmManualKill(areaPanel, curParam);
+            var result = f.ShowDialog();
+            if (result == DialogResult.OK)
+            {
+                LoadHolesData(curParam);
+                RefreshViewPage();
+            }
         }
         private void btnSave_Click(object sender, EventArgs e)
         {
@@ -1552,7 +1561,7 @@ namespace AKC.VMS.FormView
             var result = f.ShowDialog();
             if (result == DialogResult.OK)
             {
-                if (f.NotDefectCodeSelected != "") //trường hợp chọn not de
+                if (f.NotDefectCodeSelected != "") //trường hợp chọn not defect
                 {
                     bool updateDbSucess = true;
                     if (useGetTbFromDb)
@@ -1569,6 +1578,8 @@ namespace AKC.VMS.FormView
                                 row[colTbHoles.DefectCode] = f.NotDefectCodeSelected;
                             }
                         }
+                        if (changeFlag)
+                            UpdateClfCount();
                     }
                     else
                     {
@@ -1617,6 +1628,14 @@ namespace AKC.VMS.FormView
             }
         }
 
-
+        private void btnClearText_Click(object sender, EventArgs e)
+        {
+            txtLotID.Text = "";
+            txtTool.Text = "";
+            txtRecipeID.Text = "";
+            txtJobID.Text = "";
+            txtTopLayer.Text = "";
+            txtBottomLayer.Text = "";
+        }
     }
 }

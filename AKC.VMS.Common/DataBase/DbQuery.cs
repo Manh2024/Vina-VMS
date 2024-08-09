@@ -11,6 +11,46 @@ namespace AKC.VMS.Common.DataBase
 {
     internal class DbQuery
     {
+        public static string GetDeleteUnitManualKill(ParamsValue param)
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine("DELETE  ");
+            sql.AppendLine($"	tbVmsPanelManualKill ");
+            sql.AppendLine("WHERE ");
+            sql.AppendLine($"	LotNo = '{param.LotID}' ");
+            sql.AppendLine($"	AND PanelNo = '{param.PanelNo}' ");
+            sql.AppendLine($"	AND Tool = '{param.Tool}' ");
+            sql.AppendLine($"	AND JobId = '{param.JobID}' ");
+
+            return sql.ToString();
+
+        }
+        public static string GetUnitManualKill(ParamsValue param)
+        {
+            StringBuilder sql = new StringBuilder();
+            var cols = CommonData.ColsNameTable.TbManualKill;
+
+            sql.AppendLine("SELECT  ");
+            sql.AppendLine($"	LotNo as '{cols.LotID}', ");
+            sql.AppendLine($"	PanelNo as '{cols.PanelNo}', ");
+            sql.AppendLine($"	Tool as '{cols.Tool}', ");
+            sql.AppendLine($"	JobId as '{cols.JobID}', ");
+            sql.AppendLine($"	StripArray_X as '{cols.StripArray_X}', ");
+            sql.AppendLine($"	StripArray_Y as '{cols.StripArray_Y}', ");
+            sql.AppendLine($"	UnitArray_X as '{cols.UnitArray_X}', ");
+            sql.AppendLine($"	UnitArray_Y as '{cols.UnitArray_Y}' ");
+            sql.AppendLine("FROM  ");
+            sql.AppendLine("	tbVmsPanelManualKill ");
+            sql.AppendLine("WHERE ");
+            sql.AppendLine($"	LotNo = '{param.LotID}' ");
+            sql.AppendLine($"	AND PanelNo = '{param.PanelNo}' ");
+            sql.AppendLine($"	AND Tool = '{param.Tool}' ");
+            sql.AppendLine($"	AND JobId = '{param.JobID}' ");
+
+            return sql.ToString();
+
+        }
         public static string GetUpdateNotDefectAll(ParamsValue param, string notDefectCode)
         {
             StringBuilder sql = new StringBuilder();
@@ -78,7 +118,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"  AND StripArray_Y   = '{stripY}'");
             sql.AppendLine($"  AND UnitArray_X    = '{unitX}'");
             sql.AppendLine($"  AND UnitArray_Y    = '{unitY}'");
-            sql.AppendLine($"  AND (DefectCode IS NULL or DefectCode = '') ");
+            sql.AppendLine($"  AND NOT EXISTS(SELECT 1 FROM VMS_DEFECT_CODE_NAME WHERE ClassNo = DefectCode) ");
 
             return sql.ToString();
         }
@@ -292,6 +332,45 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(" ");
 
             return sql.ToString();
+        }
+        public static string GetUpdateManualKillToHoleHistory(ParamsValue param, bool isTopLayer)
+        {
+            StringBuilder sql = new StringBuilder();
+            var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
+
+            sql.AppendLine(" UPDATE A ");
+            sql.AppendLine(" SET DefectCode =  ");
+            sql.AppendLine("				CASE WHEN C.LotNo IS NOT NULL AND ISNULL(B.ClassType, '') != '30' --trường hợp có manual kill và type hiện tại không phải là 30 thì update code là manual kill đang use ");
+            sql.AppendLine("						THEN (SELECT TOP 1 ClassNo FROM VMS_DEFECT_CODE_NAME WHERE ClassUse = 'True' AND ClassType = '30') ");
+            sql.AppendLine("					 WHEN C.LotNo IS NULL AND B.ClassType = '30' --không có manual kill mà dòng đó đang có type là 30 thì xóa ");
+            sql.AppendLine("						THEN '' ");
+            sql.AppendLine("					 ELSE ");
+            sql.AppendLine("						A.DefectCode ");
+            sql.AppendLine("				END ");
+            sql.AppendLine(" FROM HOLE_IMAGE_HISTORY A ");
+            sql.AppendLine("	LEFT JOIN VMS_DEFECT_CODE_NAME B ");
+            sql.AppendLine("		ON A.DefectCode = B.ClassNo ");
+            sql.AppendLine("	LEFT JOIN tbVmsPanelManualKill C ");
+            sql.AppendLine("		ON A.LotNo = C.LotNo ");
+            sql.AppendLine("			AND A.PanelNo = C.PanelNo ");
+            sql.AppendLine("			AND A.Tool = C.Tool ");
+            sql.AppendLine("			AND A.JobId = C.JobId ");
+            sql.AppendLine("			AND A.StripArray_X = C.StripArray_X ");
+            sql.AppendLine("			AND A.StripArray_Y = C.StripArray_Y ");
+            sql.AppendLine("			AND A.UnitArray_X = C.UnitArray_X ");
+            sql.AppendLine("			AND A.UnitArray_Y = C.UnitArray_Y ");
+            sql.AppendLine(" WHERE ");
+            sql.AppendLine($"       A.LotNo = '{param.LotID}' ");
+            sql.AppendLine($"   AND A.Tool = '{param.Tool}' ");
+            sql.AppendLine($"   AND A.JobId = '{param.JobID}' ");
+            sql.AppendLine($"   AND A.Layer = '{layer}' ");
+            sql.AppendLine($"   AND A.PanelNo = '{param.PanelNo}' ");
+            sql.AppendLine($"   AND A.HDate = '{param.Date}' ");
+            sql.AppendLine($"   AND A.HTime = '{param.Time}' ");
+            sql.AppendLine(" ");
+
+            return sql.ToString();
+
         }
         public static string GetHoleNGInfo(ParamsValue param, bool isTopLayer)
         {

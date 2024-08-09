@@ -69,7 +69,10 @@ namespace AKC.VMS.Common.DataBase
         }
         public static DataTable LoadTableHoleNGInfo(ParamsValue param)
         {
-            string query = DbQuery.GetHoleNGInfo(param, CommonData.IsTopLayer);
+            string queryUpdateManualKill = DbQuery.GetUpdateManualKillToHoleHistory(param, CommonData.IsTopLayer);
+            string queryGetHoles = DbQuery.GetHoleNGInfo(param, CommonData.IsTopLayer);
+
+            string query = queryUpdateManualKill + queryGetHoles;
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable LoadTableDefectCode()
@@ -138,6 +141,24 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetUpdateNotDefectAll(param, notDefectCode);
 
             return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
+        public static DataTable LoadTableUnitManualKill(ParamsValue param)
+        {
+            string query = DbQuery.GetUnitManualKill(param);
+
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static bool UpdateUnitsManualKill(ParamsValue param, DataTable tbUnitsManualKill)
+        {
+            string queryDeleteManualKill = DbQuery.GetDeleteUnitManualKill(param);
+            var result = DbExecute.ExecuteNonQuery(queryDeleteManualKill) >= 0;
+
+            if (result)
+            {
+                result = DbExecute.BulkCopy(tbUnitsManualKill, "tbVmsPanelManualKill");
+            }
+
+            return result;
         }
     }
 }

@@ -133,6 +133,7 @@ namespace AKC.VMS.UserControls
             var defectType = cbDefectType.Text.ToEnum<DefectType>();
             if (defectType == DefectType.ManualKill || defectType == DefectType.PassDefect)
             {
+                row[ColHotKey.Index].Value = "";
                 row[ColHotKey.Index].ReadOnly = true;
             }
             //dgvDefectCodeList.Rows[rIndex].Selected = true;
