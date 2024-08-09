@@ -83,6 +83,11 @@ namespace AKC.VMS.Common
         public ColumnsNameWorkInfo TbWorkInfo { get; } = new ColumnsNameWorkInfo();
         public ColumnsNameHoleList TbHoleList { get; } = new ColumnsNameHoleList();
         public ColumnNameClassificatedWorkInfo TbClassificatedWorkInfo { get; set; }=new ColumnNameClassificatedWorkInfo();
+        public KccReportInfo tbKCCReport { get; set;} =new KccReportInfo();
+        public ITSReportInfor tbItsInfor { get; set; } =new ITSReportInfor();
+        public ClassStatusInfor tbClassStatusInfo { get; set; } = new ClassStatusInfor();
+        public TopITSInfor tbTopITSinfor { get; set; }= new TopITSInfor();
+        public BotITSInfor tbBotITSinfor { get; set; }=new BotITSInfor();
         public class ColumnsNameWorkSearch
         {
             public string Date { get; } = "Date";
@@ -168,23 +173,61 @@ namespace AKC.VMS.Common
             public string LotID { get; } = "Lot ID";
             public string JobID { get; } = "Job ID";
             public string RecipeID { get; } = "Recipe ID";
-            public string Layer{ get; } = "Layer";       
+            public string Layer{ get; } = "Layer";
+            public string Side { get; } = "Side";
+            public string stripXmax { get; } = "Max_X_strip";
+            public string stripYmax { get; } = "Max_Y_strip";
+            public string unitXmax { get; } = "Max_X_unit";
+            public string unitYmax { get; } = "Max_Y_unit";
         }       
         public class KccReportInfo
         {
-            public int no { get; set; }
-            public string ClassNo { get; set; }
-            public string ClassID { get; set; }
-            public string ClassName { get; set; }
+            public string no { get; } = "No";
+            public string ClassName { get; } = "Defect Name";
+            public string ClassID { get; } = "Error Code";
 
-            public int topPcb { get; set; }
-            public int topStrip { get; set; }
-            public int topPanel { get; set; }
+            public string topUnit { get; } = "Top Unit Defect";
+            public string topStrip { get; } = "Top Strip Defect";
+            public string topPanel { get; } = "Top Panel Defect";
 
-            public int bottomPcb { get; set; }
-            public int bottomStrip { get; set; }
-            public int bottomPanel { get; set; }
-            public int Total { get; set; }
+            public string bottomUnit { get; } = "BTM Unit Defect";
+            public string bottomStrip { get; } = "BTM Strip Defect";
+            public string bottomPanel { get; } = "BTM Panel Defect";
+            public string Total { get; } = "Total";
+        }
+        public class ITSReportInfor
+        {
+            public string PanelNO { get; } = "Panel No";
+            public string topInspecEnd { get; } = "Top Inspection End";
+            public string topClassEnd { get; } = "Top Classification End";
+
+            public string BtmInspecEnd { get; } = "BTM Inspection End";
+            public string BtmClassEnd { get; } = "BTM Classification End";
+            public string totalUnit{ get; } = "Total Unit";
+
+            public string defectUnit { get; } = "Defect Unit";
+            public string yeildUnit { get; } = "Yeild Unit";
+            public string totalStrip { get; } = "Total Strip";
+
+            public string defectStrip { get; } = "Defect Strip";
+            public string yeildStrip { get; } = "Yeild Strip";
+            public string DefectPanel { get; } = "Defect Panel";           
+        }
+        public class TopITSInfor
+        {
+            public string Content { get; } = "TOP ITS GATHERING DATA";          
+        }
+        public class BotITSInfor
+        {
+            public string Content { get; } = "BOTTOM ITS GATHERING DATA";
+        }
+        public class ClassStatusInfor
+        {
+            public string NO { get; } = "No";
+            public string Defectname { get; } = "Defect Name";
+            public string ErrorCode { get; } = "Error Code";
+
+            public string TotalCount { get; } = "Total Count";           
         }
         public class ClassificationStatus : ColumnNameClassificatedWorkInfo
         {

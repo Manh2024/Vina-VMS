@@ -70,7 +70,10 @@ namespace AKC.VMS.FormView
         // Deep Learning: Super Resolution Model
         private SR_Model sr_Model;
         #endregion
-
+        List<string> StripNumber = new List<string>();
+        List<string> UnitNumber = new List<string>();
+        string maxStripX, maxStripY;
+        string maxUnitX, maxUnitY;
         public frmDefectView()
         {
             InitializeComponent();
@@ -884,12 +887,15 @@ namespace AKC.VMS.FormView
             //lưu vào db
             if (useGetTbFromDb)
             {
+                GetUnitStripNumber();
+                GetMaxStripUnit(StripNumber, true);
+                GetMaxStripUnit(UnitNumber, false);
                 var CkClassification = DbMethod.CheckExistClassificationResult(curParam);
                 if (CkClassification != null)
                 {
                     DbMethod.ClearClassificationResult(curParam);   
                 }
-                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG);
+                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG,maxStripX,maxStripY,maxUnitX,maxUnitY);
                 ClassifitionResultSaveToFile();
                 //lưu vào file classification,file result, file its report
 
@@ -1377,11 +1383,53 @@ namespace AKC.VMS.FormView
         {
             CheckAndSaveChangePanelData();
         }
-        
+        private void GetUnitStripNumber()
+        {
+            UnitNumber.Clear();
+            StripNumber.Clear();
+            for (int i = 0; i < holesPanel.Count; i++)
+            {
+                StripNumber.Add(holesPanel.ElementAt(i).Key);
+                if (i == 0)
+                {
+                    for (int j = 0; j < holesPanel.ElementAt(i).Value.Count(); j++)
+                    {
+                        UnitNumber.Add((holesPanel.ElementAt(i).Value.ElementAt(j).Key).Replace(holesPanel.ElementAt(i).Key + ".", ""));
+                    }
+                }
+            }
+        }
+        private void GetMaxStripUnit(List<string> listIndex,bool Strip)
+        {
+            List<int> Xarray=new List<int>();
+            List<int> Yarray = new List<int>();
+            foreach (string str in listIndex)
+            {
+                var sub=str.Split('.');
+                Xarray.Add(int.Parse(sub[0]));
+                Yarray.Add(int.Parse(sub[1]));
+            }
+            double maxBeforeDot = Xarray
+                   .Select(n =>n)
+                   .Max(n => n);
+            double maxAfterDot = Yarray
+               .Select(n =>n)
+               .Max(n =>n);
+            if (Strip)
+            {                              
+                maxStripX = maxBeforeDot.ToString();
+                maxStripY = maxAfterDot.ToString();
+            }
+            else
+            {                
+                maxUnitX = maxBeforeDot.ToString();
+                maxUnitY = maxAfterDot.ToString();
+            }
+        }
         private void ClassifitionResultSaveToFile()
         {
             string fileName = CommonMethod.GetPathInspFolder(curParam);
-            string[] filesToDelete = Directory.GetFiles(fileName, "*.dat");
+            string[] filesToDelete = Directory.GetFiles(fileName, "*.11");
             foreach (string file in filesToDelete)
             {
                 try
@@ -1392,26 +1440,14 @@ namespace AKC.VMS.FormView
                 {
 
                 }            
-            }
-            List<string> StripNumber = new List<string>();
-            List<string> UnitNumber = new List<string>();
+            }            
             string state;
-            state = CommonData.IsTopLayer ? "T" : "B";
-            for (int i = 0; i < holesPanel.Count; i++) 
-            {
-                StripNumber.Add(holesPanel.ElementAt(i).Key);
-                if (i == 0)
-                {
-                    for(int j=0;j<holesPanel.ElementAt(i).Value.Count();j++)
-                    {
-                        UnitNumber.Add((holesPanel.ElementAt(i).Value.ElementAt(j).Key).Replace(holesPanel.ElementAt(i).Key+".",""));
-                    }
-                }
-            }
+            state = CommonData.IsTopLayer ? "T" : "B";            
             //path file để lưu dữ liệu           
-            string classification_pathfile = Path.Combine(fileName, state+"Classificate.dat");
-            string Result_pathfile = Path.Combine(fileName, state+"Result.dat");
-            string ITS_pathfile = Path.Combine(fileName, state + "ITS.dat");
+            string classification_pathfile = Path.Combine(fileName, state+"Classificate.11");
+            string Result_pathfile = Path.Combine(fileName, state+"Result.11");
+            string ITS_pathfile = Path.Combine(fileName, state + "ITS.11");
+            string Report_pathfile = Path.Combine(fileName, state + "Report.11");
             var vmsDefectcode = DbMethod.GetDefectCode();
             //chỉ lấy số lượng hole là defect trong bảng phân loại
             DataTable dataDefect = tbHoleNG.Clone();
@@ -1429,6 +1465,7 @@ namespace AKC.VMS.FormView
             FileHelper.WriteClassificationFile(tbHoleNG,vmsDefectcode, classification_pathfile);
             FileHelper.WriteITSFile(curParam,dataDefect, vmsDefectcode, ITS_pathfile,StripNumber,state);
             FileHelper.WriteResultClass(curParam,dataDefect, vmsDefectcode, Result_pathfile, StripNumber,UnitNumber, state);
+            FileHelper.WriteReportFile(curParam, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber);
         }
         
     }

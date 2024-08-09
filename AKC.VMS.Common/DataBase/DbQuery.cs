@@ -132,6 +132,11 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
             sql.AppendLine($"    , a.PanelNo        as '{colsName.PanelNo}'");
             sql.AppendLine($"    , a.Layer          as '{"Layer"}'");
+            sql.AppendLine($"    , a.Side          as '{"Side"}'");
+            sql.AppendLine($"    , a.StripX_Max          as '{colsName.stripXmax}'");
+            sql.AppendLine($"    , a.StripY_Max          as '{colsName.stripYmax}'");
+            sql.AppendLine($"    , a.UnitX_Max          as '{colsName.unitXmax}'");
+            sql.AppendLine($"    , a.UnitY_Max          as '{colsName.unitYmax}'");
             sql.AppendLine($"    , b.RecipeId       as '{colsName.RecipeID}'");                         
             sql.AppendLine($" FROM");
             sql.AppendLine($"    ClassificationResult a");
@@ -161,7 +166,7 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine($"    AND a.HDate BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
             }
             sql.AppendLine(" GROUP BY");
-            sql.AppendLine("    a.HTime,a.Tool , a.LotNo,a.PanelNo , a.JobId , b.RecipeId,a.Layer ");
+            sql.AppendLine("    a.HTime,a.Tool , a.LotNo,a.PanelNo , a.JobId , b.RecipeId,a.Layer,a.Side,a.StripX_Max,a.StripY_Max,a.UnitX_Max,a.UnitY_Max ");
             sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
 
             return sql.ToString();
@@ -357,7 +362,7 @@ namespace AKC.VMS.Common.DataBase
             }
             return query;
         }
-        public static string InsertIntoClassification_Result(ParamsValue param,DataTable defect)
+        public static string InsertIntoClassification_Result(ParamsValue param,DataTable defect,string StripX,string StripY,string UnitX,string UnitY)
         {
             StringBuilder sql = new StringBuilder();
            
@@ -368,6 +373,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     , HTime ");
             sql.AppendLine("     , Tool ");
             sql.AppendLine("     , Layer ");
+            sql.AppendLine("     , Side ");
             sql.AppendLine("     , PanelNo ");
             sql.AppendLine("     , LotNo ");          
             sql.AppendLine("     , PosX ");
@@ -379,7 +385,11 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     , StripArray_Y ");
             sql.AppendLine("     , UnitArray_X ");
             sql.AppendLine("     , UnitArray_Y ");       
-            sql.AppendLine("     , JobID");            
+            sql.AppendLine("     , JobID");
+            sql.AppendLine("     , StripX_Max");
+            sql.AppendLine("     , StripY_Max");
+            sql.AppendLine("     , UnitX_Max");
+            sql.AppendLine("     , UnitY_Max");
             sql.AppendLine("     ) ");
             sql.AppendLine("  VALUES ");
            for(int i=0;i<defect.Rows.Count;i++)
@@ -389,8 +399,17 @@ namespace AKC.VMS.Common.DataBase
                 insert.AppendLine("       '" + param.Date+"'");
                 insert.AppendLine("       ,'" + param.Time+"'");
                 insert.AppendLine("       ,'" + param.Tool + "'");
-                if (CommonData.IsTopLayer) insert.AppendLine("       ,'" + param.TopLayer + "'");
-                else insert.AppendLine("       ,'" + param.BottomLayer + "'");
+                if (CommonData.IsTopLayer)
+                {
+                    insert.AppendLine("       ,'" + param.TopLayer + "'");
+                    insert.AppendLine("       ,'T'");
+
+                }
+                else
+                {
+                    insert.AppendLine("       ,'" + param.BottomLayer + "'");
+                    insert.AppendLine("       ,'B'");
+                }
                 insert.AppendLine("       ,'" + param.PanelNo + "'");
                 insert.AppendLine("       ,'" + param.LotID + "'");
                 insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[0] + "'");//posx
@@ -403,6 +422,10 @@ namespace AKC.VMS.Common.DataBase
                 insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[15] + "'");
                 insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[16] + "'");
                 insert.AppendLine("       ,'" + param.JobID + "'");
+                insert.AppendLine("       ,'" +StripX  + "'");
+                insert.AppendLine("       ,'" + StripY + "'");
+                insert.AppendLine("       ,'" + UnitX + "'");
+                insert.AppendLine("       ,'" + UnitY + "'");
                 insert.AppendLine("     ) ");
                 if (i!=defect.Rows.Count - 1)
                 {

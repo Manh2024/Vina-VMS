@@ -227,6 +227,82 @@ namespace AKC.VMS.Common.Tool
                 MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
+        public static void WriteReportFile(ParamsValue curparam, DataTable dataClassificated, DataTable defectcode, string fileName, List<string> stripNumber, List<string> unitNumber)
+        {
+            var Output_1 = new Dictionary<string, Dictionary<string, List<DataRow>>>();
+            var Output = new Dictionary<string, Dictionary<string, Dictionary<string, List<DataRow>>>>();
+
+            var groupedData = dataClassificated.AsEnumerable()
+                .GroupBy(row => row.ItemArray[3])
+                .OrderBy(grp => grp.Count())
+                .ToDictionary(
+                             grp => $"{ grp.Count()}.{grp.First().ItemArray[3].ToString()}",
+                             grp => grp.ToList()
+                );
+               foreach(var sub in groupedData)//gom theo strip
+               {
+                        var gx = sub.Value.AsEnumerable()
+                       .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
+                       .OrderBy(grp => grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
+                       .ThenBy(grp => grp.First().ItemArray[14].ToString())
+                       .ToDictionary(
+                                    grp => $"{grp.Key.column13}.{grp.Key.column14}",
+                                    grp => grp.ToList()
+                       );
+                Output_1.Add(sub.Key, gx);
+                }
+                foreach(var sub in Output_1)
+                {
+                foreach(var element in sub.Value)//gom theo unit
+                {
+                    var groupDefect = element.Value.AsEnumerable()
+                     .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
+                     .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
+                     .ThenBy(grp => grp.First().ItemArray[16].ToString())
+                     .ToDictionary(
+                                  grp => $"{grp.Key.column15}.{grp.Key.column16}",
+                                  grp => grp.ToList()
+                     );
+                    var temp = new Dictionary<string, Dictionary<string, List<DataRow>>>();
+                    temp.Add(element.Key, groupDefect);
+                    Output.Add(sub.Key, temp);
+                }
+                
+                }
+            var groupedDataStrip = dataClassificated.AsEnumerable()
+               .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
+               .OrderBy(grp => grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
+               .ThenBy(grp => grp.First().ItemArray[14].ToString())
+               .ToDictionary(
+                            grp => $"{grp.Key.column13}.{grp.Key.column14}",
+                            grp => grp.ToList()
+               );
+            var groupedDataUnit = dataClassificated.AsEnumerable()
+                .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
+                .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
+                .ThenBy(grp => grp.First().ItemArray[16].ToString())
+                .ToDictionary(
+                             grp => $"{grp.Key.column15}.{grp.Key.column16}",
+                             grp => grp.ToList()
+                );
+            try
+            {
+                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
+                {
+                    sw.Write(curparam.PanelNo);
+                    sw.Write(sw.NewLine);
+                    sw.Write(unitNumber.Count.ToString());
+                    sw.Write(sw.NewLine);
+                    sw.Write(groupedDataUnit.Count.ToString());
+                   
+
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+        }
         public static DataTable ReadResultClassification(string path)
         {
             var colsName = CommonData.ColsNameTable.TbHoleList;
