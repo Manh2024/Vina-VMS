@@ -88,6 +88,7 @@ namespace AKC.VMS.FormView
                 checkBox1.Visible = false;
                 checkBox2.Visible = false;
             }
+            colTbHoles = CommonData.ColsNameTable.TbHoleList;
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
