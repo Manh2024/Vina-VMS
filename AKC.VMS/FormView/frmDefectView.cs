@@ -65,6 +65,7 @@ namespace AKC.VMS.FormView
 
         bool changeFlag = false;
 
+        bool isOtherSide = false;
         // Deep Learning: Super Resolution Model
         // Deep Learning:
         // ---- Super Resolution Model
@@ -80,6 +81,13 @@ namespace AKC.VMS.FormView
         {
             InitializeComponent();
             Init();
+
+            if (CommonData.CurUser.UserName != "Tt")
+            {
+                button1.Visible = false;
+                checkBox1.Visible = false;
+                checkBox2.Visible = false;
+            }
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -123,8 +131,10 @@ namespace AKC.VMS.FormView
                 {
                     if (tbHoleNG.Rows.Count > 0)
                     {
-                        //Check other side      
-                        //need update
+                        if (isOtherSide)
+                        {
+                            MessageBox.Show("Panel này đã được phân loại ở layer khác!");
+                        }
 
                         //load func
                         bool defectUnitPass = CommonData.ProgSetting.DefectUnitPass;
@@ -386,6 +396,8 @@ namespace AKC.VMS.FormView
             lbUnitNo.Text = "";
 
             LoadHotKeyTable();
+
+            btnManualKill.Enabled = false;
         }
         private void SetTextWorkInfo(ParamsValue param)
         {
@@ -406,9 +418,20 @@ namespace AKC.VMS.FormView
             }
             else
             {
-                using (var dt = DbMethod.LoadTableWorkInfoDetail(param))
+                using (var dt = DbMethod.LoadTableWorkInfoDetail(param, CommonData.IsTopLayer))
                 {
                     dgvWorkInfoListPanel.DataSource = dt;
+                    if (dt != null)
+                    {
+                        var colsName = CommonData.ColsNameTable.TbWorkInfo;
+                        dgvWorkInfoListPanel.Columns[colsName.PanelNo].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                        dgvWorkInfoListPanel.Columns[colsName.PanelNo].MinimumWidth = 40;
+                        dgvWorkInfoListPanel.Columns[colsName.InspectionCnt].Width = 80;
+                        dgvWorkInfoListPanel.Columns[colsName.InspectionResult].Width = 80;
+                        dgvWorkInfoListPanel.Columns[colsName.Date].Width = 80;
+                        dgvWorkInfoListPanel.Columns[colsName.Time].Width = 70;
+                        dgvWorkInfoListPanel.Columns[colsName.ClassificationCnt].Visible = false;
+                    }
                 }
             }
         }
@@ -522,6 +545,48 @@ namespace AKC.VMS.FormView
             }
             return holdID;
         }
+        private bool CheckOtherSide(ParamsValue param)
+        {
+            bool result = false;
+            if (param == null) return result;
+            if (param.TopLayer == param.BottomLayer) return result;
+
+            //get list panel other side
+            var tbPanelsOtherSide = DbMethod.LoadTableWorkInfoDetail(curParam, !CommonData.IsTopLayer);
+            if (tbPanelsOtherSide.IsNullOrEmpty()) return result;
+
+            var cols = CommonData.ColsNameTable.TbWorkInfo;
+            DataTable tbHoleNGOtherSide = null;
+            if (tbPanelsOtherSide.AsEnumerable().Count(r => r[cols.PanelNo].NullString() == param.PanelNo) > 0)
+            {
+                var rowOtherSide = tbPanelsOtherSide.AsEnumerable().First(r => r[cols.PanelNo].NullString() == param.PanelNo);
+                ParamsValue paramOtherSide = curParam.Copy();
+                paramOtherSide.Date = rowOtherSide[cols.Date].NullString().Replace("-", "");
+                paramOtherSide.Time = rowOtherSide[cols.Time].NullString().Replace(":", "");
+
+                if (useGetTbFromDb)
+                {
+                    tbHoleNGOtherSide = DbMethod.LoadTableHoleNGInfo(paramOtherSide, !CommonData.IsTopLayer);
+                }
+                else
+                {
+                    var pathResult = CommonMethod.GetPathClassificationFile(paramOtherSide);
+                    if (File.Exists(pathResult))
+                    {
+                        tbHoleNGOtherSide = FileHelper.ReadResultClassification(pathResult);
+                    }
+                }
+
+                if (!tbHoleNGOtherSide.IsNullOrEmpty())
+                {
+                    var colsHoleList = CommonData.ColsNameTable.TbHoleList;
+                    result = tbHoleNGOtherSide.AsEnumerable().Count(r => (GetDefectType(r) != DefectType.ManualKill) && (GetDefectType(r) != null)) > 0;
+                }
+                tbHoleNGOtherSide.Clear();
+                tbHoleNGOtherSide.Dispose();
+            }
+            return result;
+        }
         private void LoadHolesData(ParamsValue param)
         {
             SplashWaitForm.Show();
@@ -532,7 +597,7 @@ namespace AKC.VMS.FormView
 
                 if (useGetTbFromDb)//tb from database
                 {
-                    tbHoleNG = DbMethod.LoadTableHoleNGInfo(param);
+                    tbHoleNG = DbMethod.LoadTableHoleNGInfo(param, CommonData.IsTopLayer);
                     if (tbHoleNG == null)
                     {
                         MessageBox.Show("Get list hole from database err!");
@@ -541,7 +606,6 @@ namespace AKC.VMS.FormView
                 else//tb from 3 file .insp
                 {
                     //Get unit manual kill
-
 
                     var pathResult = CommonMethod.GetPathClassificationFile(param);
                     if (File.Exists(pathResult))
@@ -559,6 +623,7 @@ namespace AKC.VMS.FormView
                     //merge unit manual kill vao tbholeng
                 }
 
+                isOtherSide = CheckOtherSide(param);
             }))
             using (Task task2 = Task.Run(() =>
             {
@@ -671,8 +736,16 @@ namespace AKC.VMS.FormView
 
                 var defectName = code.DefectName.NullString();
                 var type = code.DefectType;
-                Color color = GetColorFromDefectType(type);
+                Color color;
                 uc.DefectName = defectName;
+                if (isOtherSide)
+                {
+                    color = CommonData.ProgSetting.OtherSideColor;
+                }
+                else
+                {
+                    color = GetColorFromDefectType(type);
+                }
                 uc.BackColorDefectName = color;
             }
         }
@@ -821,6 +894,7 @@ namespace AKC.VMS.FormView
         {
             if (curParam != null)
             {
+                btnManualKill.Enabled = false;
                 var pathcsv = CommonMethod.GetPathCSVDrillDataFile(curParam);
                 if (pathcsv == curPathCsv) { return; }
                 curPathCsv = pathcsv;
@@ -903,6 +977,12 @@ namespace AKC.VMS.FormView
                             //make image
                             if (!token.IsCancellationRequested)
                                 GetImgSample(stripSample, unitSample, token);
+
+                            btnManualKill.BeginInvoke(new Action(() =>
+                            {
+                                btnManualKill.Enabled = true;
+                            }));
+
                         }, token);
                     }
                 }
@@ -1465,8 +1545,8 @@ namespace AKC.VMS.FormView
             var dgv = sender as DataGridView;
             var row = dgv.Rows[e.RowIndex];
             var colsName = CommonData.ColsNameTable.TbWorkInfo;
-            curParam.Date = row.Cells[colsName.Date].Value.NullString();
-            curParam.Time = row.Cells[colsName.Time].Value.NullString();
+            curParam.Date = row.Cells[colsName.Date].Value.NullString().Replace("-", "");
+            curParam.Time = row.Cells[colsName.Time].Value.NullString().Replace(":", "");
             curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
 
             ShowHoleList(curParam);
@@ -1482,8 +1562,8 @@ namespace AKC.VMS.FormView
             var row = dgvWorkInfoListPanel.CurrentRow;
             var colsName = CommonData.ColsNameTable.TbWorkInfo;
             ParamsValue paramsValue = curParam.Copy();
-            paramsValue.Date = row.Cells[colsName.Date].Value.NullString();
-            paramsValue.Time = row.Cells[colsName.Time].Value.NullString();
+            paramsValue.Date = row.Cells[colsName.Date].Value.NullString().Replace("-", "");
+            paramsValue.Time = row.Cells[colsName.Time].Value.NullString().Replace(":", "");
             paramsValue.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
 
             var open = CommonMethod.GetPathInspFolder(paramsValue);

@@ -29,29 +29,30 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormMain));
             this.panelHeader = new System.Windows.Forms.Panel();
             this.tbPanelUserInfo = new System.Windows.Forms.TableLayoutPanel();
-            this.btnLogOut = new AKC.VMS.UICustom.ButtonCustom();
             this.lbRole = new System.Windows.Forms.Label();
             this.ROLE = new System.Windows.Forms.Label();
             this.USER_ID = new System.Windows.Forms.Label();
             this.lbUserID = new System.Windows.Forms.Label();
             this.lbTime = new System.Windows.Forms.Label();
-            this.btnMaximumSizeForm = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnMinimizeForm = new AKC.VMS.UICustom.ButtonCustom();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.panelMenu = new System.Windows.Forms.Panel();
+            this.panelDesktop = new System.Windows.Forms.Panel();
+            this.timerDisplayMenu = new System.Windows.Forms.Timer(this.components);
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.btnSetting = new AKC.VMS.UICustom.ButtonCustom();
             this.btnExportITS = new AKC.VMS.UICustom.ButtonCustom();
             this.btnMain = new AKC.VMS.UICustom.ButtonCustom();
             this.btnShowTextBtn = new AKC.VMS.UICustom.ButtonCustom();
-            this.panelDesktop = new System.Windows.Forms.Panel();
-            this.timerDisplayMenu = new System.Windows.Forms.Timer(this.components);
+            this.btnLogOut = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnMaximumSizeForm = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnMinimizeForm = new AKC.VMS.UICustom.ButtonCustom();
             this.panelHeader.SuspendLayout();
             this.tbPanelUserInfo.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.panelMenu.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // panelHeader
@@ -94,42 +95,6 @@
             this.tbPanelUserInfo.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tbPanelUserInfo.Size = new System.Drawing.Size(311, 33);
             this.tbPanelUserInfo.TabIndex = 8;
-            // 
-            // btnLogOut
-            // 
-            this.btnLogOut.AutoIconColor = false;
-            this.btnLogOut.AutoSize = true;
-            this.btnLogOut.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.btnLogOut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
-            this.btnLogOut.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
-            this.btnLogOut.BorderColor = System.Drawing.Color.MediumPurple;
-            this.btnLogOut.BorderRadius = 0;
-            this.btnLogOut.BorderSize = 0;
-            this.btnLogOut.Checked = false;
-            this.btnLogOut.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnLogOut.FlatAppearance.BorderSize = 0;
-            this.btnLogOut.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(64)))));
-            this.btnLogOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLogOut.Font = new System.Drawing.Font("Segoe UI Semibold", 9.25F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.btnLogOut.ForeColor = System.Drawing.Color.MediumVioletRed;
-            this.btnLogOut.HideText = false;
-            this.btnLogOut.IconChar = FontAwesome.Sharp.IconChar.SignOutAlt;
-            this.btnLogOut.IconColor = System.Drawing.Color.MediumVioletRed;
-            this.btnLogOut.IconFont = FontAwesome.Sharp.IconFont.Solid;
-            this.btnLogOut.IconSize = 20;
-            this.btnLogOut.ImageAlign = System.Drawing.ContentAlignment.TopRight;
-            this.btnLogOut.IsUseThemeColor = false;
-            this.btnLogOut.Location = new System.Drawing.Point(230, 3);
-            this.btnLogOut.Name = "btnLogOut";
-            this.btnLogOut.Size = new System.Drawing.Size(78, 27);
-            this.btnLogOut.TabIndex = 5;
-            this.btnLogOut.Text = "Logout";
-            this.btnLogOut.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnLogOut.TextColor = System.Drawing.Color.MediumVioletRed;
-            this.btnLogOut.TextImageRelation = System.Windows.Forms.TextImageRelation.TextBeforeImage;
-            this.btnLogOut.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnLogOut.UseVisualStyleBackColor = true;
-            this.btnLogOut.Click += new System.EventHandler(this.btnLogOut_Click);
             // 
             // lbRole
             // 
@@ -195,6 +160,225 @@
             this.lbTime.TabIndex = 4;
             this.lbTime.Text = "Time";
             this.lbTime.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // panelMenu
+            // 
+            this.panelMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.panelMenu.Controls.Add(this.btnSetting);
+            this.panelMenu.Controls.Add(this.btnExportITS);
+            this.panelMenu.Controls.Add(this.btnMain);
+            this.panelMenu.Controls.Add(this.btnShowTextBtn);
+            this.panelMenu.Dock = System.Windows.Forms.DockStyle.Left;
+            this.panelMenu.Location = new System.Drawing.Point(0, 60);
+            this.panelMenu.Margin = new System.Windows.Forms.Padding(4);
+            this.panelMenu.Name = "panelMenu";
+            this.panelMenu.Size = new System.Drawing.Size(160, 601);
+            this.panelMenu.TabIndex = 1;
+            // 
+            // panelDesktop
+            // 
+            this.panelDesktop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.panelDesktop.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelDesktop.Location = new System.Drawing.Point(160, 60);
+            this.panelDesktop.Name = "panelDesktop";
+            this.panelDesktop.Size = new System.Drawing.Size(924, 601);
+            this.panelDesktop.TabIndex = 2;
+            // 
+            // timerDisplayMenu
+            // 
+            this.timerDisplayMenu.Enabled = true;
+            this.timerDisplayMenu.Interval = 500;
+            this.timerDisplayMenu.Tick += new System.EventHandler(this.timerDisplayMenu_Tick);
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Dock = System.Windows.Forms.DockStyle.Left;
+            this.pictureBox1.Image = global::AKC.VMS.Properties.Resources.img_logo;
+            this.pictureBox1.Location = new System.Drawing.Point(0, 0);
+            this.pictureBox1.Margin = new System.Windows.Forms.Padding(4);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(158, 60);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox1.TabIndex = 0;
+            this.pictureBox1.TabStop = false;
+            // 
+            // btnSetting
+            // 
+            this.btnSetting.AutoIconColor = false;
+            this.btnSetting.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnSetting.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnSetting.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnSetting.BorderRadius = 0;
+            this.btnSetting.BorderSize = 0;
+            this.btnSetting.Checked = false;
+            this.btnSetting.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnSetting.FlatAppearance.BorderSize = 0;
+            this.btnSetting.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnSetting.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnSetting.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSetting.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSetting.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnSetting.HideText = false;
+            this.btnSetting.IconChar = FontAwesome.Sharp.IconChar.Gear;
+            this.btnSetting.IconColor = System.Drawing.Color.Gainsboro;
+            this.btnSetting.IconFont = FontAwesome.Sharp.IconFont.Regular;
+            this.btnSetting.IconSize = 30;
+            this.btnSetting.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnSetting.IsUseThemeColor = false;
+            this.btnSetting.Location = new System.Drawing.Point(0, 135);
+            this.btnSetting.Margin = new System.Windows.Forms.Padding(4);
+            this.btnSetting.Name = "btnSetting";
+            this.btnSetting.Padding = new System.Windows.Forms.Padding(6, 0, 10, 0);
+            this.btnSetting.Size = new System.Drawing.Size(160, 45);
+            this.btnSetting.TabIndex = 3;
+            this.btnSetting.Text = "Settings";
+            this.btnSetting.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnSetting.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnSetting.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnSetting.UseVisualStyleBackColor = false;
+            this.btnSetting.Click += new System.EventHandler(this.btnSetting_Click);
+            // 
+            // btnExportITS
+            // 
+            this.btnExportITS.AutoIconColor = false;
+            this.btnExportITS.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnExportITS.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnExportITS.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnExportITS.BorderRadius = 0;
+            this.btnExportITS.BorderSize = 0;
+            this.btnExportITS.Checked = false;
+            this.btnExportITS.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnExportITS.FlatAppearance.BorderSize = 0;
+            this.btnExportITS.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnExportITS.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnExportITS.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExportITS.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnExportITS.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnExportITS.HideText = false;
+            this.btnExportITS.IconChar = FontAwesome.Sharp.IconChar.FileExport;
+            this.btnExportITS.IconColor = System.Drawing.Color.Gainsboro;
+            this.btnExportITS.IconFont = FontAwesome.Sharp.IconFont.Regular;
+            this.btnExportITS.IconSize = 30;
+            this.btnExportITS.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnExportITS.IsUseThemeColor = false;
+            this.btnExportITS.Location = new System.Drawing.Point(0, 90);
+            this.btnExportITS.Margin = new System.Windows.Forms.Padding(4);
+            this.btnExportITS.Name = "btnExportITS";
+            this.btnExportITS.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnExportITS.Size = new System.Drawing.Size(160, 45);
+            this.btnExportITS.TabIndex = 2;
+            this.btnExportITS.Text = "Export";
+            this.btnExportITS.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnExportITS.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnExportITS.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnExportITS.UseVisualStyleBackColor = false;
+            this.btnExportITS.Click += new System.EventHandler(this.btnMenu_Click);
+            // 
+            // btnMain
+            // 
+            this.btnMain.AutoIconColor = false;
+            this.btnMain.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnMain.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnMain.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnMain.BorderRadius = 0;
+            this.btnMain.BorderSize = 0;
+            this.btnMain.Checked = false;
+            this.btnMain.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnMain.FlatAppearance.BorderSize = 0;
+            this.btnMain.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnMain.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnMain.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMain.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnMain.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnMain.HideText = false;
+            this.btnMain.IconChar = FontAwesome.Sharp.IconChar.HomeUser;
+            this.btnMain.IconColor = System.Drawing.Color.Gainsboro;
+            this.btnMain.IconFont = FontAwesome.Sharp.IconFont.Regular;
+            this.btnMain.IconSize = 30;
+            this.btnMain.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnMain.IsUseThemeColor = false;
+            this.btnMain.Location = new System.Drawing.Point(0, 45);
+            this.btnMain.Margin = new System.Windows.Forms.Padding(4);
+            this.btnMain.Name = "btnMain";
+            this.btnMain.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnMain.Size = new System.Drawing.Size(160, 45);
+            this.btnMain.TabIndex = 1;
+            this.btnMain.Tag = "";
+            this.btnMain.Text = "Main";
+            this.btnMain.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnMain.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnMain.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnMain.UseVisualStyleBackColor = false;
+            this.btnMain.Click += new System.EventHandler(this.btnMenu_Click);
+            // 
+            // btnShowTextBtn
+            // 
+            this.btnShowTextBtn.AutoIconColor = false;
+            this.btnShowTextBtn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnShowTextBtn.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnShowTextBtn.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnShowTextBtn.BorderRadius = 0;
+            this.btnShowTextBtn.BorderSize = 0;
+            this.btnShowTextBtn.Checked = false;
+            this.btnShowTextBtn.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnShowTextBtn.FlatAppearance.BorderSize = 0;
+            this.btnShowTextBtn.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnShowTextBtn.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnShowTextBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnShowTextBtn.ForeColor = System.Drawing.Color.Silver;
+            this.btnShowTextBtn.HideText = false;
+            this.btnShowTextBtn.IconChar = FontAwesome.Sharp.IconChar.AnglesLeft;
+            this.btnShowTextBtn.IconColor = System.Drawing.Color.LightSkyBlue;
+            this.btnShowTextBtn.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnShowTextBtn.IconSize = 30;
+            this.btnShowTextBtn.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnShowTextBtn.IsUseThemeColor = false;
+            this.btnShowTextBtn.Location = new System.Drawing.Point(0, 0);
+            this.btnShowTextBtn.Margin = new System.Windows.Forms.Padding(4);
+            this.btnShowTextBtn.Name = "btnShowTextBtn";
+            this.btnShowTextBtn.Padding = new System.Windows.Forms.Padding(8, 0, 5, 0);
+            this.btnShowTextBtn.Size = new System.Drawing.Size(160, 45);
+            this.btnShowTextBtn.TabIndex = 0;
+            this.btnShowTextBtn.TextColor = System.Drawing.Color.Silver;
+            this.btnShowTextBtn.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnShowTextBtn.UseVisualStyleBackColor = false;
+            this.btnShowTextBtn.Click += new System.EventHandler(this.btnShowTextBtn_Click);
+            // 
+            // btnLogOut
+            // 
+            this.btnLogOut.AutoIconColor = false;
+            this.btnLogOut.AutoSize = true;
+            this.btnLogOut.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.btnLogOut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnLogOut.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnLogOut.BorderColor = System.Drawing.Color.MediumPurple;
+            this.btnLogOut.BorderRadius = 0;
+            this.btnLogOut.BorderSize = 0;
+            this.btnLogOut.Checked = false;
+            this.btnLogOut.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnLogOut.FlatAppearance.BorderSize = 0;
+            this.btnLogOut.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(64)))));
+            this.btnLogOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLogOut.Font = new System.Drawing.Font("Segoe UI Semibold", 9.25F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.btnLogOut.ForeColor = System.Drawing.Color.MediumVioletRed;
+            this.btnLogOut.HideText = false;
+            this.btnLogOut.IconChar = FontAwesome.Sharp.IconChar.SignOutAlt;
+            this.btnLogOut.IconColor = System.Drawing.Color.MediumVioletRed;
+            this.btnLogOut.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnLogOut.IconSize = 20;
+            this.btnLogOut.ImageAlign = System.Drawing.ContentAlignment.TopRight;
+            this.btnLogOut.IsUseThemeColor = false;
+            this.btnLogOut.Location = new System.Drawing.Point(230, 3);
+            this.btnLogOut.Name = "btnLogOut";
+            this.btnLogOut.Size = new System.Drawing.Size(78, 27);
+            this.btnLogOut.TabIndex = 5;
+            this.btnLogOut.Text = "Logout";
+            this.btnLogOut.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnLogOut.TextColor = System.Drawing.Color.MediumVioletRed;
+            this.btnLogOut.TextImageRelation = System.Windows.Forms.TextImageRelation.TextBeforeImage;
+            this.btnLogOut.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnLogOut.UseVisualStyleBackColor = true;
+            this.btnLogOut.Click += new System.EventHandler(this.btnLogOut_Click);
             // 
             // btnMaximumSizeForm
             // 
@@ -286,189 +470,6 @@
             this.btnMinimizeForm.UseVisualStyleBackColor = true;
             this.btnMinimizeForm.Click += new System.EventHandler(this.btnMinimizeForm_Click);
             // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pictureBox1.Image = global::AKC.VMS.Properties.Resources.img_logo;
-            this.pictureBox1.Location = new System.Drawing.Point(0, 0);
-            this.pictureBox1.Margin = new System.Windows.Forms.Padding(4);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(158, 60);
-            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pictureBox1.TabIndex = 0;
-            this.pictureBox1.TabStop = false;
-            // 
-            // panelMenu
-            // 
-            this.panelMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.panelMenu.Controls.Add(this.btnSetting);
-            this.panelMenu.Controls.Add(this.btnExportITS);
-            this.panelMenu.Controls.Add(this.btnMain);
-            this.panelMenu.Controls.Add(this.btnShowTextBtn);
-            this.panelMenu.Dock = System.Windows.Forms.DockStyle.Left;
-            this.panelMenu.Location = new System.Drawing.Point(0, 60);
-            this.panelMenu.Margin = new System.Windows.Forms.Padding(4);
-            this.panelMenu.Name = "panelMenu";
-            this.panelMenu.Size = new System.Drawing.Size(250, 601);
-            this.panelMenu.TabIndex = 1;
-            // 
-            // btnSetting
-            // 
-            this.btnSetting.AutoIconColor = false;
-            this.btnSetting.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnSetting.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnSetting.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.btnSetting.BorderRadius = 0;
-            this.btnSetting.BorderSize = 0;
-            this.btnSetting.Checked = false;
-            this.btnSetting.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnSetting.FlatAppearance.BorderSize = 0;
-            this.btnSetting.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
-            this.btnSetting.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
-            this.btnSetting.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSetting.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSetting.ForeColor = System.Drawing.Color.Gainsboro;
-            this.btnSetting.HideText = false;
-            this.btnSetting.IconChar = FontAwesome.Sharp.IconChar.Gear;
-            this.btnSetting.IconColor = System.Drawing.Color.Gainsboro;
-            this.btnSetting.IconFont = FontAwesome.Sharp.IconFont.Regular;
-            this.btnSetting.IconSize = 30;
-            this.btnSetting.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnSetting.IsUseThemeColor = false;
-            this.btnSetting.Location = new System.Drawing.Point(0, 135);
-            this.btnSetting.Margin = new System.Windows.Forms.Padding(4);
-            this.btnSetting.Name = "btnSetting";
-            this.btnSetting.Padding = new System.Windows.Forms.Padding(6, 0, 10, 0);
-            this.btnSetting.Size = new System.Drawing.Size(250, 45);
-            this.btnSetting.TabIndex = 3;
-            this.btnSetting.Text = "Settings";
-            this.btnSetting.TextColor = System.Drawing.Color.Gainsboro;
-            this.btnSetting.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnSetting.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnSetting.UseVisualStyleBackColor = false;
-            this.btnSetting.Click += new System.EventHandler(this.btnSetting_Click);
-            // 
-            // btnExportITS
-            // 
-            this.btnExportITS.AutoIconColor = false;
-            this.btnExportITS.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnExportITS.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnExportITS.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.btnExportITS.BorderRadius = 0;
-            this.btnExportITS.BorderSize = 0;
-            this.btnExportITS.Checked = false;
-            this.btnExportITS.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnExportITS.FlatAppearance.BorderSize = 0;
-            this.btnExportITS.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
-            this.btnExportITS.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
-            this.btnExportITS.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExportITS.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnExportITS.ForeColor = System.Drawing.Color.Gainsboro;
-            this.btnExportITS.HideText = false;
-            this.btnExportITS.IconChar = FontAwesome.Sharp.IconChar.FileExport;
-            this.btnExportITS.IconColor = System.Drawing.Color.Gainsboro;
-            this.btnExportITS.IconFont = FontAwesome.Sharp.IconFont.Regular;
-            this.btnExportITS.IconSize = 30;
-            this.btnExportITS.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnExportITS.IsUseThemeColor = false;
-            this.btnExportITS.Location = new System.Drawing.Point(0, 90);
-            this.btnExportITS.Margin = new System.Windows.Forms.Padding(4);
-            this.btnExportITS.Name = "btnExportITS";
-            this.btnExportITS.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            this.btnExportITS.Size = new System.Drawing.Size(250, 45);
-            this.btnExportITS.TabIndex = 2;
-            this.btnExportITS.Text = "Export";
-            this.btnExportITS.TextColor = System.Drawing.Color.Gainsboro;
-            this.btnExportITS.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnExportITS.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnExportITS.UseVisualStyleBackColor = false;
-            this.btnExportITS.Click += new System.EventHandler(this.btnMenu_Click);
-            // 
-            // btnMain
-            // 
-            this.btnMain.AutoIconColor = false;
-            this.btnMain.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnMain.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnMain.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.btnMain.BorderRadius = 0;
-            this.btnMain.BorderSize = 0;
-            this.btnMain.Checked = false;
-            this.btnMain.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnMain.FlatAppearance.BorderSize = 0;
-            this.btnMain.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
-            this.btnMain.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
-            this.btnMain.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMain.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnMain.ForeColor = System.Drawing.Color.Gainsboro;
-            this.btnMain.HideText = false;
-            this.btnMain.IconChar = FontAwesome.Sharp.IconChar.HomeUser;
-            this.btnMain.IconColor = System.Drawing.Color.Gainsboro;
-            this.btnMain.IconFont = FontAwesome.Sharp.IconFont.Regular;
-            this.btnMain.IconSize = 30;
-            this.btnMain.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnMain.IsUseThemeColor = false;
-            this.btnMain.Location = new System.Drawing.Point(0, 45);
-            this.btnMain.Margin = new System.Windows.Forms.Padding(4);
-            this.btnMain.Name = "btnMain";
-            this.btnMain.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
-            this.btnMain.Size = new System.Drawing.Size(250, 45);
-            this.btnMain.TabIndex = 1;
-            this.btnMain.Tag = "";
-            this.btnMain.Text = "Main";
-            this.btnMain.TextColor = System.Drawing.Color.Gainsboro;
-            this.btnMain.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnMain.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnMain.UseVisualStyleBackColor = false;
-            this.btnMain.Click += new System.EventHandler(this.btnMenu_Click);
-            // 
-            // btnShowTextBtn
-            // 
-            this.btnShowTextBtn.AutoIconColor = false;
-            this.btnShowTextBtn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnShowTextBtn.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.btnShowTextBtn.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.btnShowTextBtn.BorderRadius = 0;
-            this.btnShowTextBtn.BorderSize = 0;
-            this.btnShowTextBtn.Checked = false;
-            this.btnShowTextBtn.Dock = System.Windows.Forms.DockStyle.Top;
-            this.btnShowTextBtn.FlatAppearance.BorderSize = 0;
-            this.btnShowTextBtn.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
-            this.btnShowTextBtn.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
-            this.btnShowTextBtn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnShowTextBtn.ForeColor = System.Drawing.Color.Silver;
-            this.btnShowTextBtn.HideText = false;
-            this.btnShowTextBtn.IconChar = FontAwesome.Sharp.IconChar.AnglesLeft;
-            this.btnShowTextBtn.IconColor = System.Drawing.Color.LightSkyBlue;
-            this.btnShowTextBtn.IconFont = FontAwesome.Sharp.IconFont.Solid;
-            this.btnShowTextBtn.IconSize = 30;
-            this.btnShowTextBtn.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnShowTextBtn.IsUseThemeColor = false;
-            this.btnShowTextBtn.Location = new System.Drawing.Point(0, 0);
-            this.btnShowTextBtn.Margin = new System.Windows.Forms.Padding(4);
-            this.btnShowTextBtn.Name = "btnShowTextBtn";
-            this.btnShowTextBtn.Padding = new System.Windows.Forms.Padding(8, 0, 5, 0);
-            this.btnShowTextBtn.Size = new System.Drawing.Size(250, 45);
-            this.btnShowTextBtn.TabIndex = 0;
-            this.btnShowTextBtn.TextColor = System.Drawing.Color.Silver;
-            this.btnShowTextBtn.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnShowTextBtn.UseVisualStyleBackColor = false;
-            this.btnShowTextBtn.Click += new System.EventHandler(this.btnShowTextBtn_Click);
-            // 
-            // panelDesktop
-            // 
-            this.panelDesktop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.panelDesktop.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelDesktop.Location = new System.Drawing.Point(250, 60);
-            this.panelDesktop.Name = "panelDesktop";
-            this.panelDesktop.Size = new System.Drawing.Size(834, 601);
-            this.panelDesktop.TabIndex = 2;
-            // 
-            // timerDisplayMenu
-            // 
-            this.timerDisplayMenu.Enabled = true;
-            this.timerDisplayMenu.Interval = 500;
-            this.timerDisplayMenu.Tick += new System.EventHandler(this.timerDisplayMenu_Tick);
-            // 
             // FormMain
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -478,6 +479,7 @@
             this.Controls.Add(this.panelMenu);
             this.Controls.Add(this.panelHeader);
             this.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(4);
             this.MinimumSize = new System.Drawing.Size(1100, 700);
             this.Name = "FormMain";
@@ -489,8 +491,8 @@
             this.panelHeader.PerformLayout();
             this.tbPanelUserInfo.ResumeLayout(false);
             this.tbPanelUserInfo.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.panelMenu.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
 
         }

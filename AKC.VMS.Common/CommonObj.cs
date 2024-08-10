@@ -106,10 +106,10 @@ namespace AKC.VMS.Common
         {
             public string Date { get; } = "Date";
             public string Time { get; } = "Time";
-            public string Tool { get; } = "Tool";
-            public string LotID { get; } = "Lot ID";
-            public string JobID { get; } = "Job ID";
-            public string Layer { get; } = "Layer";
+            //public string Tool { get; } = "Tool";
+            //public string LotID { get; } = "Lot ID";
+            //public string JobID { get; } = "Job ID";
+            //public string Layer { get; } = "Layer";
             public string PanelNo { get; } = "Panel No.";
             public string InspectionCnt { get; } = "Inspection Count";
             public string InspectionResult { get; } = "Inspection Result";

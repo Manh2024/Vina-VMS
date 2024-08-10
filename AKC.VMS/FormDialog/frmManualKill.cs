@@ -184,7 +184,7 @@ namespace AKC.VMS.FormDialog
                 float yMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxYMin]));
                 float yMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxYMax]));
 
-                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin, 1.1f);
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
@@ -209,14 +209,14 @@ namespace AKC.VMS.FormDialog
                         {
                             g.FillRectangle(Brushes.White, rect);
                         }
-                        g.DrawString(
-                            Regex.Replace(areaUnit.Key, @"^[^.]+\.[^.]+\.", ""), 
-                            new System.Drawing.Font("Segoe UI", rect.Width / 4, System.Drawing.FontStyle.Bold,
-                                                System.Drawing.GraphicsUnit.Point, 
-                                                ((byte)(0))), 
-                            Brushes.Black, 
-                            rect.X, 
-                            rect.Y + rect.Width / 4f);
+
+                        var font = new Font("Segoe UI", rect.Width / 4, FontStyle.Bold, GraphicsUnit.Point);
+                        var text = Regex.Replace(areaUnit.Key, @"^[^.]+\.[^.]+\.", "");
+                        var size = g.MeasureString(text, font);
+                        var xText = x + (rect.Width - size.Width) / 2;
+                        var yText = y + (rect.Height - size.Height) / 2;
+
+                        g.DrawString(text, font, Brushes.Black, xText, yText);
                     }
                 if (!rectSelected.IsEmpty)
                 {

@@ -91,15 +91,15 @@ namespace AKC.VMS.Common.DataBase
             string query = queryTop + queryBtm;
             return DbExecute.ExcuteQueryDataSet(query);
         }
-        public static DataTable LoadTableWorkInfoDetail(ParamsValue param)
+        public static DataTable LoadTableWorkInfoDetail(ParamsValue param, bool isTopLayer)
         {
-            string query = DbQuery.GetWorkInfoDetail(param, CommonData.IsTopLayer);
+            string query = DbQuery.GetWorkInfoDetail(param, isTopLayer);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable LoadTableHoleNGInfo(ParamsValue param)
+        public static DataTable LoadTableHoleNGInfo(ParamsValue param, bool isTopLayer)
         {
-            string queryUpdateManualKill = DbQuery.GetUpdateManualKillToHoleHistory(param, CommonData.IsTopLayer);
-            string queryGetHoles = DbQuery.GetHoleNGInfo(param, CommonData.IsTopLayer);
+            string queryUpdateManualKill = DbQuery.GetUpdateManualKillToHoleHistory(param, isTopLayer);
+            string queryGetHoles = DbQuery.GetHoleNGInfo(param, isTopLayer);
 
             string query = queryUpdateManualKill + queryGetHoles;
             return DbExecute.ExcuteQueryTable(query);
