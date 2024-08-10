@@ -52,9 +52,9 @@
             this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.panel1.Controls.Add(this.dgvNotDefectList);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel1.Location = new System.Drawing.Point(0, 43);
+            this.panel1.Location = new System.Drawing.Point(0, 40);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(505, 504);
+            this.panel1.Size = new System.Drawing.Size(505, 507);
             this.panel1.TabIndex = 5;
             // 
             // dgvNotDefectList
@@ -90,7 +90,7 @@
             this.dgvNotDefectList.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvNotDefectList.RowTemplate.Height = 30;
             this.dgvNotDefectList.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvNotDefectList.Size = new System.Drawing.Size(505, 504);
+            this.dgvNotDefectList.Size = new System.Drawing.Size(505, 507);
             this.dgvNotDefectList.TabIndex = 0;
             this.dgvNotDefectList.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvNotDefectList_CellDoubleClick);
             // 
@@ -213,7 +213,7 @@
             this.panelHeader.Location = new System.Drawing.Point(0, 0);
             this.panelHeader.Margin = new System.Windows.Forms.Padding(4);
             this.panelHeader.Name = "panelHeader";
-            this.panelHeader.Size = new System.Drawing.Size(505, 43);
+            this.panelHeader.Size = new System.Drawing.Size(505, 40);
             this.panelHeader.TabIndex = 0;
             // 
             // label1
@@ -221,7 +221,7 @@
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.DeepSkyBlue;
-            this.label1.Location = new System.Drawing.Point(38, 14);
+            this.label1.Location = new System.Drawing.Point(38, 13);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(156, 16);
             this.label1.TabIndex = 4;
@@ -233,7 +233,7 @@
             this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
             this.pictureBox1.Location = new System.Drawing.Point(0, 0);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(35, 43);
+            this.pictureBox1.Size = new System.Drawing.Size(35, 40);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 3;
             this.pictureBox1.TabStop = false;
@@ -262,7 +262,7 @@
             this.btnCloseForm.IsUseThemeColor = false;
             this.btnCloseForm.Location = new System.Drawing.Point(468, 0);
             this.btnCloseForm.Name = "btnCloseForm";
-            this.btnCloseForm.Size = new System.Drawing.Size(37, 43);
+            this.btnCloseForm.Size = new System.Drawing.Size(37, 40);
             this.btnCloseForm.TabIndex = 2;
             this.btnCloseForm.TextColor = System.Drawing.SystemColors.ControlText;
             this.btnCloseForm.Theme = AKC.VMS.UICustom.Theme.Dark;

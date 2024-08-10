@@ -337,7 +337,7 @@ namespace AKC.VMS.Common.Tool
         public static DataTable ReadResultClassification(string path)
         {
             var colsName = CommonData.ColsNameTable.TbHoleList;
-            DataTable dt = colsName.GetTableFromColumnNameClass();
+            DataTable dt = CommonMethod.GetTableFromColumnNameClass(colsName);
             try
             {
                 string line;
@@ -367,7 +367,7 @@ namespace AKC.VMS.Common.Tool
         public static DataTable ReadInspFileToTable(string[] pathInsp, string pathResult)
         {
             var colsName = CommonData.ColsNameTable.TbHoleList;
-            DataTable dt = colsName.GetTableFromColumnNameClass();
+            DataTable dt = CommonMethod.GetTableFromColumnNameClass(colsName);
             dt.Columns[colsName.StripArray_X].DataType = typeof(int);
             dt.Columns[colsName.StripArray_Y].DataType = typeof(int);
             dt.Columns[colsName.UnitArray_X].DataType = typeof(int);
@@ -414,7 +414,13 @@ namespace AKC.VMS.Common.Tool
                         {
                             var line = lines[j];
                             var splLine = line.Split(',');
-                            if (splLine.Length > UnitY && splLine[Result] == "NG")
+                            //if (splLine.Length > UnitY 
+                            //    && (splLine[BottomSizeR] == "NG"
+                            //        || splLine[RatioR] == "NG"
+                            //        || splLine[TopSizeR] == "NG"
+                            //        || splLine[AreaR] == "NG"))
+                            if (splLine.Length > UnitY
+                                && splLine[Result] == "NG")
                             {
                                 var r = dts[i].Rows.Add();
                                 r[colsName.HoleID] = splLine[ID];

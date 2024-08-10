@@ -303,5 +303,21 @@ namespace AKC.VMS.UICustom
             TextBox textBox = sender as TextBox;
             e.Handled = !IsNumber(textBox.Text, e.KeyChar, true, false, textBox.SelectionStart, textBox.SelectionLength);
         }
+
+        private void btn_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void btnFirst_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.IsInputKey = true;
+            }
+        }
     }
 }

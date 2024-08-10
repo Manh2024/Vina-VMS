@@ -18,8 +18,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using AKC.VMS.Common.Tool;
 using System.Threading;
-using System.Reflection;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace AKC.VMS.FormView
 {
@@ -52,7 +50,7 @@ namespace AKC.VMS.FormView
         Bitmap imgPanel;
         Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
         Dictionary<string, Dictionary<string, float[]>> areaPanel;
-        DataTable tbHoleNG = CommonData.TableHoleListNG;
+        DataTable tbHoleNG = new DataTable();
         Dictionary<string, Bitmap> holeImages = new Dictionary<string, Bitmap>();
         frmHoleImage frmHoleImage = new frmHoleImage();
 
@@ -61,14 +59,18 @@ namespace AKC.VMS.FormView
 
         DataTable tbHolesCSV;
         Task<DataTable> TaskGetHolesCSV;
-        ColumnsTableName.ColumnsNameHoleList colTbHoles;
+        ColumnsTableName.ColumnsNameHoleHistory colTbHoles;
 
         private CancellationTokenSource cts;
 
         bool changeFlag = true;
 
         // Deep Learning: Super Resolution Model
+        // Deep Learning:
+        // ---- Super Resolution Model
         private SR_Model sr_Model;
+        // ---- Classification Model
+        private Classification_Model classif_Model;
         #endregion
         List<string> StripNumber = new List<string>();
         List<string> UnitNumber = new List<string>();
@@ -88,7 +90,6 @@ namespace AKC.VMS.FormView
             {
                 var selectIndex = curSelectedIndex - 1;
                 SelectPic(selectIndex);
-
             }
             else if (keyData == Keys.Right)
             {
@@ -146,22 +147,31 @@ namespace AKC.VMS.FormView
                             if (defectTypePressKey == DefectType.NotDefect || !defectUnitPass && !unit1Defect1)
                             {
                                 changeFlag = true;
-                                //if(update database)
-                                curRow[colTbHoles.DefectCode] = codePressKey;
-                                SetUcChangeDefectCode(curSelectedIndex);
-                                SelectPic(curSelectedIndex + 1);
+                                bool updateDbSucess = true;
+                                if (useGetTbFromDb)
+                                {
+                                    updateDbSucess = DbMethod.UpdateHoleDefectCode(curParam, curRow, codePressKey);
+                                }
+                                if (updateDbSucess)
+                                {
+                                    curRow[colTbHoles.DefectCode] = codePressKey;
+                                    SetUcChangeDefectCode(curSelectedIndex);
+                                    SelectPic(curSelectedIndex + 1);
+                                    UpdateClfCount();
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Update database set code err!");
+                                    return base.ProcessCmdKey(ref msg, keyData);
+                                }
                             }
                             //trường hợp là defect và chọn một trong các function
                             else
                             {
-                                //var allHoleInUnit = tbHoleNG.AsEnumerable()
-                                //    .Count(r => IsSameUnit(r, curRow)
-                                //             && IsDefectType(r, DefectType.Defect));
-
                                 bool haveDefect = false;
                                 int startIndexInUnit = -1;
                                 int countHoleInUnit = 0;
-
+                                //check hole in unit exists defect
                                 for (int i = 0; i < tbHoleNG.Rows.Count; i++)
                                 {
                                     var r = tbHoleNG.Rows[i];
@@ -187,30 +197,56 @@ namespace AKC.VMS.FormView
                                 else
                                 {
                                     changeFlag = true;
-                                    curRow[colTbHoles.DefectCode] = codePressKey;
-                                    SetUcChangeDefectCode(curSelectedIndex);
+                                    bool updateDbSucess = true;
+                                    if (useGetTbFromDb)
+                                    {
+                                        updateDbSucess = DbMethod.UpdateHoleDefectCode(curParam, curRow, codePressKey);
+                                    }
+                                    if (updateDbSucess)
+                                    {
+                                        curRow[colTbHoles.DefectCode] = codePressKey;
+                                        SetUcChangeDefectCode(curSelectedIndex);
+                                    }
+                                    else
+                                    {
+                                        MessageBox.Show("Update database set code err!");
+                                        return base.ProcessCmdKey(ref msg, keyData);
+                                    }
+                                    //set unit defect pass
                                     if (defectUnitPass && countHoleInUnit > 1)
                                     {
                                         var codePassDefect = CommonData.DefectCodes.First
                                             (d => d.DefectType == DefectType.PassDefect && d.DefectUse).Code;
-                                        for (int i = startIndexInUnit; i < startIndexInUnit + countHoleInUnit; i++)
+
+                                        if (useGetTbFromDb)
                                         {
-                                            if (i != curSelectedIndex && tbHoleNG.Rows[i][colTbHoles.DefectCode].NullString() == "")
-                                            {
-                                                tbHoleNG.Rows[i][colTbHoles.DefectCode] = codePassDefect;
-                                                SetUcChangeDefectCode(i);
-                                            }
+                                            updateDbSucess = DbMethod.UpdateHolesDefectPass(curParam, curRow, codePassDefect);
                                         }
-                                        SelectPic(startIndexInUnit + countHoleInUnit);
+                                        if (updateDbSucess)
+                                        {
+                                            for (int i = startIndexInUnit; i < startIndexInUnit + countHoleInUnit; i++)
+                                            {
+                                                if (i != curSelectedIndex && GetDefectType(tbHoleNG.Rows[i]) == null)
+                                                {
+                                                    tbHoleNG.Rows[i][colTbHoles.DefectCode] = codePassDefect;
+                                                    //SetUcChangeDefectCode(i);
+                                                }
+                                            }
+                                            SelectPic(startIndexInUnit + countHoleInUnit);
+                                            RefreshViewPage();
+                                        }
+                                        else
+                                        {
+                                            MessageBox.Show("Update database set defect pass err!");
+                                            return base.ProcessCmdKey(ref msg, keyData);
+                                        }
                                     }
                                     else
                                     {
                                         SelectPic(curSelectedIndex + 1);
                                     }
-
+                                    UpdateClfCount();
                                 }
-
-
                             }
                         }
 
@@ -226,18 +262,28 @@ namespace AKC.VMS.FormView
             using (var task = Task.Run(() =>
             {
                 sr_Model = new SR_Model();
+                classif_Model = new Classification_Model();
                 if (sr_Model.ready == false)
                 {
                     MessageBox.Show("Super Resolution Model Init Fail !!!");
+                }
+                if (classif_Model.ready == false)
+                {
+                    MessageBox.Show("Classification Model Init Fail !!!");
                 }
             }))
             {
                 await task;
             }
         }
-        public void RefreshViewPage()
+        private void RefreshViewPage()
         {
             PageChanged(pagingLayout1.CurrentPageNo);
+        }
+        public void UpdateSettingChange()
+        {
+            RefreshViewPage();
+            LoadHotKeyTable();
         }
         public void CheckAndSaveChangePanelData()
         {
@@ -248,7 +294,77 @@ namespace AKC.VMS.FormView
             }
             changeFlag = false;
         }
+        private void LoadHotKeyTable()
+        {
+            dgvHotKey.Rows.Clear();
+            foreach (var defectCode in CommonData.DefectCodes)
+            {
+                if (defectCode.DefectUse && !string.IsNullOrEmpty(defectCode.HotKey))
+                {
+                    int rIndex = dgvHotKey.Rows.Add();
+                    var row = dgvHotKey.Rows[rIndex];
+                    var cells = row.Cells;
+                    cells[colNo.Index].Value = defectCode.Code;
+                    cells[colName.Index].Value = defectCode.DefectName;
+                    cells[colKey.Index].Value = defectCode.HotKey;
 
+                    cells[colNo.Index].Style.BackColor = GetColorFromDefectType(defectCode.DefectType);
+                    cells[colNo.Index].Style.SelectionBackColor = GetColorFromDefectType(defectCode.DefectType);
+                    cells[colNo.Index].Style.ForeColor = Color.Blue;
+                    cells[colNo.Index].Style.SelectionForeColor = Color.Blue;
+                    cells[colNo.Index].Style.Font = new Font(dgvHotKey.RowTemplate.DefaultCellStyle.Font.FontFamily, 9.75f);
+                }
+            }
+        }
+        private void UpdateClfCount()
+        {
+            dgvClfResult.Rows.Clear();
+            if (tbHoleNG.IsNullOrEmpty()) return;
+            var groupedData = from r in tbHoleNG.AsEnumerable()
+                              group r by new { DefectCode = r[colTbHoles.DefectCode].NullString() } into g
+                              orderby GetDefectType(g.Key.DefectCode)
+                              select new
+                              {
+                                  Code = g.Key.DefectCode,
+                                  DefectName = GetDefectName(g.Key.DefectCode),
+                                  Count = g.Count(),
+
+                              };
+            foreach (var item in groupedData)
+            {
+                int rIndex = dgvClfResult.Rows.Add();
+                var row = dgvClfResult.Rows[rIndex];
+                var cells = row.Cells;
+
+                cells[colNoResult.Index].Value = item.Code;
+                cells[colNameResult.Index].Value = item.DefectName;
+                cells[colCount.Index].Value = item.Count;
+
+                cells[colCount.Index].Style.BackColor = GetColorFromDefectCode(item.Code);
+                cells[colCount.Index].Style.SelectionBackColor = GetColorFromDefectCode(item.Code);
+                cells[colCount.Index].Style.ForeColor = Color.Blue;
+                cells[colCount.Index].Style.SelectionForeColor = Color.Blue;
+                cells[colCount.Index].Style.Font = new Font(dgvClfResult.RowTemplate.DefaultCellStyle.Font.FontFamily, 9.75f);
+
+            }
+
+            //DataTable dtGroup = new DataTable();
+            //dtGroup.Columns.Add("No");
+            //dtGroup.Columns.Add("Defect Name");
+            //dtGroup.Columns.Add("Count");
+
+            //dtGroup = tbHoleNG.AsEnumerable()
+            //                  .GroupBy(r => new { DefectCode = r[colTbHoles.DefectCode].NullString() })
+            //                  .Select(g =>
+            //                  {
+            //                      var row = dtGroup.NewRow();
+            //                      row[0] = g.Key.DefectCode;
+            //                      row[1] = GetDefectName(g.Key.DefectCode);
+            //                      row[2] = g.Count();
+            //                      return row;
+            //                  })
+            //                  .CopyToDataTable();
+        }
         private void Init()
         {
             panelDefectView.Dock = DockStyle.Fill;
@@ -265,6 +381,12 @@ namespace AKC.VMS.FormView
             flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
             flPanelDefectView.Paint += FlPanelDefectView_Paint;
             colTbHoles = CommonData.ColsNameTable.TbHoleList;
+
+            lbPanelNo.Text = "";
+            lbStripNo.Text = "";
+            lbUnitNo.Text = "";
+
+            LoadHotKeyTable();
         }
         private void SetTextWorkInfo(ParamsValue param)
         {
@@ -318,6 +440,10 @@ namespace AKC.VMS.FormView
             curStrip = GetStripKey(rowIndex);
             curUnit = GetUnitKey(rowIndex);
 
+            lbPanelNo.Text = "Panel No: " + curParam.PanelNo;
+            lbStripNo.Text = "Strip No: " + curStrip;
+            lbUnitNo.Text = "Unit No: " + curUnit;
+
             if (index != curSelectedIndex)
             {
                 tbHoleNG.Rows[curSelectedIndex][colTbHoles.Selected] = false;
@@ -345,14 +471,27 @@ namespace AKC.VMS.FormView
         }
         private void Uc_DoubleClick(object sender, EventArgs e)
         {
+            Stopwatch sw = new Stopwatch();
+
             var uc = (sender as ucPicDefect);
             var lr_bmp = (Bitmap)uc.Image;
 
+            // Using Classification Model
+            sw.Start();
+            string NG_Type = classif_Model.prediction(lr_bmp);
+            sw.Stop();
+
+            string classification_time = sw.ElapsedMilliseconds.ToString();
+            sw.Restart();
+
+            // Using Super Resolution Model
             Bitmap hole_bmp;
 
             if (sr_Model.ready == true)
             {
+                sw.Start();
                 hole_bmp = sr_Model.prediction(lr_bmp);
+                sw.Stop();
                 if (hole_bmp == null) hole_bmp = lr_bmp;
             }
             else hole_bmp = lr_bmp;
@@ -360,8 +499,13 @@ namespace AKC.VMS.FormView
             if (frmHoleImage == null || frmHoleImage.IsDisposed)
                 frmHoleImage = new frmHoleImage();
 
+            string super_resolution_time = sw.ElapsedMilliseconds.ToString();
+            sw.Restart();
+            string log = "NG Type: " + NG_Type + " - Time Classific|SR: " + classification_time + "ms" + "|" + super_resolution_time + "ms";
+
             frmHoleImage.Image = hole_bmp;
-            frmHoleImage.Text = "Super Resolution";
+            //frmHoleImage.Text = "Super Resolution";
+            frmHoleImage.Text = log;
             frmHoleImage.Show();
             flPanelDefectView.Focus();
             if (pagingLayout1.isFocusText)
@@ -379,8 +523,9 @@ namespace AKC.VMS.FormView
             }
             return holdID;
         }
-        private void ShowHoleList(ParamsValue param)
+        private void LoadHolesData(ParamsValue param)
         {
+            SplashWaitForm.Show();
             using (Task task1 = Task.Run(() =>
             {
                 ClearTable(tbHoleNG);
@@ -396,6 +541,9 @@ namespace AKC.VMS.FormView
                 }
                 else//tb from 3 file .insp
                 {
+                    //Get unit manual kill
+
+
                     var pathResult = CommonMethod.GetPathClassificationFile(param);
                     if (File.Exists(pathResult))
                     {
@@ -408,7 +556,10 @@ namespace AKC.VMS.FormView
                         //read insp file và tạo file result
                         tbHoleNG = FileHelper.ReadInspFileToTable(pathFiles, pathResult);
                     }
+
+                    //merge unit manual kill vao tbholeng
                 }
+
             }))
             using (Task task2 = Task.Run(() =>
             {
@@ -425,7 +576,12 @@ namespace AKC.VMS.FormView
                 task1.Wait();
                 task2.Wait();
             }
-
+            UpdateClfCount();
+            SplashWaitForm.Close();
+        }
+        private void ShowHoleList(ParamsValue param)
+        {
+            LoadHolesData(param);
             ChangeDisplayDefectView();
         }
         private void ChangeDisplayDefectView()
@@ -550,6 +706,11 @@ namespace AKC.VMS.FormView
                 ngState = "RatioNG: " + row[colTbHoles.RatioCircle].NullString();
                 ngType = "RatioNG";
             }
+            else
+            {
+                ngState = "ShiftNG";
+                ngType = "ShiftNG";
+            }
             uc.NgState = ngState;
 
             if (usePathImage)
@@ -590,6 +751,11 @@ namespace AKC.VMS.FormView
             }
             return color;
         }
+        private Color GetColorFromDefectCode(string defectCode)
+        {
+            var type = GetDefectType(defectCode);
+            return GetColorFromDefectType(type);
+        }
         private DefectType? GetDefectType(string code)
         {
             DefectCode dc = GetDefectCodeFromCode(code);
@@ -598,6 +764,11 @@ namespace AKC.VMS.FormView
         private DefectType? GetDefectType(DataRow row)
         {
             return GetDefectType(row[colTbHoles.DefectCode].NullString());
+        }
+        private string GetDefectName(string code)
+        {
+            DefectCode dc = GetDefectCodeFromCode(code);
+            return dc.DefectName;
         }
         private ucPicDefect GetUcDefect(int index)
         {
@@ -884,34 +1055,35 @@ namespace AKC.VMS.FormView
         private void Save()
         {
             if (!changeFlag) return;
-            //lưu vào db
+            SplashWaitForm.Show();
+
             if (useGetTbFromDb)
             {
-                GetUnitStripNumber();
-                GetMaxStripUnit(StripNumber, true);
-                GetMaxStripUnit(UnitNumber, false);
-                var CkClassification = DbMethod.CheckExistClassificationResult(curParam);
-                if (CkClassification != null)
-                {
-                    DbMethod.ClearClassificationResult(curParam);
-                }
-                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
-                ClassifitionResultSaveToFile();
-                //lưu vào file classification,file result, file its report
-                changeFlag = false;
+               
             }
-            //lưu vào file .result
             else
             {
+                //lưu vào file .result
                 string fileName = CommonMethod.GetPathClassificationFile(curParam);
                 FileHelper.WriteResultClassification(tbHoleNG, fileName);
             }
 
             //kiểm tra xem đã phân loại xong chưa
-            //lưu lại file báo cáo nếu đã phân loại xong.
+            GetUnitStripNumber();
+            GetMaxStripUnit(StripNumber, true);
+            GetMaxStripUnit(UnitNumber, false);
+            var CkClassification = DbMethod.CheckExistClassificationResult(curParam);
+            if (CkClassification != null)
+            {
+                DbMethod.ClearClassificationResult(curParam);
+            }
+            DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
+            ClassifitionResultSaveToFile();
+            //lưu vào file classification,file result, file its report
 
             RefreshViewPage();
             changeFlag = false;
+            SplashWaitForm.Close();
         }
         private void InitWhenChangeModel()
         {
@@ -926,6 +1098,12 @@ namespace AKC.VMS.FormView
             ClearTable(tbHoleNG);
             RedrawImage();
             flPanelDefectView.Invalidate();
+
+            lbPanelNo.Text = "";
+            lbStripNo.Text = "";
+            lbUnitNo.Text = "";
+
+            dgvClfResult.Rows.Clear();
         }
 
         private void ClearTable(DataTable dt)
@@ -952,6 +1130,7 @@ namespace AKC.VMS.FormView
         {
             return (yMax - y) * ratio + offsetY;
         }
+
         private void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
         {
             var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
@@ -992,7 +1171,7 @@ namespace AKC.VMS.FormView
                 float yMin = fValues[idxYMin];
                 float yMax = fValues[idxYMax];
 
-                float ratio = Math.Min(pic.Width / ((xMax - xMin) * 1.05f), pic.Height / ((yMax - yMin) * 1.05f));
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
@@ -1036,7 +1215,7 @@ namespace AKC.VMS.FormView
                 float yMin = strip.Min(u => u.Value[idxYMin]);
                 float yMax = strip.Max(u => u.Value[idxYMax]);
 
-                float ratio = Math.Min(pic.Width / ((xMax - xMin) * 1.05f), pic.Height / ((yMax - yMin) * 1.05f));
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
@@ -1075,7 +1254,7 @@ namespace AKC.VMS.FormView
                 float yMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxYMin]));
                 float yMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxYMax]));
 
-                float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
                 var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
                 var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
@@ -1123,23 +1302,22 @@ namespace AKC.VMS.FormView
                         var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
-                        var rect = new RectangleF(x, y, w, h);
 
                         if (areaUnit.Key == curUnit)
                         {
                             //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
                             var brush = new SolidBrush(CommonData.ProgSetting.SelectColor);
-                            g.FillRectangle(brush, rect);
+                            g.FillRectangle(brush, x, y, w, h);
                             brush.Dispose();
                         }
                         else if (dicUnitsType.ContainsKey(areaUnit.Key))
                         {
                             var brush = new SolidBrush(GetColorFromDefectType(dicUnitsType[areaUnit.Key]));
-                            g.FillRectangle(brush, rect);
+                            g.FillRectangle(brush, x, y, w, h);
                             brush.Dispose();
                         }
 
-                        g.DrawRectangle(Pens.White, rect.X, rect.Y, rect.Width, rect.Height);
+                        g.DrawRectangle(Pens.White, x, y, w, h);
                     }
             }
         }
@@ -1291,9 +1469,8 @@ namespace AKC.VMS.FormView
             curParam.Date = row.Cells[colsName.Date].Value.NullString();
             curParam.Time = row.Cells[colsName.Time].Value.NullString();
             curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
-            SplashWaitForm.Show();
+
             ShowHoleList(curParam);
-            SplashWaitForm.Close();
         }
 
         private void flPanelDefectView_Resize(object sender, EventArgs e)
@@ -1327,31 +1504,69 @@ namespace AKC.VMS.FormView
         private void btnClearAll_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
-            foreach (DataRow row in tbHoleNG.Rows)
+            bool updateDbSucess = true;
+            if (useGetTbFromDb)
             {
-                row[colTbHoles.DefectCode] = "";
+                updateDbSucess = DbMethod.UpdateClearAllDefectCode(curParam);
             }
-            PageChanged(1);
-            changeFlag = true;
+            if (updateDbSucess)
+            {
+                foreach (DataRow row in tbHoleNG.Rows)
+                {
+                    if (GetDefectType(row) != DefectType.ManualKill)
+                        row[colTbHoles.DefectCode] = "";
+                }
+                PageChanged(1);
+                changeFlag = true;
+                UpdateClfCount();
+            }
+            else
+            {
+                MessageBox.Show("Update database err!");
+            }
+
         }
 
         private void btnPassDefectCancel_Click(object sender, EventArgs e)
         {
-            var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
-            foreach (DataRow row in holesNGInUnit)
+            bool updateDbSucess = true;
+            if (useGetTbFromDb)
             {
-                if (GetDefectType(row) == DefectType.PassDefect)
+                updateDbSucess = DbMethod.UpdatePassDefectCancel(curParam, tbHoleNG.Rows[curSelectedIndex]);
+            }
+            if (updateDbSucess)
+            {
+                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
+                foreach (DataRow row in holesNGInUnit)
                 {
-                    if (!changeFlag) changeFlag = true;
-                    row[colTbHoles.DefectCode] = "";
+                    if (GetDefectType(row) == DefectType.PassDefect)
+                    {
+                        if (!changeFlag) changeFlag = true;
+                        row[colTbHoles.DefectCode] = "";
+                    }
+                }
+                if (changeFlag)
+                {
+                    RefreshViewPage();
+                    UpdateClfCount();
                 }
             }
-            if (changeFlag)
+            else
             {
+                MessageBox.Show("Update database err!");
+            }
+        }
+        private void btnManualKill_Click(object sender, EventArgs e)
+        {
+            if (tbHoleNG.IsNullOrEmpty()) return;
+            frmManualKill f = new frmManualKill(areaPanel, curParam);
+            var result = f.ShowDialog();
+            if (result == DialogResult.OK)
+            {
+                LoadHolesData(curParam);
                 RefreshViewPage();
             }
         }
-
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
@@ -1359,17 +1574,32 @@ namespace AKC.VMS.FormView
             var result = f.ShowDialog();
             if (result == DialogResult.OK)
             {
-                if (f.DefectCodeSelected != "")
+                if (f.NotDefectCodeSelected != "") //trường hợp chọn not defect
                 {
-                    foreach (DataRow row in tbHoleNG.Rows)
+                    bool updateDbSucess = true;
+                    if (useGetTbFromDb)
                     {
-                        if (GetDefectType(row) == null)
+                        updateDbSucess = DbMethod.UpdateNotDefectAll(curParam, f.NotDefectCodeSelected);
+                    }
+                    if (updateDbSucess)
+                    {
+                        foreach (DataRow row in tbHoleNG.Rows)
                         {
-                            if (!changeFlag) changeFlag = true;
-                            row[colTbHoles.DefectCode] = f.DefectCodeSelected;
+                            if (row[colTbHoles.DefectCode].NullString() == "")
+                            {
+                                if (!changeFlag) changeFlag = true;
+                                row[colTbHoles.DefectCode] = f.NotDefectCodeSelected;
+                            }
                         }
+                        if (changeFlag)
+                            UpdateClfCount();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Update database err!");
                     }
                 }
+
                 Save();
             }
         }
@@ -1463,6 +1693,44 @@ namespace AKC.VMS.FormView
                 //chỉ lấy số lượng hole là defect trong bảng phân loại
                 DataTable dataDefect = tbHoleNG.Clone();
 
+        private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
+        {
+        }
+
+        private void pagingLayout1_KeyDown(object sender, KeyEventArgs e)
+        {
+        }
+
+        private void btn_KeyDown(object sender, KeyEventArgs e)
+        {
+            switch (e.KeyCode)
+            {
+                case Keys.Enter:
+                    e.Handled = true;
+                    break;
+            }
+        }
+        private void btn_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
+        {
+            switch (e.KeyCode)
+            {
+                case Keys.Enter:
+                    e.IsInputKey = true;
+                    break;
+            }
+        }
+
+        private void btnClearText_Click(object sender, EventArgs e)
+        {
+            txtLotID.Text = "";
+            txtTool.Text = "";
+            txtRecipeID.Text = "";
+            txtJobID.Text = "";
+            txtTopLayer.Text = "";
+            txtBottomLayer.Text = "";
+        }
+    }
+}
                 for (int k = 0; k < tbHoleNG.Rows.Count; k++)
                 {
                     for (int h = 0; h < vmsDefectcode.Rows.Count; h++)

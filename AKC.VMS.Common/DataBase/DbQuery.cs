@@ -12,54 +12,146 @@ namespace AKC.VMS.Common.DataBase
 {
     internal class DbQuery
     {
+        public static string GetDeleteUnitManualKill(ParamsValue param)
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine("DELETE  ");
+            sql.AppendLine($"	tbVmsPanelManualKill ");
+            sql.AppendLine("WHERE ");
+            sql.AppendLine($"	LotNo = '{param.LotID}' ");
+            sql.AppendLine($"	AND PanelNo = '{param.PanelNo}' ");
+            sql.AppendLine($"	AND Tool = '{param.Tool}' ");
+            sql.AppendLine($"	AND JobId = '{param.JobID}' ");
+
+            return sql.ToString();
+
+        }
+        public static string GetUnitManualKill(ParamsValue param)
+        {
+            StringBuilder sql = new StringBuilder();
+            var cols = CommonData.ColsNameTable.TbManualKill;
+
+            sql.AppendLine("SELECT  ");
+            sql.AppendLine($"	LotNo as '{cols.LotID}', ");
+            sql.AppendLine($"	PanelNo as '{cols.PanelNo}', ");
+            sql.AppendLine($"	Tool as '{cols.Tool}', ");
+            sql.AppendLine($"	JobId as '{cols.JobID}', ");
+            sql.AppendLine($"	StripArray_X as '{cols.StripArray_X}', ");
+            sql.AppendLine($"	StripArray_Y as '{cols.StripArray_Y}', ");
+            sql.AppendLine($"	UnitArray_X as '{cols.UnitArray_X}', ");
+            sql.AppendLine($"	UnitArray_Y as '{cols.UnitArray_Y}' ");
+            sql.AppendLine("FROM  ");
+            sql.AppendLine("	tbVmsPanelManualKill ");
+            sql.AppendLine("WHERE ");
+            sql.AppendLine($"	LotNo = '{param.LotID}' ");
+            sql.AppendLine($"	AND PanelNo = '{param.PanelNo}' ");
+            sql.AppendLine($"	AND Tool = '{param.Tool}' ");
+            sql.AppendLine($"	AND JobId = '{param.JobID}' ");
+
+            return sql.ToString();
+
+        }
+        public static string GetUpdateNotDefectAll(ParamsValue param, string notDefectCode)
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine($" UPDATE");
+            sql.AppendLine($"    HOLE_IMAGE_HISTORY");
+            sql.AppendLine($" SET");
+            sql.AppendLine($"    DefectCode       = '{notDefectCode}'");
+            sql.AppendLine($" WHERE");
+            sql.AppendLine($"      HDate          = '{param.Date}'");
+            sql.AppendLine($"  AND HTime          = '{param.Time}'");
+            sql.AppendLine($"  AND (DefectCode IS NULL or DefectCode = '') ");
+
+            return sql.ToString();
+        }
+        public static string GetUpdateClearAllDefectCode(ParamsValue param)
+        {
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" UPDATE a");
+            sql.AppendLine("    SET ");
+            sql.AppendLine("     a.DefectCode = '' ");
+            sql.AppendLine("   FROM ");
+            sql.AppendLine("     HOLE_IMAGE_HISTORY a ");
+            sql.AppendLine("     INNER JOIN VMS_DEFECT_CODE_NAME b ON a.DefectCode = b.ClassNo ");
+            sql.AppendLine("  WHERE ");
+            sql.AppendLine($"        a.HDate = '{param.Date}' ");
+            sql.AppendLine($"    AND a.HTime = '{param.Time}' ");
+            sql.AppendLine($"    AND b.ClassType != '{(int)DefectType.ManualKill}' ");
+
+            return sql.ToString();
+        }
+        public static string GetUpdatePassDefectCancel(ParamsValue param, string stripX, string stripY, string unitX, string unitY)
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine(" UPDATE a");
+            sql.AppendLine("    SET ");
+            sql.AppendLine("     a.DefectCode = '' ");
+            sql.AppendLine("   FROM ");
+            sql.AppendLine("     HOLE_IMAGE_HISTORY a ");
+            sql.AppendLine("     INNER JOIN VMS_DEFECT_CODE_NAME b ON a.DefectCode = b.ClassNo ");
+            sql.AppendLine("  WHERE ");
+            sql.AppendLine($"        a.HDate = '{param.Date}' ");
+            sql.AppendLine($"    AND a.HTime = '{param.Time}' ");
+            sql.AppendLine($"    AND a.StripArray_X   = '{stripX}'");
+            sql.AppendLine($"    AND a.StripArray_Y   = '{stripY}'");
+            sql.AppendLine($"    AND a.UnitArray_X    = '{unitX}'");
+            sql.AppendLine($"    AND a.UnitArray_Y    = '{unitY}'");
+            sql.AppendLine($"    AND b.ClassType = '{(int)DefectType.PassDefect}' ");
+
+            return sql.ToString();
+        }
+        public static string GetUpdateHolesDefectPass(ParamsValue param, string stripX, string stripY, string unitX, string unitY, string codePassDefect)
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine($" UPDATE");
+            sql.AppendLine($"    HOLE_IMAGE_HISTORY");
+            sql.AppendLine($" SET");
+            sql.AppendLine($"    DefectCode       = '{codePassDefect}'");
+            sql.AppendLine($" WHERE");
+            sql.AppendLine($"      HDate          = '{param.Date}'");
+            sql.AppendLine($"  AND HTime          = '{param.Time}'");
+            sql.AppendLine($"  AND StripArray_X   = '{stripX}'");
+            sql.AppendLine($"  AND StripArray_Y   = '{stripY}'");
+            sql.AppendLine($"  AND UnitArray_X    = '{unitX}'");
+            sql.AppendLine($"  AND UnitArray_Y    = '{unitY}'");
+            sql.AppendLine($"  AND NOT EXISTS(SELECT 1 FROM VMS_DEFECT_CODE_NAME WHERE ClassNo = DefectCode) ");
+
+            return sql.ToString();
+        }
 
         public static string GetUpdateProgSetting(ProgramSetting setting)
         {
-            return string.Format(
- @"UPDATE [dbo].[VMS_SET]
-   SET [UseAI] = '{0}'
-      ,[delayTime] = '{1}'
-      ,[pathDrillData] = '{2}'
-      ,[pathImage] = '{3}'
-      ,[pathTraining] = '{4}'
-      ,[pathModelFile] = '{5}'
-      ,[pathImageDownload] = '{6}'
-      ,[pathExcelDownload] = '{7}'
-      ,[pathItsDownload] = '{8}'
-      ,[nomalColor] = '{9}'
-      ,[defectColor] = '{10}'
-      ,[notDefectColor] = '{11}'
-      ,[manualKillColor] = '{12}'
-      ,[selectColor] = '{13}'
-      ,[defectUnitPass] = '{14}'
-      ,[pathSkipData] = '{15}'
-      ,[SkipDataColor] = '{16}'
-      ,[OtherSideColor] = '{17}'
-      ,[Unit1Defect1] = '{18}'
-      ,[SkipDataType] = '{19}'
-      ,[Language] = '{20}'"
-      , setting.UseAI
-      , setting.DelayTime
-      , setting.PathDrillData
-      , setting.PathImage
-      , setting.PathTraining
-      , setting.PathModelFile
-      , setting.PathImageDownload
-      , setting.PathExcelDownload
-      , setting.PathItsDownload
-      , setting.NormalColor.Name
-      , setting.DefectColor.Name
-      , setting.NotDefectColor.Name
-      , setting.ManualKillColor.Name
-      , setting.SelectColor.Name
-      , setting.DefectUnitPass ? 1 : 0
-      , setting.PathSkipData
-      , setting.SkipDataColor.Name
-      , setting.OtherSideColor.Name
-      , setting.Unit1Defect1 ? 1 : 0
-      , setting.SkipDataType
-      , setting.Language
-      );
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine($"UPDATE [dbo].[VMS_SET]");                             
+            sql.AppendLine($"   SET [UseAI]             = '{setting.UseAI}'");                            
+            sql.AppendLine($"      ,[delayTime]         = '{setting.DelayTime}'");                        
+            sql.AppendLine($"      ,[pathDrillData]     = '{setting.PathDrillData}'");                    
+            sql.AppendLine($"      ,[pathImage]         = '{setting.PathImage}'");                        
+            sql.AppendLine($"      ,[pathTraining]      = '{setting.PathTraining}'");                     
+            sql.AppendLine($"      ,[pathModelFile]     = '{setting.PathModelFile}'");                    
+            sql.AppendLine($"      ,[pathImageDownload] = '{setting.PathImageDownload}'");                
+            sql.AppendLine($"      ,[pathExcelDownload] = '{setting.PathExcelDownload}'");                
+            sql.AppendLine($"      ,[pathItsDownload]   = '{setting.PathItsDownload}'");                  
+            sql.AppendLine($"      ,[nomalColor]        = '{setting.NormalColor.Name}'");                 
+            sql.AppendLine($"      ,[defectColor]       = '{setting.DefectColor.Name}'");                 
+            sql.AppendLine($"      ,[notDefectColor]    = '{setting.NotDefectColor.Name}'");              
+            sql.AppendLine($"      ,[manualKillColor]   = '{setting.ManualKillColor.Name}'");             
+            sql.AppendLine($"      ,[selectColor]       = '{setting.SelectColor.Name}'");                 
+            sql.AppendLine($"      ,[defectUnitPass]    = '{(setting.DefectUnitPass ? 1 : 0)}'");           
+            sql.AppendLine($"      ,[pathSkipData]      = '{setting.PathSkipData}'");                     
+            sql.AppendLine($"      ,[SkipDataColor]     = '{setting.SkipDataColor.Name}'");               
+            sql.AppendLine($"      ,[OtherSideColor]    = '{setting.OtherSideColor.Name}'");              
+            sql.AppendLine($"      ,[Unit1Defect1]      = '{(setting.Unit1Defect1 ? 1 : 0)}'");             
+            sql.AppendLine($"      ,[SkipDataType]      = '{setting.SkipDataType}'");                     
+            sql.AppendLine($"      ,[Language]          = '{setting.Language}'");                               
+
+            return sql.ToString();
         }
         public static string GetWorkSearch(ParamsValue param)
         {
@@ -295,11 +387,50 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
+        public static string GetUpdateManualKillToHoleHistory(ParamsValue param, bool isTopLayer)
+        {
+            StringBuilder sql = new StringBuilder();
+            var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
+
+            sql.AppendLine(" UPDATE A ");
+            sql.AppendLine(" SET DefectCode =  ");
+            sql.AppendLine("				CASE WHEN C.LotNo IS NOT NULL AND ISNULL(B.ClassType, '') != '30' --trường hợp có manual kill và type hiện tại không phải là 30 thì update code là manual kill đang use ");
+            sql.AppendLine("						THEN (SELECT TOP 1 ClassNo FROM VMS_DEFECT_CODE_NAME WHERE ClassUse = 'True' AND ClassType = '30') ");
+            sql.AppendLine("					 WHEN C.LotNo IS NULL AND B.ClassType = '30' --không có manual kill mà dòng đó đang có type là 30 thì xóa ");
+            sql.AppendLine("						THEN '' ");
+            sql.AppendLine("					 ELSE ");
+            sql.AppendLine("						A.DefectCode ");
+            sql.AppendLine("				END ");
+            sql.AppendLine(" FROM HOLE_IMAGE_HISTORY A ");
+            sql.AppendLine("	LEFT JOIN VMS_DEFECT_CODE_NAME B ");
+            sql.AppendLine("		ON A.DefectCode = B.ClassNo ");
+            sql.AppendLine("	LEFT JOIN tbVmsPanelManualKill C ");
+            sql.AppendLine("		ON A.LotNo = C.LotNo ");
+            sql.AppendLine("			AND A.PanelNo = C.PanelNo ");
+            sql.AppendLine("			AND A.Tool = C.Tool ");
+            sql.AppendLine("			AND A.JobId = C.JobId ");
+            sql.AppendLine("			AND A.StripArray_X = C.StripArray_X ");
+            sql.AppendLine("			AND A.StripArray_Y = C.StripArray_Y ");
+            sql.AppendLine("			AND A.UnitArray_X = C.UnitArray_X ");
+            sql.AppendLine("			AND A.UnitArray_Y = C.UnitArray_Y ");
+            sql.AppendLine(" WHERE ");
+            sql.AppendLine($"       A.LotNo = '{param.LotID}' ");
+            sql.AppendLine($"   AND A.Tool = '{param.Tool}' ");
+            sql.AppendLine($"   AND A.JobId = '{param.JobID}' ");
+            sql.AppendLine($"   AND A.Layer = '{layer}' ");
+            sql.AppendLine($"   AND A.PanelNo = '{param.PanelNo}' ");
+            sql.AppendLine($"   AND A.HDate = '{param.Date}' ");
+            sql.AppendLine($"   AND A.HTime = '{param.Time}' ");
+            sql.AppendLine(" ");
+
+            return sql.ToString();
+
+        }
         public static string GetHoleNGInfo(ParamsValue param, bool isTopLayer)
         {
             var colsName = CommonData.ColsNameTable.TbHoleList;
             var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
-            
+
             StringBuilder sql = new StringBuilder();
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     a.PosX          as '{colsName.PosX}'");

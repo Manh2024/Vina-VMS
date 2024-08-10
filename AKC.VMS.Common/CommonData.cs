@@ -15,7 +15,6 @@ namespace AKC.VMS.Common
         public static ColumnsTableName ColsNameTable { get; } = new ColumnsTableName();
         public static bool IsTopLayer { get; set; } = true;
         public static List<DefectCode> DefectCodes { get; } = new List<DefectCode>();
-        public static DataTable TableHoleListNG { get; set; } = new DataTable();
 
         public static bool LoadProgSetting()
         {

@@ -113,6 +113,8 @@ namespace AKC.VMS.UICustom
             this.btnFirst.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnFirst.UseVisualStyleBackColor = false;
             this.btnFirst.Click += new System.EventHandler(this.btnFirst_Click);
+            this.btnFirst.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnFirst.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btnFirst_PreviewKeyDown);
             // 
             // btnPrev
             // 
@@ -141,6 +143,8 @@ namespace AKC.VMS.UICustom
             this.btnPrev.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnPrev.UseVisualStyleBackColor = false;
             this.btnPrev.Click += new System.EventHandler(this.btnPrev_Click);
+            this.btnPrev.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnPrev.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btnFirst_PreviewKeyDown);
             // 
             // btnEnd
             // 
@@ -170,6 +174,8 @@ namespace AKC.VMS.UICustom
             this.btnEnd.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnEnd.UseVisualStyleBackColor = false;
             this.btnEnd.Click += new System.EventHandler(this.btnEnd_Click);
+            this.btnEnd.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnEnd.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btnFirst_PreviewKeyDown);
             // 
             // btnNext
             // 
@@ -199,6 +205,8 @@ namespace AKC.VMS.UICustom
             this.btnNext.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnNext.UseVisualStyleBackColor = false;
             this.btnNext.Click += new System.EventHandler(this.btnNext_Click);
+            this.btnNext.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.btnNext.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btnFirst_PreviewKeyDown);
             // 
             // txtCurPage
             // 

@@ -59,7 +59,8 @@ namespace AKC.VMS.Common
         }
         public static EnumName? ToEnum<EnumName>(this object value) where EnumName : struct
         {
-            if (Enum.TryParse(value.NullString().Replace(" ", ""), out EnumName tenum))
+            if (value == null) { return null; }
+            if (Enum.TryParse(value.ToString().Replace(" ", ""), out EnumName tenum))
                 return tenum;
             return null;
         }
@@ -164,7 +165,7 @@ namespace AKC.VMS.Common
         }
         #endregion
         #region Methods
-        public static DataTable GetTableFromColumnNameClass(this object obj)
+        public static DataTable GetTableFromColumnNameClass(object obj)
         {
             DataTable dt = new DataTable();
             Type type = obj.GetType();
@@ -180,6 +181,11 @@ namespace AKC.VMS.Common
                 }
             }
             return dt;
+        }
+        public static float GetRatio(float width, float height, float xMax, float xMin, float yMax, float yMin)
+        {
+            float margin = 1.05f;
+            return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
         }
         #endregion
     }

@@ -63,7 +63,10 @@ namespace AKC.VMS.AI
                 int lr_height = lr_bmp.Height;
                 int lr_width = lr_bmp.Width;
 
-                DenseTensor<float> ImageTensor = Common.ImageToTensor(lr_bmp, is_normalize);
+                List<Bitmap> lrBmpList = new List<Bitmap>();
+                lrBmpList.Add(lr_bmp);
+
+                DenseTensor<float> ImageTensor = Common.ImageToTensor(lrBmpList, is_normalize);
                 long[] dimensions = { 1, lr_width, lr_height, 3 };    // and the dimensions of the input is stored here
 
                 // Pin tensor buffer and create a OrtValue with native tensor that makes use of
@@ -86,8 +89,46 @@ namespace AKC.VMS.AI
                 Memory<float> memory = new Memory<float>(output);
                 DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { 1, lr_height * scale, lr_width * scale, 3 });
 
-                Bitmap sr_bmp = Common.TensorToImage(OutputTensor, is_normalize);
-                return sr_bmp;
+                List<Bitmap> srBmpList = Common.TensorToImage(OutputTensor, is_normalize);
+                return srBmpList[0];
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+        public List<Bitmap> prediction(List<Bitmap> lrBmpList)
+        {
+            try
+            {
+                int lr_height = lrBmpList[0].Height;
+                int lr_width = lrBmpList[0].Width;
+
+                DenseTensor<float> ImageTensor = Common.ImageToTensor(lrBmpList, is_normalize);
+                long[] dimensions = { lrBmpList.Count, lr_width, lr_height, 3 };    // and the dimensions of the input is stored here
+
+                // Pin tensor buffer and create a OrtValue with native tensor that makes use of
+                // DenseTensor buffer directly. This avoids extra data copy within OnnxRuntime.
+                // It will be unpinned on ortValue disposal
+                var inputOrtValue = OrtValue.CreateTensorValueFromMemory(OrtMemoryInfo.DefaultInstance, ImageTensor.Buffer, dimensions);
+
+                var inputs = new Dictionary<string, OrtValue>
+                {
+                    { input_name, inputOrtValue }
+                };
+
+                IDisposableReadOnlyCollection<OrtValue> results = session.Run(runOptions, inputs, session.OutputNames);
+
+                // Assuming the output contains a tensor of float data, you can access it as follows
+                // Returns Span<float> which points directly to native memory.
+
+                var output = results[0].GetTensorDataAsSpan<float>().ToArray();
+
+                Memory<float> memory = new Memory<float>(output);
+                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { lrBmpList.Count, lr_height * scale, lr_width * scale, 3 });
+
+                List<Bitmap> srBmpList = Common.TensorToImage(OutputTensor, is_normalize);
+                return srBmpList;
             }
             catch (Exception ex)
             {
