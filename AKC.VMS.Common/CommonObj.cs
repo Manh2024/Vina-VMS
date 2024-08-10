@@ -83,7 +83,6 @@ namespace AKC.VMS.Common
         public ColumnsNameWorkInfo TbWorkInfo { get; } = new ColumnsNameWorkInfo();
         public ColumnsNameHoleHistory TbHoleList { get; } = new ColumnsNameHoleHistory();
         public ColumnsNameManualKill TbManualKill { get; } = new ColumnsNameManualKill();
-        public ColumnsNameHoleList TbHoleList { get; } = new ColumnsNameHoleList();
         public ColumnNameClassificatedWorkInfo TbClassificatedWorkInfo { get; set; }=new ColumnNameClassificatedWorkInfo();
         public KccReportInfo tbKCCReport { get; set;} =new KccReportInfo();
         public ITSReportInfor tbItsInfor { get; set; } =new ITSReportInfor();

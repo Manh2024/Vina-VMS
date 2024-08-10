@@ -63,7 +63,7 @@ namespace AKC.VMS.FormView
 
         private CancellationTokenSource cts;
 
-        bool changeFlag = true;
+        bool changeFlag = false;
 
         // Deep Learning: Super Resolution Model
         // Deep Learning:
@@ -380,7 +380,6 @@ namespace AKC.VMS.FormView
             pagingLayout1.pageChangedEvent += PageChanged;
             flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
             flPanelDefectView.Paint += FlPanelDefectView_Paint;
-            colTbHoles = CommonData.ColsNameTable.TbHoleList;
 
             lbPanelNo.Text = "";
             lbStripNo.Text = "";
@@ -1059,7 +1058,7 @@ namespace AKC.VMS.FormView
 
             if (useGetTbFromDb)
             {
-               
+
             }
             else
             {
@@ -1661,13 +1660,13 @@ namespace AKC.VMS.FormView
             string fileName = CommonMethod.GetPathInspFolder(curParam);
             try
             {
-                Directory.CreateDirectory(fileName);                
+                Directory.CreateDirectory(fileName);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
-             
+
             try
             {
                 string[] filesToDelete = Directory.GetFiles(fileName, "*.11");
@@ -1693,6 +1692,30 @@ namespace AKC.VMS.FormView
                 //chỉ lấy số lượng hole là defect trong bảng phân loại
                 DataTable dataDefect = tbHoleNG.Clone();
 
+                
+
+
+                for (int k = 0; k < tbHoleNG.Rows.Count; k++)
+                {
+                    for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
+                    {
+                        if ((tbHoleNG.Rows[k].ItemArray[3].ToString() == vmsDefectcode.Rows[h].ItemArray[0].ToString()) && (vmsDefectcode.Rows[h].ItemArray[5].ToString() == "10"))
+                        {
+                            dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
+                        }
+                    }
+                }
+                FileHelper.WriteClassificationFile(tbHoleNG, vmsDefectcode, classification_pathfile);
+                FileHelper.WriteITSFile(curParam, dataDefect, vmsDefectcode, ITS_pathfile, StripNumber, state);
+                FileHelper.WriteResultClass(curParam, dataDefect, vmsDefectcode, Result_pathfile, StripNumber, UnitNumber, state);
+                FileHelper.WriteReportFile(curParam, dataDefect, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber, maxUnitX, maxUnitY, CommonData.IsTopLayer);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+
+        }
         private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
         {
         }
@@ -1728,29 +1751,6 @@ namespace AKC.VMS.FormView
             txtJobID.Text = "";
             txtTopLayer.Text = "";
             txtBottomLayer.Text = "";
-        }
-    }
-}
-                for (int k = 0; k < tbHoleNG.Rows.Count; k++)
-                {
-                    for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
-                    {
-                        if ((tbHoleNG.Rows[k].ItemArray[3].ToString() == vmsDefectcode.Rows[h].ItemArray[0].ToString()) && (vmsDefectcode.Rows[h].ItemArray[5].ToString() == "10"))
-                        {
-                            dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
-                        }
-                    }
-                }
-                FileHelper.WriteClassificationFile(tbHoleNG, vmsDefectcode, classification_pathfile);
-                FileHelper.WriteITSFile(curParam, dataDefect, vmsDefectcode, ITS_pathfile, StripNumber, state);
-                FileHelper.WriteResultClass(curParam, dataDefect, vmsDefectcode, Result_pathfile, StripNumber, UnitNumber, state);
-                FileHelper.WriteReportFile(curParam, dataDefect, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber, maxUnitX, maxUnitY, CommonData.IsTopLayer);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-
         }
     }
 }
