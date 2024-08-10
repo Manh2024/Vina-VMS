@@ -1465,7 +1465,7 @@ namespace AKC.VMS.FormView
             FileHelper.WriteClassificationFile(tbHoleNG,vmsDefectcode, classification_pathfile);
             FileHelper.WriteITSFile(curParam,dataDefect, vmsDefectcode, ITS_pathfile,StripNumber,state);
             FileHelper.WriteResultClass(curParam,dataDefect, vmsDefectcode, Result_pathfile, StripNumber,UnitNumber, state);
-            FileHelper.WriteReportFile(curParam, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber);
+            FileHelper.WriteReportFile(curParam,dataDefect, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber,maxUnitX,maxUnitY, CommonData.IsTopLayer);
         }
         
     }

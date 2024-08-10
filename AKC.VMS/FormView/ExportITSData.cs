@@ -34,6 +34,7 @@ namespace AKC.VMS.FormView
         string resultfile;
         string Classfile;
         string ITSfile;
+        string Reportfile;
         public frmExportITSData()
         {
             InitializeComponent();
@@ -91,6 +92,7 @@ namespace AKC.VMS.FormView
             txt_RecipeID.Text = recipeID;
             txt_LotID.Text = lotID;
             txt_layer.Text = layer;
+            txt_PanelNo.Text = panelNo;
             var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer, "CSV");
             SetWorkPanelInfoList(path);
         }
@@ -100,10 +102,12 @@ namespace AKC.VMS.FormView
             topITStable.Clear();
             botITStable.Clear();
             classtable.Clear();
-            string[] datFiles = Directory.GetFiles(pathfile, "*.dat");
-            resultfile = pathfile + @"\" + Side + "Result.dat";
-            Classfile = pathfile + @"\" + Side + "Classificate.dat";
-            ITSfile = pathfile + @"\" + Side + "ITS.dat";
+            reportttable.Clear();
+            string[] datFiles = Directory.GetFiles(pathfile, "*.11");
+            resultfile = pathfile + @"\" + Side + "Result.11";
+            Classfile = pathfile + @"\" + Side + "Classificate.11";
+            ITSfile = pathfile + @"\" + Side + "ITS.11";
+            Reportfile = pathfile + @"\" + Side + "Report.11";
             if (CheckFilesInFolder(resultfile, Classfile, ITSfile))//nếu file còn đủ
             {
                 if (Side == "T")
@@ -119,10 +123,11 @@ namespace AKC.VMS.FormView
                 string[] sideResult = File.ReadAllLines(resultfile);
                 string[] sideClassification = File.ReadAllLines(Classfile);
                 string[] sideITS = File.ReadAllLines(ITSfile);
-                UpdateInfor(sideResult, sideClassification, sideITS);//update cho phần hiển thị thông tin                                             
+                string[] sideReport = File.ReadAllLines(Reportfile);
+                UpdateInfor(sideResult, sideClassification, sideITS,sideReport);//update cho phần hiển thị thông tin                                             
             }
         }
-        private void UpdateInfor(string[] sideResult, string[] sideClassification, string[] sideITS)
+        private void UpdateInfor(string[] sideResult, string[] sideClassification, string[] sideITS,string[] sideReport)
         {
             DataRow row = dataTable.NewRow();
             row["Panel No"] = sideResult[8];
@@ -138,9 +143,11 @@ namespace AKC.VMS.FormView
             row["Yeild Strip"] = sideResult[6];
             row["Defect Panel"] = sideResult[7];
             dataTable.Rows.Add(row);
-            LoadCsvToDataTable(Classfile, classtable);            
-            if (Side == "T") LoadCsvToDataTable(ITSfile, topITStable);
-            else LoadCsvToDataTable(ITSfile, botITStable);
+            LoadCsvToDataTable(Classfile, classtable,true);            
+            if (Side == "T") LoadCsvToDataTable(ITSfile, topITStable, true );
+            else LoadCsvToDataTable(ITSfile, botITStable, true);
+            LoadCsvToDataTable(Reportfile, reportttable, false);
+
         }
 
         private void frmExportITSData_Load(object sender, EventArgs e)
@@ -188,43 +195,123 @@ namespace AKC.VMS.FormView
             //dgv.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
         }
 
-        private void LoadCsvToDataTable(string filePath, DataTable dataTable)
+        private void LoadCsvToDataTable(string filePath, DataTable dataTable,bool NotReport)
         {
             int index = 0;
             using (var reader = new StreamReader(filePath))
-            {                
-                while (!reader.EndOfStream)
-                {                    
-                    string line = reader.ReadLine();
-                    if (dataTable.Columns.Count > 1)
-                    {
-                        index++;                        
-                        line = index.ToString() + "," + line;
-                        var values = line.Split(',');
-                        if (values.Length == dataTable.Columns.Count)
+            {
+                if (NotReport)
+                {
+                    while (!reader.EndOfStream)
+                    {   
+                    
+                        string line = reader.ReadLine();
+                        if (dataTable.Columns.Count > 1)
                         {
-                            var row = dataTable.NewRow();
-                            for (int i = 0; i < dataTable.Columns.Count; i++)
+                            index++;
+                            line = index.ToString() + "," + line;
+                            var values = line.Split(',');
+                            if (values.Length == dataTable.Columns.Count)
                             {
-                                row[i] = values[i];
+                                var row = dataTable.NewRow();
+                                for (int i = 0; i < dataTable.Columns.Count; i++)
+                                {
+                                    row[i] = values[i];
+                                }
+                                dataTable.Rows.Add(row);
                             }
-                            dataTable.Rows.Add(row);
+                            else
+                            {
+
+                            }
                         }
                         else
                         {
+                            var row = dataTable.NewRow();
+                            row[0] = line;
+                            dataTable.Rows.Add(row);
+                        }
+                    
+                   
+                   
+                    }
+                }
+                else
+                {
+                    string[] lines = File.ReadAllLines(filePath);
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        if (lines[i].EndsWith(","))
+                        {
+                            for (int j = i + 1; j < lines.Length; j++)
+                            {
+                                var values = lines[j].Split(',');
+                                if (values.Length == dataTable.Columns.Count)
+                                {
+                                    var row = dataTable.NewRow();
+                                    for (int k = 0; k < dataTable.Columns.Count; k++)
+                                    {
+                                        row[k] = values[k];
+                                    }
+                                    dataTable.Rows.Add(row);
+                                }
+                                i = j;
+                            }
 
                         }
                     }
-                    else
-                    {
-                        var row = dataTable.NewRow();
-                        row[0] = line;
-                        dataTable.Rows.Add(row);                       
-                    }
-                   
+
+
                 }
             }
 
+        }
+        public static bool saveFile(string path, string fileName, string extenstion, string contents)
+        {
+            try
+            {
+                string file = @path + @"\" + fileName + @extenstion;
+                using (StreamWriter writer = new StreamWriter(file, false, Encoding.UTF8))
+                {
+                    writer.Write(contents);
+                    writer.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+                return false;
+            }
+
+            return true;
+        }
+        private void btnExportReport_Click(object sender, EventArgs e)
+        {
+            if (!File.Exists(Reportfile))
+            {
+                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
+                return;
+            }
+            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
+            {
+                if (folderBrowserDialog.ShowDialog() == DialogResult.OK)//hiển thị folder muốn lưu trữ file
+                {
+                    string savePath = folderBrowserDialog.SelectedPath;
+                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + txt_PanelNo.Text + "_Report.csv";
+                    string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                    try
+                    {
+                        // Sao chép file đến vị trí mới và đổi tên
+                        File.Copy(Reportfile, destinationFilePath, true); // true để ghi đè nếu file đã tồn tại
+                        MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
+                    }
+                    catch (IOException ex)
+                    {
+                        MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+                    }
+
+                }
+            }
         }
     }
 }

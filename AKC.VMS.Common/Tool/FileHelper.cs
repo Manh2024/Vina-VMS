@@ -106,6 +106,8 @@ namespace AKC.VMS.Common.Tool
                 MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
+        public static int Tcntunit;
+        public static int Tcntstrip;
         public static void WriteITSFile (ParamsValue curparam,DataTable dataTable, DataTable defectcode, string fileName,List<string> stripNumber,string state)
         {
             //chỉ lấy số lượng hole là defect trong bảng phân loại
@@ -170,6 +172,7 @@ namespace AKC.VMS.Common.Tool
         }
         public static void WriteResultClass(ParamsValue curparam, DataTable dataDefect, DataTable defectcode, string fileName, List<string> stripNumber,List<string> unitNumber, string state)
         {
+            
 
             var groupedDataStrip = dataDefect.AsEnumerable()
                .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
@@ -178,26 +181,34 @@ namespace AKC.VMS.Common.Tool
                .ToDictionary(
                             grp => $"{grp.Key.column13}.{grp.Key.column14}",
                             grp => grp.ToList()
+
                );
-            var groupedDataUnit = dataDefect.AsEnumerable()
-                .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
-                .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
-                .ThenBy(grp => grp.First().ItemArray[16].ToString())
-                .ToDictionary(
-                             grp => $"{grp.Key.column15}.{grp.Key.column16}",
-                             grp => grp.ToList()
-                );
+            Tcntstrip=groupedDataStrip.Count;
+            Tcntunit = 0;
+            foreach (var sub in groupedDataStrip)
+            {
+                var groupedDataUnit = sub.Value.AsEnumerable()
+               .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
+               .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
+               .ThenBy(grp => grp.First().ItemArray[16].ToString())
+               .ToDictionary(
+                            grp => $"{grp.Key.column15}.{grp.Key.column16}",
+                            grp => grp.ToList()
+               );
+                Tcntunit = Tcntunit + groupedDataUnit.Count();
+            }
+           
             try
             {
                 using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
                 {
                     sw.Write(curparam.PanelNo);
                     sw.Write(sw.NewLine);
-                    sw.Write(unitNumber.Count.ToString());
+                    sw.Write((unitNumber.Count*stripNumber.Count).ToString());
                     sw.Write(sw.NewLine);
-                    sw.Write(groupedDataUnit.Count.ToString());
+                    sw.Write(Tcntunit.ToString());
                     sw.Write(sw.NewLine);
-                    sw.Write(((int)(100 - ((float)groupedDataUnit.Count / unitNumber.Count * 100))).ToString() + "%");
+                    sw.Write(((int)(100 - ((float)Tcntunit / unitNumber.Count * 100))).ToString() + "%");
                     sw.Write(sw.NewLine);
                     sw.Write(stripNumber.Count.ToString());
                     sw.Write(sw.NewLine);
@@ -227,11 +238,12 @@ namespace AKC.VMS.Common.Tool
                 MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
-        public static void WriteReportFile(ParamsValue curparam, DataTable dataClassificated, DataTable defectcode, string fileName, List<string> stripNumber, List<string> unitNumber)
+        public static void WriteReportFile(ParamsValue curparam,DataTable Defected,DataTable dataClassificated, DataTable defectcode, string fileName, List<string> stripNumber, List<string> unitNumber,string unitmaxX,string unitmaxY,bool Istop)
         {
             var Output_1 = new Dictionary<string, Dictionary<string, List<DataRow>>>();
             var Output = new Dictionary<string, Dictionary<string, Dictionary<string, List<DataRow>>>>();
-
+            int cntunit = 0;
+            int cntStrip = 0;
             var groupedData = dataClassificated.AsEnumerable()
                 .GroupBy(row => row.ItemArray[3])
                 .OrderBy(grp => grp.Count())
@@ -249,11 +261,12 @@ namespace AKC.VMS.Common.Tool
                                     grp => $"{grp.Key.column13}.{grp.Key.column14}",
                                     grp => grp.ToList()
                        );
-                Output_1.Add(sub.Key, gx);
+                 Output_1.Add(sub.Key, gx);
                 }
                 foreach(var sub in Output_1)
                 {
-                    foreach(var element in sub.Value)//gom theo unit
+                var temp = new Dictionary<string, Dictionary<string, List<DataRow>>>();
+                foreach (var element in sub.Value)//gom theo unit
                     {
                         var groupDefect = element.Value.AsEnumerable()
                          .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
@@ -263,39 +276,57 @@ namespace AKC.VMS.Common.Tool
                                       grp => $"{grp.Key.column15}.{grp.Key.column16}",
                                       grp => grp.ToList()
                          );
-                        var temp = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-                        temp.Add(element.Key, groupDefect);
-                        Output.Add(element.Key, temp);//lỗi
+                        
+                        temp.Add(element.Key, groupDefect);                                           
                     }
-                
-                }
-            var groupedDataStrip = dataClassificated.AsEnumerable()
-               .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
-               .OrderBy(grp => grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
-               .ThenBy(grp => grp.First().ItemArray[14].ToString())
-               .ToDictionary(
-                            grp => $"{grp.Key.column13}.{grp.Key.column14}",
-                            grp => grp.ToList()
-               );
-            var groupedDataUnit = dataClassificated.AsEnumerable()
-                .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
-                .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
-                .ThenBy(grp => grp.First().ItemArray[16].ToString())
-                .ToDictionary(
-                             grp => $"{grp.Key.column15}.{grp.Key.column16}",
-                             grp => grp.ToList()
-                );
+                Output.Add(sub.Key, temp);
+            }
+            
             try
             {
                 using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
                 {
+                    sw.Write(curparam.Tool);
+                    sw.Write(sw.NewLine);
+                    sw.Write(curparam.LotID);
+                    sw.Write(sw.NewLine);
                     sw.Write(curparam.PanelNo);
                     sw.Write(sw.NewLine);
-                    sw.Write(unitNumber.Count.ToString());
+                    sw.Write("Total PCS, "+ dataClassificated.Rows.Count.ToString());
                     sw.Write(sw.NewLine);
-                    sw.Write(groupedDataUnit.Count.ToString());
-                   
-
+                    sw.Write("Scrapped Unit,"+Tcntunit.ToString() );                   
+                    sw.Write(sw.NewLine);
+                    sw.Write("Scrapped Strip,"+Tcntstrip.ToString());
+                    sw.Write(sw.NewLine);
+                    sw.Write("Scrapped Panel,0");                    
+                    sw.Write(sw.NewLine);
+                    sw.Write("No,Defect,E Code," + curparam.TopLayer + ",,," + curparam.BottomLayer + ",,,Total");
+                    sw.Write(sw.NewLine);
+                    sw.Write(",,,PCS,STRIP,PNL,PCS,STRIP,PNL,");
+                    sw.Write(sw.NewLine);
+                    for(int i=0; i < Output.Count; i++)
+                    {
+                        cntunit = 0;
+                        cntStrip = 0;
+                        var defect = Output.ElementAt(i).Key.Split('.');
+                        var getdefect = DbMethod.GetDefectName(defect[1]);
+                        
+                      foreach(var sub1 in Output.ElementAt(i).Value)
+                      {
+                            cntunit = cntunit + sub1.Value.Count;                               
+                      }
+                     
+                        if (Istop)
+                        {
+                            sw.Write(i.ToString() + "," + getdefect.Rows[0].ItemArray[1].ToString() + "," + getdefect.Rows[0].ItemArray[2].ToString() + ","+cntunit.ToString()+"," + Output.ElementAt(i).Value.Count.ToString() + ",0,0,0,0," +defect[0].ToString());
+                            sw.Write(sw.NewLine);
+                        }
+                        else
+                        {
+                            sw.Write(i.ToString() + "," + getdefect.Rows[0].ItemArray[1].ToString() + "," + getdefect.Rows[0].ItemArray[2].ToString() + ",0,0,0," + cntunit.ToString() + "," + Output.ElementAt(i).Value.Count.ToString() + ",0," + defect[0].ToString());
+                            sw.Write(sw.NewLine);
+                        }
+                    }
                 }
             }
             catch (Exception ex)
