@@ -382,7 +382,7 @@
             this.btnExportITS.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnExportITS.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnExportITS.UseVisualStyleBackColor = false;
-            this.btnExportITS.Click += new System.EventHandler(this.Export);
+            this.btnExportITS.Click += new System.EventHandler(this.btnMenu_Click);
             // 
             // btnMain
             // 

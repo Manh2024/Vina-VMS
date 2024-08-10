@@ -114,9 +114,13 @@ namespace AKC.VMS.FormView
                 {
                     TopInspectionEnd = "End";
                     TopClassificationEnd = "End";
+                    BottomInspectionEnd = "No";
+                    BottomClassificationEnd = "No";
                 }
                 else
                 {
+                    TopInspectionEnd = "No";
+                    TopClassificationEnd = "No";
                     BottomInspectionEnd = "End";
                     BottomClassificationEnd = "End";
                 }
@@ -265,26 +269,7 @@ namespace AKC.VMS.FormView
                 }
             }
 
-        }
-        public static bool saveFile(string path, string fileName, string extenstion, string contents)
-        {
-            try
-            {
-                string file = @path + @"\" + fileName + @extenstion;
-                using (StreamWriter writer = new StreamWriter(file, false, Encoding.UTF8))
-                {
-                    writer.Write(contents);
-                    writer.Close();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-                return false;
-            }
-
-            return true;
-        }
+        }        
         private void btnExportReport_Click(object sender, EventArgs e)
         {
             if (!File.Exists(Reportfile))
@@ -294,15 +279,96 @@ namespace AKC.VMS.FormView
             }
             using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
             {
-                if (folderBrowserDialog.ShowDialog() == DialogResult.OK)//hiển thị folder muốn lưu trữ file
+                if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
                 {
                     string savePath = folderBrowserDialog.SelectedPath;
                     string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + txt_PanelNo.Text + "_Report.csv";
                     string destinationFilePath = Path.Combine(savePath, nameFileSave);
                     try
+                    {                       
+                        File.Copy(Reportfile, destinationFilePath, true); 
+                        MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
+                    }
+                    catch (IOException ex)
                     {
-                        // Sao chép file đến vị trí mới và đổi tên
-                        File.Copy(Reportfile, destinationFilePath, true); // true để ghi đè nếu file đã tồn tại
+                        MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+                    }
+
+                }
+            }
+        }
+
+        private void btnExportTopIts_Click(object sender, EventArgs e)
+        {
+            if (!File.Exists(ITSfile))
+            {
+                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
+                return;
+            }
+            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
+            {
+               
+                    string savePath = CommonData.ProgSetting.PathItsDownload;
+                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+txt_layer.Text+"_"+Side+ "-80" + "_" + txt_PanelNo.Text +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss")+".dat";
+                    string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                    try
+                    {                     
+                        File.Copy(ITSfile, destinationFilePath, true); 
+                        MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
+                    }
+                    catch (IOException ex)
+                    {
+                        MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+                    }
+
+                
+            }
+        }
+
+        private void btnExportBottomIts_Click(object sender, EventArgs e)
+        {
+            if (!File.Exists(ITSfile))
+            {
+                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
+                return;
+            }
+            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
+            {
+
+                string savePath = CommonData.ProgSetting.PathItsDownload;
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + txt_layer.Text + "_" + Side + "-80" + "_" + txt_PanelNo.Text + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss") + ".dat";
+                string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                try
+                {                    
+                    File.Copy(ITSfile, destinationFilePath, true);
+                    MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
+                }
+                catch (IOException ex)
+                {
+                    MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+                }
+
+
+            }
+        }
+
+        private void btnExportClassificationStatus_Click(object sender, EventArgs e)
+        {
+            if (!File.Exists(Classfile))
+            {
+                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
+                return;
+            }
+            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
+            {
+                if (folderBrowserDialog.ShowDialog() == DialogResult.OK)//hiển thị folder muốn lưu trữ file
+                {
+                    string savePath = folderBrowserDialog.SelectedPath;
+                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + txt_PanelNo.Text+ txt_layer.Text + "_HoleClassificationStatus.csv";
+                    string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                    try
+                    {                        
+                        File.Copy(Classfile, destinationFilePath, true);
                         MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
                     }
                     catch (IOException ex)

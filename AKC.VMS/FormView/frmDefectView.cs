@@ -253,7 +253,7 @@ namespace AKC.VMS.FormView
         {
             panelDefectView.Dock = DockStyle.Fill;
             panelSearch.Dock = DockStyle.Fill;
-            
+
             btnShowSearchWork_Click(btnShowSearchWork, null);
             btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
             dtpStart.Value = dtpEnd.Value.AddMonths(-12);
@@ -291,7 +291,7 @@ namespace AKC.VMS.FormView
                 }
             }
         }
-        
+
         private string GetStripKey(DataRow r)
         {
             return $"{r[colTbHoles.StripArray_X]}.{r[colTbHoles.StripArray_Y]}";
@@ -616,7 +616,7 @@ namespace AKC.VMS.FormView
         {
             return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
         }
-        
+
         private bool IsSameUnit(DataRow r1, DataRow r2)
         {
             string colStripX = colTbHoles.StripArray_X;
@@ -893,12 +893,12 @@ namespace AKC.VMS.FormView
                 var CkClassification = DbMethod.CheckExistClassificationResult(curParam);
                 if (CkClassification != null)
                 {
-                    DbMethod.ClearClassificationResult(curParam);   
+                    DbMethod.ClearClassificationResult(curParam);
                 }
-                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG,maxStripX,maxStripY,maxUnitX,maxUnitY);
+                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
                 ClassifitionResultSaveToFile();
                 //lưu vào file classification,file result, file its report
-
+                changeFlag = false;
             }
             //lưu vào file .result
             else
@@ -927,7 +927,7 @@ namespace AKC.VMS.FormView
             RedrawImage();
             flPanelDefectView.Invalidate();
         }
-     
+
         private void ClearTable(DataTable dt)
         {
             if (!dt.IsNullOrEmpty())
@@ -1226,7 +1226,7 @@ namespace AKC.VMS.FormView
             bool isTop = sender.Equals(btnShowWorkInfoTop);
             ChangeTopBotLayer(isTop);
         }
-        
+
         private void dgvWorkSearchList_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -1269,7 +1269,7 @@ namespace AKC.VMS.FormView
                 ReadCSVDrillData();
             }
         }
-        
+
         private void dgvWorkInfoListPanel_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -1361,7 +1361,7 @@ namespace AKC.VMS.FormView
             {
                 if (f.DefectCodeSelected != "")
                 {
-                    foreach(DataRow row in tbHoleNG.Rows)
+                    foreach (DataRow row in tbHoleNG.Rows)
                     {
                         if (GetDefectType(row) == null)
                         {
@@ -1399,29 +1399,29 @@ namespace AKC.VMS.FormView
                 }
             }
         }
-        private void GetMaxStripUnit(List<string> listIndex,bool Strip)
+        private void GetMaxStripUnit(List<string> listIndex, bool Strip)
         {
-            List<int> Xarray=new List<int>();
+            List<int> Xarray = new List<int>();
             List<int> Yarray = new List<int>();
             foreach (string str in listIndex)
             {
-                var sub=str.Split('.');
+                var sub = str.Split('.');
                 Xarray.Add(int.Parse(sub[0]));
                 Yarray.Add(int.Parse(sub[1]));
             }
             double maxBeforeDot = Xarray
-                   .Select(n =>n)
+                   .Select(n => n)
                    .Max(n => n);
             double maxAfterDot = Yarray
-               .Select(n =>n)
-               .Max(n =>n);
+               .Select(n => n)
+               .Max(n => n);
             if (Strip)
-            {                              
+            {
                 maxStripX = maxBeforeDot.ToString();
                 maxStripY = maxAfterDot.ToString();
             }
             else
-            {                
+            {
                 maxUnitX = maxBeforeDot.ToString();
                 maxUnitY = maxAfterDot.ToString();
             }
@@ -1429,44 +1429,60 @@ namespace AKC.VMS.FormView
         private void ClassifitionResultSaveToFile()
         {
             string fileName = CommonMethod.GetPathInspFolder(curParam);
-            string[] filesToDelete = Directory.GetFiles(fileName, "*.11");
-            foreach (string file in filesToDelete)
+            try
             {
-                try
-                {
-                    File.Delete(file);
-                }
-                catch(Exception ex)
-                {
-
-                }            
-            }            
-            string state;
-            state = CommonData.IsTopLayer ? "T" : "B";            
-            //path file để lưu dữ liệu           
-            string classification_pathfile = Path.Combine(fileName, state+"Classificate.11");
-            string Result_pathfile = Path.Combine(fileName, state+"Result.11");
-            string ITS_pathfile = Path.Combine(fileName, state + "ITS.11");
-            string Report_pathfile = Path.Combine(fileName, state + "Report.11");
-            var vmsDefectcode = DbMethod.GetDefectCode();
-            //chỉ lấy số lượng hole là defect trong bảng phân loại
-            DataTable dataDefect = tbHoleNG.Clone();
-          
-            for (int k = 0; k < tbHoleNG.Rows.Count; k++)
+                Directory.CreateDirectory(fileName);                
+            }
+            catch (Exception ex)
             {
-                for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
+                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+             
+            try
+            {
+                string[] filesToDelete = Directory.GetFiles(fileName, "*.11");
+                foreach (string file in filesToDelete)
                 {
-                    if ((tbHoleNG.Rows[k].ItemArray[3].ToString() == vmsDefectcode.Rows[h].ItemArray[0].ToString()) && (vmsDefectcode.Rows[h].ItemArray[5].ToString() == "10"))
+                    try
                     {
-                        dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
+                        File.Delete(file);
+                    }
+                    catch (Exception ex)
+                    {
+
                     }
                 }
+                string state;
+                state = CommonData.IsTopLayer ? "T" : "B";
+                //path file để lưu dữ liệu           
+                string classification_pathfile = Path.Combine(fileName, state + "Classificate.11");
+                string Result_pathfile = Path.Combine(fileName, state + "Result.11");
+                string ITS_pathfile = Path.Combine(fileName, state + "ITS.11");
+                string Report_pathfile = Path.Combine(fileName, state + "Report.11");
+                var vmsDefectcode = DbMethod.GetDefectCode();
+                //chỉ lấy số lượng hole là defect trong bảng phân loại
+                DataTable dataDefect = tbHoleNG.Clone();
+
+                for (int k = 0; k < tbHoleNG.Rows.Count; k++)
+                {
+                    for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
+                    {
+                        if ((tbHoleNG.Rows[k].ItemArray[3].ToString() == vmsDefectcode.Rows[h].ItemArray[0].ToString()) && (vmsDefectcode.Rows[h].ItemArray[5].ToString() == "10"))
+                        {
+                            dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
+                        }
+                    }
+                }
+                FileHelper.WriteClassificationFile(tbHoleNG, vmsDefectcode, classification_pathfile);
+                FileHelper.WriteITSFile(curParam, dataDefect, vmsDefectcode, ITS_pathfile, StripNumber, state);
+                FileHelper.WriteResultClass(curParam, dataDefect, vmsDefectcode, Result_pathfile, StripNumber, UnitNumber, state);
+                FileHelper.WriteReportFile(curParam, dataDefect, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber, maxUnitX, maxUnitY, CommonData.IsTopLayer);
             }
-            FileHelper.WriteClassificationFile(tbHoleNG,vmsDefectcode, classification_pathfile);
-            FileHelper.WriteITSFile(curParam,dataDefect, vmsDefectcode, ITS_pathfile,StripNumber,state);
-            FileHelper.WriteResultClass(curParam,dataDefect, vmsDefectcode, Result_pathfile, StripNumber,UnitNumber, state);
-            FileHelper.WriteReportFile(curParam,dataDefect, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber,maxUnitX,maxUnitY, CommonData.IsTopLayer);
+            catch (Exception ex)
+            {
+                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+
         }
-        
     }
 }

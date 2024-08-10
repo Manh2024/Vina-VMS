@@ -202,6 +202,11 @@ namespace AKC.VMS
                 fDefectView = new frmDefectView();
                 OpenChildForm(fDefectView);
             }
+            else if (sender.Equals(btnExportITS))
+            {
+                fExport = new frmExportITSData();
+                OpenChildForm(fExport);
+            }
             else
             {
                 currentChildForm.Close();
@@ -269,14 +274,7 @@ namespace AKC.VMS
             }
         }
 
-        private void Export(object sender, EventArgs e)
-        {
-            ActivateButton(sender, Color.Turquoise);
-
-            fExport = new frmExportITSData();
-                OpenChildForm(fExport);
-            
-        }
+       
 
         private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
         {
