@@ -829,6 +829,7 @@
             this.btnExportBottomIts.TabIndex = 54;
             this.btnExportBottomIts.Text = "Export ITS";
             this.btnExportBottomIts.UseVisualStyleBackColor = false;
+            this.btnExportBottomIts.Click += new System.EventHandler(this.btnExportBottomIts_Click);
             // 
             // label18
             // 
@@ -924,6 +925,7 @@
             this.btnExportTopIts.TabIndex = 51;
             this.btnExportTopIts.Text = "Export ITS";
             this.btnExportTopIts.UseVisualStyleBackColor = false;
+            this.btnExportTopIts.Click += new System.EventHandler(this.btnExportTopIts_Click);
             // 
             // label4
             // 
@@ -1060,6 +1062,7 @@
             this.btnExportClassificationStatus.TabIndex = 10;
             this.btnExportClassificationStatus.Text = "Export Classification Status";
             this.btnExportClassificationStatus.UseVisualStyleBackColor = false;
+            this.btnExportClassificationStatus.Click += new System.EventHandler(this.btnExportClassificationStatus_Click);
             // 
             // panel17
             // 
@@ -1449,7 +1452,7 @@
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(106, 21);
             this.label8.TabIndex = 18;
-            this.label8.Text = "Panel No";
+            this.label8.Text = "Panel No:";
             this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // label7

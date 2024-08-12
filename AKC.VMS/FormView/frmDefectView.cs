@@ -1152,11 +1152,23 @@ namespace AKC.VMS.FormView
             GetUnitStripNumber();
             GetMaxStripUnit(StripNumber, true);
             GetMaxStripUnit(UnitNumber, false);
-            var CkClassification = DbMethod.CheckExistClassificationResult(curParam);
-            if (CkClassification != null)
+            var groupedData = tbHoleNG.AsEnumerable()
+           .GroupBy(row => row.ItemArray[3])
+           .OrderBy(grp => grp.Count())
+           .ToDictionary(
+                        grp => grp.Key.ToString(),
+                        grp => grp.ToList()
+            );
+            foreach (var element in groupedData)
             {
-                DbMethod.ClearClassificationResult(curParam);
-            }
+                var getdefect = Common.DataBase.DbMethod.GetDefectName(element.Key);
+                if (getdefect.Rows.Count == 0)
+                {
+                    DbMethod.ClearClassificationResult(curParam);
+                    return;
+                }                        
+            }            
+            DbMethod.ClearClassificationResult(curParam);            
             DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
             ClassifitionResultSaveToFile();
             //lưu vào file classification,file result, file its report
@@ -1771,11 +1783,7 @@ namespace AKC.VMS.FormView
                 string Report_pathfile = Path.Combine(fileName, state + "Report.11");
                 var vmsDefectcode = DbMethod.GetDefectCode();
                 //chỉ lấy số lượng hole là defect trong bảng phân loại
-                DataTable dataDefect = tbHoleNG.Clone();
-
-                
-
-
+                DataTable dataDefect = tbHoleNG.Clone();               
                 for (int k = 0; k < tbHoleNG.Rows.Count; k++)
                 {
                     for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
@@ -1785,7 +1793,7 @@ namespace AKC.VMS.FormView
                             dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
                         }
                     }
-                }
+                }            
                 FileHelper.WriteClassificationFile(tbHoleNG, vmsDefectcode, classification_pathfile);
                 FileHelper.WriteITSFile(curParam, dataDefect, vmsDefectcode, ITS_pathfile, StripNumber, state);
                 FileHelper.WriteResultClass(curParam, dataDefect, vmsDefectcode, Result_pathfile, StripNumber, UnitNumber, state);

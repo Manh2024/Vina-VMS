@@ -85,6 +85,7 @@ namespace AKC.VMS.FormView
             string panelNo = row.Cells[colsNameClassificated.PanelNo].Value.NullString();
             string layer = row.Cells[colsNameClassificated.Layer].Value.NullString();
             string recipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();
+            string side = row.Cells[colsNameClassificated.Side].Value.NullString();
             string jobID = row.Cells[colsNameClassificated.JobID].Value.NullString();
             Side = row.Cells[colsNameClassificated.Side].Value.NullString();
             txtModel.Text = tool;
@@ -93,6 +94,16 @@ namespace AKC.VMS.FormView
             txt_LotID.Text = lotID;
             txt_layer.Text = layer;
             txt_PanelNo.Text = panelNo;
+            if (side == "T")
+            {
+                btnExportTopIts.Enabled = true;
+                btnExportBottomIts.Enabled = false;
+            }
+            else
+            {
+                btnExportTopIts.Enabled = false;
+                btnExportBottomIts.Enabled = true;
+            }
             var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer, "CSV");
             SetWorkPanelInfoList(path);
         }

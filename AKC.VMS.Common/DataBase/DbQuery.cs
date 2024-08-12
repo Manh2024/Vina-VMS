@@ -508,16 +508,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     , Layer ");
             sql.AppendLine("     , Side ");
             sql.AppendLine("     , PanelNo ");
-            sql.AppendLine("     , LotNo ");          
-            sql.AppendLine("     , PosX ");
-            sql.AppendLine("     , PosY ");          
-            sql.AppendLine("     , ImagePath ");        
-            sql.AppendLine("     , DefectCode ");
-            sql.AppendLine("     , HoleID ");
-            sql.AppendLine("     , StripArray_X ");
-            sql.AppendLine("     , StripArray_Y ");
-            sql.AppendLine("     , UnitArray_X ");
-            sql.AppendLine("     , UnitArray_Y ");       
+            sql.AppendLine("     , LotNo ");                          
             sql.AppendLine("     , JobID");
             sql.AppendLine("     , StripX_Max");
             sql.AppendLine("     , StripY_Max");
@@ -525,8 +516,8 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     , UnitY_Max");
             sql.AppendLine("     ) ");
             sql.AppendLine("  VALUES ");
-           for(int i=0;i<defect.Rows.Count;i++)
-            {
+           //for(int i=0;i<defect.Rows.Count;i++)
+           // {
                 StringBuilder insert = new StringBuilder();
                 insert.AppendLine("     ( ");
                 insert.AppendLine("       '" + param.Date+"'");
@@ -544,29 +535,20 @@ namespace AKC.VMS.Common.DataBase
                     insert.AppendLine("       ,'B'");
                 }
                 insert.AppendLine("       ,'" + param.PanelNo + "'");
-                insert.AppendLine("       ,'" + param.LotID + "'");
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[0] + "'");//posx
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[1] + "'");//posy
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[2] + "'");//imagepath
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[3] + "'");//defectcode
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[12] + "'");//holeid
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[13] + "'");
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[14] + "'");
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[15] + "'");
-                insert.AppendLine("       ,'" + defect.Rows[i].ItemArray[16] + "'");
+                insert.AppendLine("       ,'" + param.LotID + "'");          
                 insert.AppendLine("       ,'" + param.JobID + "'");
                 insert.AppendLine("       ,'" +StripX  + "'");
                 insert.AppendLine("       ,'" + StripY + "'");
                 insert.AppendLine("       ,'" + UnitX + "'");
                 insert.AppendLine("       ,'" + UnitY + "'");
                 insert.AppendLine("     ) ");
-                if (i!=defect.Rows.Count - 1)
+             /*   if (i!=defect.Rows.Count - 1)
                 {
                     insert.AppendLine(",");
-                }
+                }*/
                 
                 sql.Append(insert.ToString());
-            }
+            //}
             sql.AppendLine(" ;");
             return sql.ToString();
         }

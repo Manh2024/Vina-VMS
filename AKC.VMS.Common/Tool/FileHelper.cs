@@ -197,7 +197,7 @@ namespace AKC.VMS.Common.Tool
                );
                 Tcntunit = Tcntunit + groupedDataUnit.Count();
             }
-           
+            
             try
             {
                 using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
@@ -251,26 +251,26 @@ namespace AKC.VMS.Common.Tool
                              grp => $"{ grp.Count()}.{grp.First().ItemArray[3].ToString()}",
                              grp => grp.ToList()
                 );
-               foreach(var sub in groupedData)//gom theo strip
+               foreach(var sub in groupedData)
                {
                         var gx = sub.Value.AsEnumerable()
                        .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
-                       .OrderBy(grp => grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
+                       .OrderBy(grp => grp.First().ItemArray[13].ToString()) 
                        .ThenBy(grp => grp.First().ItemArray[14].ToString())
                        .ToDictionary(
                                     grp => $"{grp.Key.column13}.{grp.Key.column14}",
                                     grp => grp.ToList()
                        );
                  Output_1.Add(sub.Key, gx);
-                }
+               }
                 foreach(var sub in Output_1)
                 {
                 var temp = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-                foreach (var element in sub.Value)//gom theo unit
-                    {
+                foreach (var element in sub.Value)// theo unit
+                {
                         var groupDefect = element.Value.AsEnumerable()
                          .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
-                         .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
+                         .OrderBy(grp => grp.First().ItemArray[15].ToString())
                          .ThenBy(grp => grp.First().ItemArray[16].ToString())
                          .ToDictionary(
                                       grp => $"{grp.Key.column15}.{grp.Key.column16}",
@@ -278,8 +278,8 @@ namespace AKC.VMS.Common.Tool
                          );
                         
                         temp.Add(element.Key, groupDefect);                                           
-                    }
-                Output.Add(sub.Key, temp);
+                }
+                          Output.Add(sub.Key, temp);
             }
             
             try
@@ -313,19 +313,18 @@ namespace AKC.VMS.Common.Tool
                         
                       foreach(var sub1 in Output.ElementAt(i).Value)
                       {
-                            cntunit = cntunit + sub1.Value.Count;                               
-                      }
-                     
+                       cntunit = cntunit + sub1.Value.Count;                               
+                      }                                          
                         if (Istop)
                         {
-                            sw.Write(i.ToString() + "," + getdefect.Rows[0].ItemArray[1].ToString() + "," + getdefect.Rows[0].ItemArray[2].ToString() + ","+cntunit.ToString()+"," + Output.ElementAt(i).Value.Count.ToString() + ",0,0,0,0," +defect[0].ToString());
+                            sw.Write(i.ToString() + "," + getdefect.Rows[0].ItemArray[1].ToString() + "," + getdefect.Rows[0].ItemArray[2].ToString() + "," + cntunit.ToString() + "," + Output.ElementAt(i).Value.Count.ToString() + ",0,0,0,0," + defect[0].ToString());
                             sw.Write(sw.NewLine);
                         }
                         else
                         {
                             sw.Write(i.ToString() + "," + getdefect.Rows[0].ItemArray[1].ToString() + "," + getdefect.Rows[0].ItemArray[2].ToString() + ",0,0,0," + cntunit.ToString() + "," + Output.ElementAt(i).Value.Count.ToString() + ",0," + defect[0].ToString());
                             sw.Write(sw.NewLine);
-                        }
+                        }                                             
                     }
                 }
             }
