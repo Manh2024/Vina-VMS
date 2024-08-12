@@ -103,7 +103,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                //MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static int Tcntunit;
@@ -167,7 +167,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                //MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static void WriteResultClass(ParamsValue curparam, DataTable dataDefect, DataTable defectcode, string fileName, List<string> stripNumber,List<string> unitNumber, string state)
@@ -235,7 +235,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                //MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static void WriteReportFile(ParamsValue curparam,DataTable Defected,DataTable dataClassificated, DataTable defectcode, string fileName, List<string> stripNumber, List<string> unitNumber,string unitmaxX,string unitmaxY,bool Istop)
@@ -330,7 +330,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+               // MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static DataTable ReadResultClassification(string path)

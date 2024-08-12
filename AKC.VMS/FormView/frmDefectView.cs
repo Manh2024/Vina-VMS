@@ -1801,7 +1801,7 @@ namespace AKC.VMS.FormView
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                //MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
 
         }
