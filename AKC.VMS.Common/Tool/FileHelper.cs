@@ -73,13 +73,13 @@ namespace AKC.VMS.Common.Tool
                 MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
-        public static void WriteClassificationFile(DataTable dataTable, DataTable defectcode, string fileName)
+        public static void WriteClassificationFile(DataTable dataTable, DataTable defectcode, string fileName)//lưu số lượng hole theo mã lỗi
         {
             var groupedData = dataTable.AsEnumerable()
                 .GroupBy(row => row.ItemArray[3])
                 .OrderBy(grp => grp.Count())
                 .ToDictionary(
-                             grp => grp.Count(), 
+                             grp => $"{grp.Key.ToString()}.{grp.Count()}", 
                              grp => grp.First().ItemArray[3].ToString()
                 );           
             try
@@ -90,9 +90,10 @@ namespace AKC.VMS.Common.Tool
                     {
                         foreach (var dic in groupedData)
                         {
+                            var sub_dic=dic.Key.Split('.');
                             if (defectcode.Rows[i].ItemArray[0].ToString() == dic.Value)
                             {
-                                sw.Write(defectcode.Rows[i].ItemArray[1].ToString()+","+ defectcode.Rows[i].ItemArray[2].ToString()+","+dic.Key.ToString());
+                                sw.Write(defectcode.Rows[i].ItemArray[1].ToString()+","+ defectcode.Rows[i].ItemArray[2].ToString() + "," + sub_dic[1]);
                                 sw.Write(sw.NewLine);
                             }                            
                         }
@@ -103,7 +104,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-                //MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static int Tcntunit;
@@ -167,7 +168,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-                //MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static void WriteResultClass(ParamsValue curparam, DataTable dataDefect, DataTable defectcode, string fileName, List<string> stripNumber,List<string> unitNumber, string state)
@@ -235,7 +236,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-                //MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static void WriteReportFile(ParamsValue curparam,DataTable Defected,DataTable dataClassificated, DataTable defectcode, string fileName, List<string> stripNumber, List<string> unitNumber,string unitmaxX,string unitmaxY,bool Istop)
@@ -330,7 +331,7 @@ namespace AKC.VMS.Common.Tool
             }
             catch (Exception ex)
             {
-               // MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
+               MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static DataTable ReadResultClassification(string path)

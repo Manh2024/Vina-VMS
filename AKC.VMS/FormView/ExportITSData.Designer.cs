@@ -291,6 +291,7 @@
             this.dgvClassificatedSearchInfo.TabIndex = 8;
             this.dgvClassificatedSearchInfo.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentClick);
             this.dgvClassificatedSearchInfo.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentClick);
+            this.dgvClassificatedSearchInfo.CellContentDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentDoubleClick);
             // 
             // dataGridViewCustom3
             // 
