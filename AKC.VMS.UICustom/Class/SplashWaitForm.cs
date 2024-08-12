@@ -27,7 +27,9 @@ public static class SplashWaitForm
     }
     private static void LoadingProcess()
     {
-        if (wait is null) wait = new WaitForm();
-        wait.ShowDialog();
+        if (wait is null) 
+            wait = new WaitForm();
+        if (!wait.Visible)
+            wait.ShowDialog();
     }
 }
