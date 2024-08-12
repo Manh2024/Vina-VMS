@@ -242,7 +242,7 @@ namespace AKC.VMS.Common.DataBase
             }
             if (!string.IsNullOrEmpty(param.Tool))
             {
-                sql.AppendLine($"    AND a.Model = '{param.Tool}'");
+                sql.AppendLine($"    AND a.Tool = '{param.Tool}'");
             }
             if (!string.IsNullOrEmpty(param.JobID))
             {
