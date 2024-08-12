@@ -63,7 +63,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($" WHERE");
             sql.AppendLine($"      HDate          = '{param.Date}'");
             sql.AppendLine($"  AND HTime          = '{param.Time}'");
-            sql.AppendLine($"  AND (DefectCode IS NULL or DefectCode = '') ");
+            sql.AppendLine($"  AND NOT EXISTS(SELECT 1 FROM VMS_DEFECT_CODE_NAME WHERE ClassNo = DefectCode) ");
 
             return sql.ToString();
         }
@@ -393,12 +393,13 @@ namespace AKC.VMS.Common.DataBase
         {
             StringBuilder sql = new StringBuilder();
             var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
+            var codeManualKill = (int)DefectType.ManualKill;
 
             sql.AppendLine(" UPDATE A ");
             sql.AppendLine(" SET DefectCode =  ");
-            sql.AppendLine("				CASE WHEN C.LotNo IS NOT NULL AND ISNULL(B.ClassType, '') != '30' --trường hợp có manual kill và type hiện tại không phải là 30 thì update code là manual kill đang use ");
-            sql.AppendLine("						THEN (SELECT TOP 1 ClassNo FROM VMS_DEFECT_CODE_NAME WHERE ClassUse = 'True' AND ClassType = '30') ");
-            sql.AppendLine("					 WHEN C.LotNo IS NULL AND B.ClassType = '30' --không có manual kill mà dòng đó đang có type là 30 thì xóa ");
+            sql.AppendLine($"				CASE WHEN C.LotNo IS NOT NULL AND ISNULL(B.ClassType, '') != '{codeManualKill}' --trường hợp có manual kill và type hiện tại không phải là {codeManualKill} thì update code là manual kill đang use ");
+            sql.AppendLine($"						THEN (SELECT TOP 1 CAST(ClassNo AS NVARCHAR(10)) FROM VMS_DEFECT_CODE_NAME WHERE ClassUse = 'True' AND ClassType = '{codeManualKill}') ");
+            sql.AppendLine($"					 WHEN C.LotNo IS NULL AND B.ClassType = '{codeManualKill}' --không có manual kill mà dòng đó đang có type là {codeManualKill} thì xóa ");
             sql.AppendLine("						THEN '' ");
             sql.AppendLine("					 ELSE ");
             sql.AppendLine("						A.DefectCode ");

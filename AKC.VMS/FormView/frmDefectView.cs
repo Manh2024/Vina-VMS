@@ -18,6 +18,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using AKC.VMS.Common.Tool;
 using System.Threading;
+using System.Runtime.InteropServices;
+using System.IO.Compression;
 
 namespace AKC.VMS.FormView
 {
@@ -750,17 +752,9 @@ namespace AKC.VMS.FormView
                 uc.BackColorDefectName = color;
             }
         }
-        private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
+        private string GetNgType(DataRow row, out string ngState)
         {
-            if (uc == null) return;
-            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam);
-            DataRow row = tbHoleNG.Rows[rowIndex];
-            uc.Index = rowIndex;
-            uc.HoleID = row[colTbHoles.HoleID].NullString();
-            bool.TryParse(row[colTbHoles.Selected].NullString(), out bool bSelected);
-            uc.IsSelected = bSelected;
             string ngType = "SizeNG";
-            string ngState = "";
             if (row[colTbHoles.TopSizeResult].NullString() == "NG")
             {
                 ngState = "TopNG: " + row[colTbHoles.TopSize].NullString() + "µm";
@@ -784,17 +778,74 @@ namespace AKC.VMS.FormView
                 ngState = "ShiftNG";
                 ngType = "ShiftNG";
             }
+            return ngType;
+        }
+        private string GetNgType(DataRow row)
+        {
+            string ngType = "SizeNG";
+            if (row[colTbHoles.TopSizeResult].NullString() == "NG")
+            {
+            }
+            else if (row[colTbHoles.BottomSizeResult].NullString() == "NG")
+            {
+            }
+            else if (row[colTbHoles.AreaResult].NullString() == "NG")
+            {
+                ngType = "AreaNG";
+            }
+            else if (row[colTbHoles.RatioResult].NullString() == "NG")
+            {
+                ngType = "RatioNG";
+            }
+            else
+            {
+                ngType = "ShiftNG";
+            }
+            return ngType;
+        }
+        private string GetImagePath(DataRow row, string ngType)
+        {
+            string imagePath = row[colTbHoles.ImagePath].NullString();
+            if (string.IsNullOrWhiteSpace(imagePath))
+            {
+                imagePath = $"Q({row[colTbHoles.StripArray_X]},{row[colTbHoles.StripArray_Y]})_U({row[colTbHoles.UnitArray_X]},{row[colTbHoles.UnitArray_Y]})_{row[colTbHoles.HoleID]}_{ngType}.bmp";
+            }
+            return imagePath;
+        }
+        private string GetImagePath(DataRow row)
+        {
+            string ngType = GetNgType(row);
+            return GetImagePath(row, ngType);
+        }
+        private string GetImageFullPath(string imgPath)
+        {
+            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam);
+            return Path.Combine(pathFolderImgs, imgPath);
+        }
+        private string GetImageFullPath(DataRow row, string ngType)
+        {
+            var imgPath = GetImagePath(row, ngType);
+            return GetImageFullPath(imgPath);
+        }
+        private string GetImageFullPath(DataRow row)
+        {
+            string ngType = GetNgType(row);
+            return GetImageFullPath(row, ngType);
+        }
+        private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
+        {
+            if (uc == null) return;
+            DataRow row = tbHoleNG.Rows[rowIndex];
+            uc.Index = rowIndex;
+            uc.HoleID = row[colTbHoles.HoleID].NullString();
+            bool.TryParse(row[colTbHoles.Selected].NullString(), out bool bSelected);
+            uc.IsSelected = bSelected;
+            string ngType = GetNgType(row, out string ngState);
             uc.NgState = ngState;
 
             if (usePathImage)
             {
-                string imagePath = row[colTbHoles.ImagePath].NullString();
-                if (string.IsNullOrWhiteSpace(imagePath))
-                {
-                    imagePath = $"Q({row[colTbHoles.StripArray_X]},{row[colTbHoles.StripArray_Y]})_U({row[colTbHoles.UnitArray_X]},{row[colTbHoles.UnitArray_Y]})_{row[colTbHoles.HoleID]}_{ngType}.bmp";
-                }
-                imagePath = Path.Combine(pathFolderImgs, imagePath);
-                uc.ImagePath = imagePath;
+                uc.ImagePath = GetImageFullPath(row, ngType);
             }
             else
             {
@@ -842,6 +893,10 @@ namespace AKC.VMS.FormView
         {
             DefectCode dc = GetDefectCodeFromCode(code);
             return dc.DefectName;
+        }
+        private string GetDefectName(DataRow row)
+        {
+            return GetDefectName(row[colTbHoles.DefectCode].NullString());
         }
         private ucPicDefect GetUcDefect(int index)
         {
@@ -1335,6 +1390,7 @@ namespace AKC.VMS.FormView
         }
         private void pbPanel_Paint(object sender, PaintEventArgs e)
         {
+            unitMouseHover = null;
             var pic = (sender as PictureBox);
             if (pic.Image != null) return;
             if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && areaPanel.Count > 0 && curUnit != "" && imgUnit != null)
@@ -1394,23 +1450,59 @@ namespace AKC.VMS.FormView
                         var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
-
+                        var rect = new RectangleF(x, y, w, h);
                         if (areaUnit.Key == curUnit)
                         {
                             //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
-                            var brush = new SolidBrush(CommonData.ProgSetting.SelectColor);
-                            g.FillRectangle(brush, x, y, w, h);
-                            brush.Dispose();
+                            using (var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor)))
+                            {
+                                g.FillRectangle(brush, x, y, w, h);
+                            }
                         }
                         else if (dicUnitsType.ContainsKey(areaUnit.Key))
                         {
-                            var brush = new SolidBrush(GetColorFromDefectType(dicUnitsType[areaUnit.Key]));
-                            g.FillRectangle(brush, x, y, w, h);
-                            brush.Dispose();
+                            using (var brush = new SolidBrush(GetColorFromDefectType(dicUnitsType[areaUnit.Key])))
+                            {
+                                g.FillRectangle(brush, x, y, w, h);
+                            }
+                        }
+
+                        if (rect.Contains(mouseX, mouseY))
+                        {
+                            using (var brush = new SolidBrush(Color.FromArgb(200, 200, 200, 200)))
+                            {
+                                g.FillRectangle(brush, x, y, w, h);
+                            }
+                            unitMouseHover = areaUnit.Key;
                         }
 
                         g.DrawRectangle(Pens.White, x, y, w, h);
                     }
+            }
+        }
+        float mouseX;
+        float mouseY;
+        string unitMouseHover;
+        private void pbPanel_MouseMove(object sender, MouseEventArgs e)
+        {
+            mouseX = e.X; mouseY = e.Y;
+            pbPanel.Invalidate();
+        }
+
+        private void pbPanel_MouseLeave(object sender, EventArgs e)
+        {
+            mouseX = 0; mouseY = 0;
+            pbPanel.Invalidate();
+        }
+        private void pbPanel_Click(object sender, EventArgs e)
+        {
+            if (unitMouseHover == null || tbHoleNG.IsNullOrEmpty()) return;
+            for (int i = 0; i< tbHoleNG.Rows.Count; i++)
+            {
+                if (GetUnitKey(tbHoleNG.Rows[i]) == unitMouseHover)
+                {
+                    SelectPic(i); break;
+                }
             }
         }
         //end paint
@@ -1677,7 +1769,7 @@ namespace AKC.VMS.FormView
                     {
                         foreach (DataRow row in tbHoleNG.Rows)
                         {
-                            if (row[colTbHoles.DefectCode].NullString() == "")
+                            if (GetDefectType(row) == null)
                             {
                                 if (!changeFlag) changeFlag = true;
                                 row[colTbHoles.DefectCode] = f.NotDefectCodeSelected;
@@ -1698,8 +1790,58 @@ namespace AKC.VMS.FormView
 
         private void btnImgDownload_Click(object sender, EventArgs e)
         {
+            var imgSaveFolder = CommonData.ProgSetting.PathImageDownload;
+            if (string.IsNullOrEmpty(imgSaveFolder))
+            {
+                MessageBox.Show("Chưa cài đặt path image download!");
+                return;
+            }
+            if (curParam == null || tbHoleNG.IsNullOrEmpty()) return;
 
+            SplashWaitForm.Show();
+
+            var layer = CommonData.IsTopLayer ? curParam.TopLayer : curParam.BottomLayer;
+            var imgSaveFolderZip = Path.Combine(imgSaveFolder, $"{curParam.Tool}_{curParam.LotID}_{curParam.PanelNo}_{layer}_{curParam.Date}_{curParam.Time}_{DateTime.Now:yyyyMMddhhmmss}");
+
+
+            foreach (DataRow row in tbHoleNG.Rows)
+            {
+                try
+                {
+                    string defectName = GetDefectName(row) ?? "NON_CLASSIFICATION";
+                    string imgName = GetImagePath(row);
+
+                    string srcFullPath = GetImageFullPath(imgName);
+                    if (File.Exists(srcFullPath))
+                    {
+                        string destFolder = Path.Combine(imgSaveFolderZip, defectName);
+                        if (!Directory.Exists(destFolder))
+                        {
+                            Directory.CreateDirectory(destFolder);
+                        }
+                        string destFullPath = Path.Combine(destFolder, imgName);
+
+                        File.Copy(srcFullPath, destFullPath, true);
+                    }
+                    else
+                    {
+                        //MessageBox.Show("Không tồn tại ảnh: " + srcFullPath);
+                    }
+                }
+                catch { }
+
+            }
+            try
+            {
+                ZipFile.CreateFromDirectory(imgSaveFolderZip, imgSaveFolderZip + ".zip");
+            }
+            finally
+            {
+                Directory.Delete(imgSaveFolderZip, true);
+            }
+            SplashWaitForm.Close();
         }
+
 
         private void frmDefectView_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -1783,7 +1925,11 @@ namespace AKC.VMS.FormView
                 string Report_pathfile = Path.Combine(fileName, state + "Report.11");
                 var vmsDefectcode = DbMethod.GetDefectCode();
                 //chỉ lấy số lượng hole là defect trong bảng phân loại
-                DataTable dataDefect = tbHoleNG.Clone();               
+                DataTable dataDefect = tbHoleNG.Clone();
+
+
+
+
                 for (int k = 0; k < tbHoleNG.Rows.Count; k++)
                 {
                     for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
@@ -1822,6 +1968,8 @@ namespace AKC.VMS.FormView
                     break;
             }
         }
+
+
         private void btn_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
         {
             switch (e.KeyCode)
