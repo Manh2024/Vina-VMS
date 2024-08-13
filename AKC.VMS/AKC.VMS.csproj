@@ -203,6 +203,7 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FormView\frmDefectView.resx">
       <DependentUpon>frmDefectView.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="UserControls\ucPicDefect.resx">
       <DependentUpon>ucPicDefect.cs</DependentUpon>

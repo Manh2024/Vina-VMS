@@ -35,6 +35,30 @@ namespace AKC.VMS.FormView
         string Classfile;
         string ITSfile;
         string Reportfile;
+        string Panel;
+        string Layer;
+        public class DataInfor
+        {
+            public DataInfor(string panel,string layer,string side,string Result, string Classificate, string Report, string ITS)
+            {
+                Layer = layer;
+                PanelNo = panel;
+                Side = side;
+                Result_path = Result;
+                Classificate_path = Classificate;
+                Report_path = Report;
+                ITS_path = ITS;
+            }
+
+            public string Result_path { set; get; }
+            public string Classificate_path { set; get; }
+            public string Report_path { set; get; }
+            public string ITS_path { set; get; }
+            public string Side { set; get; }
+            public string Layer { set; get; }
+            public string PanelNo { set; get; }
+        }
+        List<DataInfor> listDataInfor;
         public frmExportITSData()
         {
             InitializeComponent();
@@ -58,7 +82,7 @@ namespace AKC.VMS.FormView
         private void btnSearchClassificated_Click(object sender, EventArgs e)
         {
             //search thông tin dữ liệu mà đã được Phân loại
-            using (var tb = DbMethod.LoadTableClassificatedSearch(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, "", "", dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
+            using (var tb = DbMethod.LoadTableClassificatedSearchLotID(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, "", "", dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
             {
                 dgvClassificatedSearchInfo.DataSource = tb;
             }
@@ -69,101 +93,17 @@ namespace AKC.VMS.FormView
         {
 
         }
-
-        private void dgvClassificatedSearchInfo_CellContentClick(object sender, DataGridViewCellEventArgs e)
+       
+        
+     /*   private void UpdateInfor(string[] sideResult, string[] sideClassification, string[] sideITS,string[] sideReport,string Side)
         {
-            if (e.RowIndex < 0) return;
-            var dgvclassificated = sender as DataGridView;
-            var row = dgvclassificated.Rows[e.RowIndex];
-            var colsNameClassificated = CommonData.ColsNameTable.TbClassificatedWorkInfo;
-            string date = row.Cells[colsNameClassificated.Date].Value.NullString().Replace("-", "");
-            string y = date.Substring(0, 4);
-            string m = date.Substring(4, 2);
-            string d = date.Substring(6, 2);
-            string tool = row.Cells[colsNameClassificated.Tool].Value.NullString();
-            string lotID = row.Cells[colsNameClassificated.LotID].Value.NullString();
-            string panelNo = row.Cells[colsNameClassificated.PanelNo].Value.NullString();
-            string layer = row.Cells[colsNameClassificated.Layer].Value.NullString();
-            string recipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();
-            string side = row.Cells[colsNameClassificated.Side].Value.NullString();
-            string jobID = row.Cells[colsNameClassificated.JobID].Value.NullString();
-            Side = row.Cells[colsNameClassificated.Side].Value.NullString();
-            txtModel.Text = tool;
-            txt_JobID.Text = jobID;
-            txt_RecipeID.Text = recipeID;
-            txt_LotID.Text = lotID;
-            txt_layer.Text = layer;
-            txt_PanelNo.Text = panelNo;
-            if (side == "T")
-            {
-                btnExportTopIts.Enabled = true;
-                btnExportBottomIts.Enabled = false;
-            }
-            else
-            {
-                btnExportTopIts.Enabled = false;
-                btnExportBottomIts.Enabled = true;
-            }
-            var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer, "CSV");
-            SetWorkPanelInfoList(path);
-        }
-        private void SetWorkPanelInfoList(string pathfile)//lấy dữ liệu cho vào list
-        {
-            dataTable.Clear();
-            topITStable.Clear();
-            botITStable.Clear();
-            classtable.Clear();
-            reportttable.Clear();
-            string[] datFiles = Directory.GetFiles(pathfile, "*.11");
-            resultfile = pathfile + @"\" + Side + "Result.11";
-            Classfile = pathfile + @"\" + Side + "Classificate.11";
-            ITSfile = pathfile + @"\" + Side + "ITS.11";
-            Reportfile = pathfile + @"\" + Side + "Report.11";
-            if (CheckFilesInFolder(resultfile, Classfile, ITSfile))//nếu file còn đủ
-            {
-                if (Side == "T")
-                {
-                    TopInspectionEnd = "End";
-                    TopClassificationEnd = "End";
-                    BottomInspectionEnd = "No";
-                    BottomClassificationEnd = "No";
-                }
-                else
-                {
-                    TopInspectionEnd = "No";
-                    TopClassificationEnd = "No";
-                    BottomInspectionEnd = "End";
-                    BottomClassificationEnd = "End";
-                }
-                string[] sideResult = File.ReadAllLines(resultfile);
-                string[] sideClassification = File.ReadAllLines(Classfile);
-                string[] sideITS = File.ReadAllLines(ITSfile);
-                string[] sideReport = File.ReadAllLines(Reportfile);
-                UpdateInfor(sideResult, sideClassification, sideITS,sideReport);//update cho phần hiển thị thông tin                                             
-            }
-        }
-        private void UpdateInfor(string[] sideResult, string[] sideClassification, string[] sideITS,string[] sideReport)
-        {
-            DataRow row = dataTable.NewRow();
-            row["Panel No"] = sideResult[8];
-            row["Top Classification End"] = TopClassificationEnd;
-            row["Top Inspection End"] = TopInspectionEnd;
-            row["BTM Classification End"] = BottomClassificationEnd;
-            row["BTM Inspection End"] = BottomInspectionEnd;
-            row["Total Unit"] = sideResult[1];
-            row["Defect Unit"] = sideResult[2];
-            row["Yeild Unit"] = sideResult[3];
-            row["Total Strip"] = sideResult[4];
-            row["Defect Strip"] = sideResult[5];
-            row["Yeild Strip"] = sideResult[6];
-            row["Defect Panel"] = sideResult[7];
-            dataTable.Rows.Add(row);
+            LoadFileToGridview(gdvworkPanelInfor, listDataInfor);            
             LoadCsvToDataTable(Classfile, classtable,true);            
             if (Side == "T") LoadCsvToDataTable(ITSfile, topITStable, true );
             else LoadCsvToDataTable(ITSfile, botITStable, true);
             LoadCsvToDataTable(Reportfile, reportttable, false);
 
-        }
+        }*/
 
         private void frmExportITSData_Load(object sender, EventArgs e)
         {
@@ -172,8 +112,8 @@ namespace AKC.VMS.FormView
             var tbClassStatusInfor = CommonData.ColsNameTable.tbClassStatusInfo;
             var tbtopITSinfor=CommonData.ColsNameTable. tbTopITSinfor;
             var tbbotITSinfor = CommonData.ColsNameTable.tbBotITSinfor;
-            CreateDataTable(dgvReport, tbkccReport, reportttable);
-            CreateDataTable(gdvworkPanelInfor, tbItsInfor, dataTable);
+            dgvClassificatedSearchInfo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            CreateDataTable(dgvReport, tbkccReport, reportttable);           
             CreateDataTable(dgvClassificationReport, tbClassStatusInfor, classtable);
             CreateDataTable(dgvTopITSReport,tbtopITSinfor,topITStable );
             CreateDataTable(dgvbotITSReport, tbbotITSinfor, botITStable);
@@ -196,8 +136,7 @@ namespace AKC.VMS.FormView
             return true;
         }
         private void CreateDataTable(DataGridViewCustom dgv, object a, DataTable dataTable)
-        {
-            // Add columns using reflection
+        {           
             foreach (var prop in a.GetType().GetProperties())
             {
                 dataTable.Columns.Add(prop.GetValue(a)?.ToString() ?? prop.Name, typeof(string));
@@ -206,8 +145,7 @@ namespace AKC.VMS.FormView
             dgv.Dock = DockStyle.Fill;
             dgv.DataSource = dataTable;
             dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-            //dgv.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);            
         }
 
         private void LoadCsvToDataTable(string filePath, DataTable dataTable,bool NotReport)
@@ -280,7 +218,8 @@ namespace AKC.VMS.FormView
                 }
             }
 
-        }        
+        }
+        
         private void btnExportReport_Click(object sender, EventArgs e)
         {
             if (!File.Exists(Reportfile))
@@ -293,7 +232,7 @@ namespace AKC.VMS.FormView
                 if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
                 {
                     string savePath = folderBrowserDialog.SelectedPath;
-                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + txt_PanelNo.Text + "_Report.csv";
+                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_Report.csv";
                     string destinationFilePath = Path.Combine(savePath, nameFileSave);
                     try
                     {                       
@@ -320,7 +259,7 @@ namespace AKC.VMS.FormView
             {
                
                     string savePath = CommonData.ProgSetting.PathItsDownload;
-                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+txt_layer.Text+"_"+Side+ "-80" + "_" + txt_PanelNo.Text +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss")+".dat";
+                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+Layer+"_"+Side+ "-80" + "_" + Panel +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss")+".dat";
                     string destinationFilePath = Path.Combine(savePath, nameFileSave);
                     try
                     {                     
@@ -347,7 +286,7 @@ namespace AKC.VMS.FormView
             {
 
                 string savePath = CommonData.ProgSetting.PathItsDownload;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + txt_layer.Text + "_" + Side + "-80" + "_" + txt_PanelNo.Text + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss") + ".dat";
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Layer+ "_" + Side + "-80" + "_" + Panel+ "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss") + ".dat";
                 string destinationFilePath = Path.Combine(savePath, nameFileSave);
                 try
                 {                    
@@ -375,7 +314,7 @@ namespace AKC.VMS.FormView
                 if (folderBrowserDialog.ShowDialog() == DialogResult.OK)//hiển thị folder muốn lưu trữ file
                 {
                     string savePath = folderBrowserDialog.SelectedPath;
-                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + txt_PanelNo.Text+ txt_layer.Text + "_HoleClassificationStatus.csv";
+                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel+"_"+ Layer + "_HoleClassificationStatus.csv";
                     string destinationFilePath = Path.Combine(savePath, nameFileSave);
                     try
                     {                        
@@ -390,11 +329,125 @@ namespace AKC.VMS.FormView
                 }
             }
         }
-
-        private void dgvClassificatedSearchInfo_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
+        //xây dựng kiểu dữ liệu listData
+        
+        private void dgvClassificatedSearchInfo_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)/////////////////////////
         {
-            //xử lý mới ở đây
+          
+            dataTable.Clear();
+            topITStable.Clear();
+            botITStable.Clear();
+            classtable.Clear();
+            reportttable.Clear();
+           
+            if (e.RowIndex < 0) return;
+            var dgvclassificated = sender as DataGridView;
+            var row = dgvclassificated.Rows[e.RowIndex];
+            var colsNameClassificated = CommonData.ColsNameTable.TbClassificatedWorkInfo;
+            string date = row.Cells[colsNameClassificated.Date].Value.NullString().Replace("-", "");
+            string y = date.Substring(0, 4);
+            string m = date.Substring(4, 2);
+            string d = date.Substring(6, 2);
+            string tool = row.Cells[colsNameClassificated.Tool].Value.NullString();
+            string lotID = row.Cells[colsNameClassificated.LotID].Value.NullString();           
+            string recipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();            
+            string jobID = row.Cells[colsNameClassificated.JobID].Value.NullString();
+           
+            listDataInfor = new List<DataInfor>();
+            var ResultbyPanel = DbMethod.GetPanelClassByLotNo(lotID, tool, date);            
+            var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID);//, panelNo, layer, "CSV"
+            //khai bao table
+            for (int i = 0; i < ResultbyPanel.Rows.Count; i++)
+            {                                
+                var result = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "Result.11");
+                var classificate = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "Classificate.11");
+                var ITS = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "ITS.11");
+                var report = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "Report.11");
+                var side = ResultbyPanel.Rows[i].ItemArray[16].ToString();
+                var layer = ResultbyPanel.Rows[i].ItemArray[3].ToString();
+                var panel = ResultbyPanel.Rows[i].ItemArray[4].ToString();
+                listDataInfor.Add(new DataInfor(panel,layer,side,result, classificate, report,ITS));
+            }                       
+            txtModel.Text = tool;
+            txt_JobID.Text = jobID;
+            txt_RecipeID.Text = recipeID;
+            txt_LotID.Text = lotID;
+            LoadFileToGridview(gdvworkPanelInfor, listDataInfor);
+        }       
+        private void LoadFileToGridview(DataGridViewCustom gdvInfor, List<DataInfor> listDataInfor)
+        {
+            gdvInfor.Rows.Clear();
+            for (int k = 0; k < listDataInfor.Count; k++)
+            {
+                if (listDataInfor[k].Side == "T")
+                {
+                    TopInspectionEnd = "End";
+                    TopClassificationEnd = "End";
+                    BottomInspectionEnd = "No";
+                    BottomClassificationEnd = "No";
+                }
+                else
+                {
+                    TopInspectionEnd = "No";
+                    TopClassificationEnd = "No";
+                    BottomInspectionEnd = "End";
+                    BottomClassificationEnd = "End";
+                }
+                gdvInfor.Rows.Add();
+                string[] sideResult = File.ReadAllLines(listDataInfor[k].Result_path);               
+                gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0];
+                gdvInfor.Rows[k].Cells["Top_Classification_End"].Value = TopClassificationEnd;
+                gdvInfor.Rows[k].Cells["Top_Inspection_End"].Value = TopInspectionEnd;
+                gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
+                gdvInfor.Rows[k].Cells["BTM_Inspection_End"].Value = BottomInspectionEnd;
+                gdvInfor.Rows[k].Cells["Total_Unit"].Value = sideResult[1];
+                gdvInfor.Rows[k].Cells["Defect_Unit"].Value = sideResult[2];
+                gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3];
+                gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[4];
+                gdvInfor.Rows[k].Cells["Defect_Strip"].Value = sideResult[5];
+                gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[5];
+                gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];
+                gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7];
+             
+            }
 
+        }
+
+        private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click
+        {
+            var row = gdvworkPanelInfor.Rows[e.RowIndex];            
+            topITStable.Clear();
+            botITStable.Clear();
+            classtable.Clear();
+            reportttable.Clear(); 
+            for(int i=0;i<listDataInfor.Count;i++)
+            {
+                if(i==e.RowIndex)
+                {                    
+                    LoadCsvToDataTable(listDataInfor[i].Classificate_path, classtable, true);
+                    Classfile = listDataInfor[i].Classificate_path;
+                    ITSfile = listDataInfor[i].ITS_path;
+                    Reportfile = listDataInfor[i].Report_path;
+                    Side = listDataInfor[i].Side;
+                    Layer = listDataInfor[i].Layer;
+                    Panel = listDataInfor[i].PanelNo;
+                    if (listDataInfor[i].Side == "T")
+                    {
+                        btnExportTopIts.Enabled = true;
+                        btnExportBottomIts.Enabled = false;
+                        LoadCsvToDataTable(listDataInfor[i].ITS_path, topITStable, true);
+                        
+                    }
+                    else
+                    {
+                        btnExportTopIts.Enabled = false;
+                        btnExportBottomIts.Enabled = true;
+                        LoadCsvToDataTable(listDataInfor[i].ITS_path, botITStable, true);                        
+                    }
+                    LoadCsvToDataTable(listDataInfor[i].Report_path, reportttable, false);
+                }                 
+            }
+          
         }
     }
 }

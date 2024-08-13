@@ -54,9 +54,10 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetWorkSearch(param);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable LoadTableClassificatedSearch(ParamsValue param)
+       
+        public static DataTable LoadTableClassificatedSearchLotID(ParamsValue param)
         {
-            string query = DbQuery.GetClassificatedSearch(param);
+            string query = DbQuery.GetClassificatedSearchLotID(param);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable InsertIntoClassification_Result(ParamsValue param,DataTable defect,string stripX,string stripY,string unitX,string unitY)
@@ -188,6 +189,11 @@ namespace AKC.VMS.Common.DataBase
             }
 
             return result;
+        }
+        public static DataTable GetPanelClassByLotNo(string LotNo,string Tool,string Date)
+        {
+            string query = DbQuery.GetPanelClassByLotNo(LotNo,Tool,Date);
+            return DbExecute.ExcuteQueryTable(query);
         }
     }
 }

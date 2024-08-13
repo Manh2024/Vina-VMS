@@ -209,13 +209,13 @@ namespace AKC.VMS.Common.Tool
                     sw.Write(sw.NewLine);
                     sw.Write(Tcntunit.ToString());
                     sw.Write(sw.NewLine);
-                    sw.Write(((int)(100 - ((float)Tcntunit / unitNumber.Count * 100))).ToString() + "%");
+                    sw.Write(((int)(100 - ((int)(Tcntunit * 100 /(unitNumber.Count * stripNumber.Count)) ))).ToString() + "%");
                     sw.Write(sw.NewLine);
                     sw.Write(stripNumber.Count.ToString());
                     sw.Write(sw.NewLine);
                     sw.Write(groupedDataStrip.Count.ToString());
                     sw.Write(sw.NewLine);
-                    sw.Write(((int)(100 - ((float)groupedDataStrip.Count / stripNumber.Count * 100))).ToString() + "%");
+                    sw.Write(((int)(100 - ((float)(groupedDataStrip.Count * 100) / stripNumber.Count ))).ToString() + "%");
                     sw.Write(sw.NewLine);                   
                     sw.Write("0");
                     sw.Write(sw.NewLine);

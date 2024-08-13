@@ -41,6 +41,8 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle13 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle14 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle15 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.panel1 = new System.Windows.Forms.Panel();
             this.panel13 = new System.Windows.Forms.Panel();
@@ -116,12 +118,23 @@
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.panel29 = new System.Windows.Forms.Panel();
             this.gdvworkPanelInfor = new AKC.VMS.UICustom.DataGridViewCustom();
+            this.chk = new System.Windows.Forms.DataGridViewCheckBoxColumn();
+            this.PanelNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Top_Classification_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Top_Inspection_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.BTM_Classification_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.BTM_Inspection_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Total_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Defect_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Yeild_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Total_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Defect_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Yeild_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Defect_Panel = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.dataGridViewCustom1 = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel12 = new System.Windows.Forms.Panel();
             this.panel6 = new System.Windows.Forms.Panel();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
-            this.txt_PanelNo = new System.Windows.Forms.TextBox();
-            this.txt_layer = new System.Windows.Forms.TextBox();
             this.txt_RecipeID = new System.Windows.Forms.TextBox();
             this.txt_LotID = new System.Windows.Forms.TextBox();
             this.txt_JobID = new System.Windows.Forms.TextBox();
@@ -129,8 +142,6 @@
             this.txtModel = new System.Windows.Forms.TextBox();
             this.txtInfoJobID = new System.Windows.Forms.TextBox();
             this.label12 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.label7 = new System.Windows.Forms.Label();
             this.label16 = new System.Windows.Forms.Label();
             this.label17 = new System.Windows.Forms.Label();
             this.lbModel = new System.Windows.Forms.Label();
@@ -289,9 +300,8 @@
             this.dgvClassificatedSearchInfo.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvClassificatedSearchInfo.Size = new System.Drawing.Size(642, 291);
             this.dgvClassificatedSearchInfo.TabIndex = 8;
-            this.dgvClassificatedSearchInfo.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentClick);
-            this.dgvClassificatedSearchInfo.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentClick);
-            this.dgvClassificatedSearchInfo.CellContentDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentDoubleClick);
+            this.dgvClassificatedSearchInfo.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentDoubleClick);
+            this.dgvClassificatedSearchInfo.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentDoubleClick);
             // 
             // dataGridViewCustom3
             // 
@@ -1234,12 +1244,44 @@
             dataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             this.gdvworkPanelInfor.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle12;
             this.gdvworkPanelInfor.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.gdvworkPanelInfor.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.chk,
+            this.PanelNo,
+            this.Top_Classification_End,
+            this.Top_Inspection_End,
+            this.BTM_Classification_End,
+            this.BTM_Inspection_End,
+            this.Total_Unit,
+            this.Defect_Unit,
+            this.Yeild_Unit,
+            this.Total_Strip,
+            this.Defect_Strip,
+            this.Yeild_Strip,
+            this.Defect_Panel});
+            dataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle13.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle13.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle13.ForeColor = System.Drawing.Color.GhostWhite;
+            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gdvworkPanelInfor.DefaultCellStyle = dataGridViewCellStyle13;
             this.gdvworkPanelInfor.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gdvworkPanelInfor.EnableHeadersVisualStyles = false;
             this.gdvworkPanelInfor.Location = new System.Drawing.Point(0, 0);
+            this.gdvworkPanelInfor.MultiSelect = false;
             this.gdvworkPanelInfor.Name = "gdvworkPanelInfor";
             this.gdvworkPanelInfor.ReadOnly = true;
+            dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle14.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle14.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle14.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle14.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle14.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gdvworkPanelInfor.RowHeadersDefaultCellStyle = dataGridViewCellStyle14;
             this.gdvworkPanelInfor.RowHeadersVisible = false;
+            this.gdvworkPanelInfor.RowTemplate.DefaultCellStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             this.gdvworkPanelInfor.RowTemplate.DefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.gdvworkPanelInfor.RowTemplate.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.gdvworkPanelInfor.RowTemplate.DefaultCellStyle.ForeColor = System.Drawing.Color.Gainsboro;
@@ -1249,7 +1291,87 @@
             this.gdvworkPanelInfor.RowTemplate.Height = 30;
             this.gdvworkPanelInfor.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gdvworkPanelInfor.Size = new System.Drawing.Size(1052, 117);
-            this.gdvworkPanelInfor.TabIndex = 8;
+            this.gdvworkPanelInfor.TabIndex = 1;
+            this.gdvworkPanelInfor.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gdvworkPanelInfor_CellClick);
+            this.gdvworkPanelInfor.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gdvworkPanelInfor_CellClick);
+            // 
+            // chk
+            // 
+            this.chk.HeaderText = "";
+            this.chk.Name = "chk";
+            this.chk.ReadOnly = true;
+            // 
+            // PanelNo
+            // 
+            this.PanelNo.HeaderText = "Panel No";
+            this.PanelNo.Name = "PanelNo";
+            this.PanelNo.ReadOnly = true;
+            // 
+            // Top_Classification_End
+            // 
+            this.Top_Classification_End.HeaderText = "Top Classification End";
+            this.Top_Classification_End.Name = "Top_Classification_End";
+            this.Top_Classification_End.ReadOnly = true;
+            // 
+            // Top_Inspection_End
+            // 
+            this.Top_Inspection_End.HeaderText = "Top Inspection End";
+            this.Top_Inspection_End.Name = "Top_Inspection_End";
+            this.Top_Inspection_End.ReadOnly = true;
+            // 
+            // BTM_Classification_End
+            // 
+            this.BTM_Classification_End.HeaderText = "BTM Classification End";
+            this.BTM_Classification_End.Name = "BTM_Classification_End";
+            this.BTM_Classification_End.ReadOnly = true;
+            // 
+            // BTM_Inspection_End
+            // 
+            this.BTM_Inspection_End.HeaderText = "BTM Inspection End";
+            this.BTM_Inspection_End.Name = "BTM_Inspection_End";
+            this.BTM_Inspection_End.ReadOnly = true;
+            // 
+            // Total_Unit
+            // 
+            this.Total_Unit.HeaderText = "Total Unit";
+            this.Total_Unit.Name = "Total_Unit";
+            this.Total_Unit.ReadOnly = true;
+            // 
+            // Defect_Unit
+            // 
+            this.Defect_Unit.HeaderText = "Defect Unit";
+            this.Defect_Unit.Name = "Defect_Unit";
+            this.Defect_Unit.ReadOnly = true;
+            // 
+            // Yeild_Unit
+            // 
+            this.Yeild_Unit.HeaderText = "Yeild Unit";
+            this.Yeild_Unit.Name = "Yeild_Unit";
+            this.Yeild_Unit.ReadOnly = true;
+            // 
+            // Total_Strip
+            // 
+            this.Total_Strip.HeaderText = "Total Strip";
+            this.Total_Strip.Name = "Total_Strip";
+            this.Total_Strip.ReadOnly = true;
+            // 
+            // Defect_Strip
+            // 
+            this.Defect_Strip.HeaderText = "Defect Strip";
+            this.Defect_Strip.Name = "Defect_Strip";
+            this.Defect_Strip.ReadOnly = true;
+            // 
+            // Yeild_Strip
+            // 
+            this.Yeild_Strip.HeaderText = "Yeild Strip";
+            this.Yeild_Strip.Name = "Yeild_Strip";
+            this.Yeild_Strip.ReadOnly = true;
+            // 
+            // Defect_Panel
+            // 
+            this.Defect_Panel.HeaderText = "Defect Panel";
+            this.Defect_Panel.Name = "Defect_Panel";
+            this.Defect_Panel.ReadOnly = true;
             // 
             // dataGridViewCustom1
             // 
@@ -1260,13 +1382,13 @@
             this.dataGridViewCustom1.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dataGridViewCustom1.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dataGridViewCustom1.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle13.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
-            dataGridViewCellStyle13.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dataGridViewCustom1.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle13;
+            dataGridViewCellStyle15.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle15.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
+            dataGridViewCellStyle15.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle15.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle15.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle15.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dataGridViewCustom1.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle15;
             this.dataGridViewCustom1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dataGridViewCustom1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dataGridViewCustom1.EnableHeadersVisualStyles = false;
@@ -1304,8 +1426,6 @@
             // 
             // groupBox5
             // 
-            this.groupBox5.Controls.Add(this.txt_PanelNo);
-            this.groupBox5.Controls.Add(this.txt_layer);
             this.groupBox5.Controls.Add(this.txt_RecipeID);
             this.groupBox5.Controls.Add(this.txt_LotID);
             this.groupBox5.Controls.Add(this.txt_JobID);
@@ -1313,8 +1433,6 @@
             this.groupBox5.Controls.Add(this.txtModel);
             this.groupBox5.Controls.Add(this.txtInfoJobID);
             this.groupBox5.Controls.Add(this.label12);
-            this.groupBox5.Controls.Add(this.label8);
-            this.groupBox5.Controls.Add(this.label7);
             this.groupBox5.Controls.Add(this.label16);
             this.groupBox5.Controls.Add(this.label17);
             this.groupBox5.Controls.Add(this.lbModel);
@@ -1327,32 +1445,6 @@
             this.groupBox5.TabIndex = 6;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Work Infomation";
-            // 
-            // txt_PanelNo
-            // 
-            this.txt_PanelNo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.txt_PanelNo.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txt_PanelNo.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txt_PanelNo.ForeColor = System.Drawing.Color.SkyBlue;
-            this.txt_PanelNo.Location = new System.Drawing.Point(732, 73);
-            this.txt_PanelNo.Margin = new System.Windows.Forms.Padding(4);
-            this.txt_PanelNo.Name = "txt_PanelNo";
-            this.txt_PanelNo.ReadOnly = true;
-            this.txt_PanelNo.Size = new System.Drawing.Size(122, 20);
-            this.txt_PanelNo.TabIndex = 25;
-            // 
-            // txt_layer
-            // 
-            this.txt_layer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.txt_layer.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txt_layer.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txt_layer.ForeColor = System.Drawing.Color.SkyBlue;
-            this.txt_layer.Location = new System.Drawing.Point(732, 44);
-            this.txt_layer.Margin = new System.Windows.Forms.Padding(4);
-            this.txt_layer.Name = "txt_layer";
-            this.txt_layer.ReadOnly = true;
-            this.txt_layer.Size = new System.Drawing.Size(122, 20);
-            this.txt_layer.TabIndex = 25;
             // 
             // txt_RecipeID
             // 
@@ -1445,26 +1537,6 @@
             this.label12.TabIndex = 20;
             this.label12.Text = "Lot ID:";
             this.label12.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // label8
-            // 
-            this.label8.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.Location = new System.Drawing.Point(619, 71);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(106, 21);
-            this.label8.TabIndex = 18;
-            this.label8.Text = "Panel No:";
-            this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // label7
-            // 
-            this.label7.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label7.Location = new System.Drawing.Point(619, 42);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(106, 21);
-            this.label7.TabIndex = 18;
-            this.label7.Text = "Layer:";
-            this.label7.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // label16
             // 
@@ -1610,7 +1682,6 @@
         private UICustom.DataGridViewCustom dataGridViewCustom1;
         private System.Windows.Forms.Panel panel12;
         private System.Windows.Forms.Panel panel15;
-        private UICustom.DataGridViewCustom gdvworkPanelInfor;
         private System.Windows.Forms.Panel panel24;
         private UICustom.DataGridViewCustom dataGridViewCustom9;
         private System.Windows.Forms.DataGridViewTextBoxColumn Column16;
@@ -1679,15 +1750,25 @@
         private System.Windows.Forms.TextBox textBox1;
         private System.Windows.Forms.TextBox txtModel;
         private System.Windows.Forms.TextBox txtInfoJobID;
-        private System.Windows.Forms.TextBox txt_layer;
-        private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.TextBox txt_PanelNo;
-        private System.Windows.Forms.Label label8;
         private System.Windows.Forms.Panel panel16;
         private System.Windows.Forms.Panel panel30;
         private System.Windows.Forms.Panel panel31;
         private System.Windows.Forms.Panel panel29;
         private System.Windows.Forms.Panel panel33;
         private System.Windows.Forms.Panel panel32;
+        private UICustom.DataGridViewCustom gdvworkPanelInfor;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn chk;
+        private System.Windows.Forms.DataGridViewTextBoxColumn PanelNo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Top_Classification_End;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Top_Inspection_End;
+        private System.Windows.Forms.DataGridViewTextBoxColumn BTM_Classification_End;
+        private System.Windows.Forms.DataGridViewTextBoxColumn BTM_Inspection_End;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Total_Unit;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Defect_Unit;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Yeild_Unit;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Total_Strip;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Defect_Strip;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Yeild_Strip;
+        private System.Windows.Forms.DataGridViewTextBoxColumn Defect_Panel;
     }
 }

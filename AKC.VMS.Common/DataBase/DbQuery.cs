@@ -210,26 +210,19 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
-        public static string GetClassificatedSearch(ParamsValue param)
-        {            
+        
+        public static string GetClassificatedSearchLotID(ParamsValue param)
+        {
             var colsName = CommonData.ColsNameTable.TbClassificatedWorkInfo;//sử dụng cột dữ liệu khai báo cho bảng Classificated
-            StringBuilder sql = new StringBuilder();            
+            StringBuilder sql = new StringBuilder();
 
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     TOP 1000");
-            sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
-            sql.AppendLine($"    , a.HTime          as '{colsName.Time}'");
+            sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");           
             sql.AppendLine($"    , a.LotNo          as '{colsName.LotID}'");
             sql.AppendLine($"    , a.Tool           as '{colsName.Tool}'");
-            sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
-            sql.AppendLine($"    , a.PanelNo        as '{colsName.PanelNo}'");
-            sql.AppendLine($"    , a.Layer          as '{"Layer"}'");
-            sql.AppendLine($"    , a.Side          as '{"Side"}'");
-            sql.AppendLine($"    , a.StripX_Max          as '{colsName.stripXmax}'");
-            sql.AppendLine($"    , a.StripY_Max          as '{colsName.stripYmax}'");
-            sql.AppendLine($"    , a.UnitX_Max          as '{colsName.unitXmax}'");
-            sql.AppendLine($"    , a.UnitY_Max          as '{colsName.unitYmax}'");
-            sql.AppendLine($"    , b.RecipeId       as '{colsName.RecipeID}'");                         
+            sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");          
+            sql.AppendLine($"    , b.RecipeId       as '{colsName.RecipeID}'");
             sql.AppendLine($" FROM");
             sql.AppendLine($"    ClassificationResult a");
             sql.AppendLine($"    LEFT OUTER JOIN McsRecipeInfo b ON a.JobId = b.JobId");
@@ -252,13 +245,13 @@ namespace AKC.VMS.Common.DataBase
             {
                 sql.AppendLine($"    AND b.RecipeId = '{param.RecipeID}'");
             }
-                        
+
             if (!string.IsNullOrEmpty(param.StartDate) && !string.IsNullOrEmpty(param.EndDate))
             {
                 sql.AppendLine($"    AND a.HDate BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
             }
             sql.AppendLine(" GROUP BY");
-            sql.AppendLine("    a.HTime,a.Tool , a.LotNo,a.PanelNo , a.JobId , b.RecipeId,a.Layer,a.Side,a.StripX_Max,a.StripY_Max,a.UnitX_Max,a.UnitY_Max ");
+            sql.AppendLine("     a.HDate, a.Tool , a.LotNo , a.JobId , b.RecipeId ");
             sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
 
             return sql.ToString();
@@ -601,6 +594,17 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(" Select * FROM");
             sql.AppendLine("     VMS_DEFECT_CODE_NAME ");
             sql.AppendLine("     WHERE ClassNo= '"+DefectNo+"'");
+            sql.AppendLine(";");
+            return sql.ToString();
+        }
+        public static string GetPanelClassByLotNo(string LotNo,string Tool, string Date)
+        {//select * from ClassificationResult where LotNo='00000000' AND Tool='W09-033-AC' and HDate='20240516' 
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" Select * FROM");
+            sql.AppendLine("     ClassificationResult ");
+            sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
+            sql.AppendLine("     AND Tool= '" + Tool + "'");
+            sql.AppendLine("     AND HDate= '" + Date + "'");
             sql.AppendLine(";");
             return sql.ToString();
         }

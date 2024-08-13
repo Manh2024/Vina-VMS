@@ -88,7 +88,7 @@ namespace AKC.VMS.Common
         public ITSReportInfor tbItsInfor { get; set; } =new ITSReportInfor();
         public ClassStatusInfor tbClassStatusInfo { get; set; } = new ClassStatusInfor();
         public TopITSInfor tbTopITSinfor { get; set; }= new TopITSInfor();
-        public BotITSInfor tbBotITSinfor { get; set; }=new BotITSInfor();
+        public BotITSInfor tbBotITSinfor { get; set; }=new BotITSInfor();        
         public class ColumnsNameWorkSearch
         {
             public string Date { get; } = "Date";
@@ -209,6 +209,7 @@ namespace AKC.VMS.Common
         }
         public class ITSReportInfor
         {
+            public bool IsChecked { get; set; } = false;
             public string PanelNO { get; } = "Panel No";
             public string topInspecEnd { get; } = "Top Inspection End";
             public string topClassEnd { get; } = "Top Classification End";
@@ -257,14 +258,7 @@ namespace AKC.VMS.Common
             public string ClassName { get; set; }
             public string ClassType { get; set; }
             public int TotalCnt { get; set; }
-        }
-        public class ColumnNameClassificationToITS : ColumnNameClassificatedWorkInfo
-        {
-            public KccReportInfo kccReportInfoList;
-            public ClassificationStatus ClassificationList;
-            public List<string> TopITS { get; set; }
-            public List<string> BottomITS { get;set; }
-        }
+        }       
     }
     public class ParamsValue
     {
