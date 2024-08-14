@@ -31,11 +31,34 @@ namespace AKC.VMS.Common.DataBase
             var tb = DbExecute.ExcuteQueryTable(query);
             return tb;
         }
-
+        public static bool InsertUser(UserInfo userInfo)
+        {
+            string query = DbQuery.GetInsertUser(userInfo);
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
+        public static bool UpdateUserInfo(UserInfo userInfo)
+        {
+            string query = DbQuery.GetUpdateUserInfo(userInfo);
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
         public static DataTable LoadUserByUserID(string userID)
         {
             string query = $"select *from Employee where UserID = '{userID}'";
             return DbExecute.ExcuteQueryTable(query);
+        }
+        public static bool IsUserExist(string userID)
+        {
+            string query = $"select 1 from Employee where UserID = '{userID}'";
+            var aaa = DbExecute.ExecuteScalar(query);
+
+            return aaa != null;
+        }
+        public static bool IsUserExist(string userID, string pw)
+        {
+            string query = $"select 1 from Employee where UserID = '{userID}' and UserPW = '{pw}'";
+            var aaa = DbExecute.ExecuteScalar(query);
+
+            return aaa != null;
         }
         public static bool UpdateProgSetting(string paramName, string value)
         {

@@ -35,13 +35,13 @@ namespace AKC.VMS.FormView
                 case Language.Vietnamese:
                     rbVie.Checked = true; break;
             }
-            txtUserName.Focus();
+            txtUserID.Focus();
         }
         public void FocusTextbox(bool focusUser = true)
         {
             if (focusUser)
             {
-                txtUserName.Focus();
+                txtUserID.Focus();
             }
             else
             {
@@ -50,7 +50,7 @@ namespace AKC.VMS.FormView
         }
         private bool isLoginInfoEmpty()
         {
-            if (string.IsNullOrEmpty(txtUserName.Text) || string.IsNullOrEmpty(txtPassword.Text))
+            if (string.IsNullOrEmpty(txtUserID.Text) || string.IsNullOrEmpty(txtPassword.Text))
                 return true;
             return false;
 
@@ -60,26 +60,27 @@ namespace AKC.VMS.FormView
             if (isLoginInfoEmpty())
             {
                 lbMsg.Text = "MSG_WARNING_001".Translate();//text k đc để trống
-                if (string.IsNullOrEmpty(txtUserName.Text))
+                if (string.IsNullOrEmpty(txtUserID.Text))
                     FocusTextbox();
                 else FocusTextbox(false);
             }
             else
             {
-                var tbUser = DbMethod.LoadUserByUserID(txtUserName.Text);
-                if (tbUser.IsNullOrEmpty() || tbUser.Rows[0]["UserPW"].NullString() != txtPassword.Text)
+                if (!DbMethod.IsUserExist(txtUserID.Text, txtPassword.Text))
                 {
                     lbMsg.Text = "MSG_WARNING_002".Translate(); //tên hoặc pass k đúng.
                     FocusTextbox();
-                    txtUserName.SelectAll();
+                    txtUserID.SelectAll();
                 }
                 else
                 {
+                    var tbUser = DbMethod.LoadUserByUserID(txtUserID.Text);
                     var row = tbUser.Rows[0];
                     CommonData.CurUser.UserName = row[0].NullString();
                     CommonData.CurUser.UserID = row[1].NullString();
                     CommonData.CurUser.UserPW = row[2].NullString();
                     CommonData.CurUser.UserLevel = (UserLevel)row[3].ToInt();
+                    CommonData.CurUser.ProfileImage = row[4].NullString().B64ToImage();
                     DialogResult = DialogResult.OK;
                     this.Close();
                     this.Dispose();

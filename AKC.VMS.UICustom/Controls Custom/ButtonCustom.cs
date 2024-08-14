@@ -152,6 +152,9 @@ namespace AKC.VMS.UICustom
             this.FlatAppearance.BorderColor = Color.DarkSlateBlue;
             this.FlatAppearance.MouseOverBackColor = Color.DarkSlateBlue;
             this.FlatAppearance.MouseDownBackColor = Color.SlateBlue;
+            this.BackColor = Color.FromArgb(50, 45, 70);
+            this.ForeColor = Color.Gainsboro;
+            this.BorderColor = Color.FromArgb(83, 61, 158);
             this.Theme = Theme.Dark;
             this.Size = new Size(110, 40);
 

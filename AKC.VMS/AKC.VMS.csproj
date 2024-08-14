@@ -107,6 +107,12 @@
     <Compile Include="FormDialog\frmManualKill.Designer.cs">
       <DependentUpon>frmManualKill.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormDialog\frmUserManager.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormDialog\frmUserManager.Designer.cs">
+      <DependentUpon>frmUserManager.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormDialog\frmSelectNotDefect.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -179,6 +185,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FormDialog\frmManualKill.resx">
       <DependentUpon>frmManualKill.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormDialog\frmUserManager.resx">
+      <DependentUpon>frmUserManager.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormDialog\frmSelectNotDefect.resx">
       <DependentUpon>frmSelectNotDefect.cs</DependentUpon>
@@ -262,6 +271,8 @@
     <None Include="Resources\vms.ico" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Resources\User_256.png" />
+    <None Include="Resources\User_24.png" />
     <Content Include="vms.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

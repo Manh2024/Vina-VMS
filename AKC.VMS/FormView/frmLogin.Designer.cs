@@ -39,7 +39,7 @@
             this.label4 = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.PASSW = new System.Windows.Forms.Label();
-            this.txtUserName = new System.Windows.Forms.TextBox();
+            this.txtUserID = new System.Windows.Forms.TextBox();
             this.USER_ID = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
@@ -60,7 +60,7 @@
             this.panelGradient1.Controls.Add(this.label4);
             this.panelGradient1.Controls.Add(this.txtPassword);
             this.panelGradient1.Controls.Add(this.PASSW);
-            this.panelGradient1.Controls.Add(this.txtUserName);
+            this.panelGradient1.Controls.Add(this.txtUserID);
             this.panelGradient1.Controls.Add(this.USER_ID);
             this.panelGradient1.Controls.Add(this.label1);
             this.panelGradient1.Controls.Add(this.pictureBox1);
@@ -266,19 +266,19 @@
             this.PASSW.TabIndex = 4;
             this.PASSW.Text = "Password:";
             // 
-            // txtUserName
+            // txtUserID
             // 
-            this.txtUserName.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.txtUserName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(38)))), ((int)(((byte)(58)))));
-            this.txtUserName.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtUserName.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtUserName.ForeColor = System.Drawing.Color.GhostWhite;
-            this.txtUserName.Location = new System.Drawing.Point(44, 253);
-            this.txtUserName.Margin = new System.Windows.Forms.Padding(4);
-            this.txtUserName.Name = "txtUserName";
-            this.txtUserName.Size = new System.Drawing.Size(254, 25);
-            this.txtUserName.TabIndex = 1;
-            this.txtUserName.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtUserName_KeyDown);
+            this.txtUserID.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.txtUserID.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(38)))), ((int)(((byte)(58)))));
+            this.txtUserID.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtUserID.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtUserID.ForeColor = System.Drawing.Color.GhostWhite;
+            this.txtUserID.Location = new System.Drawing.Point(44, 253);
+            this.txtUserID.Margin = new System.Windows.Forms.Padding(4);
+            this.txtUserID.Name = "txtUserID";
+            this.txtUserID.Size = new System.Drawing.Size(254, 25);
+            this.txtUserID.TabIndex = 1;
+            this.txtUserID.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtUserName_KeyDown);
             // 
             // USER_ID
             // 
@@ -346,7 +346,7 @@
 
         private UICustom.Controls_Custom.PanelGradient panelGradient1;
         private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.TextBox txtUserName;
+        private System.Windows.Forms.TextBox txtUserID;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label USER_ID;
         private System.Windows.Forms.TextBox txtPassword;
