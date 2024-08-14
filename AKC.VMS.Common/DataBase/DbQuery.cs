@@ -517,7 +517,7 @@ namespace AKC.VMS.Common.DataBase
             }
             return query;
         }
-        public static string InsertIntoClassification_Result(ParamsValue param,DataTable defect,string StripX,string StripY,string UnitX,string UnitY)
+        public static string InsertIntoClassification_Result(ParamsValue param)
         {
             StringBuilder sql = new StringBuilder();
            
@@ -532,10 +532,6 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     , PanelNo ");
             sql.AppendLine("     , LotNo ");                          
             sql.AppendLine("     , JobID");
-            sql.AppendLine("     , StripX_Max");
-            sql.AppendLine("     , StripY_Max");
-            sql.AppendLine("     , UnitX_Max");
-            sql.AppendLine("     , UnitY_Max");
             sql.AppendLine("     ) ");
             sql.AppendLine("  VALUES ");
            //for(int i=0;i<defect.Rows.Count;i++)
@@ -559,10 +555,6 @@ namespace AKC.VMS.Common.DataBase
                 insert.AppendLine("       ,'" + param.PanelNo + "'");
                 insert.AppendLine("       ,'" + param.LotID + "'");          
                 insert.AppendLine("       ,'" + param.JobID + "'");
-                insert.AppendLine("       ,'" +StripX  + "'");
-                insert.AppendLine("       ,'" + StripY + "'");
-                insert.AppendLine("       ,'" + UnitX + "'");
-                insert.AppendLine("       ,'" + UnitY + "'");
                 insert.AppendLine("     ) ");
              /*   if (i!=defect.Rows.Count - 1)
                 {

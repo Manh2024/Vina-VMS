@@ -203,19 +203,28 @@ namespace AKC.VMS.Common.Tool
             {
                 using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
                 {
+                    double Unit_percentage = (double)(Tcntunit * 100) / (unitNumber.Count * stripNumber.Count);
+                    double Unit_result = 100 - Unit_percentage;
+                    double Unit_roundedResult = Math.Round(Unit_result, 2);
+
+                    double Strip_percentage = (double)(groupedDataStrip.Count * 100) / (stripNumber.Count * stripNumber.Count);
+                    double Strip_result = 100 - Strip_percentage;
+                    double Strip_roundedResult = Math.Round(Strip_result, 2); 
+
                     sw.Write(curparam.PanelNo);
                     sw.Write(sw.NewLine);
                     sw.Write((unitNumber.Count*stripNumber.Count).ToString());
                     sw.Write(sw.NewLine);
                     sw.Write(Tcntunit.ToString());
                     sw.Write(sw.NewLine);
-                    sw.Write(((int)(100 - ((int)(Tcntunit * 100 /(unitNumber.Count * stripNumber.Count)) ))).ToString() + "%");
+                    
+                    sw.Write(Unit_roundedResult.ToString() + "%");
                     sw.Write(sw.NewLine);
                     sw.Write(stripNumber.Count.ToString());
                     sw.Write(sw.NewLine);
                     sw.Write(groupedDataStrip.Count.ToString());
                     sw.Write(sw.NewLine);
-                    sw.Write(((int)(100 - ((float)(groupedDataStrip.Count * 100) / stripNumber.Count ))).ToString() + "%");
+                    sw.Write(Strip_roundedResult.ToString() + "%");
                     sw.Write(sw.NewLine);                   
                     sw.Write("0");
                     sw.Write(sw.NewLine);

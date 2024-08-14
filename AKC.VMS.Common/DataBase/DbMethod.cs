@@ -83,9 +83,9 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetClassificatedSearchLotID(param);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable InsertIntoClassification_Result(ParamsValue param,DataTable defect,string stripX,string stripY,string unitX,string unitY)
+        public static DataTable InsertIntoClassification_Result(ParamsValue param)
         {
-            string query = DbQuery.InsertIntoClassification_Result(param,defect,stripX,stripY,unitX,unitY);
+            string query = DbQuery.InsertIntoClassification_Result(param);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable ClearClassificationResult(ParamsValue param)

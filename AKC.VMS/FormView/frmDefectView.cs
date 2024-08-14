@@ -1244,7 +1244,7 @@ namespace AKC.VMS.FormView
             DbMethod.ClearClassificationResult(curParam);
             if (isFinish)
             {
-                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
+                DbMethod.InsertIntoClassification_Result(curParam);
                 ClassifitionResultSaveToFile();
             }
 

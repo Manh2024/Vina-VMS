@@ -17,6 +17,7 @@ using System.Globalization;
 using AKC.VMS.Common.Tool;
 using System.Security.Cryptography;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using System.Web.UI.WebControls;
 
 
 namespace AKC.VMS.FormView
@@ -116,6 +117,7 @@ namespace AKC.VMS.FormView
             var tbtopITSinfor=CommonData.ColsNameTable. tbTopITSinfor;
             var tbbotITSinfor = CommonData.ColsNameTable.tbBotITSinfor;
             dgvClassificatedSearchInfo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvtotalInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;//dgvtotalInfor
             CreateDataTable(dgvReport, tbkccReport, reportttable);           
             CreateDataTable(dgvClassificationReport, tbClassStatusInfor, classtable);
             CreateDataTable(dgvTopITSReport,tbtopITSinfor,topITStable );
@@ -363,13 +365,13 @@ namespace AKC.VMS.FormView
             //khai bao table
             for (int i = 0; i < ResultbyPanel.Rows.Count; i++)
             {                                
-                var result = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "Result.11");
-                var classificate = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "Classificate.11");
-                var ITS = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "ITS.11");
-                var report = Path.Combine(path, ResultbyPanel.Rows[i].ItemArray[4].ToString(), ResultbyPanel.Rows[i].ItemArray[3].ToString(), "CSV", ResultbyPanel.Rows[i].ItemArray[16].ToString() + "Report.11");
-                var side = ResultbyPanel.Rows[i].ItemArray[16].ToString();
-                var layer = ResultbyPanel.Rows[i].ItemArray[3].ToString();
-                var panel = ResultbyPanel.Rows[i].ItemArray[4].ToString();
+                var result = Path.Combine(path, ResultbyPanel.Rows[i]["PanelNo"].ToString(), ResultbyPanel.Rows[i]["Layer"].ToString(), "CSV", ResultbyPanel.Rows[i]["Side"].ToString() + "Result.11");
+                var classificate = Path.Combine(path, ResultbyPanel.Rows[i]["PanelNo"].ToString(), ResultbyPanel.Rows[i]["Layer"].ToString(), "CSV", ResultbyPanel.Rows[i]["Side"].ToString() + "Classificate.11");
+                var ITS = Path.Combine(path, ResultbyPanel.Rows[i]["PanelNo"].ToString(), ResultbyPanel.Rows[i]["Layer"].ToString(), "CSV", ResultbyPanel.Rows[i]["Side"].ToString() + "ITS.11");
+                var report = Path.Combine(path, ResultbyPanel.Rows[i]["PanelNo"].ToString(), ResultbyPanel.Rows[i]["Layer"].ToString(), "CSV", ResultbyPanel.Rows[i]["Side"].ToString() + "Report.11");
+                var side = ResultbyPanel.Rows[i]["Side"].ToString();
+                var layer = ResultbyPanel.Rows[i]["Layer"].ToString();
+                var panel = ResultbyPanel.Rows[i]["PanelNo"].ToString();
                 listDataInfor.Add(new DataInfor(panel,layer,side,result, classificate, report,ITS));
             }                       
             txtModel.Text = tool;
@@ -380,7 +382,15 @@ namespace AKC.VMS.FormView
         }       
         private void LoadFileToGridview(DataGridViewCustom gdvInfor, List<DataInfor> listDataInfor)
         {
+            int totalUnit = 0;
+            int totaldeUnit = 0;
+            int totalyUnit=0;
+            int totalStrip = 0;
+            int totaldeStrip = 0;
+            int totalyStrip=0;
+            int totaldePanel=0;
             gdvInfor.Rows.Clear();
+            dgvtotalInfor.Rows.Clear();
             for (int k = 0; k < listDataInfor.Count; k++)
             {
                 if (listDataInfor[k].Side == "T")
@@ -405,17 +415,38 @@ namespace AKC.VMS.FormView
                 gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
                 gdvInfor.Rows[k].Cells["BTM_Inspection_End"].Value = BottomInspectionEnd;
                 gdvInfor.Rows[k].Cells["Total_Unit"].Value = sideResult[1];
+                totalUnit = totalUnit + int.Parse(sideResult[1]);
                 gdvInfor.Rows[k].Cells["Defect_Unit"].Value = sideResult[2];
-                gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3];
+                totaldeUnit = totaldeUnit + int.Parse(sideResult[2]);
+                gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3];                           
                 gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[4];
+                totalStrip = totalStrip + int.Parse(sideResult[4]);
                 gdvInfor.Rows[k].Cells["Defect_Strip"].Value = sideResult[5];
-                gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[5];
-                gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];
+                totaldeStrip = totaldeStrip + int.Parse(sideResult[5]);                
+                gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];                
                 gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7];
+                totaldePanel = totaldePanel + int.Parse(sideResult[7]);
                 gdvInfor.Rows[k].Cells["chk"].Value =false;                
             }
-            
+            int rowIndex = dgvtotalInfor.Rows.Add();
+            DataGridViewRow row = dgvtotalInfor.Rows[rowIndex];
 
+            double Unitpercentage = totaldeUnit * 100 / totalUnit;
+            double Unitresult = 100 - Unitpercentage;
+            double UnitroundedResult = Math.Round(Unitresult, 2);
+
+            double Strippercentage = totaldeStrip * 100 / totalStrip;
+            double Stripresult = 100 - Strippercentage;
+            double StriproundedResult = Math.Round(Stripresult, 2);
+
+            row.Cells["LotTotalUnit"].Value = totalUnit.ToString();
+            row.Cells["LotTotalDefectUnit"].Value = totaldeUnit.ToString();
+            row.Cells["LotTotalYeildUnit"].Value = UnitroundedResult.ToString();
+            row.Cells["LotTotalStrip"].Value = totalStrip.ToString();
+            row.Cells["LotTotalDefectStrip"].Value = totaldeStrip.ToString();
+            row.Cells["LotTotalYeildStrip"].Value = StriproundedResult.ToString();
+            row.Cells["LotTotalPanelDefect"].Value = totaldePanel.ToString();
+            //dgvtotalInfor.Rows.Add(row);
         }
 
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click
@@ -474,7 +505,7 @@ namespace AKC.VMS.FormView
                 pt.X += offsetx;
                 pt.Y += offsety;
 
-                CheckBox cb = new CheckBox();
+               CheckBox cb = new CheckBox();
                 cb.Size = new Size(nChkBoxWidth, nChkBoxHeight);
                 cb.Location = pt;
                 cb.CheckedChanged += new EventHandler(gridtPanelResultList_HeaderCheckedChanged);
