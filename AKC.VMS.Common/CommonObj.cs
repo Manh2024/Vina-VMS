@@ -89,8 +89,21 @@ namespace AKC.VMS.Common
         public KccReportInfo tbKCCReport { get; set; } = new KccReportInfo();
         public ITSReportInfor tbItsInfor { get; set; } = new ITSReportInfor();
         public ClassStatusInfor tbClassStatusInfo { get; set; } = new ClassStatusInfor();
-        public TopITSInfor tbTopITSinfor { get; set; }= new TopITSInfor();
-        public BotITSInfor tbBotITSinfor { get; set; }=new BotITSInfor();        
+        public TopITSInfor tbTopITSinfor { get; set; } = new TopITSInfor();
+        public BotITSInfor tbBotITSinfor { get; set; } = new BotITSInfor();
+        public class ColumnsNameTbHoleCSV
+        {
+            public string ID = "ID";
+            public string Code = "Code";
+            public string StripX = "StripX";
+            public string StripY = "StripY";
+            public string UnitX = "UnitX";
+            public string UnitY = "UnitY";
+            public string X = "X";
+            public string Y = "Y";
+            public string Size = "Size";
+            //test
+        }
         public class ColumnsNameWorkSearch
         {
             public string Date { get; } = "Date";
@@ -115,7 +128,7 @@ namespace AKC.VMS.Common
             public string PanelNo { get; } = "Panel No.";
             public string InspectionCnt { get; } = "Inspection Count";
             public string InspectionResult { get; } = "Inspection Result";
-            public string ClassificationCnt { get; } = "Classification Count";
+            //public string ClassificationCnt { get; } = "Classification Count";
         }
         public class ColumnsNameSettingProg
         {

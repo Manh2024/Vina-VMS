@@ -422,6 +422,7 @@ namespace AKC.VMS.FormView
             }
             else
             {
+                SplashWaitForm.Show();
                 using (var dt = DbMethod.LoadTableWorkInfoDetail(param, CommonData.IsTopLayer))
                 {
                     dgvWorkInfoListPanel.DataSource = dt;
@@ -434,9 +435,10 @@ namespace AKC.VMS.FormView
                         dgvWorkInfoListPanel.Columns[colsName.InspectionResult].Width = 80;
                         dgvWorkInfoListPanel.Columns[colsName.Date].Width = 80;
                         dgvWorkInfoListPanel.Columns[colsName.Time].Width = 70;
-                        dgvWorkInfoListPanel.Columns[colsName.ClassificationCnt].Visible = false;
+                        //dgvWorkInfoListPanel.Columns[colsName.ClassificationCnt].Visible = false;
                     }
                 }
+                SplashWaitForm.Close();
             }
         }
 
@@ -1214,26 +1216,37 @@ namespace AKC.VMS.FormView
             GetUnitStripNumber();
             GetMaxStripUnit(StripNumber, true);
             GetMaxStripUnit(UnitNumber, false);
-            var groupedData = tbHoleNG.AsEnumerable()
-           .GroupBy(row => row.ItemArray[3])
-           .OrderBy(grp => grp.Count())
-           .ToDictionary(
-                        grp => grp.Key.ToString(),
-                        grp => grp.ToList()
-            );
-            foreach (var element in groupedData)
+            // var groupedData = tbHoleNG.AsEnumerable()
+            //.GroupBy(row => row.ItemArray[3])
+            //.OrderBy(grp => grp.Count())
+            //.ToDictionary(
+            //             grp => grp.Key.ToString(),
+            //             grp => grp.ToList()
+            // );
+            // foreach (var element in groupedData)
+            // {
+            //     var getdefect = Common.DataBase.DbMethod.GetDefectName(element.Key);
+            //     if (getdefect.Rows.Count == 0)
+            //     {
+            //         DbMethod.ClearClassificationResult(curParam);
+            //         return;
+            //     }                        
+            // }            
+            bool isFinish = true;
+            foreach (DataRow row in tbHoleNG.Rows)
             {
-                var getdefect = Common.DataBase.DbMethod.GetDefectName(element.Key);
-                if (getdefect.Rows.Count == 0)
+                if (GetDefectType(row) == null)
                 {
-                    DbMethod.ClearClassificationResult(curParam);
-                    return;
-                }                        
-            }            
-            DbMethod.ClearClassificationResult(curParam);            
-            DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
-            ClassifitionResultSaveToFile();
-            //lưu vào file classification,file result, file its report
+                    isFinish = false; 
+                    break;
+                }
+            }
+            DbMethod.ClearClassificationResult(curParam);
+            if (isFinish)
+            {
+                DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
+                ClassifitionResultSaveToFile();
+            }
 
             RefreshViewPage();
             changeFlag = false;
@@ -1552,11 +1565,13 @@ namespace AKC.VMS.FormView
 
         private void btnSearch_Click(object sender, EventArgs e)
         {
+            SplashWaitForm.Show();
             using (var tb = DbMethod.LoadTableWorkSearch(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, txtTopLayer.Text, txtBottomLayer.Text, dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
             {
                 dgvWorkSearchList.DataSource = tb;
                 //dgvWorkSearchList.Columns[CommonData.ColumnsTableName.ColsNameWorkSearch.LotID].AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
             }
+            SplashWaitForm.Close();
         }
 
         private void OptionWorkListDisp_CheckedChanged(object sender, EventArgs e)

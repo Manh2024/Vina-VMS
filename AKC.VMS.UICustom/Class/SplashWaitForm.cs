@@ -14,19 +14,19 @@ public static class SplashWaitForm
 
     public static void Show()
     {
-        loadthread = new Thread(new ThreadStart(LoadingProcess));
-        loadthread.Start();
+        if (!loadthread.IsAlive)
+        {
+            loadthread = new Thread(new ThreadStart(LoadingProcess));
+            loadthread.Start();
+        }
     }
     public static void Close()
     {
-        if (wait.InvokeRequired) wait.Invoke((MethodInvoker)delegate { wait.Close(); });
-        else wait.Close();
+        if (wait.InvokeRequired) wait.Invoke((MethodInvoker)delegate { wait.Hide(); });
+        else wait.Hide();
     }
     private static void LoadingProcess()
     {
-        if (!wait.Visible)
-        {
-            wait.ShowDialog();
-        }
+        wait.ShowDialog();
     }
 }

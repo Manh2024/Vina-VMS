@@ -303,7 +303,7 @@ namespace AKC.VMS.Common.DataBase
             //sql.AppendLine($"        , a.Tool                         as '{colsName.Tool}' ");
             //sql.AppendLine($"        , a.LotNo                        as '{colsName.LotID}' ");
             //sql.AppendLine($"        , a.JobId                        as '{colsName.JobID}' ");
-            sql.AppendLine($"        , ISNULL(b.ClassificationCnt,0)  as '{colsName.ClassificationCnt}' ");
+            //sql.AppendLine($"        , ISNULL(b.ClassificationCnt,0)  as '{colsName.ClassificationCnt}' ");
             sql.AppendLine("   FROM  ");
             sql.AppendLine("    (  ");
             sql.AppendLine("        SELECT  ");
@@ -335,7 +335,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("            , HDate as HDate  ");
             sql.AppendLine("            , HTime as HTime  ");
             sql.AppendLine("            , Count(*) as InspectCnt  ");
-            sql.AppendLine("            , SUM(IIF(ISNULL(DefectCode, '') != '', 1, 0)) as ClassificationCnt  ");
+            //sql.AppendLine("            , SUM(IIF(ISNULL(DefectCode, '') != '', 1, 0)) as ClassificationCnt  ");
             sql.AppendLine("          FROM HOLE_IMAGE_HISTORY  ");
             sql.AppendLine("         WHERE  ");
             sql.AppendLine($"               LotNo = N'{param.LotID}'  ");
