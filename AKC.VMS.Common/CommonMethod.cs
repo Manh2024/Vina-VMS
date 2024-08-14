@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -16,6 +17,28 @@ namespace AKC.VMS.Common
     public static class CommonMethod
     {
         #region Extension Methods
+        public static Image B64ToImage(this string base64String)
+        {
+            if (string.IsNullOrEmpty(base64String)) { return null; }
+            byte[] imageBytes = Convert.FromBase64String(base64String);
+            using (var ms = new MemoryStream(imageBytes))
+            {
+                Image image = Image.FromStream(ms);
+                return image;
+            }
+        }
+        public static string ImageToB64(this Image image)
+        {
+            if (image == null) { return ""; }
+            using (MemoryStream ms = new MemoryStream())
+            {
+                image.Save(ms, ImageFormat.Jpeg);
+                byte[] imageBytes = ms.ToArray();
+
+                string base64String = Convert.ToBase64String(imageBytes);
+                return base64String;
+            }
+        }
         public static double ToDouble(this object value)
         {
             if (value == null) return 0;

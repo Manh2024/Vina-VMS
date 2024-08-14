@@ -50,8 +50,8 @@ namespace AKC.VMS.FormView
         Bitmap imgUnit;
         Bitmap imgStrip;
         Bitmap imgPanel;
-        Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
-        Dictionary<string, Dictionary<string, float[]>> areaPanel;
+        Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
+        Dictionary<string, Dictionary<string, float[]>> areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
         DataTable tbHoleNG = new DataTable();
         Dictionary<string, Bitmap> holeImages = new Dictionary<string, Bitmap>();
         frmHoleImage frmHoleImage = new frmHoleImage();
@@ -84,7 +84,7 @@ namespace AKC.VMS.FormView
             InitializeComponent();
             Init();
 
-            if (CommonData.CurUser.UserName != "Tt")
+            if (CommonData.CurUser.UserLevel != UserLevel.Developer)
             {
                 button1.Visible = false;
                 checkBox1.Visible = false;
@@ -297,6 +297,7 @@ namespace AKC.VMS.FormView
         {
             RefreshViewPage();
             LoadHotKeyTable();
+            UpdateClfCount();
         }
         public void CheckAndSaveChangePanelData()
         {
@@ -959,7 +960,6 @@ namespace AKC.VMS.FormView
                 var token = cts.Token;
                 try
                 {
-
                     imgUnit = null;
                     imgStrip = null;
 
@@ -971,14 +971,16 @@ namespace AKC.VMS.FormView
                     TaskGetHolesCSV = FileHelper.ConvertCsvToDataTable(pathcsv, token);
 
                     tbHolesCSV = await TaskGetHolesCSV;
+
                     if (!token.IsCancellationRequested)
                     {
                         string unitSample = string.Empty;
                         string stripSample = string.Empty;
                         await Task.Run(() =>
                         {
-                            holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-                            areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
+                            holesPanel.Clear();
+                            areaPanel.Clear();
+                            var cols = CommonData.ColsNameTable.TbHoleCSV;
                             //group row to dic
                             foreach (DataRow row in tbHolesCSV.Rows)
                             {
@@ -988,10 +990,11 @@ namespace AKC.VMS.FormView
                                     areaPanel.Clear();
                                     break;
                                 }
-                                if ((row[2].ToString() != "0" || row[3].ToString() != "0") && (row[4].ToString() != "0" || row[5].ToString() != "0"))
+                                if ((row[cols.StripX].NullString() != "0" || row[cols.StripY].NullString() != "0") 
+                                    && (row[cols.UnitX].NullString() != "0" || row[cols.UnitY].NullString() != "0"))
                                 {
-                                    string rStrip = $"{row[2]}.{row[3]}";
-                                    string rUnit = $"{rStrip}.{row[4]}.{row[5]}";
+                                    string rStrip = $"{row[cols.StripX]}.{row[cols.StripY]}";
+                                    string rUnit = $"{rStrip}.{row[cols.UnitX]}.{row[cols.UnitY]}";
 
                                     if (!holesPanel.ContainsKey(rStrip))
                                     {
@@ -1023,11 +1026,15 @@ namespace AKC.VMS.FormView
                                         areaPanel.Clear();
                                         break;
                                     }
-                                    var listHoleUnit = unit.Value;
-                                    areaPanel[strip.Key][unit.Key][idxXMin] = listHoleUnit.Min(r => r[6].ToFloat());//xMin
-                                    areaPanel[strip.Key][unit.Key][idxXMax] = listHoleUnit.Max(r => r[6].ToFloat());//xMax
-                                    areaPanel[strip.Key][unit.Key][idxYMin] = listHoleUnit.Min(r => r[7].ToFloat());//yMin
-                                    areaPanel[strip.Key][unit.Key][idxYMax] = listHoleUnit.Max(r => r[7].ToFloat());//yMax
+                                    try
+                                    {
+                                        var listHoleUnit = unit.Value;
+                                        areaPanel[strip.Key][unit.Key][idxXMin] = listHoleUnit.Min(r => r[cols.X].ToFloat());//xMin
+                                        areaPanel[strip.Key][unit.Key][idxXMax] = listHoleUnit.Max(r => r[cols.X].ToFloat());//xMax
+                                        areaPanel[strip.Key][unit.Key][idxYMin] = listHoleUnit.Min(r => r[cols.Y].ToFloat());//yMin
+                                        areaPanel[strip.Key][unit.Key][idxYMax] = listHoleUnit.Max(r => r[cols.Y].ToFloat());//yMax
+                                    }
+                                    catch { }
                                 }
                             }
                             //make image
@@ -1050,8 +1057,8 @@ namespace AKC.VMS.FormView
 
         private async void GetImgSample(string stripSample, string unitSample, CancellationToken token)
         {
-            using (var task1 = GetImgUnitSampleAsync(pbUnit, stripSample, unitSample, token))
-            using (var task2 = GetImgStripSampleAsync(pbStrip, stripSample, token))
+            using (var task1 = GetImgUnitSampleAsync(pbUnit.Size, stripSample, unitSample, token))
+            using (var task2 = GetImgStripSampleAsync(pbStrip.Size, stripSample, token))
             {
                 imgUnit = await task1;
                 pbUnit.Image = null;
@@ -1116,9 +1123,9 @@ namespace AKC.VMS.FormView
                 }
             }
         }
-        private async Task<Bitmap> GetImgUnitSampleAsync(PictureBox pic, string stripName, string unitName, CancellationToken token)
+        private async Task<Bitmap> GetImgUnitSampleAsync(Size picSize, string stripName, string unitName, CancellationToken token)
         {
-            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            Bitmap bm = new Bitmap(picSize.Width, picSize.Height);
             await Task.Run(() =>
             {
                 if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
@@ -1132,10 +1139,10 @@ namespace AKC.VMS.FormView
                         float yMin = fValues[idxYMin];
                         float yMax = fValues[idxYMax];
 
-                        float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                        float ratio = Math.Min((float)picSize.Width / ((xMax - xMin) * 1.05f), (float)picSize.Height / ((yMax - yMin) * 1.05f));
 
-                        var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                        var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                        var offsetX = (picSize.Width - (xMax - xMin) * ratio) / 2;
+                        var offsetY = (picSize.Height - (yMax - yMin) * ratio) / 2;
 
                         foreach (DataRow row in listHoleUnit)
                         {
@@ -1149,9 +1156,9 @@ namespace AKC.VMS.FormView
             }, token);
             return bm;
         }
-        private async Task<Bitmap> GetImgStripSampleAsync(PictureBox pic, string stripName, CancellationToken token)
+        private async Task<Bitmap> GetImgStripSampleAsync(Size picSize, string stripName, CancellationToken token)
         {
-            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            Bitmap bm = new Bitmap(picSize.Width, picSize.Height);
             await Task.Run(() =>
             {
                 if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
@@ -1164,10 +1171,10 @@ namespace AKC.VMS.FormView
                         float yMin = s.Min(u => u.Value[idxYMin]);
                         float yMax = s.Max(u => u.Value[idxYMax]);
 
-                        float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                        float ratio = Math.Min((float)picSize.Width / ((xMax - xMin) * 1.05f), (float)picSize.Height / ((yMax - yMin) * 1.05f));
 
-                        var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                        var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                        var offsetX = (picSize.Width - (xMax - xMin) * ratio) / 2;
+                        var offsetY = (picSize.Height - (yMax - yMin) * ratio) / 2;
 
                         foreach (var listHoleUnit in strip.Values)
                         {
@@ -1451,25 +1458,25 @@ namespace AKC.VMS.FormView
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
                         var rect = new RectangleF(x, y, w, h);
-                        if (areaUnit.Key == curUnit)
-                        {
-                            //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
-                            using (var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor)))
-                            {
-                                g.FillRectangle(brush, x, y, w, h);
-                            }
-                        }
-                        else if (dicUnitsType.ContainsKey(areaUnit.Key))
+                        
+                        if (dicUnitsType.ContainsKey(areaUnit.Key))
                         {
                             using (var brush = new SolidBrush(GetColorFromDefectType(dicUnitsType[areaUnit.Key])))
                             {
                                 g.FillRectangle(brush, x, y, w, h);
                             }
                         }
-
+                        if (areaUnit.Key == curUnit)
+                        {
+                            //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
+                            using (var brush = new SolidBrush(Color.FromArgb(220, CommonData.ProgSetting.SelectColor)))
+                            {
+                                g.FillRectangle(brush, x, y, w, h);
+                            }
+                        }
                         if (rect.Contains(mouseX, mouseY))
                         {
-                            using (var brush = new SolidBrush(Color.FromArgb(200, 200, 200, 200)))
+                            using (var brush = new SolidBrush(Color.FromArgb(200, Color.White)))
                             {
                                 g.FillRectangle(brush, x, y, w, h);
                             }

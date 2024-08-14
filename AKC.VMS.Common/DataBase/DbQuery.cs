@@ -123,7 +123,35 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
+        public static string GetUpdateUserInfo(UserInfo userInfo)
+        {
+            StringBuilder sql = new StringBuilder();
 
+            sql.AppendLine("UPDATE [dbo].[Employee] ");
+            sql.AppendLine($"   SET [UserPW] = '{userInfo.UserPW}' ");
+            sql.AppendLine($"      ,[Picture] = '{userInfo.ProfileImage.ImageToB64()}' ");
+            sql.AppendLine($" WHERE [UserID] = '{userInfo.UserID}' ");
+
+            return sql.ToString();
+        }
+        public static string GetInsertUser(UserInfo userInfo)
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine("INSERT INTO [dbo].[Employee] ");
+            sql.AppendLine("           ([UserName] ");
+            sql.AppendLine("           ,[UserID] ");
+            sql.AppendLine("           ,[UserPW] ");
+            sql.AppendLine("           ,[UserLevel]) ");
+            sql.AppendLine("     VALUES ");
+            sql.AppendLine($"           ('{userInfo.UserName}' ");
+            sql.AppendLine($"           ,'{userInfo.UserID}' ");
+            sql.AppendLine($"           ,'{userInfo.UserPW}' ");
+            sql.AppendLine($"           ,'{(int)userInfo.UserLevel}') ");
+
+            return sql.ToString();
+
+        }
         public static string GetUpdateProgSetting(ProgramSetting setting)
         {
             StringBuilder sql = new StringBuilder();
