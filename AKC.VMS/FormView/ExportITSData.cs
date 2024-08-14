@@ -316,7 +316,7 @@ namespace AKC.VMS.FormView
         
         private void dgvClassificatedSearchInfo_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)/////////////////////////
         {
-          
+            //
             dataTable.Clear();
             topITStable.Clear();
             botITStable.Clear();
