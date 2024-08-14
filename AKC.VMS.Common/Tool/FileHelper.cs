@@ -658,5 +658,26 @@ namespace AKC.VMS.Common.Tool
             }
             return false;
         }
+        public static void DeleteFiles(string directoryPath, string searchPattern)
+        {
+            try
+            {                
+                string[] files = Directory.GetFiles(directoryPath, searchPattern, SearchOption.TopDirectoryOnly);
+                foreach (string file in files)
+                {
+                    File.Delete(file);
+                    Console.WriteLine($"Deleted file: {file}");
+                }               
+                string[] directories = Directory.GetDirectories(directoryPath);
+                foreach (string directory in directories)
+                {
+                    DeleteFiles(directory, searchPattern);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"An error occurred: {ex.Message}");
+            }
+        }
     }
 }

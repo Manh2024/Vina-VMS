@@ -1914,10 +1914,16 @@ namespace AKC.VMS.FormView
         }
         private void ClassifitionResultSaveToFile()
         {
-            string fileName = CommonMethod.GetPathInspFolder(curParam);
-            try
-            {
-                Directory.CreateDirectory(fileName);
+          string fileName = CommonMethod.GetPathInspFolder(curParam);
+          string RootFileName="";
+            try           {                              
+                    var layer = CommonData.IsTopLayer ? curParam.TopLayer : curParam.BottomLayer;
+                    string y = curParam.Date.Substring(0, 4);
+                    string m = curParam.Date.Substring(4, 2);
+                    string d = curParam.Date.Substring(6, 2);
+                    string tool = curParam.Tool;
+                RootFileName = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, curParam.Tool, curParam.LotID, curParam.PanelNo);
+                FileHelper.DeleteFiles(RootFileName, "*.11");
             }
             catch (Exception ex)
             {

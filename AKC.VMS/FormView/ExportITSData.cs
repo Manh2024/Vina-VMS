@@ -233,13 +233,15 @@ namespace AKC.VMS.FormView
                 MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
             }
-            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
-            {
-                if (folderBrowserDialog.ShowDialog() == DialogResult.OK)
+            FolderPicker folderPicker = new FolderPicker();
+            DialogResult result;
+            string path;
+            result = folderPicker.ShowDialog();
+            if (result == DialogResult.OK)
                 {
-                    string savePath = folderBrowserDialog.SelectedPath;
-                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_Report.csv";
-                    string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                path = folderPicker.ResultPath;
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_Report.csv";
+                    string destinationFilePath = Path.Combine(path, nameFileSave);
                     try
                     {                       
                         File.Copy(Reportfile, destinationFilePath, true); 
@@ -251,7 +253,7 @@ namespace AKC.VMS.FormView
                     }
 
                 }
-            }
+            
         }
 
         private void btnExportTopIts_Click(object sender, EventArgs e)
@@ -261,51 +263,24 @@ namespace AKC.VMS.FormView
                 MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
             }
-            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
-            {
-               
-                    string savePath = CommonData.ProgSetting.PathItsDownload;
-                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+Layer+"_"+Side+ "-80" + "_" + Panel +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss")+".dat";
-                    string destinationFilePath = Path.Combine(savePath, nameFileSave);
-                    try
-                    {                     
-                        File.Copy(ITSfile, destinationFilePath, true); 
-                        MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
-                    }
-                    catch (IOException ex)
-                    {
-                        MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
-                    }
-
-                
+            
+            string savePath = CommonData.ProgSetting.PathItsDownload;
+            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+Layer+"_"+Side+ "-80" + "_" + Panel +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss")+".dat";
+            string destinationFilePath = Path.Combine(savePath, nameFileSave);
+            try
+            {                     
+                File.Copy(ITSfile, destinationFilePath, true); 
+                MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
             }
+            catch (IOException ex)
+            {
+                MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+            }                            
         }
 
         private void btnExportBottomIts_Click(object sender, EventArgs e)
-        {
-            if (!File.Exists(ITSfile))
-            {
-                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
-                return;
-            }
-            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
-            {
-
-                string savePath = CommonData.ProgSetting.PathItsDownload;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Layer+ "_" + Side + "-80" + "_" + Panel+ "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss") + ".dat";
-                string destinationFilePath = Path.Combine(savePath, nameFileSave);
-                try
-                {                    
-                    File.Copy(ITSfile, destinationFilePath, true);
-                    MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
-                }
-                catch (IOException ex)
-                {
-                    MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
-                }
-
-
-            }
+        {           
+            
         }
 
         private void btnExportClassificationStatus_Click(object sender, EventArgs e)
@@ -315,13 +290,15 @@ namespace AKC.VMS.FormView
                 MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
             }
-            using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
-            {
-                if (folderBrowserDialog.ShowDialog() == DialogResult.OK)//hiển thị folder muốn lưu trữ file
+            FolderPicker folderPicker = new FolderPicker();
+            DialogResult result;
+            string path;
+            result = folderPicker.ShowDialog();
+            if (result== DialogResult.OK)//hiển thị folder muốn lưu trữ file
                 {
-                    string savePath = folderBrowserDialog.SelectedPath;
+                    path = folderPicker.ResultPath;
                     string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel+"_"+ Layer + "_HoleClassificationStatus.csv";
-                    string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                    string destinationFilePath = Path.Combine(path, nameFileSave);
                     try
                     {                        
                         File.Copy(Classfile, destinationFilePath, true);
@@ -333,7 +310,7 @@ namespace AKC.VMS.FormView
                     }
 
                 }
-            }
+            
         }
         //xây dựng kiểu dữ liệu listData
         
@@ -345,7 +322,10 @@ namespace AKC.VMS.FormView
             botITStable.Clear();
             classtable.Clear();
             reportttable.Clear();
-           
+            btnExportReport.Enabled = false;
+            btnExportTopIts.Enabled = false;
+            btnExportBottomIts.Enabled = false;
+            btnExportClassificationStatus.Enabled = false;
             if (e.RowIndex < 0) return;
             var dgvclassificated = sender as DataGridView;
             var row = dgvclassificated.Rows[e.RowIndex];
@@ -393,6 +373,7 @@ namespace AKC.VMS.FormView
             dgvtotalInfor.Rows.Clear();
             for (int k = 0; k < listDataInfor.Count; k++)
             {
+              
                 if (listDataInfor[k].Side == "T")
                 {
                     TopInspectionEnd = "End";
@@ -426,7 +407,13 @@ namespace AKC.VMS.FormView
                 gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];                
                 gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7];
                 totaldePanel = totaldePanel + int.Parse(sideResult[7]);
-                gdvInfor.Rows[k].Cells["chk"].Value =false;                
+                gdvInfor.Rows[k].Cells["chk"].Value =false;
+                DataGridViewCellStyle style = new DataGridViewCellStyle();
+                style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                foreach (DataGridViewCell cell in gdvInfor.Rows[k].Cells)
+                {
+                    cell.Style = style;
+                }
             }
             int rowIndex = dgvtotalInfor.Rows.Add();
             DataGridViewRow row = dgvtotalInfor.Rows[rowIndex];
@@ -441,17 +428,18 @@ namespace AKC.VMS.FormView
 
             row.Cells["LotTotalUnit"].Value = totalUnit.ToString();
             row.Cells["LotTotalDefectUnit"].Value = totaldeUnit.ToString();
-            row.Cells["LotTotalYeildUnit"].Value = UnitroundedResult.ToString();
+            row.Cells["LotTotalYeildUnit"].Value = UnitroundedResult.ToString()+"%";
             row.Cells["LotTotalStrip"].Value = totalStrip.ToString();
             row.Cells["LotTotalDefectStrip"].Value = totaldeStrip.ToString();
-            row.Cells["LotTotalYeildStrip"].Value = StriproundedResult.ToString();
+            row.Cells["LotTotalYeildStrip"].Value = StriproundedResult.ToString()+"%";
             row.Cells["LotTotalPanelDefect"].Value = totaldePanel.ToString();
             //dgvtotalInfor.Rows.Add(row);
         }
 
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click
         {
-
+            btnExportReport.Enabled = true;            
+            btnExportClassificationStatus.Enabled = true;
             if (e.RowIndex <0) return;
             
                 var row = gdvworkPanelInfor.Rows[e.RowIndex];
@@ -572,6 +560,7 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "ITS.dat");
                             File.Copy(element.ITS_path, path_des, true);
+                            MessageBox.Show($"File đã được sao lưu thành công");
                         }
                         catch (Exception ex)
                         {
@@ -617,6 +606,7 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "Classificate.dat");
                             File.Copy(element.Classificate_path, path_des, true);
+                            MessageBox.Show($"File đã được sao lưu thành công");
                         }
                         catch (Exception ex)
                         {
@@ -663,6 +653,7 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "Result.dat");
                             File.Copy(element.Result_path, path_des, true);
+                            MessageBox.Show($"File đã được sao lưu thành công");
                         }
                         catch (Exception ex)
                         {

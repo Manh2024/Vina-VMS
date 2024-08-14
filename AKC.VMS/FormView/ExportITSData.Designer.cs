@@ -740,6 +740,7 @@
             this.btnExportReport.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExportReport.BackColor = System.Drawing.Color.Transparent;
             this.btnExportReport.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnExportReport.Enabled = false;
             this.btnExportReport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(91)))), ((int)(((byte)(192)))), ((int)(((byte)(214)))));
             this.btnExportReport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportReport.Font = new System.Drawing.Font("Bahnschrift SemiBold", 11.25F, System.Drawing.FontStyle.Bold);
@@ -777,7 +778,7 @@
             this.tableLayoutPanel2.Name = "tableLayoutPanel2";
             this.tableLayoutPanel2.RowCount = 1;
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 67F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 98F));
             this.tableLayoutPanel2.Size = new System.Drawing.Size(1044, 99);
             this.tableLayoutPanel2.TabIndex = 0;
             // 
@@ -854,6 +855,7 @@
             this.btnExportBottomIts.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExportBottomIts.BackColor = System.Drawing.Color.Transparent;
             this.btnExportBottomIts.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnExportBottomIts.Enabled = false;
             this.btnExportBottomIts.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(91)))), ((int)(((byte)(192)))), ((int)(((byte)(214)))));
             this.btnExportBottomIts.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportBottomIts.Font = new System.Drawing.Font("Bahnschrift SemiBold", 11.25F, System.Drawing.FontStyle.Bold);
@@ -864,7 +866,7 @@
             this.btnExportBottomIts.TabIndex = 54;
             this.btnExportBottomIts.Text = "Export ITS";
             this.btnExportBottomIts.UseVisualStyleBackColor = false;
-            this.btnExportBottomIts.Click += new System.EventHandler(this.btnExportBottomIts_Click);
+            this.btnExportBottomIts.Click += new System.EventHandler(this.btnExportTopIts_Click);
             // 
             // label18
             // 
@@ -950,6 +952,7 @@
             this.btnExportTopIts.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExportTopIts.BackColor = System.Drawing.Color.Transparent;
             this.btnExportTopIts.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnExportTopIts.Enabled = false;
             this.btnExportTopIts.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(91)))), ((int)(((byte)(192)))), ((int)(((byte)(214)))));
             this.btnExportTopIts.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportTopIts.Font = new System.Drawing.Font("Bahnschrift SemiBold", 11.25F, System.Drawing.FontStyle.Bold);
@@ -1087,6 +1090,7 @@
             this.btnExportClassificationStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExportClassificationStatus.BackColor = System.Drawing.Color.Transparent;
             this.btnExportClassificationStatus.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnExportClassificationStatus.Enabled = false;
             this.btnExportClassificationStatus.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(91)))), ((int)(((byte)(192)))), ((int)(((byte)(214)))));
             this.btnExportClassificationStatus.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportClassificationStatus.Font = new System.Drawing.Font("Bahnschrift SemiBold", 11.25F, System.Drawing.FontStyle.Bold);

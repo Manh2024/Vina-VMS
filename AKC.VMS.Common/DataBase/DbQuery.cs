@@ -572,14 +572,11 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(" DELETE FROM");
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     WHERE ");
-            sql.AppendLine("       HDate= '" + param.Date + "'");
-            sql.AppendLine("     AND HTime= '" + param.Time + "'");
+            sql.AppendLine("       HDate= '" + param.Date + "'");           
             sql.AppendLine("     AND Tool= '" + param.Tool + "'");
             sql.AppendLine("     AND PanelNO= '" + param.PanelNo + "'");
             sql.AppendLine("     AND LotNO= '" + param.LotID + "'");
-            sql.AppendLine("     AND JobID= '" + param.JobID + "'");
-            if(CommonData.IsTopLayer) sql.AppendLine("     AND Layer= '" + param.TopLayer + "';");
-            else sql.AppendLine("     AND Layer= '" + param.BottomLayer + "';");
+            sql.AppendLine("     AND JobID= '" + param.JobID + "'");          
 
             return sql.ToString();
         }
