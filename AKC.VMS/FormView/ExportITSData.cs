@@ -15,6 +15,8 @@ using AKC.VMS.UICustom;
 using System.Data.Common;
 using System.Globalization;
 using AKC.VMS.Common.Tool;
+using System.Security.Cryptography;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 
 namespace AKC.VMS.FormView
@@ -37,6 +39,7 @@ namespace AKC.VMS.FormView
         string Reportfile;
         string Panel;
         string Layer;
+        private bool gridChklag = false;
         public class DataInfor
         {
             public DataInfor(string panel,string layer,string side,string Result, string Classificate, string Report, string ITS)
@@ -117,6 +120,7 @@ namespace AKC.VMS.FormView
             CreateDataTable(dgvClassificationReport, tbClassStatusInfor, classtable);
             CreateDataTable(dgvTopITSReport,tbtopITSinfor,topITStable );
             CreateDataTable(dgvbotITSReport, tbbotITSinfor, botITStable);
+            gdvworkPanelInfor.CellPainting += gdvworkPanelInfor_CellPainting;
         }
         private bool CheckFilesInFolder(string file1, string file2, string file3)
         {
@@ -408,22 +412,26 @@ namespace AKC.VMS.FormView
                 gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[5];
                 gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];
                 gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7];
-             
+                gdvInfor.Rows[k].Cells["chk"].Value =false;                
             }
+            
 
         }
 
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click
         {
-            var row = gdvworkPanelInfor.Rows[e.RowIndex];            
-            topITStable.Clear();
-            botITStable.Clear();
-            classtable.Clear();
-            reportttable.Clear(); 
-            for(int i=0;i<listDataInfor.Count;i++)
+
+            if (e.RowIndex <0) return;
+            
+                var row = gdvworkPanelInfor.Rows[e.RowIndex];
+                topITStable.Clear();
+                botITStable.Clear();
+                classtable.Clear();
+                reportttable.Clear();
+            for (int i = 0; i < listDataInfor.Count; i++)
             {
-                if(i==e.RowIndex)
-                {                    
+                if (listDataInfor[i].PanelNo ==  row.Cells["PanelNo"].Value.NullString())
+                {
                     LoadCsvToDataTable(listDataInfor[i].Classificate_path, classtable, true);
                     Classfile = listDataInfor[i].Classificate_path;
                     ITSfile = listDataInfor[i].ITS_path;
@@ -436,18 +444,205 @@ namespace AKC.VMS.FormView
                         btnExportTopIts.Enabled = true;
                         btnExportBottomIts.Enabled = false;
                         LoadCsvToDataTable(listDataInfor[i].ITS_path, topITStable, true);
-                        
+
                     }
                     else
                     {
                         btnExportTopIts.Enabled = false;
                         btnExportBottomIts.Enabled = true;
-                        LoadCsvToDataTable(listDataInfor[i].ITS_path, botITStable, true);                        
+                        LoadCsvToDataTable(listDataInfor[i].ITS_path, botITStable, true);
                     }
                     LoadCsvToDataTable(listDataInfor[i].Report_path, reportttable, false);
-                }                 
-            }
+                }
+            
+        }
           
+        }
+
+        private void gdvworkPanelInfor_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex == 0 && e.RowIndex == -1 && ! gridChklag)
+            {
+                e.PaintBackground(e.ClipBounds, false);
+
+                Point pt = e.CellBounds.Location; 
+
+                int nChkBoxWidth = 15;
+                int nChkBoxHeight = 15;
+                int offsetx = (e.CellBounds.Width - nChkBoxWidth) / 2;
+                int offsety = (e.CellBounds.Height - nChkBoxHeight) / 2;                                            
+                pt.X += offsetx;
+                pt.Y += offsety;
+
+                CheckBox cb = new CheckBox();
+                cb.Size = new Size(nChkBoxWidth, nChkBoxHeight);
+                cb.Location = pt;
+                cb.CheckedChanged += new EventHandler(gridtPanelResultList_HeaderCheckedChanged);
+
+                ((DataGridView)sender).Controls.Add(cb);
+                gridChklag = true;
+                e.Handled = true;
+            }
+        }
+        private void gridtPanelResultList_HeaderCheckedChanged(object sender, EventArgs e)//chekc vào dòng muốn lấy dữ liệu
+        {
+            foreach (DataGridViewRow row in gdvworkPanelInfor.Rows)
+            {
+                row.Cells["chk"].Value = ((CheckBox)sender).Checked;
+            }
+        }
+
+        private void gdvworkPanelInfor_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.RowIndex < 0)
+            {
+                return;
+            }        
+
+            if (e.ColumnIndex == 0)
+            {              
+                DataGridViewCell cell = gdvworkPanelInfor.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                bool currentValue = cell.Value != null && (bool)cell.Value;
+                cell.Value = !currentValue;
+            }
+        }
+        
+
+        private void btITSReport_Click(object sender, EventArgs e)
+        {           
+            List<string> slPanle=new List<string>();
+            for(int i=0;i< gdvworkPanelInfor.Rows.Count;i++)
+            {
+                if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
+                {
+                    slPanle.Add(gdvworkPanelInfor.Rows[i].Cells["PanelNo"].Value.ToString());
+                }
+            }
+            if (slPanle.Count <= 0)
+            {
+                MessageBox.Show("Không có dữ liệu nào được chọn để xuất báo cáo");
+                return;
+            }
+            //_HoleClassificationStatus
+            FolderPicker folderPicker = new FolderPicker();
+            DialogResult result;
+            string path;
+            result = folderPicker.ShowDialog();
+            if (result == DialogResult.OK)
+            {
+                path = folderPicker.ResultPath;
+                foreach (var element in listDataInfor)
+                {                    
+                    if (slPanle.Contains(element.PanelNo))
+                    {
+                        var path_sub = Path.Combine(path, txtModel.Text, txt_LotID.Text, element.PanelNo, element.Layer);
+                        try
+                        {
+                            Directory.CreateDirectory(path_sub);
+                            var path_des = Path.Combine(path_sub, element.Side + "ITS.dat");
+                            File.Copy(element.ITS_path, path_des, true);
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                        }
+                        
+                    }
+                   
+                }
+               
+            }
+        }
+
+        private void btClassifiicateReport_Click(object sender, EventArgs e)
+        {
+            List<string> slPanle = new List<string>();
+            for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
+            {
+                if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
+                {
+                    slPanle.Add(gdvworkPanelInfor.Rows[i].Cells["PanelNo"].Value.ToString());
+                }
+            }
+            if (slPanle.Count <= 0)
+            {
+                MessageBox.Show("Không có dữ liệu nào được chọn để xuất báo cáo");
+                return;
+            }           
+            FolderPicker folderPicker = new FolderPicker();
+            DialogResult result;
+            string path;
+            result = folderPicker.ShowDialog();
+            if (result == DialogResult.OK)
+            {
+                path = folderPicker.ResultPath;
+                foreach (var element in listDataInfor)
+                {
+                    if (slPanle.Contains(element.PanelNo))
+                    {
+                        var path_sub = Path.Combine(path, txtModel.Text, txt_LotID.Text, element.PanelNo, element.Layer);
+                        try
+                        {
+                            Directory.CreateDirectory(path_sub);
+                            var path_des = Path.Combine(path_sub, element.Side + "Classificate.dat");
+                            File.Copy(element.Classificate_path, path_des, true);
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                        }
+
+                    }
+
+                }
+
+            }
+        }
+
+        private void btResult_Click(object sender, EventArgs e)
+        {
+            List<string> slPanle = new List<string>();
+            for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
+            {
+                if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
+                {
+                    slPanle.Add(gdvworkPanelInfor.Rows[i].Cells["PanelNo"].Value.ToString());
+                }
+            }
+            if (slPanle.Count <= 0)
+            {
+                MessageBox.Show("Không có dữ liệu nào được chọn để xuất báo cáo");
+                return;
+            }
+            //_HoleClassificationStatus
+            FolderPicker folderPicker = new FolderPicker();
+            DialogResult result;
+            string path;
+            result = folderPicker.ShowDialog();
+            if (result == DialogResult.OK)
+            {
+                path = folderPicker.ResultPath;
+                foreach (var element in listDataInfor)
+                {
+                    if (slPanle.Contains(element.PanelNo))
+                    {
+                        var path_sub = Path.Combine(path, txtModel.Text, txt_LotID.Text, element.PanelNo, element.Layer);
+                        try
+                        {
+                            Directory.CreateDirectory(path_sub);
+                            var path_des = Path.Combine(path_sub, element.Side + "Result.dat");
+                            File.Copy(element.Result_path, path_des, true);
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                        }
+
+                    }
+
+                }
+
+            }
         }
     }
 }
