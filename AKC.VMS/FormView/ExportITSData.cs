@@ -505,7 +505,7 @@ namespace AKC.VMS.FormView
                 pt.X += offsetx;
                 pt.Y += offsety;
 
-               CheckBox cb = new CheckBox();
+                System.Windows.Forms.CheckBox cb = new System.Windows.Forms.CheckBox();
                 cb.Size = new Size(nChkBoxWidth, nChkBoxHeight);
                 cb.Location = pt;
                 cb.CheckedChanged += new EventHandler(gridtPanelResultList_HeaderCheckedChanged);
@@ -519,7 +519,7 @@ namespace AKC.VMS.FormView
         {
             foreach (DataGridViewRow row in gdvworkPanelInfor.Rows)
             {
-                row.Cells["chk"].Value = ((CheckBox)sender).Checked;
+                row.Cells["chk"].Value = ((System.Windows.Forms.CheckBox)sender).Checked;
             }
         }
 
