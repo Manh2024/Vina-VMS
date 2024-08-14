@@ -431,11 +431,11 @@ namespace AKC.VMS.FormView
             int rowIndex = dgvtotalInfor.Rows.Add();
             DataGridViewRow row = dgvtotalInfor.Rows[rowIndex];
 
-            double Unitpercentage = totaldeUnit * 100 / totalUnit;
+            double Unitpercentage = (double)totaldeUnit * 100 / (double)totalUnit;
             double Unitresult = 100 - Unitpercentage;
             double UnitroundedResult = Math.Round(Unitresult, 2);
 
-            double Strippercentage = totaldeStrip * 100 / totalStrip;
+            double Strippercentage = (double)totaldeStrip * 100 / (double)totalStrip;
             double Stripresult = 100 - Strippercentage;
             double StriproundedResult = Math.Round(Stripresult, 2);
 
