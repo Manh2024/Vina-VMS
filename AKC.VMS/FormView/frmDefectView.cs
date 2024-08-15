@@ -20,6 +20,8 @@ using AKC.VMS.Common.Tool;
 using System.Threading;
 using System.Runtime.InteropServices;
 using System.IO.Compression;
+using static System.Windows.Forms.AxHost;
+using System.Runtime.InteropServices.ComTypes;
 
 namespace AKC.VMS.FormView
 {
@@ -444,11 +446,11 @@ namespace AKC.VMS.FormView
 
         private string GetStripKey(DataRow r)
         {
-            return $"{r[colTbHoles.StripArray_X]}.{r[colTbHoles.StripArray_Y]}";
+            return CommonMethod.GetStripKey(r);
         }
         private string GetUnitKey(DataRow r)
         {
-            return $"{GetStripKey(r)}.{r[colTbHoles.UnitArray_X]}.{r[colTbHoles.UnitArray_Y]}";
+            return CommonMethod.GetUnitKey(r);
         }
         private void SelectPic(int index)
         {
@@ -885,21 +887,23 @@ namespace AKC.VMS.FormView
         }
         private DefectType? GetDefectType(string code)
         {
-            DefectCode dc = GetDefectCodeFromCode(code);
-            return dc.DefectType;
+            return CommonMethod.GetDefectType(code);
         }
         private DefectType? GetDefectType(DataRow row)
         {
-            return GetDefectType(row[colTbHoles.DefectCode].NullString());
+            return CommonMethod.GetDefectType(row);
         }
         private string GetDefectName(string code)
         {
-            DefectCode dc = GetDefectCodeFromCode(code);
-            return dc.DefectName;
+            return CommonMethod.GetDefectName(code);
         }
         private string GetDefectName(DataRow row)
         {
-            return GetDefectName(row[colTbHoles.DefectCode].NullString());
+            return CommonMethod.GetDefectName(row);
+        }
+        private DefectCode GetDefectCodeFromCode(string code)
+        {
+            return CommonMethod.GetDefectCodeFromCode(code);
         }
         private ucPicDefect GetUcDefect(int index)
         {
@@ -913,10 +917,6 @@ namespace AKC.VMS.FormView
                 }
             }
             return uc;
-        }
-        private DefectCode GetDefectCodeFromCode(string code)
-        {
-            return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
         }
 
         private bool IsSameUnit(DataRow r1, DataRow r2)
@@ -992,7 +992,7 @@ namespace AKC.VMS.FormView
                                     areaPanel.Clear();
                                     break;
                                 }
-                                if ((row[cols.StripX].NullString() != "0" || row[cols.StripY].NullString() != "0") 
+                                if ((row[cols.StripX].NullString() != "0" || row[cols.StripY].NullString() != "0")
                                     && (row[cols.UnitX].NullString() != "0" || row[cols.UnitY].NullString() != "0"))
                                 {
                                     string rStrip = $"{row[cols.StripX]}.{row[cols.StripY]}";
@@ -1213,31 +1213,12 @@ namespace AKC.VMS.FormView
             }
 
             //kiểm tra xem đã phân loại xong chưa
-            GetUnitStripNumber();
-            GetMaxStripUnit(StripNumber, true);
-            GetMaxStripUnit(UnitNumber, false);
-            // var groupedData = tbHoleNG.AsEnumerable()
-            //.GroupBy(row => row.ItemArray[3])
-            //.OrderBy(grp => grp.Count())
-            //.ToDictionary(
-            //             grp => grp.Key.ToString(),
-            //             grp => grp.ToList()
-            // );
-            // foreach (var element in groupedData)
-            // {
-            //     var getdefect = Common.DataBase.DbMethod.GetDefectName(element.Key);
-            //     if (getdefect.Rows.Count == 0)
-            //     {
-            //         DbMethod.ClearClassificationResult(curParam);
-            //         return;
-            //     }                        
-            // }            
             bool isFinish = true;
             foreach (DataRow row in tbHoleNG.Rows)
             {
                 if (GetDefectType(row) == null)
                 {
-                    isFinish = false; 
+                    isFinish = false;
                     break;
                 }
             }
@@ -1471,7 +1452,7 @@ namespace AKC.VMS.FormView
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
                         var rect = new RectangleF(x, y, w, h);
-                        
+
                         if (dicUnitsType.ContainsKey(areaUnit.Key))
                         {
                             using (var brush = new SolidBrush(GetColorFromDefectType(dicUnitsType[areaUnit.Key])))
@@ -1517,7 +1498,7 @@ namespace AKC.VMS.FormView
         private void pbPanel_Click(object sender, EventArgs e)
         {
             if (unitMouseHover == null || tbHoleNG.IsNullOrEmpty()) return;
-            for (int i = 0; i< tbHoleNG.Rows.Count; i++)
+            for (int i = 0; i < tbHoleNG.Rows.Count; i++)
             {
                 if (GetUnitKey(tbHoleNG.Rows[i]) == unitMouseHover)
                 {
@@ -1869,115 +1850,16 @@ namespace AKC.VMS.FormView
         {
             CheckAndSaveChangePanelData();
         }
-        private void GetUnitStripNumber()
-        {
-            UnitNumber.Clear();
-            StripNumber.Clear();
-            for (int i = 0; i < holesPanel.Count; i++)
-            {
-                StripNumber.Add(holesPanel.ElementAt(i).Key);
-                if (i == 0)
-                {
-                    for (int j = 0; j < holesPanel.ElementAt(i).Value.Count(); j++)
-                    {
-                        UnitNumber.Add((holesPanel.ElementAt(i).Value.ElementAt(j).Key).Replace(holesPanel.ElementAt(i).Key + ".", ""));
-                    }
-                }
-            }
-        }
-        private void GetMaxStripUnit(List<string> listIndex, bool Strip)
-        {
-            List<int> Xarray = new List<int>();
-            List<int> Yarray = new List<int>();
-            foreach (string str in listIndex)
-            {
-                var sub = str.Split('.');
-                Xarray.Add(int.Parse(sub[0]));
-                Yarray.Add(int.Parse(sub[1]));
-            }
-            double maxBeforeDot = Xarray
-                   .Select(n => n)
-                   .Max(n => n);
-            double maxAfterDot = Yarray
-               .Select(n => n)
-               .Max(n => n);
-            if (Strip)
-            {
-                maxStripX = maxBeforeDot.ToString();
-                maxStripY = maxAfterDot.ToString();
-            }
-            else
-            {
-                maxUnitX = maxBeforeDot.ToString();
-                maxUnitY = maxAfterDot.ToString();
-            }
-        }
+
         private void ClassifitionResultSaveToFile()
         {
-          string fileName = CommonMethod.GetPathInspFolder(curParam);
-          string RootFileName="";
-            try           {                              
-                    var layer = CommonData.IsTopLayer ? curParam.TopLayer : curParam.BottomLayer;
-                    string y = curParam.Date.Substring(0, 4);
-                    string m = curParam.Date.Substring(4, 2);
-                    string d = curParam.Date.Substring(6, 2);
-                    string tool = curParam.Tool;
-                RootFileName = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, curParam.Tool, curParam.LotID, curParam.PanelNo);
-                FileHelper.DeleteFiles(RootFileName, "*.11");
-            }
-            catch (Exception ex)
+            int totalStrip = holesPanel.Count;
+            int totalUnit = 0;
+            foreach (var strip in holesPanel.Values)
             {
-                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                totalUnit += strip.Count;
             }
-
-            try
-            {
-                string[] filesToDelete = Directory.GetFiles(fileName, "*.11");
-                foreach (string file in filesToDelete)
-                {
-                    try
-                    {
-                        File.Delete(file);
-                    }
-                    catch (Exception ex)
-                    {
-
-                    }
-                }
-                string state;
-                state = CommonData.IsTopLayer ? "T" : "B";
-                //path file để lưu dữ liệu           
-                string classification_pathfile = Path.Combine(fileName, state + "Classificate.11");
-                string Result_pathfile = Path.Combine(fileName, state + "Result.11");
-                string ITS_pathfile = Path.Combine(fileName, state + "ITS.11");
-                string Report_pathfile = Path.Combine(fileName, state + "Report.11");
-                var vmsDefectcode = DbMethod.GetDefectCode();
-                //chỉ lấy số lượng hole là defect trong bảng phân loại
-                DataTable dataDefect = tbHoleNG.Clone();
-
-
-
-
-                for (int k = 0; k < tbHoleNG.Rows.Count; k++)
-                {
-                    for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
-                    {
-                        if ((tbHoleNG.Rows[k].ItemArray[3].ToString() == vmsDefectcode.Rows[h].ItemArray[0].ToString()) && (vmsDefectcode.Rows[h].ItemArray[5].ToString() == "10"))
-                        {
-                            dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
-                        }
-                    }
-                }            
-                FileHelper.WriteClassificationFile(tbHoleNG, vmsDefectcode, classification_pathfile);
-                FileHelper.WriteITSFile(curParam, dataDefect, vmsDefectcode, ITS_pathfile, StripNumber, state);
-                FileHelper.WriteResultClass(curParam, dataDefect, vmsDefectcode, Result_pathfile, StripNumber, UnitNumber, state);
-                FileHelper.WriteReportFile(curParam, dataDefect, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber, maxUnitX, maxUnitY, CommonData.IsTopLayer);
-            }
-            catch (Exception ex)
-            {
-                //MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-
+            FileHelper.WriteReportToFile(tbHoleNG, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit);
         }
         private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
         {

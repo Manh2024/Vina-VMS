@@ -9,6 +9,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -35,11 +36,162 @@ namespace AKC.VMS.Common.Tool
         {
             return new StreamWriter(path);
         }
+        public static void WriteReportToFile(DataTable tbHoleNG, ParamsValue param, string[] stripKeys, int totalStripCount, int totalUnitCount)
+        {
+            try
+            {
+                var colsName = CommonData.ColsNameTable.TbHoleList;
+
+                string folderSave = CommonMethod.GetPathInspFolder(param);
+
+                string state;
+                state = CommonData.IsTopLayer ? "T" : "B";
+                //path file để lưu dữ liệu           
+                string classification_pathfile = Path.Combine(folderSave, state + "Classificate.11");
+                string Result_pathfile = Path.Combine(folderSave, state + "Result.11");
+                string ITS_pathfile = Path.Combine(folderSave, state + "ITS.11");
+                string Report_pathfile = Path.Combine(folderSave, state + "Report.11");
+
+
+                //WriteClassificationFile
+                var groupedByDefectCode = from r in tbHoleNG.AsEnumerable()
+                                          group r by new { Code = r[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString() } into g
+                                          orderby g.Count()
+                                          select new
+                                          {
+                                              Defect = CommonMethod.GetDefectCodeFromCode(g.Key.Code),
+                                              Count = g.Count(),
+                                              ListRow = g.ToList(),
+                                          };
+                using (StreamWriter sw = new StreamWriter(classification_pathfile, false, Encoding.UTF8))
+                {
+                    foreach (var row in groupedByDefectCode)
+                    {
+                        sw.WriteLine($"{row.Defect.DefectName},{row.Defect.ClassificationID},{row.Count} ");
+                    }
+                    sw.WriteLine($"Total,,{tbHoleNG.Rows.Count}");
+                }
+
+
+                //WriteITSFile
+
+                var holesDefectOnly = tbHoleNG.AsEnumerable()
+                                       .Where(r => CommonMethod.GetDefectType(r) == DefectType.Defect);
+
+                var groupedByStripDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetStripKey(r));
+                var groupedByUnitDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetUnitKey(r));
+
+                var dicStripsDefect = groupedByStripDefect.ToDictionary(g => g.Key, g => g.ToList());
+
+                using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
+                {
+                    sw.WriteLine($"{holesDefectOnly.Count()},{param.LotID},{param.PanelNo}");
+                    char stripChar = 'A';
+                    foreach (string stripKey in stripKeys)
+                    {
+                        int countDefectInStrip = 0;
+                        if (dicStripsDefect.ContainsKey(stripKey))
+                        {
+                            countDefectInStrip = dicStripsDefect[stripKey].Count();
+                        }
+                        sw.WriteLine($"{countDefectInStrip},{param.LotID},{param.PanelNo},{state},{stripChar}");
+
+                        if (dicStripsDefect.ContainsKey(stripKey))
+                        {
+                            foreach (DataRow rowHole in dicStripsDefect[stripKey])
+                            {
+                                sw.WriteLine($"{param.LotID}," +
+                                             $"{param.PanelNo}," +
+                                             $"{state},{state}," +
+                                             $"{stripChar}," +
+                                             $"{rowHole[colsName.UnitArray_X]}," +
+                                             $"{rowHole[colsName.UnitArray_Y]}," +
+                                             $"{CommonMethod.GetDefectName(rowHole)}," +
+                                             $"{rowHole[colsName.PosX].ToFloat() / 1000}," +
+                                             $"{rowHole[colsName.PosY].ToFloat() / 1000}"
+                                            );
+                            }
+                        }
+                        sw.WriteLine($"{param.LotID},{param.PanelNo},{state},{stripChar},EOS");
+                        stripChar++;
+                    }
+                    sw.WriteLine($"{param.LotID},{param.PanelNo},{state},EOP");
+                }
+
+                //WriteResultFile
+                int stripDefectCount = groupedByStripDefect.Count();
+                int unitDefectCount = groupedByUnitDefect.Count();
+
+                using (StreamWriter sw = new StreamWriter(Result_pathfile, false, Encoding.UTF8))
+                {
+                    sw.WriteLine(param.PanelNo);
+                    sw.WriteLine(totalUnitCount);
+                    sw.WriteLine(groupedByUnitDefect.Count());
+                    sw.WriteLine(Math.Round(100d - (unitDefectCount * 100d / totalUnitCount), 2) + "%");
+                    sw.WriteLine(totalStripCount);
+                    sw.WriteLine(stripDefectCount.ToString());
+                    sw.WriteLine(Math.Round(100d - (stripDefectCount * 100d / totalStripCount), 2) + "%");
+                    sw.WriteLine("0");
+                    sw.WriteLine(param.LotID);
+                    sw.WriteLine(param.Tool);
+                    sw.WriteLine(param.JobID);
+                    sw.WriteLine(param.RecipeID);
+                    sw.WriteLine(param.TopLayer);
+                    sw.WriteLine(param.BottomLayer);
+
+                }
+
+
+                //WriteReportFile
+                using (StreamWriter sw = new StreamWriter(Report_pathfile, false, Encoding.UTF8))
+                {
+                    sw.WriteLine(param.Tool);
+                    sw.WriteLine(param.LotID);
+                    sw.WriteLine(param.PanelNo);
+                    sw.WriteLine("Total PCS, " + tbHoleNG.Rows.Count);
+                    sw.WriteLine("Scrapped Unit," + unitDefectCount);
+                    sw.WriteLine("Scrapped Strip," + stripDefectCount);
+                    sw.WriteLine("Scrapped Panel,0");
+                    sw.WriteLine("No,Defect,E Code," + param.TopLayer + ",,," + param.BottomLayer + ",,,Total");
+                    sw.WriteLine(",,,PCS,STRIP,PNL,PCS,STRIP,PNL,");
+
+                        int stt = 0;
+                    foreach (var gByCode in groupedByDefectCode)
+                    {
+                        string defectName = gByCode.Defect.DefectName.NullString();
+                        string classID = gByCode.Defect.ClassificationID.NullString();
+                        int unitCountTop = 0;
+                        int unitCountBottom = 0;
+                        int stripCountTop = 0;
+                        int stripCountBottom = 0;
+
+                        if (CommonData.IsTopLayer)
+                        {
+                            unitCountTop = gByCode.ListRow.AsEnumerable().GroupBy(r => CommonMethod.GetUnitKey(r)).Count();
+                            stripCountTop = gByCode.ListRow.AsEnumerable().GroupBy(r => CommonMethod.GetStripKey(r)).Count();
+                        }
+                        else
+                        {
+                            unitCountBottom = gByCode.ListRow.AsEnumerable().GroupBy(r => CommonMethod.GetUnitKey(r)).Count();
+                            stripCountBottom = gByCode.ListRow.AsEnumerable().GroupBy(r => CommonMethod.GetStripKey(r)).Count();
+                        }
+
+                        sw.WriteLine($"{stt},{defectName},{classID},{unitCountTop},{stripCountTop},0,{unitCountBottom},{stripCountBottom},0,{gByCode.Count}");
+
+                        stt++;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Write report file err: " + ex.Message + "\r\n" + ex.StackTrace);
+            }
+        }
         public static void WriteResultClassification(DataTable dataTable, string fileName)
         {
             try
             {
-                
+
                 using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
                 {
                     // Ghi tiêu đề các cột vào file CSV
@@ -71,276 +223,6 @@ namespace AKC.VMS.Common.Tool
             catch (Exception ex)
             {
                 MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-        }
-        public static void WriteClassificationFile(DataTable dataTable, DataTable defectcode, string fileName)//lưu số lượng hole theo mã lỗi
-        {
-            var groupedData = dataTable.AsEnumerable()
-                .GroupBy(row => row.ItemArray[3])
-                .OrderBy(grp => grp.Count())
-                .ToDictionary(
-                             grp => $"{grp.Key.ToString()}.{grp.Count()}", 
-                             grp => grp.First().ItemArray[3].ToString()
-                );           
-            try
-            {
-                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
-                {
-                    for (int i = 0; i < defectcode.Rows.Count; i++)
-                    {
-                        foreach (var dic in groupedData)
-                        {
-                            var sub_dic=dic.Key.Split('.');
-                            if (defectcode.Rows[i].ItemArray[0].ToString() == dic.Value)
-                            {
-                                sw.Write(defectcode.Rows[i].ItemArray[1].ToString()+","+ defectcode.Rows[i].ItemArray[2].ToString() + "," + sub_dic[1]);
-                                sw.Write(sw.NewLine);
-                            }                            
-                        }
-                        if (i == defectcode.Rows.Count - 1) sw.Write("Total,," + dataTable.Rows.Count.ToString());
-                    }
-                  
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-        }
-        public static int Tcntunit;
-        public static int Tcntstrip;
-        public static void WriteITSFile (ParamsValue curparam,DataTable dataTable, DataTable defectcode, string fileName,List<string> stripNumber,string state)
-        {
-            //chỉ lấy số lượng hole là defect trong bảng phân loại
-            DataTable dataDefect = dataTable.Clone();           
-
-            for (int k = 0; k < dataTable.Rows.Count; k++)
-            {
-                for (int h = 0; h < defectcode.Rows.Count; h++)
-                {
-                    if ((dataTable.Rows[k].ItemArray[3].ToString() == defectcode.Rows[h].ItemArray[0].ToString()) && (defectcode.Rows[h].ItemArray[5].ToString() =="10"))
-                    {
-                        dataDefect.Rows.Add(dataTable.Rows[k].ItemArray);
-                    }
-                }
-            }
-            var groupedData = dataDefect.AsEnumerable()
-                .GroupBy(row =>  new { column13=row.ItemArray[13].ToString(),column14= row.ItemArray[14].ToString() })
-                .OrderBy(grp =>grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
-                .ThenBy(grp => grp.First().ItemArray[14].ToString())
-                .ToDictionary(
-                             grp => $"{grp.Key.column13}.{grp.Key.column14}",
-                             grp => grp.ToList()
-                );            
-            try
-            {
-                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
-                {
-                    sw.Write(dataDefect.Rows.Count.ToString() + "," + curparam.LotID + "," + curparam.PanelNo);
-                    sw.Write(sw.NewLine);
-                    for (int i = 0; i < stripNumber.Count; i++)
-                    {
-                        string count = "0";
-                        foreach (var dic in groupedData)
-                        {
-                            if (dic.Key.ToString() == stripNumber[i].ToString()) count=dic.Value.Count.ToString();
-                        }
-                        sw.Write(count + "," + curparam.LotID + "," + curparam.PanelNo + "," + state + "," + (char)(i + 65));
-                        sw.Write(sw.NewLine);
-
-                        foreach (var dic in groupedData) 
-                        {                           
-                            if (dic.Key.ToString() == stripNumber[i].ToString())
-                            {
-                                for(int j = 0; j < dic.Value.Count; j++)
-                                {
-                                    var defectName = DbMethod.GetDefectName(dic.Value[j].ItemArray[3].ToString());
-                                    sw.Write(curparam.LotID + "," + curparam.PanelNo + "," + state + "," + (char)(i + 65) + "," + dic.Value[j].ItemArray[15] + "," + dic.Value[j].ItemArray[16] + "," + defectName.Rows[0].ItemArray[1] + "," + (float.Parse(dic.Value[j].ItemArray[0].ToString()) / 1000).ToString() + "," + (float.Parse(dic.Value[j].ItemArray[1].ToString()) / 1000).ToString());
-                                    sw.Write(sw.NewLine);
-                                }
-                            }
-                        }                        
-                        sw.Write( curparam.LotID + "," + curparam.PanelNo + "," + state + "," + (char)(i + 65)+","+ "EOS");
-                        sw.Write(sw.NewLine);
-                    }                   
-                    sw.Write(curparam.LotID + "," + curparam.PanelNo + "," + state + "," + "EOP");
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-        }
-        public static void WriteResultClass(ParamsValue curparam, DataTable dataDefect, DataTable defectcode, string fileName, List<string> stripNumber,List<string> unitNumber, string state)
-        {
-            
-
-            var groupedDataStrip = dataDefect.AsEnumerable()
-               .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
-               .OrderBy(grp => grp.First().ItemArray[13].ToString()) // Sắp xếp theo giá trị của cột 13
-               .ThenBy(grp => grp.First().ItemArray[14].ToString())
-               .ToDictionary(
-                            grp => $"{grp.Key.column13}.{grp.Key.column14}",
-                            grp => grp.ToList()
-
-               );
-            Tcntstrip=groupedDataStrip.Count;
-            Tcntunit = 0;
-            foreach (var sub in groupedDataStrip)
-            {
-                var groupedDataUnit = sub.Value.AsEnumerable()
-               .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
-               .OrderBy(grp => grp.First().ItemArray[15].ToString()) // Sắp xếp theo giá trị của cột 13
-               .ThenBy(grp => grp.First().ItemArray[16].ToString())
-               .ToDictionary(
-                            grp => $"{grp.Key.column15}.{grp.Key.column16}",
-                            grp => grp.ToList()
-               );
-                Tcntunit = Tcntunit + groupedDataUnit.Count();
-            }
-            
-            try
-            {
-                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
-                {
-                    double Unit_percentage = (double)(Tcntunit * 100) / (unitNumber.Count * stripNumber.Count);
-                    double Unit_result = 100 - Unit_percentage;
-                    double Unit_roundedResult = Math.Round(Unit_result, 2);
-
-                    double Strip_percentage = (double)(groupedDataStrip.Count * 100) / (stripNumber.Count * stripNumber.Count);
-                    double Strip_result = 100 - Strip_percentage;
-                    double Strip_roundedResult = Math.Round(Strip_result, 2); 
-
-                    sw.Write(curparam.PanelNo);
-                    sw.Write(sw.NewLine);
-                    sw.Write((unitNumber.Count*stripNumber.Count).ToString());
-                    sw.Write(sw.NewLine);
-                    sw.Write(Tcntunit.ToString());
-                    sw.Write(sw.NewLine);
-                    
-                    sw.Write(Unit_roundedResult.ToString() + "%");
-                    sw.Write(sw.NewLine);
-                    sw.Write(stripNumber.Count.ToString());
-                    sw.Write(sw.NewLine);
-                    sw.Write(groupedDataStrip.Count.ToString());
-                    sw.Write(sw.NewLine);
-                    sw.Write(Strip_roundedResult.ToString() + "%");
-                    sw.Write(sw.NewLine);                   
-                    sw.Write("0");
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.LotID);
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.Tool);
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.JobID);
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.RecipeID);
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.TopLayer);
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.BottomLayer);
-                    sw.Write(sw.NewLine);
-                    
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-        }
-        public static void WriteReportFile(ParamsValue curparam,DataTable Defected,DataTable dataClassificated, DataTable defectcode, string fileName, List<string> stripNumber, List<string> unitNumber,string unitmaxX,string unitmaxY,bool Istop)
-        {
-            var Output_1 = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-            var Output = new Dictionary<string, Dictionary<string, Dictionary<string, List<DataRow>>>>();
-            int cntunit = 0;
-            int cntStrip = 0;
-            var groupedData = dataClassificated.AsEnumerable()
-                .GroupBy(row => row.ItemArray[3])
-                .OrderBy(grp => grp.Count())
-                .ToDictionary(
-                             grp => $"{ grp.Count()}.{grp.First().ItemArray[3].ToString()}",
-                             grp => grp.ToList()
-                );
-               foreach(var sub in groupedData)
-               {
-                        var gx = sub.Value.AsEnumerable()
-                       .GroupBy(row => new { column13 = row.ItemArray[13].ToString(), column14 = row.ItemArray[14].ToString() })
-                       .OrderBy(grp => grp.First().ItemArray[13].ToString()) 
-                       .ThenBy(grp => grp.First().ItemArray[14].ToString())
-                       .ToDictionary(
-                                    grp => $"{grp.Key.column13}.{grp.Key.column14}",
-                                    grp => grp.ToList()
-                       );
-                 Output_1.Add(sub.Key, gx);
-               }
-                foreach(var sub in Output_1)
-                {
-                var temp = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-                foreach (var element in sub.Value)// theo unit
-                {
-                        var groupDefect = element.Value.AsEnumerable()
-                         .GroupBy(row => new { column15 = row.ItemArray[15].ToString(), column16 = row.ItemArray[16].ToString() })
-                         .OrderBy(grp => grp.First().ItemArray[15].ToString())
-                         .ThenBy(grp => grp.First().ItemArray[16].ToString())
-                         .ToDictionary(
-                                      grp => $"{grp.Key.column15}.{grp.Key.column16}",
-                                      grp => grp.ToList()
-                         );
-                        
-                        temp.Add(element.Key, groupDefect);                                           
-                }
-                          Output.Add(sub.Key, temp);
-            }
-            
-            try
-            {
-                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
-                {
-                    sw.Write(curparam.Tool);
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.LotID);
-                    sw.Write(sw.NewLine);
-                    sw.Write(curparam.PanelNo);
-                    sw.Write(sw.NewLine);
-                    sw.Write("Total PCS, "+ dataClassificated.Rows.Count.ToString());
-                    sw.Write(sw.NewLine);
-                    sw.Write("Scrapped Unit,"+Tcntunit.ToString() );                   
-                    sw.Write(sw.NewLine);
-                    sw.Write("Scrapped Strip,"+Tcntstrip.ToString());
-                    sw.Write(sw.NewLine);
-                    sw.Write("Scrapped Panel,0");                    
-                    sw.Write(sw.NewLine);
-                    sw.Write("No,Defect,E Code," + curparam.TopLayer + ",,," + curparam.BottomLayer + ",,,Total");
-                    sw.Write(sw.NewLine);
-                    sw.Write(",,,PCS,STRIP,PNL,PCS,STRIP,PNL,");
-                    sw.Write(sw.NewLine);
-                    for(int i=0; i < Output.Count; i++)
-                    {
-                        cntunit = 0;
-                        cntStrip = 0;
-                        var defect = Output.ElementAt(i).Key.Split('.');
-                        var getdefect = DbMethod.GetDefectName(defect[1]);
-                        
-                      foreach(var sub1 in Output.ElementAt(i).Value)
-                      {
-                       cntunit = cntunit + sub1.Value.Count;                               
-                      }                                          
-                        if (Istop)
-                        {
-                            sw.Write(i.ToString() + "," + getdefect.Rows[0].ItemArray[1].ToString() + "," + getdefect.Rows[0].ItemArray[2].ToString() + "," + cntunit.ToString() + "," + Output.ElementAt(i).Value.Count.ToString() + ",0,0,0,0," + defect[0].ToString());
-                            sw.Write(sw.NewLine);
-                        }
-                        else
-                        {
-                            sw.Write(i.ToString() + "," + getdefect.Rows[0].ItemArray[1].ToString() + "," + getdefect.Rows[0].ItemArray[2].ToString() + ",0,0,0," + cntunit.ToString() + "," + Output.ElementAt(i).Value.Count.ToString() + ",0," + defect[0].ToString());
-                            sw.Write(sw.NewLine);
-                        }                                             
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-               MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
         public static DataTable ReadResultClassification(string path)

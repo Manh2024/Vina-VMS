@@ -209,6 +209,38 @@ namespace AKC.VMS.Common
         {
             return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
         }
+
+        public static DefectType? GetDefectType(string code)
+        {
+            DefectCode dc = GetDefectCodeFromCode(code);
+            return dc.DefectType;
+        }
+        public static DefectType? GetDefectType(DataRow rowTbHoleNG)
+        {
+            return GetDefectType(rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString());
+        }
+        public static string GetDefectName(string code)
+        {
+            DefectCode dc = GetDefectCodeFromCode(code);
+            return dc.DefectName;
+        }
+        public static string GetDefectName(DataRow rowTbHoleNG)
+        {
+            return GetDefectName(rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString());
+        }
+        public static DefectCode GetDefectCodeFromCode(string code)
+        {
+            return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
+        }
+        private static DefectCode dcNew = new DefectCode();
+        public static string GetStripKey(DataRow rowTbHoleNG)
+        {
+            return $"{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.StripArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.StripArray_Y]}";
+        }
+        public static string GetUnitKey(DataRow rowTbHoleNG)
+        {
+            return $"{GetStripKey(rowTbHoleNG)}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.UnitArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.UnitArray_Y]}";
+        }
         #endregion
     }
 }
