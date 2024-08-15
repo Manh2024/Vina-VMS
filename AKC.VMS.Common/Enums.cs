@@ -28,4 +28,9 @@ namespace AKC.VMS.Common
         ManualKill = 30,
         PassDefect = 40
     }
+    public enum AIModels
+    {
+        SuperResolution,
+        Classification
+    }
 }

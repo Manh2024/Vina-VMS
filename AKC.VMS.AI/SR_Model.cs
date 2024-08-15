@@ -9,52 +9,60 @@ using Newtonsoft.Json;
 
 namespace AKC.VMS.AI
 {
-    class SR_Config
+    struct SR_Config
     {
         public string modelPath;
         public string inputName;
-        public bool bNormalize;
+        public int normalize;
         public int scale;
+        public int channel;
     }
     public class SR_Model
     {
-        static string model_path;          //rcan.onnx     //esrgan.onnx
-        static string input_name;          //input_1       //args_0
-        static bool is_normalize;          //true          //false
-        static int scale;                  //3             //4
+        private string model_path;
+        private string input_name;
+        private Normalize normalize;
+        private int scale;
+        private int channel;
 
         // Model Value
-        static InferenceSession session;
-        static RunOptions runOptions;
+        private InferenceSession session;
+        private RunOptions runOptions;
+
+        // Tensor Processor
+        private TensorProcessor tensorProcessor;
 
         public bool ready;
 
         public SR_Model()
         {
-            //model_path = "\\\\akc-vina\\D\\AI\\models\\rcan_3_3_mae_aug_data.onnx";
-            //input_name = "input_1";
-            //is_normalize = true;
-            //scale = 3;
             try
             {
-                string rawText = File.ReadAllText(CommonData.ProgSetting.PathModelFile);
+                var jsonText = File.ReadAllText(CommonData.ProgSetting.PathModelFile);
+                string[] AiModelPaths = JsonConvert.DeserializeObject<string[]>(jsonText);
+
+                string rawText = File.ReadAllText(AiModelPaths[(int)AIModels.SuperResolution]);
                 SR_Config SRConfig = JsonConvert.DeserializeObject<SR_Config>(rawText);
                 model_path = SRConfig.modelPath;
                 input_name = SRConfig.inputName;
-                is_normalize = SRConfig.bNormalize;
+                normalize = (Normalize)SRConfig.normalize;
                 scale = SRConfig.scale;
+                channel = SRConfig.channel;
 
                 // Init Model
                 session = new InferenceSession(model_path);
                 runOptions = new RunOptions();
                 ready = true;
+
+                // Init Tensor Processor
+                tensorProcessor = new TensorProcessor(normalize);
             }
             catch (Exception ex)
             {
                 ready = false;
                 return;
             }
-            
+
         }
         public Bitmap prediction(Bitmap lr_bmp)
         {
@@ -63,11 +71,8 @@ namespace AKC.VMS.AI
                 int lr_height = lr_bmp.Height;
                 int lr_width = lr_bmp.Width;
 
-                List<Bitmap> lrBmpList = new List<Bitmap>();
-                lrBmpList.Add(lr_bmp);
-
-                DenseTensor<float> ImageTensor = Common.ImageToTensor(lrBmpList, is_normalize);
-                long[] dimensions = { 1, lr_width, lr_height, 3 };    // and the dimensions of the input is stored here
+                DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(lr_bmp);
+                long[] dimensions = { 1, lr_width, lr_height, channel };    // and the dimensions of the input is stored here
 
                 // Pin tensor buffer and create a OrtValue with native tensor that makes use of
                 // DenseTensor buffer directly. This avoids extra data copy within OnnxRuntime.
@@ -87,9 +92,9 @@ namespace AKC.VMS.AI
                 var output = results[0].GetTensorDataAsSpan<float>().ToArray();
 
                 Memory<float> memory = new Memory<float>(output);
-                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { 1, lr_height * scale, lr_width * scale, 3 });
+                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { 1, lr_height * scale, lr_width * scale, channel });
 
-                List<Bitmap> srBmpList = Common.TensorToImage(OutputTensor, is_normalize);
+                List<Bitmap> srBmpList = tensorProcessor.TensorToImage(OutputTensor);
                 return srBmpList[0];
             }
             catch (Exception ex)
@@ -104,8 +109,8 @@ namespace AKC.VMS.AI
                 int lr_height = lrBmpList[0].Height;
                 int lr_width = lrBmpList[0].Width;
 
-                DenseTensor<float> ImageTensor = Common.ImageToTensor(lrBmpList, is_normalize);
-                long[] dimensions = { lrBmpList.Count, lr_width, lr_height, 3 };    // and the dimensions of the input is stored here
+                DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(lrBmpList);
+                long[] dimensions = { lrBmpList.Count, lr_width, lr_height, channel };    // and the dimensions of the input is stored here
 
                 // Pin tensor buffer and create a OrtValue with native tensor that makes use of
                 // DenseTensor buffer directly. This avoids extra data copy within OnnxRuntime.
@@ -125,9 +130,9 @@ namespace AKC.VMS.AI
                 var output = results[0].GetTensorDataAsSpan<float>().ToArray();
 
                 Memory<float> memory = new Memory<float>(output);
-                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { lrBmpList.Count, lr_height * scale, lr_width * scale, 3 });
+                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { lrBmpList.Count, lr_height * scale, lr_width * scale, channel });
 
-                List<Bitmap> srBmpList = Common.TensorToImage(OutputTensor, is_normalize);
+                List<Bitmap> srBmpList = tensorProcessor.TensorToImage(OutputTensor);
                 return srBmpList;
             }
             catch (Exception ex)

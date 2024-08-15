@@ -39,6 +39,8 @@ namespace AKC.VMS.Common
         public Color SkipDataColor { get; set; }
         public Color OtherSideColor { get; set; }
         public Language Language { get; set; }
+        public bool UseAIForSR { get; set; }
+        public bool UseAIForClassification { get; set; }
         public ProgramSetting()
         { }
 
@@ -138,6 +140,8 @@ namespace AKC.VMS.Common
             public string SkipDataColor { get; } = "SkipDataColor";
             public string OtherSideColor { get; } = "OtherSideColor";
             public string Language { get; } = "Language";
+            public string UseAIForSR { get; } = "UseAIForSR";
+            public string UseAIForClassification { get; } = "UseAIForClassification";
         }
         public class ColumnsNameHoleHistory
         {

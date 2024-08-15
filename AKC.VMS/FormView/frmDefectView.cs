@@ -72,8 +72,8 @@ namespace AKC.VMS.FormView
         // Deep Learning:
         // ---- Super Resolution Model
         private SR_Model sr_Model;
-        // ---- Classification Model
-        private Classification_Model classif_Model;
+        //// ---- Classification Model
+        //private Classification_Model classif_Model;
         #endregion
         List<string> StripNumber = new List<string>();
         List<string> UnitNumber = new List<string>();
@@ -270,20 +270,20 @@ namespace AKC.VMS.FormView
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        public async void Reload_SR_Model()
+        public async void Reload_AI_Models()
         {
             using (var task = Task.Run(() =>
             {
                 sr_Model = new SR_Model();
-                classif_Model = new Classification_Model();
+                //classif_Model = new Classification_Model();
                 if (sr_Model.ready == false)
                 {
                     MessageBox.Show("Super Resolution Model Init Fail !!!");
                 }
-                if (classif_Model.ready == false)
-                {
-                    MessageBox.Show("Classification Model Init Fail !!!");
-                }
+                //if (classif_Model.ready == false)
+                //{
+                //    MessageBox.Show("Classification Model Init Fail !!!");
+                //}
             }))
             {
                 await task;
@@ -387,8 +387,8 @@ namespace AKC.VMS.FormView
             btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
             dtpStart.Value = dtpEnd.Value.AddMonths(-12);
 
-            // Init Super Resolution Model
-            Reload_SR_Model();
+            // Init AI Models
+            Reload_AI_Models();
 
             pagingLayout1.pageChangedEvent += PageChanged;
             flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
@@ -496,27 +496,16 @@ namespace AKC.VMS.FormView
         }
         private void Uc_DoubleClick(object sender, EventArgs e)
         {
-            Stopwatch sw = new Stopwatch();
-
             var uc = (sender as ucPicDefect);
             var lr_bmp = (Bitmap)uc.Image;
-
-            // Using Classification Model
-            sw.Start();
-            string NG_Type = classif_Model.prediction(lr_bmp);
-            sw.Stop();
-
-            string classification_time = sw.ElapsedMilliseconds.ToString();
-            sw.Restart();
 
             // Using Super Resolution Model
             Bitmap hole_bmp;
 
-            if (sr_Model.ready == true)
+            if (CommonData.ProgSetting.UseAIForSR && sr_Model.ready)
             {
-                sw.Start();
                 hole_bmp = sr_Model.prediction(lr_bmp);
-                sw.Stop();
+
                 if (hole_bmp == null) hole_bmp = lr_bmp;
             }
             else hole_bmp = lr_bmp;
@@ -524,13 +513,8 @@ namespace AKC.VMS.FormView
             if (frmHoleImage == null || frmHoleImage.IsDisposed)
                 frmHoleImage = new frmHoleImage();
 
-            string super_resolution_time = sw.ElapsedMilliseconds.ToString();
-            sw.Restart();
-            string log = "NG Type: " + NG_Type + " - Time Classific|SR: " + classification_time + "ms" + "|" + super_resolution_time + "ms";
-
             frmHoleImage.Image = hole_bmp;
-            //frmHoleImage.Text = "Super Resolution";
-            frmHoleImage.Text = log;
+            frmHoleImage.Text = "ID: " + uc.HoleID + " - " + "Defect Name: " + uc.DefectName;
             frmHoleImage.Show();
             flPanelDefectView.Focus();
             if (pagingLayout1.isFocusText)

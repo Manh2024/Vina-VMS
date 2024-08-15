@@ -153,9 +153,9 @@ namespace AKC.VMS.UserControls
             this.label5.ForeColor = System.Drawing.Color.DodgerBlue;
             this.label5.Location = new System.Drawing.Point(92, 198);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(204, 30);
+            this.label5.Size = new System.Drawing.Size(162, 30);
             this.label5.TabIndex = 21;
-            this.label5.Text = "Deep Learning Path:";
+            this.label5.Text = "AI Models Path:";
             // 
             // label6
             // 
@@ -173,6 +173,7 @@ namespace AKC.VMS.UserControls
             this.txtTrainingPath.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.txtTrainingPath.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
             this.txtTrainingPath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtTrainingPath.Enabled = false;
             this.txtTrainingPath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.txtTrainingPath.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.txtTrainingPath.Location = new System.Drawing.Point(260, 241);
@@ -427,6 +428,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom4.BorderRadius = 0;
             this.buttonCustom4.BorderSize = 1;
             this.buttonCustom4.Checked = false;
+            this.buttonCustom4.Enabled = false;
             this.buttonCustom4.FlatAppearance.BorderSize = 0;
             this.buttonCustom4.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
             this.buttonCustom4.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;

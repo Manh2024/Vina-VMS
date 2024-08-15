@@ -265,7 +265,7 @@ namespace AKC.VMS
             if (fSetting == null || fSetting.IsDisposed) fSetting = new frmSetting();
             if (fSetting.ShowDialog() == DialogResult.OK)
             {
-                fDefectView.Reload_SR_Model();
+                fDefectView.Reload_AI_Models();
                 if (currentChildForm is frmDefectView fd)
                 {
                     fd.UpdateSettingChange();
