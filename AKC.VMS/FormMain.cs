@@ -329,5 +329,10 @@ namespace AKC.VMS
             if (r == DialogResult.Yes)
                 LogInOutChange();
         }
+
+        private void FormMain_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

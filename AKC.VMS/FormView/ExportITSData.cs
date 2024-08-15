@@ -118,6 +118,7 @@ namespace AKC.VMS.FormView
             var tbbotITSinfor = CommonData.ColsNameTable.tbBotITSinfor;
             dgvClassificatedSearchInfo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvtotalInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;//dgvtotalInfor
+            gdvworkPanelInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             CreateDataTable(dgvReport, tbkccReport, reportttable);           
             CreateDataTable(dgvClassificationReport, tbClassStatusInfor, classtable);
             CreateDataTable(dgvTopITSReport,tbtopITSinfor,topITStable );
