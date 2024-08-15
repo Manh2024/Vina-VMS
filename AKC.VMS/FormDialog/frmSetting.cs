@@ -19,6 +19,7 @@ namespace AKC.VMS.FormDialog
         private ucSettingDefectCode ucDefectCode;
         private ucSettingPath ucPath;
         private ucSettingProgram ucProgram;
+        private ucAiModels ucAiModel;
         public frmSetting()
         {
             InitializeComponent();
@@ -94,6 +95,11 @@ namespace AKC.VMS.FormDialog
                 if (ucProgram == null) ucProgram = new ucSettingProgram();
                 OpenChild(ucProgram);
             }
+            else if (sender.Equals(btnAiModels))
+            {
+                if (ucAiModel == null) ucAiModel = new ucAiModels();
+                OpenChild(ucAiModel);
+            }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -121,6 +127,15 @@ namespace AKC.VMS.FormDialog
                 if (!ucProgram.Save())
                 {
                     MessageBox.Show("Save program settings error!");
+                    this.DialogResult = DialogResult.None;
+                    return;
+                }
+            }
+            if(ucAiModel != null)
+            {
+                if (!ucAiModel.Save())
+                {
+                    MessageBox.Show("Save AI Models settings error!");
                     this.DialogResult = DialogResult.None;
                     return;
                 }

@@ -40,6 +40,7 @@
             this.btnPathSettings = new AKC.VMS.UICustom.ButtonCustom();
             this.btnDefectCodeSetting = new AKC.VMS.UICustom.ButtonCustom();
             this.panelContent = new System.Windows.Forms.Panel();
+            this.btnAiModels = new AKC.VMS.UICustom.ButtonCustom();
             this.panelHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.panelMenu.SuspendLayout();
@@ -115,6 +116,7 @@
             // panelMenu
             // 
             this.panelMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.panelMenu.Controls.Add(this.btnAiModels);
             this.panelMenu.Controls.Add(this.btnSave);
             this.panelMenu.Controls.Add(this.btnCancel);
             this.panelMenu.Controls.Add(this.btnProgSettings);
@@ -303,6 +305,41 @@
             this.panelContent.Size = new System.Drawing.Size(934, 724);
             this.panelContent.TabIndex = 4;
             // 
+            // btnAiModels
+            // 
+            this.btnAiModels.AutoIconColor = false;
+            this.btnAiModels.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnAiModels.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
+            this.btnAiModels.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnAiModels.BorderRadius = 0;
+            this.btnAiModels.BorderSize = 0;
+            this.btnAiModels.Checked = false;
+            this.btnAiModels.Dock = System.Windows.Forms.DockStyle.Top;
+            this.btnAiModels.FlatAppearance.BorderSize = 0;
+            this.btnAiModels.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnAiModels.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAiModels.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAiModels.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnAiModels.HideText = false;
+            this.btnAiModels.IconChar = FontAwesome.Sharp.IconChar.None;
+            this.btnAiModels.IconColor = System.Drawing.Color.Gainsboro;
+            this.btnAiModels.IconFont = FontAwesome.Sharp.IconFont.Regular;
+            this.btnAiModels.IconSize = 30;
+            this.btnAiModels.IsUseThemeColor = false;
+            this.btnAiModels.Location = new System.Drawing.Point(0, 120);
+            this.btnAiModels.Margin = new System.Windows.Forms.Padding(4);
+            this.btnAiModels.Name = "btnAiModels";
+            this.btnAiModels.Padding = new System.Windows.Forms.Padding(8, 0, 10, 0);
+            this.btnAiModels.Size = new System.Drawing.Size(250, 40);
+            this.btnAiModels.TabIndex = 5;
+            this.btnAiModels.Tag = "";
+            this.btnAiModels.Text = "AI Models";
+            this.btnAiModels.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnAiModels.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnAiModels.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnAiModels.UseVisualStyleBackColor = false;
+            this.btnAiModels.Click += new System.EventHandler(this.btnSettings_Click);
+            // 
             // frmSetting
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -337,6 +374,7 @@
         private System.Windows.Forms.Panel panelContent;
         private UICustom.ButtonCustom btnCancel;
         private UICustom.ButtonCustom btnSave;
+        private UICustom.ButtonCustom btnAiModels;
     }
 }
 

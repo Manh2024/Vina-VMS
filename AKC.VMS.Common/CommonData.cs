@@ -24,7 +24,7 @@ namespace AKC.VMS.Common
 
                 var row = tb.Rows[0];
                 var paramsName = ColsNameTable.TbSettingParam;
-                ProgSetting.UseAI = (bool)row[paramsName.UseAI];
+                ProgSetting.UseAI = (bool)(row[paramsName.UseAI] ?? false);
                 ProgSetting.DelayTime = row[paramsName.delayTime].ToInt();
                 ProgSetting.PathDrillData = row[paramsName.pathDrillData].NullString();
                 ProgSetting.PathImage = row[paramsName.pathImage].NullString();
@@ -46,6 +46,8 @@ namespace AKC.VMS.Common
                 ProgSetting.SkipDataType = row[paramsName.SkipDataType].NullString();
                 ProgSetting.Language = row[paramsName.Language].ToEnum<Language>().Value;
                 if (ProgSetting.Language == Language.None) ProgSetting.Language = Language.English;//default lang
+                ProgSetting.UseAIForSR = (bool)(row[paramsName.UseAIForSR] ?? false);
+                ProgSetting.UseAIForClassification = (bool)(row[paramsName.UseAIForClassification] ?? false);
             }
             return true;
         }
@@ -62,17 +64,17 @@ namespace AKC.VMS.Common
                 {
                     foreach (DataRow row in tb.Rows)
                     {
-                         DefectCodes.Add(
-                             new DefectCode
-                             {
-                                 Code = row[0].NullString(),
-                                 ClassificationID = row[1].NullString(),
-                                 DefectName = row[2].NullString(),
-                                 DefectType = (DefectType)row[3].ToInt(),
-                                 HotKey = row[4].NullString(),
-                                 DefectUse = bool.Parse(row[5].NullString())
-                             });
-                        
+                        DefectCodes.Add(
+                            new DefectCode
+                            {
+                                Code = row[0].NullString(),
+                                ClassificationID = row[1].NullString(),
+                                DefectName = row[2].NullString(),
+                                DefectType = (DefectType)row[3].ToInt(),
+                                HotKey = row[4].NullString(),
+                                DefectUse = bool.Parse(row[5].NullString())
+                            });
+
                     }
                     return true;
                 }

@@ -177,7 +177,9 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"      ,[OtherSideColor]    = '{setting.OtherSideColor.Name}'");              
             sql.AppendLine($"      ,[Unit1Defect1]      = '{(setting.Unit1Defect1 ? 1 : 0)}'");             
             sql.AppendLine($"      ,[SkipDataType]      = '{setting.SkipDataType}'");                     
-            sql.AppendLine($"      ,[Language]          = '{setting.Language}'");                               
+            sql.AppendLine($"      ,[Language]          = '{setting.Language}'");
+            sql.AppendLine($"      ,[UseAIForSR]          = '{setting.UseAIForSR}'");
+            sql.AppendLine($"      ,[UseAIForClassification]          = '{setting.UseAIForClassification}'");
 
             return sql.ToString();
         }

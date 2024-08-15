@@ -7,27 +7,37 @@ using System.Drawing;
 using AKC.VMS.Common;
 using Newtonsoft.Json;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace AKC.VMS.AI
 {
-    class Classification_Config
+    struct Classification_Config
     {
         public string modelPath;
         public string inputName;
         public int inputHeigh;
         public int inputWidth;
+        public int channel;
+        public int normalize;
         public string[] classes;
     }
     public class Classification_Model
     {
+        public const float threshold = (float)0.7;
+
         static string model_path;
         static string input_name;
         static Size input_size;
-        static string[] catalog;
+        static int channel;
+        static Normalize normalize;
+        public List<string> catalog;
 
         // Model Value
         static InferenceSession session;
         static RunOptions runOptions;
+
+        // Tensor Processor
+        private TensorProcessor tensorProcessor;
 
         public bool ready;
 
@@ -35,17 +45,26 @@ namespace AKC.VMS.AI
         {
             try
             {
-                string rawText = File.ReadAllText(CommonData.ProgSetting.PathTraining);
+                var jsonText = File.ReadAllText(CommonData.ProgSetting.PathModelFile);
+                string[] AiModelPaths = JsonConvert.DeserializeObject<string[]>(jsonText);
+
+                string rawText = File.ReadAllText(AiModelPaths[(int)AIModels.Classification]);
                 Classification_Config ClassificationConfig = JsonConvert.DeserializeObject<Classification_Config>(rawText);
                 model_path = ClassificationConfig.modelPath;
                 input_name = ClassificationConfig.inputName;
                 input_size = new Size(ClassificationConfig.inputHeigh, ClassificationConfig.inputWidth);
-                catalog = ClassificationConfig.classes;
+                channel = ClassificationConfig.channel;
+                normalize = (Normalize)ClassificationConfig.normalize;
+                catalog = ClassificationConfig.classes.ToList();
+                catalog.Add("Unknown Class");
 
                 // Init Model
                 session = new InferenceSession(model_path);
                 runOptions = new RunOptions();
                 ready = true;
+
+                // Init Tensor Processor
+                tensorProcessor = new TensorProcessor(normalize);
             }
             catch (Exception ex)
             {
@@ -57,13 +76,14 @@ namespace AKC.VMS.AI
         {
             try
             {
+                var classes_num = catalog.Count;
                 // Resize Image
-                Bitmap bmp = new Bitmap(lr_bmp, input_size);
-                List<Bitmap> bmp_lst = new List<Bitmap>();
-                bmp_lst.Add(bmp);
+                Bitmap bmpResize = new Bitmap(lr_bmp, input_size);
 
-                DenseTensor<float> ImageTensor = Common.ImageToTensor(bmp_lst, true);
-                long[] dimensions = { bmp_lst.Count, input_size.Width, input_size.Height, 3 };    // and the dimensions of the input is stored here
+                DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(bmpResize);
+                bmpResize.Dispose();
+
+                long[] dimensions = { 1, input_size.Width, input_size.Height, channel };    // and the dimensions of the input is stored here
 
                 // Pin tensor buffer and create a OrtValue with native tensor that makes use of
                 // DenseTensor buffer directly. This avoids extra data copy within OnnxRuntime.
@@ -83,11 +103,36 @@ namespace AKC.VMS.AI
                 var output = results[0].GetTensorDataAsSpan<float>().ToArray();
 
                 Memory<float> memory = new Memory<float>(output);
-                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { bmp_lst.Count, 6 });
+                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { 1, classes_num - 1 });
 
                 var (maxValue, maxIndex) = OutputTensor.Select((x, i) => (x, i)).Max();
 
-                return catalog[maxIndex];
+                if (maxValue >= threshold) 
+                    return catalog[maxIndex];
+                else 
+                    return catalog.Last(); // Unknown Class
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        public string[] prediction(List<Bitmap> img_lst)
+        {
+            try
+            {
+                string[] index_outputs = new string[img_lst.Count];
+
+                var option = new ParallelOptions();
+                //option.MaxDegreeOfParallelism = 2;
+                Parallel.For(0, img_lst.Count, index =>
+                {
+                    var output = prediction(img_lst[index]);
+                    index_outputs[index] = output;
+                });
+
+                return index_outputs;
             }
             catch (Exception ex)
             {
