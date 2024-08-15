@@ -36,20 +36,21 @@ namespace AKC.VMS
             }
             else
             {
-                try
-                {
-                    string procName = "AKC.VMS.Update";
-                    string exeName = procName + ".exe";
-                    foreach (var proc in Process.GetProcessesByName(procName))
+                if (!System.Diagnostics.Debugger.IsAttached)
+                    try
                     {
-                        proc.Kill();
+                        string procName = "AKC.VMS.Update";
+                        string exeName = procName + ".exe";
+                        foreach (var proc in Process.GetProcessesByName(procName))
+                        {
+                            proc.Kill();
+                        }
+                        if (File.Exists(exeName))
+                        {
+                            Process.Start(exeName);
+                        }
                     }
-                    if (File.Exists(exeName))
-                    {
-                        Process.Start(exeName);
-                    }
-                }
-                catch { }
+                    catch { }
 
                 Application.Run(new FormMain());
             }
