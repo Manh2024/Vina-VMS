@@ -1836,6 +1836,15 @@ namespace AKC.VMS.FormView
                 Directory.Delete(imgSaveFolderZip, true);
             }
             SplashWaitForm.Close();
+
+            if (MessageBox.Show("Download complete!\r\nDo you want to open the folder?", "INFORMATION".Translate(), MessageBoxButtons.OKCancel) == DialogResult.OK)
+            {
+                try
+                {
+                    Process.Start(imgSaveFolder);
+                }
+                catch { }
+            }
         }
 
 

@@ -282,6 +282,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Resources\User_256.png" />
+    <Content Include="version.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <None Include="Resources\User_24.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
