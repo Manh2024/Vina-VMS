@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using AKC.VMS.Common;
 using AKC.VMS.FormDialog;
+using System.IO;
 
 namespace AKC.VMS
 {
@@ -32,11 +33,18 @@ namespace AKC.VMS
         {
             InitializeComponent();
 
-            AllowMoveFormByControl(new Control[] {panelHeader, lbTime, pictureBox1}, FormBorderStyle.Sizable);
+            AllowMoveFormByControl(new Control[] { panelHeader, lbTime, pbLogo }, FormBorderStyle.Sizable);
 
             leftBorderBtn = new Panel();
             panelMenu.Controls.Add(leftBorderBtn);
             VisibilityTextBtn();
+
+            using (GraphicsPath gp = new GraphicsPath())
+            {
+                gp.AddEllipse(0, 0, btnUserSetting.Width, btnUserSetting.Height);
+                gp.Flatten();
+                btnUserSetting.Region = new Region(gp);
+            }
 
             if (!CommonData.LoadCommonData(out string err))
             {
@@ -130,6 +138,14 @@ namespace AKC.VMS
 
                 lbUserID.Text = CommonData.CurUser.UserName;
                 lbRole.Text = CommonData.CurUser.UserLevel.ToString();
+                if (CommonData.CurUser.ProfileImage != null)
+                {
+                    btnUserSetting.Image = new Bitmap(CommonData.CurUser.ProfileImage, btnUserSetting.Size);
+                }
+                else
+                {
+                    btnUserSetting.Image = Properties.Resources.User_24;
+                }
 
                 tbPanelUserInfo.Visible = true;
                 panelMenu.Visible = true;
@@ -274,7 +290,7 @@ namespace AKC.VMS
             }
         }
 
-       
+
 
         private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -282,6 +298,36 @@ namespace AKC.VMS
             {
                 fd.CheckAndSaveChangePanelData();
             }
+        }
+
+        private void btnUserSetting_Click(object sender, EventArgs e)
+        {
+            var c = sender as Control;
+            contextMenuUser.Show(c, c.Width - contextMenuUser.Width, c.Height);
+        }
+
+        private void tsmiUserManager_Click(object sender, EventArgs e)
+        {
+            frmUserManager frm = new frmUserManager();
+            frm.ShowDialog();
+            if (frm.IsChangeImage)
+            {
+                if (CommonData.CurUser.ProfileImage != null)
+                {
+                    btnUserSetting.Image = new Bitmap(CommonData.CurUser.ProfileImage, btnUserSetting.Size);
+                }
+                else
+                {
+                    btnUserSetting.Image = Properties.Resources.User_24;
+                }
+            }
+        }
+
+        private void tsmiLogout_Click(object sender, EventArgs e)
+        {
+            var r = MessageBox.Show("LOGOUT_CONFIRM".Translate(), "WARNING".Translate(), MessageBoxButtons.YesNo);
+            if (r == DialogResult.Yes)
+                LogInOutChange();
         }
     }
 }

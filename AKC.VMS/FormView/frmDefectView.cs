@@ -50,8 +50,8 @@ namespace AKC.VMS.FormView
         Bitmap imgUnit;
         Bitmap imgStrip;
         Bitmap imgPanel;
-        Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
-        Dictionary<string, Dictionary<string, float[]>> areaPanel;
+        Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
+        Dictionary<string, Dictionary<string, float[]>> areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
         DataTable tbHoleNG = new DataTable();
         Dictionary<string, Bitmap> holeImages = new Dictionary<string, Bitmap>();
         frmHoleImage frmHoleImage = new frmHoleImage();
@@ -60,7 +60,6 @@ namespace AKC.VMS.FormView
         bool usePathImage = true;
 
         DataTable tbHolesCSV;
-        Task<DataTable> TaskGetHolesCSV;
         ColumnsTableName.ColumnsNameHoleHistory colTbHoles;
 
         private CancellationTokenSource cts;
@@ -68,23 +67,19 @@ namespace AKC.VMS.FormView
         bool changeFlag = false;
 
         bool isOtherSide = false;
-        // Deep Learning: Super Resolution Model
+
         // Deep Learning:
         // ---- Super Resolution Model
         private SR_Model sr_Model;
         //// ---- Classification Model
         //private Classification_Model classif_Model;
         #endregion
-        List<string> StripNumber = new List<string>();
-        List<string> UnitNumber = new List<string>();
-        string maxStripX, maxStripY;
-        string maxUnitX, maxUnitY;
         public frmDefectView()
         {
             InitializeComponent();
             Init();
 
-            if (CommonData.CurUser.UserName != "Tt")
+            if (CommonData.CurUser.UserLevel != UserLevel.Developer)
             {
                 button1.Visible = false;
                 checkBox1.Visible = false;
@@ -137,6 +132,7 @@ namespace AKC.VMS.FormView
                         if (isOtherSide)
                         {
                             MessageBox.Show("Panel này đã được phân loại ở layer khác!");
+                            return base.ProcessCmdKey(ref msg, keyData);
                         }
 
                         //load func
@@ -297,6 +293,7 @@ namespace AKC.VMS.FormView
         {
             RefreshViewPage();
             LoadHotKeyTable();
+            UpdateClfCount();
         }
         public void CheckAndSaveChangePanelData()
         {
@@ -401,6 +398,7 @@ namespace AKC.VMS.FormView
             LoadHotKeyTable();
 
             btnManualKill.Enabled = false;
+            isReadCSVCompleted = false;
         }
         private void SetTextWorkInfo(ParamsValue param)
         {
@@ -421,6 +419,7 @@ namespace AKC.VMS.FormView
             }
             else
             {
+                SplashWaitForm.Show();
                 using (var dt = DbMethod.LoadTableWorkInfoDetail(param, CommonData.IsTopLayer))
                 {
                     dgvWorkInfoListPanel.DataSource = dt;
@@ -433,19 +432,20 @@ namespace AKC.VMS.FormView
                         dgvWorkInfoListPanel.Columns[colsName.InspectionResult].Width = 80;
                         dgvWorkInfoListPanel.Columns[colsName.Date].Width = 80;
                         dgvWorkInfoListPanel.Columns[colsName.Time].Width = 70;
-                        dgvWorkInfoListPanel.Columns[colsName.ClassificationCnt].Visible = false;
+                        //dgvWorkInfoListPanel.Columns[colsName.ClassificationCnt].Visible = false;
                     }
                 }
+                SplashWaitForm.Close();
             }
         }
 
         private string GetStripKey(DataRow r)
         {
-            return $"{r[colTbHoles.StripArray_X]}.{r[colTbHoles.StripArray_Y]}";
+            return CommonMethod.GetStripKey(r);
         }
         private string GetUnitKey(DataRow r)
         {
-            return $"{GetStripKey(r)}.{r[colTbHoles.UnitArray_X]}.{r[colTbHoles.UnitArray_Y]}";
+            return CommonMethod.GetUnitKey(r);
         }
         private void SelectPic(int index)
         {
@@ -866,21 +866,23 @@ namespace AKC.VMS.FormView
         }
         private DefectType? GetDefectType(string code)
         {
-            DefectCode dc = GetDefectCodeFromCode(code);
-            return dc.DefectType;
+            return CommonMethod.GetDefectType(code);
         }
         private DefectType? GetDefectType(DataRow row)
         {
-            return GetDefectType(row[colTbHoles.DefectCode].NullString());
+            return CommonMethod.GetDefectType(row);
         }
         private string GetDefectName(string code)
         {
-            DefectCode dc = GetDefectCodeFromCode(code);
-            return dc.DefectName;
+            return CommonMethod.GetDefectName(code);
         }
         private string GetDefectName(DataRow row)
         {
-            return GetDefectName(row[colTbHoles.DefectCode].NullString());
+            return CommonMethod.GetDefectName(row);
+        }
+        private DefectCode GetDefectCodeFromCode(string code)
+        {
+            return CommonMethod.GetDefectCodeFromCode(code);
         }
         private ucPicDefect GetUcDefect(int index)
         {
@@ -894,10 +896,6 @@ namespace AKC.VMS.FormView
                 }
             }
             return uc;
-        }
-        private DefectCode GetDefectCodeFromCode(string code)
-        {
-            return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
         }
 
         private bool IsSameUnit(DataRow r1, DataRow r2)
@@ -930,20 +928,22 @@ namespace AKC.VMS.FormView
             btnShowWorkInfoTop.Checked = isTop;
             btnShowWorkInfoBottom.Checked = !isTop;
         }
+        bool isReadCSVCompleted = false;
         private async void ReadCSVDrillData()
         {
             if (curParam != null)
             {
-                btnManualKill.Enabled = false;
                 var pathcsv = CommonMethod.GetPathCSVDrillDataFile(curParam);
                 if (pathcsv == curPathCsv) { return; }
+
+                btnManualKill.Enabled = false;
+                isReadCSVCompleted = false;
                 curPathCsv = pathcsv;
                 cts?.Cancel();
                 cts = new CancellationTokenSource();
                 var token = cts.Token;
                 try
                 {
-
                     imgUnit = null;
                     imgStrip = null;
 
@@ -952,17 +952,18 @@ namespace AKC.VMS.FormView
                         tbHolesCSV.Clear();
                         tbHolesCSV.Dispose();
                     }
-                    TaskGetHolesCSV = FileHelper.ConvertCsvToDataTable(pathcsv, token);
 
-                    tbHolesCSV = await TaskGetHolesCSV;
+                    tbHolesCSV = await FileHelper.ConvertCsvToDataTable(pathcsv, token);
+
                     if (!token.IsCancellationRequested)
                     {
                         string unitSample = string.Empty;
                         string stripSample = string.Empty;
                         await Task.Run(() =>
                         {
-                            holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
-                            areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
+                            holesPanel.Clear();
+                            areaPanel.Clear();
+                            var cols = CommonData.ColsNameTable.TbHoleCSV;
                             //group row to dic
                             foreach (DataRow row in tbHolesCSV.Rows)
                             {
@@ -972,10 +973,11 @@ namespace AKC.VMS.FormView
                                     areaPanel.Clear();
                                     break;
                                 }
-                                if ((row[2].ToString() != "0" || row[3].ToString() != "0") && (row[4].ToString() != "0" || row[5].ToString() != "0"))
+                                if ((row[cols.StripX].NullString() != "0" || row[cols.StripY].NullString() != "0")
+                                    && (row[cols.UnitX].NullString() != "0" || row[cols.UnitY].NullString() != "0"))
                                 {
-                                    string rStrip = $"{row[2]}.{row[3]}";
-                                    string rUnit = $"{rStrip}.{row[4]}.{row[5]}";
+                                    string rStrip = $"{row[cols.StripX]}.{row[cols.StripY]}";
+                                    string rUnit = $"{rStrip}.{row[cols.UnitX]}.{row[cols.UnitY]}";
 
                                     if (!holesPanel.ContainsKey(rStrip))
                                     {
@@ -1007,11 +1009,15 @@ namespace AKC.VMS.FormView
                                         areaPanel.Clear();
                                         break;
                                     }
-                                    var listHoleUnit = unit.Value;
-                                    areaPanel[strip.Key][unit.Key][idxXMin] = listHoleUnit.Min(r => r[6].ToFloat());//xMin
-                                    areaPanel[strip.Key][unit.Key][idxXMax] = listHoleUnit.Max(r => r[6].ToFloat());//xMax
-                                    areaPanel[strip.Key][unit.Key][idxYMin] = listHoleUnit.Min(r => r[7].ToFloat());//yMin
-                                    areaPanel[strip.Key][unit.Key][idxYMax] = listHoleUnit.Max(r => r[7].ToFloat());//yMax
+                                    try
+                                    {
+                                        var listHoleUnit = unit.Value;
+                                        areaPanel[strip.Key][unit.Key][idxXMin] = listHoleUnit.Min(r => r[cols.X].ToFloat());//xMin
+                                        areaPanel[strip.Key][unit.Key][idxXMax] = listHoleUnit.Max(r => r[cols.X].ToFloat());//xMax
+                                        areaPanel[strip.Key][unit.Key][idxYMin] = listHoleUnit.Min(r => r[cols.Y].ToFloat());//yMin
+                                        areaPanel[strip.Key][unit.Key][idxYMax] = listHoleUnit.Max(r => r[cols.Y].ToFloat());//yMax
+                                    }
+                                    catch { }
                                 }
                             }
                             //make image
@@ -1022,6 +1028,7 @@ namespace AKC.VMS.FormView
                             {
                                 btnManualKill.Enabled = true;
                             }));
+                            isReadCSVCompleted = true;
 
                         }, token);
                     }
@@ -1034,8 +1041,8 @@ namespace AKC.VMS.FormView
 
         private async void GetImgSample(string stripSample, string unitSample, CancellationToken token)
         {
-            using (var task1 = GetImgUnitSampleAsync(pbUnit, stripSample, unitSample, token))
-            using (var task2 = GetImgStripSampleAsync(pbStrip, stripSample, token))
+            using (var task1 = GetImgUnitSampleAsync(pbUnit.Size, stripSample, unitSample, token))
+            using (var task2 = GetImgStripSampleAsync(pbStrip.Size, stripSample, token))
             {
                 imgUnit = await task1;
                 pbUnit.Image = null;
@@ -1100,9 +1107,9 @@ namespace AKC.VMS.FormView
                 }
             }
         }
-        private async Task<Bitmap> GetImgUnitSampleAsync(PictureBox pic, string stripName, string unitName, CancellationToken token)
+        private async Task<Bitmap> GetImgUnitSampleAsync(Size picSize, string stripName, string unitName, CancellationToken token)
         {
-            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            Bitmap bm = new Bitmap(picSize.Width, picSize.Height);
             await Task.Run(() =>
             {
                 if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
@@ -1116,10 +1123,10 @@ namespace AKC.VMS.FormView
                         float yMin = fValues[idxYMin];
                         float yMax = fValues[idxYMax];
 
-                        float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                        float ratio = Math.Min((float)picSize.Width / ((xMax - xMin) * 1.05f), (float)picSize.Height / ((yMax - yMin) * 1.05f));
 
-                        var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                        var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                        var offsetX = (picSize.Width - (xMax - xMin) * ratio) / 2;
+                        var offsetY = (picSize.Height - (yMax - yMin) * ratio) / 2;
 
                         foreach (DataRow row in listHoleUnit)
                         {
@@ -1133,9 +1140,9 @@ namespace AKC.VMS.FormView
             }, token);
             return bm;
         }
-        private async Task<Bitmap> GetImgStripSampleAsync(PictureBox pic, string stripName, CancellationToken token)
+        private async Task<Bitmap> GetImgStripSampleAsync(Size picSize, string stripName, CancellationToken token)
         {
-            Bitmap bm = new Bitmap(pic.Width, pic.Height);
+            Bitmap bm = new Bitmap(picSize.Width, picSize.Height);
             await Task.Run(() =>
             {
                 if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
@@ -1148,10 +1155,10 @@ namespace AKC.VMS.FormView
                         float yMin = s.Min(u => u.Value[idxYMin]);
                         float yMax = s.Max(u => u.Value[idxYMax]);
 
-                        float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                        float ratio = Math.Min((float)picSize.Width / ((xMax - xMin) * 1.05f), (float)picSize.Height / ((yMax - yMin) * 1.05f));
 
-                        var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                        var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                        var offsetX = (picSize.Width - (xMax - xMin) * ratio) / 2;
+                        var offsetY = (picSize.Height - (yMax - yMin) * ratio) / 2;
 
                         foreach (var listHoleUnit in strip.Values)
                         {
@@ -1188,33 +1195,36 @@ namespace AKC.VMS.FormView
             }
 
             //kiểm tra xem đã phân loại xong chưa
-            GetUnitStripNumber();
-            GetMaxStripUnit(StripNumber, true);
-            GetMaxStripUnit(UnitNumber, false);
-            var groupedData = tbHoleNG.AsEnumerable()
-           .GroupBy(row => row.ItemArray[3])
-           .OrderBy(grp => grp.Count())
-           .ToDictionary(
-                        grp => grp.Key.ToString(),
-                        grp => grp.ToList()
-            );
-            foreach (var element in groupedData)
+            bool isFinish = true;
+            foreach (DataRow row in tbHoleNG.Rows)
             {
-                var getdefect = Common.DataBase.DbMethod.GetDefectName(element.Key);
-                if (getdefect.Rows.Count == 0)
+                if (GetDefectType(row) == null)
                 {
-                    DbMethod.ClearClassificationResult(curParam);
+                    isFinish = false;
+                    break;
+                }
+            }
+            DbMethod.ClearClassificationResult(curParam);
+            if (isFinish)
+            {
+                if (!isReadCSVCompleted)
+                {
+                    RefreshViewPage();
+                    SplashWaitForm.Close();
+                    MessageBox.Show("Save report error! Please wait load panel map complete and try again!");
                     return;
-                }                        
-            }            
-            DbMethod.ClearClassificationResult(curParam);            
-            DbMethod.InsertIntoClassification_Result(curParam, tbHoleNG, maxStripX, maxStripY, maxUnitX, maxUnitY);
-            ClassifitionResultSaveToFile();
-            //lưu vào file classification,file result, file its report
+                }
+                else
+                {
+                    DbMethod.InsertIntoClassification_Result(curParam);
+                    ClassifitionResultSaveToFile();
+                }
+            }
 
             RefreshViewPage();
             changeFlag = false;
             SplashWaitForm.Close();
+            MessageBox.Show("Save success!");
         }
         private void InitWhenChangeModel()
         {
@@ -1435,25 +1445,25 @@ namespace AKC.VMS.FormView
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
                         var rect = new RectangleF(x, y, w, h);
-                        if (areaUnit.Key == curUnit)
-                        {
-                            //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
-                            using (var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor)))
-                            {
-                                g.FillRectangle(brush, x, y, w, h);
-                            }
-                        }
-                        else if (dicUnitsType.ContainsKey(areaUnit.Key))
+
+                        if (dicUnitsType.ContainsKey(areaUnit.Key))
                         {
                             using (var brush = new SolidBrush(GetColorFromDefectType(dicUnitsType[areaUnit.Key])))
                             {
                                 g.FillRectangle(brush, x, y, w, h);
                             }
                         }
-
+                        if (areaUnit.Key == curUnit)
+                        {
+                            //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
+                            using (var brush = new SolidBrush(Color.FromArgb(220, CommonData.ProgSetting.SelectColor)))
+                            {
+                                g.FillRectangle(brush, x, y, w, h);
+                            }
+                        }
                         if (rect.Contains(mouseX, mouseY))
                         {
-                            using (var brush = new SolidBrush(Color.FromArgb(200, 200, 200, 200)))
+                            using (var brush = new SolidBrush(Color.FromArgb(200, Color.White)))
                             {
                                 g.FillRectangle(brush, x, y, w, h);
                             }
@@ -1481,7 +1491,7 @@ namespace AKC.VMS.FormView
         private void pbPanel_Click(object sender, EventArgs e)
         {
             if (unitMouseHover == null || tbHoleNG.IsNullOrEmpty()) return;
-            for (int i = 0; i< tbHoleNG.Rows.Count; i++)
+            for (int i = 0; i < tbHoleNG.Rows.Count; i++)
             {
                 if (GetUnitKey(tbHoleNG.Rows[i]) == unitMouseHover)
                 {
@@ -1529,11 +1539,13 @@ namespace AKC.VMS.FormView
 
         private void btnSearch_Click(object sender, EventArgs e)
         {
+            SplashWaitForm.Show();
             using (var tb = DbMethod.LoadTableWorkSearch(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, txtTopLayer.Text, txtBottomLayer.Text, dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
             {
                 dgvWorkSearchList.DataSource = tb;
                 //dgvWorkSearchList.Columns[CommonData.ColumnsTableName.ColsNameWorkSearch.LotID].AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
             }
+            SplashWaitForm.Close();
         }
 
         private void OptionWorkListDisp_CheckedChanged(object sender, EventArgs e)
@@ -1622,7 +1634,7 @@ namespace AKC.VMS.FormView
 
             CheckAndSaveChangePanelData();
 
-            if (!TaskGetHolesCSV.IsCompleted)
+            if (!isReadCSVCompleted)
             {
                 pbUnit.Image = Properties.Resources.Loading01;
                 pbStrip.Image = Properties.Resources.Loading01;
@@ -1831,109 +1843,16 @@ namespace AKC.VMS.FormView
         {
             CheckAndSaveChangePanelData();
         }
-        private void GetUnitStripNumber()
-        {
-            UnitNumber.Clear();
-            StripNumber.Clear();
-            for (int i = 0; i < holesPanel.Count; i++)
-            {
-                StripNumber.Add(holesPanel.ElementAt(i).Key);
-                if (i == 0)
-                {
-                    for (int j = 0; j < holesPanel.ElementAt(i).Value.Count(); j++)
-                    {
-                        UnitNumber.Add((holesPanel.ElementAt(i).Value.ElementAt(j).Key).Replace(holesPanel.ElementAt(i).Key + ".", ""));
-                    }
-                }
-            }
-        }
-        private void GetMaxStripUnit(List<string> listIndex, bool Strip)
-        {
-            List<int> Xarray = new List<int>();
-            List<int> Yarray = new List<int>();
-            foreach (string str in listIndex)
-            {
-                var sub = str.Split('.');
-                Xarray.Add(int.Parse(sub[0]));
-                Yarray.Add(int.Parse(sub[1]));
-            }
-            double maxBeforeDot = Xarray
-                   .Select(n => n)
-                   .Max(n => n);
-            double maxAfterDot = Yarray
-               .Select(n => n)
-               .Max(n => n);
-            if (Strip)
-            {
-                maxStripX = maxBeforeDot.ToString();
-                maxStripY = maxAfterDot.ToString();
-            }
-            else
-            {
-                maxUnitX = maxBeforeDot.ToString();
-                maxUnitY = maxAfterDot.ToString();
-            }
-        }
+
         private void ClassifitionResultSaveToFile()
         {
-            string fileName = CommonMethod.GetPathInspFolder(curParam);
-            try
+            int totalStrip = holesPanel.Count;
+            int totalUnit = 0;
+            foreach (var strip in holesPanel.Values)
             {
-                Directory.CreateDirectory(fileName);
+                totalUnit += strip.Count;
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-
-            try
-            {
-                string[] filesToDelete = Directory.GetFiles(fileName, "*.11");
-                foreach (string file in filesToDelete)
-                {
-                    try
-                    {
-                        File.Delete(file);
-                    }
-                    catch (Exception ex)
-                    {
-
-                    }
-                }
-                string state;
-                state = CommonData.IsTopLayer ? "T" : "B";
-                //path file để lưu dữ liệu           
-                string classification_pathfile = Path.Combine(fileName, state + "Classificate.11");
-                string Result_pathfile = Path.Combine(fileName, state + "Result.11");
-                string ITS_pathfile = Path.Combine(fileName, state + "ITS.11");
-                string Report_pathfile = Path.Combine(fileName, state + "Report.11");
-                var vmsDefectcode = DbMethod.GetDefectCode();
-                //chỉ lấy số lượng hole là defect trong bảng phân loại
-                DataTable dataDefect = tbHoleNG.Clone();
-
-
-
-
-                for (int k = 0; k < tbHoleNG.Rows.Count; k++)
-                {
-                    for (int h = 0; h < vmsDefectcode.Rows.Count; h++)
-                    {
-                        if ((tbHoleNG.Rows[k].ItemArray[3].ToString() == vmsDefectcode.Rows[h].ItemArray[0].ToString()) && (vmsDefectcode.Rows[h].ItemArray[5].ToString() == "10"))
-                        {
-                            dataDefect.Rows.Add(tbHoleNG.Rows[k].ItemArray);
-                        }
-                    }
-                }            
-                FileHelper.WriteClassificationFile(tbHoleNG, vmsDefectcode, classification_pathfile);
-                FileHelper.WriteITSFile(curParam, dataDefect, vmsDefectcode, ITS_pathfile, StripNumber, state);
-                FileHelper.WriteResultClass(curParam, dataDefect, vmsDefectcode, Result_pathfile, StripNumber, UnitNumber, state);
-                FileHelper.WriteReportFile(curParam, dataDefect, tbHoleNG, vmsDefectcode, Report_pathfile, StripNumber, UnitNumber, maxUnitX, maxUnitY, CommonData.IsTopLayer);
-            }
-            catch (Exception ex)
-            {
-                //MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-            }
-
+            FileHelper.WriteReportToFile(tbHoleNG, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit);
         }
         private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
         {

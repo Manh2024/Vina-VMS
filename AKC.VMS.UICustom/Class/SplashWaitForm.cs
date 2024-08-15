@@ -9,27 +9,24 @@ using System.Windows.Forms;
 
 public static class SplashWaitForm
 {
-    static WaitForm wait;
-    static Thread loadthread;
+    static WaitForm wait = new WaitForm();
+    static Thread loadthread = new Thread(new ThreadStart(LoadingProcess));
 
     public static void Show()
     {
-        loadthread = new Thread(new ThreadStart(LoadingProcess));
-        loadthread.Start();
+        if (!loadthread.IsAlive)
+        {
+            loadthread = new Thread(new ThreadStart(LoadingProcess));
+            loadthread.Start();
+        }
     }
     public static void Close()
     {
-        if (wait != null)
-        {
-            if (wait.InvokeRequired) wait.Invoke((MethodInvoker)delegate { wait.Close(); });
-            else wait.Close();
-        }
+        if (wait.InvokeRequired) wait.Invoke((MethodInvoker)delegate { wait.Hide(); });
+        else wait.Hide();
     }
     private static void LoadingProcess()
     {
-        if (wait is null) 
-            wait = new WaitForm();
-        if (!wait.Visible)
-            wait.ShowDialog();
+        wait.ShowDialog();
     }
 }

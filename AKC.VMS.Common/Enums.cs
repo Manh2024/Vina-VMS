@@ -12,6 +12,7 @@ namespace AKC.VMS.Common
         Operator,
         Engineer,
         Maker,
+        Developer
     }
     public enum Language
     {

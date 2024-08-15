@@ -31,11 +31,34 @@ namespace AKC.VMS.Common.DataBase
             var tb = DbExecute.ExcuteQueryTable(query);
             return tb;
         }
-
+        public static bool InsertUser(UserInfo userInfo)
+        {
+            string query = DbQuery.GetInsertUser(userInfo);
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
+        public static bool UpdateUserInfo(UserInfo userInfo)
+        {
+            string query = DbQuery.GetUpdateUserInfo(userInfo);
+            return DbExecute.ExecuteNonQuery(query) >= 0;
+        }
         public static DataTable LoadUserByUserID(string userID)
         {
             string query = $"select *from Employee where UserID = '{userID}'";
             return DbExecute.ExcuteQueryTable(query);
+        }
+        public static bool IsUserExist(string userID)
+        {
+            string query = $"select 1 from Employee where UserID = '{userID}'";
+            var aaa = DbExecute.ExecuteScalar(query);
+
+            return aaa != null;
+        }
+        public static bool IsUserExist(string userID, string pw)
+        {
+            string query = $"select 1 from Employee where UserID = '{userID}' and UserPW = '{pw}'";
+            var aaa = DbExecute.ExecuteScalar(query);
+
+            return aaa != null;
         }
         public static bool UpdateProgSetting(string paramName, string value)
         {
@@ -54,14 +77,15 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetWorkSearch(param);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable LoadTableClassificatedSearch(ParamsValue param)
+       
+        public static DataTable LoadTableClassificatedSearchLotID(ParamsValue param)
         {
-            string query = DbQuery.GetClassificatedSearch(param);
+            string query = DbQuery.GetClassificatedSearchLotID(param);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable InsertIntoClassification_Result(ParamsValue param,DataTable defect,string stripX,string stripY,string unitX,string unitY)
+        public static DataTable InsertIntoClassification_Result(ParamsValue param)
         {
-            string query = DbQuery.InsertIntoClassification_Result(param,defect,stripX,stripY,unitX,unitY);
+            string query = DbQuery.InsertIntoClassification_Result(param);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable ClearClassificationResult(ParamsValue param)
@@ -188,6 +212,11 @@ namespace AKC.VMS.Common.DataBase
             }
 
             return result;
+        }
+        public static DataTable GetPanelClassByLotNo(string LotNo,string Tool,string Date)
+        {
+            string query = DbQuery.GetPanelClassByLotNo(LotNo,Tool,Date);
+            return DbExecute.ExcuteQueryTable(query);
         }
     }
 }

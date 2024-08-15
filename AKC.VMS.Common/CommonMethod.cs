@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -16,6 +17,28 @@ namespace AKC.VMS.Common
     public static class CommonMethod
     {
         #region Extension Methods
+        public static Image B64ToImage(this string base64String)
+        {
+            if (string.IsNullOrEmpty(base64String)) { return null; }
+            byte[] imageBytes = Convert.FromBase64String(base64String);
+            using (var ms = new MemoryStream(imageBytes))
+            {
+                Image image = Image.FromStream(ms);
+                return image;
+            }
+        }
+        public static string ImageToB64(this Image image)
+        {
+            if (image == null) { return ""; }
+            using (MemoryStream ms = new MemoryStream())
+            {
+                image.Save(ms, ImageFormat.Jpeg);
+                byte[] imageBytes = ms.ToArray();
+
+                string base64String = Convert.ToBase64String(imageBytes);
+                return base64String;
+            }
+        }
         public static double ToDouble(this object value)
         {
             if (value == null) return 0;
@@ -185,6 +208,38 @@ namespace AKC.VMS.Common
         public static float GetRatio(float width, float height, float xMax, float xMin, float yMax, float yMin, float margin = 1.05f)
         {
             return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
+        }
+
+        public static DefectType? GetDefectType(string code)
+        {
+            DefectCode dc = GetDefectCodeFromCode(code);
+            return dc.DefectType;
+        }
+        public static DefectType? GetDefectType(DataRow rowTbHoleNG)
+        {
+            return GetDefectType(rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString());
+        }
+        public static string GetDefectName(string code)
+        {
+            DefectCode dc = GetDefectCodeFromCode(code);
+            return dc.DefectName;
+        }
+        public static string GetDefectName(DataRow rowTbHoleNG)
+        {
+            return GetDefectName(rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString());
+        }
+        public static DefectCode GetDefectCodeFromCode(string code)
+        {
+            return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
+        }
+        private static DefectCode dcNew = new DefectCode();
+        public static string GetStripKey(DataRow rowTbHoleNG)
+        {
+            return $"{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.StripArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.StripArray_Y]}";
+        }
+        public static string GetUnitKey(DataRow rowTbHoleNG)
+        {
+            return $"{GetStripKey(rowTbHoleNG)}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.UnitArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.UnitArray_Y]}";
         }
         #endregion
     }

@@ -14,6 +14,7 @@ namespace AKC.VMS.Common
         public string UserName { get; set; }
         public string UserPW { get; set; }
         public UserLevel UserLevel { get; set; }
+        public Image ProfileImage { get; set; }
     }
 
     public class ProgramSetting
@@ -85,12 +86,26 @@ namespace AKC.VMS.Common
         public ColumnsNameWorkInfo TbWorkInfo { get; } = new ColumnsNameWorkInfo();
         public ColumnsNameHoleHistory TbHoleList { get; } = new ColumnsNameHoleHistory();
         public ColumnsNameManualKill TbManualKill { get; } = new ColumnsNameManualKill();
-        public ColumnNameClassificatedWorkInfo TbClassificatedWorkInfo { get; set; }=new ColumnNameClassificatedWorkInfo();
-        public KccReportInfo tbKCCReport { get; set;} =new KccReportInfo();
-        public ITSReportInfor tbItsInfor { get; set; } =new ITSReportInfor();
+        public ColumnsNameTbHoleCSV TbHoleCSV { get; } = new ColumnsNameTbHoleCSV();
+        public ColumnNameClassificatedWorkInfo TbClassificatedWorkInfo { get; set; } = new ColumnNameClassificatedWorkInfo();
+        public KccReportInfo tbKCCReport { get; set; } = new KccReportInfo();
+        public ITSReportInfor tbItsInfor { get; set; } = new ITSReportInfor();
         public ClassStatusInfor tbClassStatusInfo { get; set; } = new ClassStatusInfor();
-        public TopITSInfor tbTopITSinfor { get; set; }= new TopITSInfor();
-        public BotITSInfor tbBotITSinfor { get; set; }=new BotITSInfor();
+        public TopITSInfor tbTopITSinfor { get; set; } = new TopITSInfor();
+        public BotITSInfor tbBotITSinfor { get; set; } = new BotITSInfor();
+        public class ColumnsNameTbHoleCSV
+        {
+            public string ID = "ID";
+            public string Code = "Code";
+            public string StripX = "StripX";
+            public string StripY = "StripY";
+            public string UnitX = "UnitX";
+            public string UnitY = "UnitY";
+            public string X = "X";
+            public string Y = "Y";
+            public string Size = "Size";
+            //test
+        }
         public class ColumnsNameWorkSearch
         {
             public string Date { get; } = "Date";
@@ -115,7 +130,7 @@ namespace AKC.VMS.Common
             public string PanelNo { get; } = "Panel No.";
             public string InspectionCnt { get; } = "Inspection Count";
             public string InspectionResult { get; } = "Inspection Result";
-            public string ClassificationCnt { get; } = "Classification Count";
+            //public string ClassificationCnt { get; } = "Classification Count";
         }
         public class ColumnsNameSettingProg
         {
@@ -189,13 +204,13 @@ namespace AKC.VMS.Common
             public string LotID { get; } = "Lot ID";
             public string JobID { get; } = "Job ID";
             public string RecipeID { get; } = "Recipe ID";
-            public string Layer{ get; } = "Layer";
+            public string Layer { get; } = "Layer";
             public string Side { get; } = "Side";
             public string stripXmax { get; } = "Max_X_strip";
             public string stripYmax { get; } = "Max_Y_strip";
             public string unitXmax { get; } = "Max_X_unit";
             public string unitYmax { get; } = "Max_Y_unit";
-        }       
+        }
         public class KccReportInfo
         {
             public string no { get; } = "No";
@@ -213,13 +228,14 @@ namespace AKC.VMS.Common
         }
         public class ITSReportInfor
         {
+            public bool IsChecked { get; set; } = false;
             public string PanelNO { get; } = "Panel No";
             public string topInspecEnd { get; } = "Top Inspection End";
             public string topClassEnd { get; } = "Top Classification End";
 
             public string BtmInspecEnd { get; } = "BTM Inspection End";
             public string BtmClassEnd { get; } = "BTM Classification End";
-            public string totalUnit{ get; } = "Total Unit";
+            public string totalUnit { get; } = "Total Unit";
 
             public string defectUnit { get; } = "Defect Unit";
             public string yeildUnit { get; } = "Yeild Unit";
@@ -227,11 +243,11 @@ namespace AKC.VMS.Common
 
             public string defectStrip { get; } = "Defect Strip";
             public string yeildStrip { get; } = "Yeild Strip";
-            public string DefectPanel { get; } = "Defect Panel";           
+            public string DefectPanel { get; } = "Defect Panel";
         }
         public class TopITSInfor
         {
-            public string Content { get; } = "TOP ITS GATHERING DATA";          
+            public string Content { get; } = "TOP ITS GATHERING DATA";
         }
         public class BotITSInfor
         {
@@ -243,7 +259,7 @@ namespace AKC.VMS.Common
             public string Defectname { get; } = "Defect Name";
             public string ErrorCode { get; } = "Error Code";
 
-            public string TotalCount { get; } = "Total Count";           
+            public string TotalCount { get; } = "Total Count";
         }
         public class ClassificationStatus : ColumnNameClassificatedWorkInfo
         {
@@ -261,14 +277,7 @@ namespace AKC.VMS.Common
             public string ClassName { get; set; }
             public string ClassType { get; set; }
             public int TotalCnt { get; set; }
-        }
-        public class ColumnNameClassificationToITS : ColumnNameClassificatedWorkInfo
-        {
-            public KccReportInfo kccReportInfoList;
-            public ClassificationStatus ClassificationList;
-            public List<string> TopITS { get; set; }
-            public List<string> BottomITS { get;set; }
-        }
+        }       
     }
     public class ParamsValue
     {

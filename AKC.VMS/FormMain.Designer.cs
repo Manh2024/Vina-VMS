@@ -30,136 +30,50 @@
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormMain));
+            this.timerDisplayMenu = new System.Windows.Forms.Timer(this.components);
+            this.panelDesktop = new System.Windows.Forms.Panel();
+            this.panelMenu = new System.Windows.Forms.Panel();
+            this.btnSetting = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnExportITS = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnMain = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnShowTextBtn = new AKC.VMS.UICustom.ButtonCustom();
             this.panelHeader = new System.Windows.Forms.Panel();
+            this.btnLogOut = new AKC.VMS.UICustom.ButtonCustom();
             this.tbPanelUserInfo = new System.Windows.Forms.TableLayoutPanel();
             this.lbRole = new System.Windows.Forms.Label();
             this.ROLE = new System.Windows.Forms.Label();
             this.USER_ID = new System.Windows.Forms.Label();
             this.lbUserID = new System.Windows.Forms.Label();
+            this.btnUserSetting = new System.Windows.Forms.Button();
             this.lbTime = new System.Windows.Forms.Label();
-            this.panelMenu = new System.Windows.Forms.Panel();
-            this.panelDesktop = new System.Windows.Forms.Panel();
-            this.timerDisplayMenu = new System.Windows.Forms.Timer(this.components);
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.btnSetting = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnExportITS = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnMain = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnShowTextBtn = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnLogOut = new AKC.VMS.UICustom.ButtonCustom();
             this.btnMaximumSizeForm = new AKC.VMS.UICustom.ButtonCustom();
             this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
             this.btnMinimizeForm = new AKC.VMS.UICustom.ButtonCustom();
+            this.pbLogo = new System.Windows.Forms.PictureBox();
+            this.contextMenuUser = new AKC.VMS.UICustom.ContextMenuStripCustom();
+            this.tsmiUserManager = new AKC.VMS.UICustom.ToolStripMenuItemCustom();
+            this.tsmiLogout = new AKC.VMS.UICustom.ToolStripMenuItemCustom();
+            this.panelMenu.SuspendLayout();
             this.panelHeader.SuspendLayout();
             this.tbPanelUserInfo.SuspendLayout();
-            this.panelMenu.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbLogo)).BeginInit();
+            this.contextMenuUser.SuspendLayout();
             this.SuspendLayout();
             // 
-            // panelHeader
+            // timerDisplayMenu
             // 
-            this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
-            this.panelHeader.Controls.Add(this.tbPanelUserInfo);
-            this.panelHeader.Controls.Add(this.lbTime);
-            this.panelHeader.Controls.Add(this.btnMaximumSizeForm);
-            this.panelHeader.Controls.Add(this.btnCloseForm);
-            this.panelHeader.Controls.Add(this.btnMinimizeForm);
-            this.panelHeader.Controls.Add(this.pictureBox1);
-            this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelHeader.ForeColor = System.Drawing.Color.White;
-            this.panelHeader.Location = new System.Drawing.Point(0, 0);
-            this.panelHeader.Margin = new System.Windows.Forms.Padding(4);
-            this.panelHeader.Name = "panelHeader";
-            this.panelHeader.Size = new System.Drawing.Size(1084, 60);
-            this.panelHeader.TabIndex = 0;
-            this.panelHeader.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.panelHeader_MouseDoubleClick);
+            this.timerDisplayMenu.Enabled = true;
+            this.timerDisplayMenu.Interval = 500;
+            this.timerDisplayMenu.Tick += new System.EventHandler(this.timerDisplayMenu_Tick);
             // 
-            // tbPanelUserInfo
+            // panelDesktop
             // 
-            this.tbPanelUserInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.tbPanelUserInfo.AutoSize = true;
-            this.tbPanelUserInfo.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.tbPanelUserInfo.ColumnCount = 5;
-            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
-            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
-            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
-            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
-            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
-            this.tbPanelUserInfo.Controls.Add(this.btnLogOut, 4, 0);
-            this.tbPanelUserInfo.Controls.Add(this.lbRole, 3, 0);
-            this.tbPanelUserInfo.Controls.Add(this.ROLE, 2, 0);
-            this.tbPanelUserInfo.Controls.Add(this.USER_ID, 0, 0);
-            this.tbPanelUserInfo.Controls.Add(this.lbUserID, 1, 0);
-            this.tbPanelUserInfo.Location = new System.Drawing.Point(770, 27);
-            this.tbPanelUserInfo.Name = "tbPanelUserInfo";
-            this.tbPanelUserInfo.RowCount = 1;
-            this.tbPanelUserInfo.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tbPanelUserInfo.Size = new System.Drawing.Size(311, 33);
-            this.tbPanelUserInfo.TabIndex = 8;
-            // 
-            // lbRole
-            // 
-            this.lbRole.AutoSize = true;
-            this.lbRole.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lbRole.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lbRole.ForeColor = System.Drawing.Color.DeepSkyBlue;
-            this.lbRole.Location = new System.Drawing.Point(165, 0);
-            this.lbRole.Name = "lbRole";
-            this.lbRole.Size = new System.Drawing.Size(59, 33);
-            this.lbRole.TabIndex = 10;
-            this.lbRole.Text = "role text";
-            this.lbRole.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // ROLE
-            // 
-            this.ROLE.AutoSize = true;
-            this.ROLE.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.ROLE.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.ROLE.ForeColor = System.Drawing.Color.LightBlue;
-            this.ROLE.Location = new System.Drawing.Point(126, 0);
-            this.ROLE.Name = "ROLE";
-            this.ROLE.Size = new System.Drawing.Size(33, 33);
-            this.ROLE.TabIndex = 9;
-            this.ROLE.Text = "Role:";
-            this.ROLE.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // USER_ID
-            // 
-            this.USER_ID.AutoSize = true;
-            this.USER_ID.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.USER_ID.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.USER_ID.ForeColor = System.Drawing.Color.LightBlue;
-            this.USER_ID.Location = new System.Drawing.Point(3, 0);
-            this.USER_ID.Name = "USER_ID";
-            this.USER_ID.Size = new System.Drawing.Size(49, 33);
-            this.USER_ID.TabIndex = 8;
-            this.USER_ID.Text = "User ID:";
-            this.USER_ID.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lbUserID
-            // 
-            this.lbUserID.AutoSize = true;
-            this.lbUserID.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lbUserID.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lbUserID.ForeColor = System.Drawing.Color.DeepSkyBlue;
-            this.lbUserID.Location = new System.Drawing.Point(58, 0);
-            this.lbUserID.Name = "lbUserID";
-            this.lbUserID.Size = new System.Drawing.Size(62, 33);
-            this.lbUserID.TabIndex = 6;
-            this.lbUserID.Text = "user text";
-            this.lbUserID.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // lbTime
-            // 
-            this.lbTime.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.lbTime.AutoSize = true;
-            this.lbTime.Font = new System.Drawing.Font("Century Gothic", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lbTime.ForeColor = System.Drawing.Color.Azure;
-            this.lbTime.Location = new System.Drawing.Point(471, 5);
-            this.lbTime.Name = "lbTime";
-            this.lbTime.Size = new System.Drawing.Size(42, 18);
-            this.lbTime.TabIndex = 4;
-            this.lbTime.Text = "Time";
-            this.lbTime.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.panelDesktop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.panelDesktop.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelDesktop.Location = new System.Drawing.Point(160, 60);
+            this.panelDesktop.Name = "panelDesktop";
+            this.panelDesktop.Size = new System.Drawing.Size(924, 601);
+            this.panelDesktop.TabIndex = 2;
             // 
             // panelMenu
             // 
@@ -174,33 +88,6 @@
             this.panelMenu.Name = "panelMenu";
             this.panelMenu.Size = new System.Drawing.Size(160, 601);
             this.panelMenu.TabIndex = 1;
-            // 
-            // panelDesktop
-            // 
-            this.panelDesktop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.panelDesktop.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelDesktop.Location = new System.Drawing.Point(160, 60);
-            this.panelDesktop.Name = "panelDesktop";
-            this.panelDesktop.Size = new System.Drawing.Size(924, 601);
-            this.panelDesktop.TabIndex = 2;
-            // 
-            // timerDisplayMenu
-            // 
-            this.timerDisplayMenu.Enabled = true;
-            this.timerDisplayMenu.Interval = 500;
-            this.timerDisplayMenu.Tick += new System.EventHandler(this.timerDisplayMenu_Tick);
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pictureBox1.Image = global::AKC.VMS.Properties.Resources.img_logo;
-            this.pictureBox1.Location = new System.Drawing.Point(0, 0);
-            this.pictureBox1.Margin = new System.Windows.Forms.Padding(4);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(158, 60);
-            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pictureBox1.TabIndex = 0;
-            this.pictureBox1.TabStop = false;
             // 
             // btnSetting
             // 
@@ -344,6 +231,25 @@
             this.btnShowTextBtn.UseVisualStyleBackColor = false;
             this.btnShowTextBtn.Click += new System.EventHandler(this.btnShowTextBtn_Click);
             // 
+            // panelHeader
+            // 
+            this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.panelHeader.Controls.Add(this.btnLogOut);
+            this.panelHeader.Controls.Add(this.tbPanelUserInfo);
+            this.panelHeader.Controls.Add(this.lbTime);
+            this.panelHeader.Controls.Add(this.btnMaximumSizeForm);
+            this.panelHeader.Controls.Add(this.btnCloseForm);
+            this.panelHeader.Controls.Add(this.btnMinimizeForm);
+            this.panelHeader.Controls.Add(this.pbLogo);
+            this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panelHeader.ForeColor = System.Drawing.Color.White;
+            this.panelHeader.Location = new System.Drawing.Point(0, 0);
+            this.panelHeader.Margin = new System.Windows.Forms.Padding(4);
+            this.panelHeader.Name = "panelHeader";
+            this.panelHeader.Size = new System.Drawing.Size(1084, 60);
+            this.panelHeader.TabIndex = 0;
+            this.panelHeader.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.panelHeader_MouseDoubleClick);
+            // 
             // btnLogOut
             // 
             this.btnLogOut.AutoIconColor = false;
@@ -355,7 +261,6 @@
             this.btnLogOut.BorderRadius = 0;
             this.btnLogOut.BorderSize = 0;
             this.btnLogOut.Checked = false;
-            this.btnLogOut.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnLogOut.FlatAppearance.BorderSize = 0;
             this.btnLogOut.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(64)))));
             this.btnLogOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -368,7 +273,7 @@
             this.btnLogOut.IconSize = 20;
             this.btnLogOut.ImageAlign = System.Drawing.ContentAlignment.TopRight;
             this.btnLogOut.IsUseThemeColor = false;
-            this.btnLogOut.Location = new System.Drawing.Point(230, 3);
+            this.btnLogOut.Location = new System.Drawing.Point(679, 12);
             this.btnLogOut.Name = "btnLogOut";
             this.btnLogOut.Size = new System.Drawing.Size(78, 27);
             this.btnLogOut.TabIndex = 5;
@@ -378,7 +283,112 @@
             this.btnLogOut.TextImageRelation = System.Windows.Forms.TextImageRelation.TextBeforeImage;
             this.btnLogOut.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnLogOut.UseVisualStyleBackColor = true;
+            this.btnLogOut.Visible = false;
             this.btnLogOut.Click += new System.EventHandler(this.btnLogOut_Click);
+            // 
+            // tbPanelUserInfo
+            // 
+            this.tbPanelUserInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.tbPanelUserInfo.AutoSize = true;
+            this.tbPanelUserInfo.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.tbPanelUserInfo.ColumnCount = 5;
+            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
+            this.tbPanelUserInfo.Controls.Add(this.lbRole, 3, 0);
+            this.tbPanelUserInfo.Controls.Add(this.ROLE, 2, 0);
+            this.tbPanelUserInfo.Controls.Add(this.USER_ID, 0, 0);
+            this.tbPanelUserInfo.Controls.Add(this.lbUserID, 1, 0);
+            this.tbPanelUserInfo.Controls.Add(this.btnUserSetting, 4, 0);
+            this.tbPanelUserInfo.Location = new System.Drawing.Point(819, 25);
+            this.tbPanelUserInfo.Name = "tbPanelUserInfo";
+            this.tbPanelUserInfo.RowCount = 1;
+            this.tbPanelUserInfo.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tbPanelUserInfo.Size = new System.Drawing.Size(262, 35);
+            this.tbPanelUserInfo.TabIndex = 8;
+            // 
+            // lbRole
+            // 
+            this.lbRole.AutoSize = true;
+            this.lbRole.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lbRole.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
+            this.lbRole.ForeColor = System.Drawing.Color.DeepSkyBlue;
+            this.lbRole.Location = new System.Drawing.Point(165, 0);
+            this.lbRole.Name = "lbRole";
+            this.lbRole.Size = new System.Drawing.Size(59, 35);
+            this.lbRole.TabIndex = 10;
+            this.lbRole.Text = "role text";
+            this.lbRole.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // ROLE
+            // 
+            this.ROLE.AutoSize = true;
+            this.ROLE.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.ROLE.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.ROLE.ForeColor = System.Drawing.Color.LightBlue;
+            this.ROLE.Location = new System.Drawing.Point(126, 0);
+            this.ROLE.Name = "ROLE";
+            this.ROLE.Size = new System.Drawing.Size(33, 35);
+            this.ROLE.TabIndex = 9;
+            this.ROLE.Text = "Role:";
+            this.ROLE.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // USER_ID
+            // 
+            this.USER_ID.AutoSize = true;
+            this.USER_ID.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.USER_ID.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.USER_ID.ForeColor = System.Drawing.Color.LightBlue;
+            this.USER_ID.Location = new System.Drawing.Point(3, 0);
+            this.USER_ID.Name = "USER_ID";
+            this.USER_ID.Size = new System.Drawing.Size(49, 35);
+            this.USER_ID.TabIndex = 8;
+            this.USER_ID.Text = "User ID:";
+            this.USER_ID.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lbUserID
+            // 
+            this.lbUserID.AutoSize = true;
+            this.lbUserID.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lbUserID.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold);
+            this.lbUserID.ForeColor = System.Drawing.Color.DeepSkyBlue;
+            this.lbUserID.Location = new System.Drawing.Point(58, 0);
+            this.lbUserID.Name = "lbUserID";
+            this.lbUserID.Size = new System.Drawing.Size(62, 35);
+            this.lbUserID.TabIndex = 6;
+            this.lbUserID.Text = "user text";
+            this.lbUserID.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // btnUserSetting
+            // 
+            this.btnUserSetting.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(64)))));
+            this.btnUserSetting.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnUserSetting.FlatAppearance.BorderSize = 0;
+            this.btnUserSetting.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnUserSetting.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnUserSetting.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnUserSetting.Image = global::AKC.VMS.Properties.Resources.User_24;
+            this.btnUserSetting.Location = new System.Drawing.Point(230, 3);
+            this.btnUserSetting.Name = "btnUserSetting";
+            this.btnUserSetting.Size = new System.Drawing.Size(29, 29);
+            this.btnUserSetting.TabIndex = 11;
+            this.btnUserSetting.UseVisualStyleBackColor = false;
+            this.btnUserSetting.Click += new System.EventHandler(this.btnUserSetting_Click);
+            // 
+            // lbTime
+            // 
+            this.lbTime.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.lbTime.AutoSize = true;
+            this.lbTime.Font = new System.Drawing.Font("Century Gothic", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lbTime.ForeColor = System.Drawing.Color.Azure;
+            this.lbTime.Location = new System.Drawing.Point(471, 5);
+            this.lbTime.Name = "lbTime";
+            this.lbTime.Size = new System.Drawing.Size(42, 18);
+            this.lbTime.TabIndex = 4;
+            this.lbTime.Text = "Time";
+            this.lbTime.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // btnMaximumSizeForm
             // 
@@ -470,6 +480,60 @@
             this.btnMinimizeForm.UseVisualStyleBackColor = true;
             this.btnMinimizeForm.Click += new System.EventHandler(this.btnMinimizeForm_Click);
             // 
+            // pbLogo
+            // 
+            this.pbLogo.Dock = System.Windows.Forms.DockStyle.Left;
+            this.pbLogo.Image = global::AKC.VMS.Properties.Resources.img_logo;
+            this.pbLogo.Location = new System.Drawing.Point(0, 0);
+            this.pbLogo.Margin = new System.Windows.Forms.Padding(4);
+            this.pbLogo.Name = "pbLogo";
+            this.pbLogo.Size = new System.Drawing.Size(158, 60);
+            this.pbLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbLogo.TabIndex = 0;
+            this.pbLogo.TabStop = false;
+            // 
+            // contextMenuUser
+            // 
+            this.contextMenuUser.AutoIconColor = true;
+            this.contextMenuUser.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.contextMenuUser.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.contextMenuUser.IconColor = System.Drawing.Color.Empty;
+            this.contextMenuUser.IconSize = 30;
+            this.contextMenuUser.IsUseThemeColor = true;
+            this.contextMenuUser.ItemHeight = 30;
+            this.contextMenuUser.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.tsmiUserManager,
+            this.tsmiLogout});
+            this.contextMenuUser.Name = "contextMenuStripCustom1";
+            this.contextMenuUser.Size = new System.Drawing.Size(160, 48);
+            this.contextMenuUser.Theme = AKC.VMS.UICustom.Theme.Dark;
+            // 
+            // tsmiUserManager
+            // 
+            this.tsmiUserManager.AutoIconColor = false;
+            this.tsmiUserManager.ForeColor = System.Drawing.Color.Gainsboro;
+            this.tsmiUserManager.IconChar = FontAwesome.Sharp.IconChar.UserGear;
+            this.tsmiUserManager.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
+            this.tsmiUserManager.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.tsmiUserManager.IconSize = 100;
+            this.tsmiUserManager.Name = "tsmiUserManager";
+            this.tsmiUserManager.Size = new System.Drawing.Size(159, 22);
+            this.tsmiUserManager.Text = "User manager";
+            this.tsmiUserManager.Click += new System.EventHandler(this.tsmiUserManager_Click);
+            // 
+            // tsmiLogout
+            // 
+            this.tsmiLogout.AutoIconColor = false;
+            this.tsmiLogout.ForeColor = System.Drawing.Color.Gainsboro;
+            this.tsmiLogout.IconChar = FontAwesome.Sharp.IconChar.SignOutAlt;
+            this.tsmiLogout.IconColor = System.Drawing.Color.MediumVioletRed;
+            this.tsmiLogout.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.tsmiLogout.IconSize = 100;
+            this.tsmiLogout.Name = "tsmiLogout";
+            this.tsmiLogout.Size = new System.Drawing.Size(159, 22);
+            this.tsmiLogout.Text = "Logout";
+            this.tsmiLogout.Click += new System.EventHandler(this.tsmiLogout_Click);
+            // 
             // FormMain
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -487,12 +551,13 @@
             this.Text = "Form1";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormMain_FormClosing);
             this.SizeChanged += new System.EventHandler(this.FormMain_SizeChanged);
+            this.panelMenu.ResumeLayout(false);
             this.panelHeader.ResumeLayout(false);
             this.panelHeader.PerformLayout();
             this.tbPanelUserInfo.ResumeLayout(false);
             this.tbPanelUserInfo.PerformLayout();
-            this.panelMenu.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbLogo)).EndInit();
+            this.contextMenuUser.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -501,7 +566,7 @@
 
         private System.Windows.Forms.Panel panelHeader;
         private System.Windows.Forms.Panel panelMenu;
-        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.PictureBox pbLogo;
         private AKC.VMS.UICustom.ButtonCustom btnShowTextBtn;
         private AKC.VMS.UICustom.ButtonCustom btnSetting;
         private AKC.VMS.UICustom.ButtonCustom btnExportITS;
@@ -518,6 +583,10 @@
         private System.Windows.Forms.Label lbRole;
         private System.Windows.Forms.Label ROLE;
         private System.Windows.Forms.Label USER_ID;
+        private System.Windows.Forms.Button btnUserSetting;
+        private UICustom.ContextMenuStripCustom contextMenuUser;
+        private UICustom.ToolStripMenuItemCustom tsmiUserManager;
+        private UICustom.ToolStripMenuItemCustom tsmiLogout;
     }
 }
 
