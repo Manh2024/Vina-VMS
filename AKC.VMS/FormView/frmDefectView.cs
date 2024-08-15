@@ -20,8 +20,6 @@ using AKC.VMS.Common.Tool;
 using System.Threading;
 using System.Runtime.InteropServices;
 using System.IO.Compression;
-using static System.Windows.Forms.AxHost;
-using System.Runtime.InteropServices.ComTypes;
 
 namespace AKC.VMS.FormView
 {
@@ -62,7 +60,6 @@ namespace AKC.VMS.FormView
         bool usePathImage = true;
 
         DataTable tbHolesCSV;
-        Task<DataTable> TaskGetHolesCSV;
         ColumnsTableName.ColumnsNameHoleHistory colTbHoles;
 
         private CancellationTokenSource cts;
@@ -70,17 +67,13 @@ namespace AKC.VMS.FormView
         bool changeFlag = false;
 
         bool isOtherSide = false;
-        // Deep Learning: Super Resolution Model
+
         // Deep Learning:
         // ---- Super Resolution Model
         private SR_Model sr_Model;
         // ---- Classification Model
         private Classification_Model classif_Model;
         #endregion
-        List<string> StripNumber = new List<string>();
-        List<string> UnitNumber = new List<string>();
-        string maxStripX, maxStripY;
-        string maxUnitX, maxUnitY;
         public frmDefectView()
         {
             InitializeComponent();
@@ -139,6 +132,7 @@ namespace AKC.VMS.FormView
                         if (isOtherSide)
                         {
                             MessageBox.Show("Panel này đã được phân loại ở layer khác!");
+                            return base.ProcessCmdKey(ref msg, keyData);
                         }
 
                         //load func
@@ -404,6 +398,7 @@ namespace AKC.VMS.FormView
             LoadHotKeyTable();
 
             btnManualKill.Enabled = false;
+            isReadCSVCompleted = false;
         }
         private void SetTextWorkInfo(ParamsValue param)
         {
@@ -949,13 +944,16 @@ namespace AKC.VMS.FormView
             btnShowWorkInfoTop.Checked = isTop;
             btnShowWorkInfoBottom.Checked = !isTop;
         }
+        bool isReadCSVCompleted = false;
         private async void ReadCSVDrillData()
         {
             if (curParam != null)
             {
-                btnManualKill.Enabled = false;
                 var pathcsv = CommonMethod.GetPathCSVDrillDataFile(curParam);
                 if (pathcsv == curPathCsv) { return; }
+
+                btnManualKill.Enabled = false;
+                isReadCSVCompleted = false;
                 curPathCsv = pathcsv;
                 cts?.Cancel();
                 cts = new CancellationTokenSource();
@@ -970,9 +968,8 @@ namespace AKC.VMS.FormView
                         tbHolesCSV.Clear();
                         tbHolesCSV.Dispose();
                     }
-                    TaskGetHolesCSV = FileHelper.ConvertCsvToDataTable(pathcsv, token);
 
-                    tbHolesCSV = await TaskGetHolesCSV;
+                    tbHolesCSV = await FileHelper.ConvertCsvToDataTable(pathcsv, token);
 
                     if (!token.IsCancellationRequested)
                     {
@@ -1047,6 +1044,7 @@ namespace AKC.VMS.FormView
                             {
                                 btnManualKill.Enabled = true;
                             }));
+                            isReadCSVCompleted = true;
 
                         }, token);
                     }
@@ -1225,13 +1223,24 @@ namespace AKC.VMS.FormView
             DbMethod.ClearClassificationResult(curParam);
             if (isFinish)
             {
-                DbMethod.InsertIntoClassification_Result(curParam);
-                ClassifitionResultSaveToFile();
+                if (!isReadCSVCompleted)
+                {
+                    RefreshViewPage();
+                    SplashWaitForm.Close();
+                    MessageBox.Show("Save report error! Please wait load panel map complete and try again!");
+                    return;
+                }
+                else
+                {
+                    DbMethod.InsertIntoClassification_Result(curParam);
+                    ClassifitionResultSaveToFile();
+                }
             }
 
             RefreshViewPage();
             changeFlag = false;
             SplashWaitForm.Close();
+            MessageBox.Show("Save success!");
         }
         private void InitWhenChangeModel()
         {
@@ -1641,7 +1650,7 @@ namespace AKC.VMS.FormView
 
             CheckAndSaveChangePanelData();
 
-            if (!TaskGetHolesCSV.IsCompleted)
+            if (!isReadCSVCompleted)
             {
                 pbUnit.Image = Properties.Resources.Loading01;
                 pbStrip.Image = Properties.Resources.Loading01;
