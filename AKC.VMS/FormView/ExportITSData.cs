@@ -246,11 +246,11 @@ namespace AKC.VMS.FormView
                     try
                     {                       
                         File.Copy(Reportfile, destinationFilePath, true); 
-                        MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
+                        MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
                     }
                     catch (IOException ex)
                     {
-                        MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+                        MessageBox.Show($"An exception error occurred: {ex.Message}");
                     }
 
                 }
@@ -271,11 +271,11 @@ namespace AKC.VMS.FormView
             try
             {                     
                 File.Copy(ITSfile, destinationFilePath, true); 
-                MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
+                MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
             }
             catch (IOException ex)
             {
-                MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+                MessageBox.Show($"An exception error occurred: {ex.Message}");
             }                            
         }
 
@@ -303,11 +303,11 @@ namespace AKC.VMS.FormView
                     try
                     {                        
                         File.Copy(Classfile, destinationFilePath, true);
-                        MessageBox.Show($"File đã được sao lưu thành công đến {destinationFilePath}");
+                        MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
                     }
                     catch (IOException ex)
                     {
-                        MessageBox.Show($"Lỗi ngoại lệ xảy ra khi sao lưu file: {ex.Message}");
+                        MessageBox.Show($"An exception error occurred: {ex.Message}");
                     }
 
                 }
@@ -540,7 +540,7 @@ namespace AKC.VMS.FormView
             }
             if (slPanle.Count <= 0)
             {
-                MessageBox.Show("Không có dữ liệu nào được chọn để xuất báo cáo");
+                MessageBox.Show("Please select the data to generate the report!");
                 return;
             }
             //_HoleClassificationStatus
@@ -561,7 +561,7 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "ITS.dat");
                             File.Copy(element.ITS_path, path_des, true);
-                            MessageBox.Show($"File đã được sao lưu thành công");
+                            MessageBox.Show($"Successfully Exported!");
                         }
                         catch (Exception ex)
                         {
@@ -587,7 +587,7 @@ namespace AKC.VMS.FormView
             }
             if (slPanle.Count <= 0)
             {
-                MessageBox.Show("Không có dữ liệu nào được chọn để xuất báo cáo");
+                MessageBox.Show("Please select the data to generate the report!");
                 return;
             }           
             FolderPicker folderPicker = new FolderPicker();
@@ -607,7 +607,7 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "Classificate.dat");
                             File.Copy(element.Classificate_path, path_des, true);
-                            MessageBox.Show($"File đã được sao lưu thành công");
+                            MessageBox.Show($"Successfully Exported!");
                         }
                         catch (Exception ex)
                         {
@@ -633,7 +633,7 @@ namespace AKC.VMS.FormView
             }
             if (slPanle.Count <= 0)
             {
-                MessageBox.Show("Không có dữ liệu nào được chọn để xuất báo cáo");
+                MessageBox.Show("Please select the data to generate the report!");
                 return;
             }
             //_HoleClassificationStatus
@@ -654,7 +654,7 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "Result.dat");
                             File.Copy(element.Result_path, path_des, true);
-                            MessageBox.Show($"File đã được sao lưu thành công");
+                            MessageBox.Show($"Successfully Exported!");
                         }
                         catch (Exception ex)
                         {
