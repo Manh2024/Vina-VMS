@@ -45,12 +45,11 @@ namespace AKC.VMS.AI
         {
             try
             {
-                var jsonText = File.ReadAllText(CommonData.ProgSetting.PathModelFile);
-                string[] AiModelPaths = JsonConvert.DeserializeObject<string[]>(jsonText);
+                var pathConfig = Path.Combine(Directory.GetCurrentDirectory(), "AIModels");
+                string rawText = File.ReadAllText(Path.Combine(pathConfig, "ClassifyConfig.json"));
 
-                string rawText = File.ReadAllText(AiModelPaths[(int)AIModels.Classification]);
                 Classification_Config ClassificationConfig = JsonConvert.DeserializeObject<Classification_Config>(rawText);
-                model_path = ClassificationConfig.modelPath;
+                model_path = Path.Combine(pathConfig, ClassificationConfig.modelPath);
                 input_name = ClassificationConfig.inputName;
                 input_size = new Size(ClassificationConfig.inputHeigh, ClassificationConfig.inputWidth);
                 channel = ClassificationConfig.channel;
@@ -107,9 +106,9 @@ namespace AKC.VMS.AI
 
                 var (maxValue, maxIndex) = OutputTensor.Select((x, i) => (x, i)).Max();
 
-                if (maxValue >= threshold) 
+                if (maxValue >= threshold)
                     return catalog[maxIndex];
-                else 
+                else
                     return catalog.Last(); // Unknown Class
             }
             catch (Exception ex)

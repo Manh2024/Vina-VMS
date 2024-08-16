@@ -268,21 +268,24 @@ namespace AKC.VMS.FormView
 
         public async void Reload_AI_Models()
         {
-            using (var task = Task.Run(() =>
+            if (CommonData.ProgSetting.UseAIForSR)
             {
-                sr_Model = new SR_Model();
-                //classif_Model = new Classification_Model();
-                if (sr_Model.ready == false)
+                using (var task = Task.Run(() =>
                 {
-                    MessageBox.Show("Super Resolution Model Init Fail !!!");
+                    sr_Model = new SR_Model();
+                    //classif_Model = new Classification_Model();
+                    if (sr_Model.ready == false)
+                    {
+                        MessageBox.Show("Super Resolution Model Init Fail !!!");
+                    }
+                    //if (classif_Model.ready == false)
+                    //{
+                    //    MessageBox.Show("Classification Model Init Fail !!!");
+                    //}
+                }))
+                {
+                    await task;
                 }
-                //if (classif_Model.ready == false)
-                //{
-                //    MessageBox.Show("Classification Model Init Fail !!!");
-                //}
-            }))
-            {
-                await task;
             }
         }
         private void RefreshViewPage()

@@ -1,0 +1,16 @@
+{
+  "modelPath": "ClassifyModel.onnx",
+  "inputName": "input_1",
+  "inputHeigh": 80,
+  "inputWidth": 80,
+  "channel": 3,
+  "normalize": 1,
+  "classes": [
+    "Foreign material",
+    "Over etching",
+    "Residue",
+    "Resin",
+    "Size not enough",
+    "UnProcessed"
+  ]
+}

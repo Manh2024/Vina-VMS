@@ -38,12 +38,10 @@ namespace AKC.VMS.AI
         {
             try
             {
-                var jsonText = File.ReadAllText(CommonData.ProgSetting.PathModelFile);
-                string[] AiModelPaths = JsonConvert.DeserializeObject<string[]>(jsonText);
-
-                string rawText = File.ReadAllText(AiModelPaths[(int)AIModels.SuperResolution]);
+                var pathConfig = Path.Combine(Directory.GetCurrentDirectory(), "AIModels");
+                string rawText = File.ReadAllText(Path.Combine(pathConfig, "SRConfig.json"));
                 SR_Config SRConfig = JsonConvert.DeserializeObject<SR_Config>(rawText);
-                model_path = SRConfig.modelPath;
+                model_path = Path.Combine(pathConfig, SRConfig.modelPath);
                 input_name = SRConfig.inputName;
                 normalize = (Normalize)SRConfig.normalize;
                 scale = SRConfig.scale;

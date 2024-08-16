@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -39,6 +40,7 @@ namespace AKC.VMS
                 if (!System.Diagnostics.Debugger.IsAttached)
                     try
                     {
+                        EnableLinkedConnections();
                         string procName = "AKC.VMS.Update";
                         string exeName = procName + ".exe";
                         foreach (var proc in Process.GetProcessesByName(procName))
@@ -53,6 +55,16 @@ namespace AKC.VMS
                     catch { }
 
                 Application.Run(new FormMain());
+            }
+        }
+        public static void EnableLinkedConnections()
+        {
+            using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", true))
+            {
+                if (key != null)
+                {
+                    key.SetValue("EnableLinkedConnections", 1, RegistryValueKind.DWord);
+                }
             }
         }
         /// <returns>True nếu có quyền Administrator</returns>

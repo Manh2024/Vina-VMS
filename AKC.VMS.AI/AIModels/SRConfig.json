@@ -1,0 +1,7 @@
+{
+  "modelPath": "SRModel.onnx",
+  "inputName": "input_1",
+  "normalize": 1,
+  "scale": 3,
+  "channel": 3
+}
