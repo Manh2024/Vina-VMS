@@ -579,8 +579,11 @@ namespace AKC.VMS.FormView
                     var colsHoleList = CommonData.ColsNameTable.TbHoleNG;
                     result = tbHoleNGOtherSide.AsEnumerable().Count(r => (GetDefectType(r) != DefectType.ManualKill) && (GetDefectType(r) != null)) > 0;
                 }
-                tbHoleNGOtherSide.Clear();
-                tbHoleNGOtherSide.Dispose();
+                if (!tbHoleNGOtherSide.IsNullOrEmpty())
+                {
+                    tbHoleNGOtherSide.Clear();
+                    tbHoleNGOtherSide.Dispose();
+                }
             }
             return result;
         }
