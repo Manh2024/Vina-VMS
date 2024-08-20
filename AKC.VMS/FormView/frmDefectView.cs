@@ -269,10 +269,6 @@ namespace AKC.VMS.FormView
                 {
                     sr_Model = new SR_Model();
                     //classif_Model = new Classification_Model();
-                    if (sr_Model.ready == false)
-                    {
-                        MessageBox.Show("Super Resolution Model Init Fail !!!");
-                    }
                     //if (classif_Model.ready == false)
                     //{
                     //    MessageBox.Show("Classification Model Init Fail !!!");
