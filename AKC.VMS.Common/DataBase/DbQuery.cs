@@ -33,10 +33,10 @@ namespace AKC.VMS.Common.DataBase
             var cols = CommonData.ColsNameTable.TbManualKill;
 
             sql.AppendLine("SELECT  ");
-            sql.AppendLine($"	LotNo as '{cols.LotID}', ");
+            sql.AppendLine($"	LotNo as '{cols.LotNo}', ");
             sql.AppendLine($"	PanelNo as '{cols.PanelNo}', ");
             sql.AppendLine($"	Tool as '{cols.Tool}', ");
-            sql.AppendLine($"	JobId as '{cols.JobID}', ");
+            sql.AppendLine($"	JobId as '{cols.JobId}', ");
             sql.AppendLine($"	StripArray_X as '{cols.StripArray_X}', ");
             sql.AppendLine($"	StripArray_Y as '{cols.StripArray_Y}', ");
             sql.AppendLine($"	UnitArray_X as '{cols.UnitArray_X}', ");
@@ -454,48 +454,28 @@ namespace AKC.VMS.Common.DataBase
         }
         public static string GetHoleNGInfo(ParamsValue param, bool isTopLayer)
         {
-            var colsName = CommonData.ColsNameTable.TbHoleList;
+            var cols = CommonData.ColsNameTable.TbHoleNG;
             var layer = isTopLayer ? param.TopLayer : param.BottomLayer;
 
             StringBuilder sql = new StringBuilder();
-            sql.AppendLine($" SELECT");
-            sql.AppendLine($"     a.PosX          as '{colsName.PosX}'");
-            sql.AppendLine($"    ,a.PosY          as '{colsName.PosY}'");
-            sql.AppendLine($"    ,a.ImagePath     as '{colsName.ImagePath}'");
-            sql.AppendLine($"    ,a.DefectCode    as '{colsName.DefectCode}'");
-            //sql.AppendLine($"    ,b.ClassName     as '{colsName.DefectName}'");
-            //sql.AppendLine($"    ,b.ClassID       as '{colsName.DefectID}'");
-            //sql.AppendLine($"    ,b.ClassType     as '{colsName.DefectType}'");
-            sql.AppendLine($"    ,a.ISize         as '{colsName.BottomSize}'");
-            sql.AppendLine($"    ,a.OSize         as '{colsName.TopSize}'");
-            sql.AppendLine($"    ,a.Area          as '{colsName.AreaHole}'");
-            sql.AppendLine($"    ,a.Ratio         as '{colsName.RatioCircle}'");
-            sql.AppendLine($"    ,a.ISizeR        as '{colsName.BottomSizeResult}'");
-            sql.AppendLine($"    ,a.OSizeR        as '{colsName.TopSizeResult}'");
-            sql.AppendLine($"    ,a.AreaR         as '{colsName.AreaResult}'");
-            sql.AppendLine($"    ,a.RatioR        as '{colsName.RatioResult}'");
-            sql.AppendLine($"    ,a.HoleID        as '{colsName.HoleID}'");
-            //sql.AppendLine($"    ,a.HDate         as '{colsName.HDate}'");
-            //sql.AppendLine($"    ,a.HTime         as '{colsName.HTime}'");
-            sql.AppendLine($"    ,a.StripArray_X  as '{colsName.StripArray_X}'");
-            sql.AppendLine($"    ,a.StripArray_Y  as '{colsName.StripArray_Y}'");
-            sql.AppendLine($"    ,a.UnitArray_X   as '{colsName.UnitArray_X}'");
-            sql.AppendLine($"    ,a.UnitArray_Y   as '{colsName.UnitArray_Y}'");
-            sql.AppendLine($"    ,'false'         as '{colsName.Selected}'");
+            sql.AppendLine($" SELECT * ");
+            sql.AppendLine($"     ,'false' as '{cols.Selected}'");
             sql.AppendLine($" FROM");
-            sql.AppendLine($"    HOLE_IMAGE_HISTORY              as       a");
-            sql.AppendLine($"    LEFT OUTER JOIN VMS_DEFECT_CODE_NAME       as       b");
-            sql.AppendLine($"        ON  a.DefectCode = b.ClassNo");
+            sql.AppendLine($"    HOLE_IMAGE_HISTORY");
             sql.AppendLine($" WHERE");
-            sql.AppendLine($"       LotNo = '{param.LotID}'  ");
-            sql.AppendLine($"   AND Tool = '{param.Tool}'  ");
-            sql.AppendLine($"   AND JobId = '{param.JobID}'  ");
-            sql.AppendLine($"   AND Layer = '{layer}'  ");
-            sql.AppendLine($"   AND PanelNo = '{param.PanelNo}'  ");
-            sql.AppendLine($"   AND HDate = '{param.Date}'  ");
-            sql.AppendLine($"   AND HTime = '{param.Time}'  ");
+            sql.AppendLine($"       {cols.LotNo} = '{param.LotID}'  ");
+            sql.AppendLine($"   AND {cols.Tool} = '{param.Tool}'  ");
+            sql.AppendLine($"   AND {cols.JobId} = '{param.JobID}'  ");
+            sql.AppendLine($"   AND {cols.Layer} = '{layer}'  ");
+            sql.AppendLine($"   AND {cols.PanelNo} = '{param.PanelNo}'  ");
+            sql.AppendLine($"   AND {cols.HDate} = '{param.Date}'  ");
+            sql.AppendLine($"   AND {cols.HTime} = '{param.Time}'  ");
             sql.AppendLine($" ORDER BY");
-            sql.AppendLine($"    CONVERT(int,StripArray_X),CONVERT(int,StripArray_Y),CONVERT(int,UnitArray_X),CONVERT(int,UnitArray_Y),HoleID");
+            sql.AppendLine($"    CONVERT(int,{cols.StripArray_X})");
+            sql.AppendLine($"   ,CONVERT(int,{cols.StripArray_Y})");
+            sql.AppendLine($"   ,CONVERT(int,{cols.UnitArray_X})");
+            sql.AppendLine($"   ,CONVERT(int,{cols.UnitArray_Y})");
+            sql.AppendLine($"   ,{cols.HoleID}");
 
             return sql.ToString();
         }
@@ -597,23 +577,6 @@ namespace AKC.VMS.Common.DataBase
             if (CommonData.IsTopLayer) sql.AppendLine("     AND Layer= '" + param.TopLayer + "';");
             else sql.AppendLine("     AND Layer= '" + param.BottomLayer + "';");
 
-            return sql.ToString();
-        }
-        public static string GetDefectCode()
-        {
-            StringBuilder sql = new StringBuilder();
-            sql.AppendLine(" Select * FROM");
-            sql.AppendLine("     VMS_DEFECT_CODE_NAME ");
-            sql.AppendLine("     WHERE 1=1;");   
-            return sql.ToString();
-        }
-        public static string GetDefectName(string DefectNo)
-        {
-            StringBuilder sql = new StringBuilder();
-            sql.AppendLine(" Select * FROM");
-            sql.AppendLine("     VMS_DEFECT_CODE_NAME ");
-            sql.AppendLine("     WHERE ClassNo= '"+DefectNo+"'");
-            sql.AppendLine(";");
             return sql.ToString();
         }
         public static string GetPanelClassByLotNo(string LotNo,string Tool, string Date)

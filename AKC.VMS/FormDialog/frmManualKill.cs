@@ -20,12 +20,12 @@ namespace AKC.VMS.FormDialog
         Dictionary<string, Dictionary<string, float[]>> areaPanel;
         ParamsValue param;
         Dictionary<string, RectangleF> dicRectUnits = new Dictionary<string, RectangleF>();
-        DataTable tbUnitManualKill;
+        public readonly DataTable tbUnitsManualKill;
         Rectangle rectSelected;
         Point pStart;
 
-        ColumnsTableName.ColumnsNameManualKill colsName = CommonData.ColsNameTable.TbManualKill;
-        public frmManualKill(Dictionary<string, Dictionary<string, float[]>> areaPanel, ParamsValue param)
+        readonly ColumnsTableName.ColumnsNameManualKill colsName = CommonData.ColsNameTable.TbManualKill;
+        public frmManualKill(Dictionary<string, Dictionary<string, float[]>> areaPanel, ParamsValue param, DataTable tbUnitManualKill)
         {
             InitializeComponent();
 
@@ -36,15 +36,12 @@ namespace AKC.VMS.FormDialog
 
             this.Resize += frm_SizeChanged;
 
-            tbUnitManualKill = DbMethod.LoadTableUnitManualKill(param);
-            if (tbUnitManualKill == null )
+            this.tbUnitsManualKill = tbUnitManualKill.Copy();
+            if (this.tbUnitsManualKill == null )
             {
-                tbUnitManualKill = CommonMethod.GetTableFromColumnNameClass(colsName);
+                this.tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(colsName);
             }
-            else
-            {
 
-            }
             pbPanel.MouseDown += (o, e) =>
             {
                 pStart = new Point(e.X, e.Y);
@@ -67,7 +64,7 @@ namespace AKC.VMS.FormDialog
         }
         private string GetUnitKey(DataRow row)
         {
-            return row[colsName.StripArray_X].NullString() + "." + row[colsName.StripArray_Y].NullString() + "." + row[colsName.UnitArray_X].NullString() + "." + row[colsName.UnitArray_Y].NullString();
+            return CommonMethod.GetUnitKey(row);
         }
         private void SetUnitsSelected()
         {
@@ -88,21 +85,21 @@ namespace AKC.VMS.FormDialog
         }
         private bool isExists(string unitKey)
         {
-            return tbUnitManualKill.AsEnumerable().Count(r => GetUnitKey(r) == unitKey) > 0;
+            return tbUnitsManualKill.AsEnumerable().Count(r => GetUnitKey(r) == unitKey) > 0;
         }
         private void remove(string unitKey)
         {
-            var row = tbUnitManualKill.AsEnumerable().First(r => GetUnitKey(r) == unitKey);
-            tbUnitManualKill.Rows.Remove(row);
+            var row = tbUnitsManualKill.AsEnumerable().First(r => GetUnitKey(r) == unitKey);
+            tbUnitsManualKill.Rows.Remove(row);
         }
         private void add(string unitKey)
         {
             var spl = unitKey.Split('.');
-            var row = tbUnitManualKill.Rows.Add();
-            row[colsName.LotID] = param.LotID;
+            var row = tbUnitsManualKill.Rows.Add();
+            row[colsName.LotNo] = param.LotID;
             row[colsName.PanelNo] = param.PanelNo;
             row[colsName.Tool] = param.Tool;
-            row[colsName.JobID] = param.JobID;
+            row[colsName.JobId] = param.JobID;
             row[colsName.StripArray_X] = spl[0];
             row[colsName.StripArray_Y] = spl[1];
             row[colsName.UnitArray_X] = spl[2];
@@ -151,14 +148,15 @@ namespace AKC.VMS.FormDialog
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            var result = DbMethod.UpdateUnitsManualKill(param, tbUnitManualKill);
-            if (result)
-                DialogResult = DialogResult.OK;
-            else
-            {
-                MessageBox.Show("Save failed!");
-                DialogResult = DialogResult.None;
-            }
+            //var result = DbMethod.UpdateUnitsManualKill(param, tbUnitManualKill);
+            //if (result)
+            //    DialogResult = DialogResult.OK;
+            //else
+            //{
+            //    MessageBox.Show("Save failed!");
+            //    DialogResult = DialogResult.None;
+            //}
+            DialogResult = DialogResult.OK;
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
@@ -169,7 +167,7 @@ namespace AKC.VMS.FormDialog
 
         private void btnClearAll_Click(object sender, EventArgs e)
         {
-            tbUnitManualKill.Rows.Clear();
+            tbUnitsManualKill.Rows.Clear();
             pbPanel.Invalidate();
         }
 

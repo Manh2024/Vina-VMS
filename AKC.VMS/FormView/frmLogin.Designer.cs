@@ -33,7 +33,6 @@
             this.rbKor = new System.Windows.Forms.RadioButton();
             this.rbEng = new System.Windows.Forms.RadioButton();
             this.lbMsg = new System.Windows.Forms.Label();
-            this.btnRegister = new AKC.VMS.UICustom.ButtonCustom();
             this.btnLogin = new AKC.VMS.UICustom.ButtonCustom();
             this.btnClose = new AKC.VMS.UICustom.ButtonCustom();
             this.label4 = new System.Windows.Forms.Label();
@@ -54,7 +53,6 @@
             this.panelGradient1.Controls.Add(this.rbKor);
             this.panelGradient1.Controls.Add(this.rbEng);
             this.panelGradient1.Controls.Add(this.lbMsg);
-            this.panelGradient1.Controls.Add(this.btnRegister);
             this.panelGradient1.Controls.Add(this.btnLogin);
             this.panelGradient1.Controls.Add(this.btnClose);
             this.panelGradient1.Controls.Add(this.label4);
@@ -131,38 +129,6 @@
             this.lbMsg.TabIndex = 9;
             this.lbMsg.Text = "message";
             // 
-            // btnRegister
-            // 
-            this.btnRegister.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.btnRegister.AutoIconColor = false;
-            this.btnRegister.BackColor = System.Drawing.Color.Transparent;
-            this.btnRegister.BackgroundColor = System.Drawing.Color.Transparent;
-            this.btnRegister.BorderColor = System.Drawing.Color.DimGray;
-            this.btnRegister.BorderRadius = 8;
-            this.btnRegister.BorderSize = 1;
-            this.btnRegister.Checked = false;
-            this.btnRegister.FlatAppearance.BorderSize = 0;
-            this.btnRegister.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
-            this.btnRegister.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
-            this.btnRegister.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRegister.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRegister.ForeColor = System.Drawing.SystemColors.Highlight;
-            this.btnRegister.HideText = false;
-            this.btnRegister.IconChar = FontAwesome.Sharp.IconChar.None;
-            this.btnRegister.IconColor = System.Drawing.Color.Black;
-            this.btnRegister.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.btnRegister.IconSize = 25;
-            this.btnRegister.IsUseThemeColor = false;
-            this.btnRegister.Location = new System.Drawing.Point(202, 438);
-            this.btnRegister.Name = "btnRegister";
-            this.btnRegister.Size = new System.Drawing.Size(96, 40);
-            this.btnRegister.TabIndex = 8;
-            this.btnRegister.Text = "Register";
-            this.btnRegister.TextColor = System.Drawing.SystemColors.Highlight;
-            this.btnRegister.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnRegister.UseVisualStyleBackColor = false;
-            this.btnRegister.Click += new System.EventHandler(this.btnRegister_Click);
-            // 
             // btnLogin
             // 
             this.btnLogin.Anchor = System.Windows.Forms.AnchorStyles.None;
@@ -180,14 +146,15 @@
             this.btnLogin.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnLogin.ForeColor = System.Drawing.SystemColors.Highlight;
             this.btnLogin.HideText = false;
-            this.btnLogin.IconChar = FontAwesome.Sharp.IconChar.None;
-            this.btnLogin.IconColor = System.Drawing.Color.Black;
-            this.btnLogin.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnLogin.IconChar = FontAwesome.Sharp.IconChar.RightToBracket;
+            this.btnLogin.IconColor = System.Drawing.SystemColors.Highlight;
+            this.btnLogin.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnLogin.IconSize = 25;
+            this.btnLogin.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnLogin.IsUseThemeColor = false;
-            this.btnLogin.Location = new System.Drawing.Point(44, 438);
+            this.btnLogin.Location = new System.Drawing.Point(107, 437);
             this.btnLogin.Name = "btnLogin";
-            this.btnLogin.Size = new System.Drawing.Size(96, 40);
+            this.btnLogin.Size = new System.Drawing.Size(128, 40);
             this.btnLogin.TabIndex = 7;
             this.btnLogin.Text = "Login";
             this.btnLogin.TextColor = System.Drawing.SystemColors.Highlight;
@@ -354,7 +321,6 @@
         private System.Windows.Forms.Label label4;
         private UICustom.ButtonCustom btnClose;
         private UICustom.ButtonCustom btnLogin;
-        private UICustom.ButtonCustom btnRegister;
         private System.Windows.Forms.Label lbMsg;
         private System.Windows.Forms.RadioButton rbEng;
         private System.Windows.Forms.RadioButton rbVie;

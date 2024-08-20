@@ -84,7 +84,7 @@ namespace AKC.VMS.Common
         public ColumnsNameSettingProg TbSettingParam { get; } = new ColumnsNameSettingProg();
         public ColumnsNameWorkSearch TbWorkSearch { get; } = new ColumnsNameWorkSearch();
         public ColumnsNameWorkInfo TbWorkInfo { get; } = new ColumnsNameWorkInfo();
-        public ColumnsNameHoleHistory TbHoleList { get; } = new ColumnsNameHoleHistory();
+        public ColumnsNameHoleHistory TbHoleNG { get; } = new ColumnsNameHoleHistory();
         public ColumnsNameManualKill TbManualKill { get; } = new ColumnsNameManualKill();
         public ColumnsNameTbHoleCSV TbHoleCSV { get; } = new ColumnsNameTbHoleCSV();
         public ColumnNameClassificatedWorkInfo TbClassificatedWorkInfo { get; set; } = new ColumnNameClassificatedWorkInfo();
@@ -158,38 +158,55 @@ namespace AKC.VMS.Common
             public string UseAIForSR { get; } = "UseAIForSR";
             public string UseAIForClassification { get; } = "UseAIForClassification";
         }
-        public class ColumnsNameHoleHistory
+        public class ColumnsNameHoleHistory: ColumnsNameManualKill
         {
+            public string HDate { get; } = "HDate";
+            public string HTime { get; } = "HTime";
+            //public string Tool { get; } = "Tool";
+            public string Layer { get; } = "Layer";
+            //public string PanelNo { get; } = "PanelNo";
+            //public string LotNo { get; } = "LotNo";
+            public string Line { get; } = "Line";
+            public string HRows { get; } = "HRows";
+
             public string PosX { get; } = "PosX";
             public string PosY { get; } = "PosY";
+            public string PosRX { get; } = "PosRX";
+            public string PosRY { get; } = "PosRY";
+
             public string ImagePath { get; } = "ImagePath";
+
+            public string BottomSize { get; } = "ISize";
+            public string TopSize { get; } = "OSize";
+            public string AreaHole { get; } = "Area";
+            public string RatioCircle { get; } = "Ratio";
+
+            public string BottomSizeResult { get; } = "ISizeR";
+            public string TopSizeResult { get; } = "OSizeR";
+            public string AreaResult { get; } = "AreaR";
+            public string RatioResult { get; } = "RatioR";
+            public string ShiftResult { get; } = "ShiftR";
+
+            public string Classification { get; } = "Classification";
             public string DefectCode { get; } = "DefectCode";
-            //public string DefectName { get; } = "DefectName";
-            //public string DefectID { get; } = "DefectID";
-            //public string DefectType { get; } = "DefectType";
-            public string BottomSize { get; } = "BottomSize";
-            public string TopSize { get; } = "TopSize";
-            public string AreaHole { get; } = "AreaHole";
-            public string RatioCircle { get; } = "RatioCircle";
-            public string BottomSizeResult { get; } = "BottomSizeResult";
-            public string TopSizeResult { get; } = "TopSizeResult";
-            public string AreaResult { get; } = "AreaResult";
-            public string RatioResult { get; } = "RatioResult";
+
             public string HoleID { get; } = "HoleID";
-            //public string HDate { get; } = "HDate";
-            //public string HTime { get; } = "HTime";
-            public string StripArray_X { get; } = "StripArray_X";
-            public string StripArray_Y { get; } = "StripArray_Y";
-            public string UnitArray_X { get; } = "UnitArray_X";
-            public string UnitArray_Y { get; } = "UnitArray_Y";
+            //public string StripArray_X { get; } = "StripArray_X";
+            //public string StripArray_Y { get; } = "StripArray_Y";
+            //public string UnitArray_X { get; } = "UnitArray_X";
+            //public string UnitArray_Y { get; } = "UnitArray_Y";
+
+            //public string JobId { get; } = "JobId";
+            public string HoleRoundness { get; } = "HoleRoundness";
+
             public string Selected { get; } = "Selected";
         }
         public class ColumnsNameManualKill
         {
-            public string LotID { get; } = "Lot ID";
-            public string PanelNo { get; } = "Panel No.";
+            public string LotNo { get; } = "LotNo";
+            public string PanelNo { get; } = "PanelNo";
             public string Tool { get; } = "Tool";
-            public string JobID { get; } = "Job ID";
+            public string JobId { get; } = "JobId";
             public string StripArray_X { get; } = "StripArray_X";
             public string StripArray_Y { get; } = "StripArray_Y";
             public string UnitArray_X { get; } = "UnitArray_X";

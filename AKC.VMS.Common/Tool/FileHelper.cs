@@ -40,7 +40,7 @@ namespace AKC.VMS.Common.Tool
         {
             try
             {
-                var colsName = CommonData.ColsNameTable.TbHoleList;
+                var colsName = CommonData.ColsNameTable.TbHoleNG;
 
                 string folderSave = CommonMethod.GetPathInspFolder(param);
 
@@ -55,7 +55,7 @@ namespace AKC.VMS.Common.Tool
 
                 //WriteClassificationFile
                 var groupedByDefectCode = from r in tbHoleNG.AsEnumerable()
-                                          group r by new { Code = r[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString() } into g
+                                          group r by new { Code = r[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString() } into g
                                           orderby g.Count()
                                           select new
                                           {
@@ -155,7 +155,7 @@ namespace AKC.VMS.Common.Tool
                     sw.WriteLine("No,Defect,E Code," + param.TopLayer + ",,," + param.BottomLayer + ",,,Total");
                     sw.WriteLine(",,,PCS,STRIP,PNL,PCS,STRIP,PNL,");
 
-                        int stt = 0;
+                    int stt = 0;
                     foreach (var gByCode in groupedByDefectCode)
                     {
                         string defectName = gByCode.Defect.DefectName.NullString();
@@ -187,11 +187,11 @@ namespace AKC.VMS.Common.Tool
                 MessageBox.Show("Write report file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
-        public static void WriteResultClassification(DataTable dataTable, string fileName)
+        public static bool WriteResultClassification(DataTable dataTable, string fileName)
         {
+            bool saveSucess = false;
             try
             {
-
                 using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
                 {
                     // Ghi tiêu đề các cột vào file CSV
@@ -219,45 +219,72 @@ namespace AKC.VMS.Common.Tool
                         sw.Write(sw.NewLine);
                     }
                 }
+                saveSucess = true;
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Write file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
+            return saveSucess;
         }
-        public static DataTable ReadResultClassification(string path)
+        public static DataTable ReadResultClassification(ParamsValue param)
         {
-            var colsName = CommonData.ColsNameTable.TbHoleList;
+            var pathResult = CommonMethod.GetPathClassificationFile(param);
+            var colsName = CommonData.ColsNameTable.TbHoleNG;
             DataTable dt = CommonMethod.GetTableFromColumnNameClass(colsName);
-            try
+            if (File.Exists(pathResult))
             {
-                string line;
-                using (var sr = Read(path))
+                try
                 {
-                    string[] headers = sr.ReadLine().Split(';');
-                    if (headers.Length != dt.Columns.Count)
+                    string line;
+                    bool endRead = false;
+                    using (var sr = Read(pathResult))
                     {
-                        MessageBox.Show("Check columns count result file: " + path, "Error!");
-                        return dt;
+                        string[] headers = sr.ReadLine().Split(';');
+                        if (headers.Length != dt.Columns.Count)
+                        {
+                            endRead = true;
+                            //MessageBox.Show("Check columns count result file: " + path, "Error!");
+                            //return dt;
+                        }
+                        if (!endRead)
+                        {
+                            for (int i = 0; i < headers.Length; i++)
+                            {
+
+                            }
+                            dt.BeginLoadData();
+                            while ((line = sr.ReadLine()) != null)
+                            {
+                                var splLine = line.Split(';');
+                                var r = dt.LoadDataRow(splLine, false);
+                                r[colsName.Selected] = "false";
+                            }
+                            dt.EndLoadData();
+                        }
                     }
-                    while ((line = sr.ReadLine()) != null)
+                    if (endRead)
                     {
-                        var splLine = line.Split(';');
-                        var r = dt.Rows.Add(splLine);
-                        r[colsName.Selected] = "false";
+                        File.Delete(pathResult);
+                        dt = ReadInspFileToTable(param, pathResult);
                     }
                 }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Read file Error: " + ex.Message, "Error!");
+                }
             }
-            catch (Exception ex)
+            else
             {
-                MessageBox.Show("Open file Error: " + ex.Message, "Error!");
+                dt = ReadInspFileToTable(param, pathResult);
             }
             return dt;
         }
 
-        public static DataTable ReadInspFileToTable(string[] pathInsp, string pathResult)
+        private static DataTable ReadInspFileToTable(ParamsValue param, string pathResult)
         {
-            var colsName = CommonData.ColsNameTable.TbHoleList;
+            var pathInsp = CommonMethod.GetPathInspFiles(param);
+            var colsName = CommonData.ColsNameTable.TbHoleNG;
             DataTable dt = CommonMethod.GetTableFromColumnNameClass(colsName);
             dt.Columns[colsName.StripArray_X].DataType = typeof(int);
             dt.Columns[colsName.StripArray_Y].DataType = typeof(int);
@@ -543,13 +570,13 @@ namespace AKC.VMS.Common.Tool
         public static void DeleteFiles(string directoryPath, string searchPattern)
         {
             try
-            {                
+            {
                 string[] files = Directory.GetFiles(directoryPath, searchPattern, SearchOption.TopDirectoryOnly);
                 foreach (string file in files)
                 {
                     File.Delete(file);
                     Console.WriteLine($"Deleted file: {file}");
-                }               
+                }
                 string[] directories = Directory.GetDirectories(directoryPath);
                 foreach (string directory in directories)
                 {

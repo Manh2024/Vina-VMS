@@ -1536,7 +1536,6 @@ namespace AKC.VMS.FormView
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "frmDefectView";
             this.Text = "DefectView";
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.frmDefectView_FormClosing);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.frmDefectView_KeyDown);
             this.Resize += new System.EventHandler(this.frmDefectView_Resize);
             this.tableLayoutPanel1.ResumeLayout(false);

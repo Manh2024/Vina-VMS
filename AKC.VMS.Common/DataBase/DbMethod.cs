@@ -11,6 +11,20 @@ namespace AKC.VMS.Common.DataBase
 {
     public class DbMethod
     {
+        public static bool UpdateDefectCodeAll(DataTable tbHoleHistory, ParamsValue param)
+        {
+            //delete first
+            string queryDelete = $"DELETE HOLE_IMAGE_HISTORY WHERE HDate = {param.Date} AND HTime = {param.Time}";
+            var count = DbExecute.ExecuteNonQuery(queryDelete);
+            var result = count >= 0;
+
+            if (result)
+            {
+                result = DbExecute.BulkCopy(tbHoleHistory, "HOLE_IMAGE_HISTORY");
+            }
+
+            return result;
+        }
         public static DataTable LoadTableSetting()
         {
             string query =
@@ -98,16 +112,6 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.CheckExistClassificationResult(param);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable GetDefectCode()
-        {
-            string query = DbQuery.GetDefectCode();
-            return DbExecute.ExcuteQueryTable(query);
-        }
-        public static DataTable GetDefectName(string DefecNo)
-        {
-            string query = DbQuery.GetDefectName(DefecNo);
-            return DbExecute.ExcuteQueryTable(query);
-        }
         public static DataSet LoadDataSetWorkInfoDetail(ParamsValue param)
         {
             string queryTop = DbQuery.GetWorkInfoDetail(param, true);
@@ -122,10 +126,12 @@ namespace AKC.VMS.Common.DataBase
         }
         public static DataTable LoadTableHoleNGInfo(ParamsValue param, bool isTopLayer)
         {
-            string queryUpdateManualKill = DbQuery.GetUpdateManualKillToHoleHistory(param, isTopLayer);
-            string queryGetHoles = DbQuery.GetHoleNGInfo(param, isTopLayer);
+            //string queryUpdateManualKill = DbQuery.GetUpdateManualKillToHoleHistory(param, isTopLayer);
+            //string queryGetHoles = DbQuery.GetHoleNGInfo(param, isTopLayer);
 
-            string query = queryUpdateManualKill + queryGetHoles;
+            //string query = queryUpdateManualKill + queryGetHoles;
+
+            string query = DbQuery.GetHoleNGInfo(param, isTopLayer);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable LoadTableDefectCode()
@@ -158,12 +164,12 @@ namespace AKC.VMS.Common.DataBase
         }
         public static bool UpdateHoleDefectCode(ParamsValue param, DataRow rowTbHoleNG, string defectCode)
         {
-            var col = CommonData.ColsNameTable.TbHoleList;
+            var col = CommonData.ColsNameTable.TbHoleNG;
             return UpdateHoleDefectCode(param.Date, param.Time, rowTbHoleNG[col.HoleID].NullString(), defectCode);
         }
         public static bool UpdateHolesDefectPass(ParamsValue param, DataRow rowTbHoleNG, string codePassDefect)
         {
-            var col = CommonData.ColsNameTable.TbHoleList;
+            var col = CommonData.ColsNameTable.TbHoleNG;
             string stripX = rowTbHoleNG[col.StripArray_X].NullString();
             string stripY = rowTbHoleNG[col.StripArray_Y].NullString();
             string unitX = rowTbHoleNG[col.UnitArray_X].NullString();
@@ -180,7 +186,7 @@ namespace AKC.VMS.Common.DataBase
         }
         public static bool UpdatePassDefectCancel(ParamsValue param, DataRow rowTbHoleNG)
         {
-            var col = CommonData.ColsNameTable.TbHoleList;
+            var col = CommonData.ColsNameTable.TbHoleNG;
             string stripX = rowTbHoleNG[col.StripArray_X].NullString();
             string stripY = rowTbHoleNG[col.StripArray_Y].NullString();
             string unitX = rowTbHoleNG[col.UnitArray_X].NullString();

@@ -217,7 +217,7 @@ namespace AKC.VMS.Common
         }
         public static DefectType? GetDefectType(DataRow rowTbHoleNG)
         {
-            return GetDefectType(rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString());
+            return GetDefectType(rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString());
         }
         public static string GetDefectName(string code)
         {
@@ -226,7 +226,7 @@ namespace AKC.VMS.Common
         }
         public static string GetDefectName(DataRow rowTbHoleNG)
         {
-            return GetDefectName(rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.DefectCode].NullString());
+            return GetDefectName(rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString());
         }
         public static DefectCode GetDefectCodeFromCode(string code)
         {
@@ -235,11 +235,11 @@ namespace AKC.VMS.Common
         private static DefectCode dcNew = new DefectCode();
         public static string GetStripKey(DataRow rowTbHoleNG)
         {
-            return $"{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.StripArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.StripArray_Y]}";
+            return $"{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.StripArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.StripArray_Y]}";
         }
         public static string GetUnitKey(DataRow rowTbHoleNG)
         {
-            return $"{GetStripKey(rowTbHoleNG)}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.UnitArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleList.UnitArray_Y]}";
+            return $"{GetStripKey(rowTbHoleNG)}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_Y]}";
         }
         #endregion
     }

@@ -215,17 +215,27 @@ namespace AKC.VMS
 
             if (sender.Equals(btnMain))
             {
+                if (currentChildForm != null && currentChildForm.Equals(fDefectView))
+                {
+                    return;
+                }
                 fDefectView = new frmDefectView();
                 OpenChildForm(fDefectView);
             }
             else if (sender.Equals(btnExportITS))
             {
+                if (currentChildForm != null)
+                {
+                    if (currentChildForm.Equals(fExport))
+                        return;
+                    if (currentChildForm.Equals(fDefectView))
+                    {
+                        if (!fDefectView.CheckAndSaveChangePanelData())
+                            return;
+                    }
+                }
                 fExport = new frmExportITSData();
                 OpenChildForm(fExport);
-            }
-            else
-            {
-                currentChildForm.Close();
             }
         }
 
@@ -254,7 +264,7 @@ namespace AKC.VMS
         private void btnCloseForm_Click(object sender, EventArgs e)
         {
             this.Close();
-            this.Dispose();
+            //this.Dispose();
             //Environment.Exit(0);
             //Application.Exit();
         }
@@ -296,7 +306,10 @@ namespace AKC.VMS
         {
             if (currentChildForm is frmDefectView fd)
             {
-                fd.CheckAndSaveChangePanelData();
+                if (!fd.CheckAndSaveChangePanelData())
+                {
+                    e.Cancel = true;
+                }
             }
         }
 
