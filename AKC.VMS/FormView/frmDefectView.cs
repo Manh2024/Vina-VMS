@@ -1796,7 +1796,7 @@ namespace AKC.VMS.FormView
         }
         private void btnSave_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty()) return;
+            if (tbHoleNG.IsNullOrEmpty() || isOtherSide) return;
             frmSelectNotDefect f = new frmSelectNotDefect();
             var result = f.ShowDialog();
             if (result == DialogResult.OK)
@@ -1806,7 +1806,7 @@ namespace AKC.VMS.FormView
                     bool updateDbSucess = true;
                     if (useGetTbFromDb)
                     {
-                        updateDbSucess = DbMethod.UpdateNotDefectAll(curParam, f.NotDefectCodeSelected);
+                        //updateDbSucess = DbMethod.UpdateNotDefectAll(curParam, f.NotDefectCodeSelected);
                     }
                     if (updateDbSucess)
                     {

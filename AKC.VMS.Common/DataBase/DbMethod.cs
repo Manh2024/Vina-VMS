@@ -40,7 +40,7 @@ namespace AKC.VMS.Common.DataBase
                     ,[Vietnamese]
                     ,[Korean]
                     ,[Chinese]
-                FROM [AKC_DB].[dbo].[VmsTranslation]";
+                FROM VmsTranslation";
 
             var tb = DbExecute.ExcuteQueryTable(query);
             return tb;
@@ -143,7 +143,7 @@ namespace AKC.VMS.Common.DataBase
       ,[ClassType]
       ,[ClassKey]
       ,[ClassUse]
-  FROM [AKC_DB].[dbo].[VMS_DEFECT_CODE_NAME]
+  FROM VMS_DEFECT_CODE_NAME
   ORDER BY ClassType, ClassNo";
             return DbExecute.ExcuteQueryTable(query);
         }
