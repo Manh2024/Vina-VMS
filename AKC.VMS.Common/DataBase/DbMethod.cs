@@ -224,5 +224,47 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetPanelClassByLotNo(LotNo,Tool,Date);
             return DbExecute.ExcuteQueryTable(query);
         }
+        public static DataTable LoadTableMappingDefectClassCode()
+        {
+            string query =
+            @"SELECT [DefectClass]
+                  ,[DefectCode]
+              FROM [AKC_DB].[dbo].[VmsMappingDefectClassCode]";
+
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static bool UpdateMappingDefectClassCode(string defectClass, string defectCode)
+        {
+            string queryUpdate =
+                $"UPDATE VmsMappingDefectClassCode \r\n" +
+                $"	SET DefectCode = '{defectCode}'\r\n" +
+                $"WHERE DefectClass = '{defectClass}'";
+
+            return DbExecute.ExecuteNonQuery(queryUpdate) >= 0;
+        }
+        public static bool DeleteMappingDefectClassCode(string defectClass) 
+        {
+            string queryDelete = 
+                $"DELETE VmsMappingDefectClassCode \r\n" +
+                $"WHERE DefectClass = '{defectClass}'";
+
+            return DbExecute.ExecuteNonQuery(queryDelete) >= 0;
+        }
+        public static bool InsertMappingDefectClassCode(string defectClass, string defectCode)
+        {
+            string queryInsert;
+            if (defectCode == null)
+            {
+                queryInsert =
+                $"INSERT INTO VmsMappingDefectClassCode (DefectClass, DefectCode) \r\n" +
+                $"VALUES ('{defectClass}', null)";
+            }
+            else
+                queryInsert =
+                $"INSERT INTO VmsMappingDefectClassCode (DefectClass, DefectCode) \r\n" +
+                $"VALUES ('{defectClass}', '{defectCode}')";
+
+            return DbExecute.ExecuteNonQuery(queryInsert) >= 0;
+        }
     }
 }

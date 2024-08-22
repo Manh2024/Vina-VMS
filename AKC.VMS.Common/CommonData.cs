@@ -15,7 +15,7 @@ namespace AKC.VMS.Common
         public static ColumnsTableName ColsNameTable { get; } = new ColumnsTableName();
         public static bool IsTopLayer { get; set; } = true;
         public static List<DefectCode> DefectCodes { get; } = new List<DefectCode>();
-
+        public static Dictionary<string, string> dicDefectClassCode { get; set; } = new Dictionary<string, string>();
         public static bool LoadProgSetting()
         {
             using (var tb = DbMethod.LoadTableSetting())
@@ -82,6 +82,20 @@ namespace AKC.VMS.Common
             return false;
         }
 
+        public static bool LoadMappingDefectClassCode()
+        {
+            using (var tb = DbMethod.LoadTableMappingDefectClassCode())
+            {
+                dicDefectClassCode.Clear();
+                if (tb == null || tb.Rows.Count == 0) return false;
+                foreach (DataRow row in tb.Rows)
+                {
+                    dicDefectClassCode[row[0].NullString()] = row[1].NullString();
+                }
+            }
+            return true;
+        }
+
         public static bool LoadCommonData(out string error)
         {
             error = string.Empty;
@@ -91,6 +105,8 @@ namespace AKC.VMS.Common
             if (!LoadLanguage()) { error = "Load language fail!"; return false; }
             //load defect code
             if (!LoadDefectCode()) { error = "Load defect code fail!"; return false; }
+            //load mapping defect class code (AI Model)
+            if (!LoadMappingDefectClassCode()) { error = "Load mapping defect class-code fail!"; return false; }
             return true;
         }
     }
