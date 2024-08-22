@@ -86,6 +86,20 @@ namespace AKC.VMS.FormView
         private void btnSearchClassificated_Click(object sender, EventArgs e)
         {
             //search thông tin dữ liệu mà đã được Phân loại
+            btnITSReport.Enabled = false;
+            btnClassifiicateReport.Enabled = false;
+            btnResult.Enabled = false;
+            btnExportReport.Enabled = false;
+            btnExportTopIts.Enabled = false;
+            btnExportBottomIts.Enabled = false;
+            btnExportClassificationStatus.Enabled = false;
+            gdvworkPanelInfor.Rows.Clear();
+            dgvtotalInfor.Rows.Clear();
+            dataTable.Clear();
+            topITStable.Clear();
+            botITStable.Clear();
+            classtable.Clear();
+            reportttable.Clear();
             using (var tb = DbMethod.LoadTableClassificatedSearchLotID(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text, txtJobID.Text, "", "", dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
             {
                 dgvClassificatedSearchInfo.DataSource = tb;
@@ -163,8 +177,8 @@ namespace AKC.VMS.FormView
                 if (NotReport)
                 {
                     while (!reader.EndOfStream)
-                    {   
-                    
+                    {
+
                         string line = reader.ReadLine();
                         if (dataTable.Columns.Count > 1)
                         {
@@ -174,10 +188,11 @@ namespace AKC.VMS.FormView
                             if (values.Length == dataTable.Columns.Count)
                             {
                                 var row = dataTable.NewRow();
-                                for (int i = 0; i < dataTable.Columns.Count; i++)
+                                row.ItemArray = values;
+                                /*for (int i = 0; i < dataTable.Columns.Count; i++)
                                 {
                                     row[i] = values[i];
-                                }
+                                }*/
                                 dataTable.Rows.Add(row);
                             }
                             else
@@ -188,12 +203,12 @@ namespace AKC.VMS.FormView
                         else
                         {
                             var row = dataTable.NewRow();
-                            row[0] = line;
+                            row[0] = line;                            
                             dataTable.Rows.Add(row);
                         }
-                    
-                   
-                   
+
+
+
                     }
                 }
                 else
@@ -209,10 +224,11 @@ namespace AKC.VMS.FormView
                                 if (values.Length == dataTable.Columns.Count)
                                 {
                                     var row = dataTable.NewRow();
-                                    for (int k = 0; k < dataTable.Columns.Count; k++)
+                                    row.ItemArray = values;
+                                  /*  for (int k = 0; k < dataTable.Columns.Count; k++)
                                     {
                                         row[k] = values[k];
-                                    }
+                                    }*/
                                     dataTable.Rows.Add(row);
                                 }
                                 i = j;
@@ -323,6 +339,9 @@ namespace AKC.VMS.FormView
             botITStable.Clear();
             classtable.Clear();
             reportttable.Clear();
+            btnITSReport.Enabled = true;
+            btnClassifiicateReport.Enabled = true;
+            btnResult.Enabled = true;
             btnExportReport.Enabled = false;
             btnExportTopIts.Enabled = false;
             btnExportBottomIts.Enabled = false;
