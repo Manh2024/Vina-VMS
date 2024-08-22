@@ -565,6 +565,7 @@ namespace AKC.VMS.FormView
             //_HoleClassificationStatus
             FolderPicker folderPicker = new FolderPicker();
             DialogResult result;
+            bool hasError = false;
             string path;
             result = folderPicker.ShowDialog();
             if (result == DialogResult.OK)
@@ -580,17 +581,18 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "ITS.dat");
                             File.Copy(element.ITS_path, path_des, true);
-                            MessageBox.Show($"Successfully Exported!");
+                            
                         }
                         catch (Exception ex)
                         {
+                            hasError=true;
                             MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
                         }
                         
                     }
                    
                 }
-               
+                if (!hasError) MessageBox.Show($"Successfully Exported!");
             }
         }
 
@@ -611,6 +613,7 @@ namespace AKC.VMS.FormView
             }           
             FolderPicker folderPicker = new FolderPicker();
             DialogResult result;
+            bool hasError = false;
             string path;
             result = folderPicker.ShowDialog();
             if (result == DialogResult.OK)
@@ -626,17 +629,18 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "Classificate.dat");
                             File.Copy(element.Classificate_path, path_des, true);
-                            MessageBox.Show($"Successfully Exported!");
+                            
                         }
                         catch (Exception ex)
                         {
+                            hasError = true;
                             MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
                         }
 
                     }
 
                 }
-
+                if (!hasError) MessageBox.Show($"Successfully Exported!");
             }
         }
 
@@ -660,6 +664,7 @@ namespace AKC.VMS.FormView
             DialogResult result;
             string path;
             result = folderPicker.ShowDialog();
+            bool hasError = false;
             if (result == DialogResult.OK)
             {
                 path = folderPicker.ResultPath;
@@ -673,16 +678,18 @@ namespace AKC.VMS.FormView
                             Directory.CreateDirectory(path_sub);
                             var path_des = Path.Combine(path_sub, element.Side + "Result.dat");
                             File.Copy(element.Result_path, path_des, true);
-                            MessageBox.Show($"Successfully Exported!");
+                            
                         }
                         catch (Exception ex)
                         {
+                            hasError = true;
                             MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
                         }
 
                     }
 
                 }
+                if(!hasError) MessageBox.Show($"Successfully Exported!");
 
             }
         }
