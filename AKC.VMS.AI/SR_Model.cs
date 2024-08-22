@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using System.Drawing;
-using AKC.VMS.Common;
 using Newtonsoft.Json;
 using System.Windows.Forms;
 
@@ -51,17 +50,16 @@ namespace AKC.VMS.AI
                 // Init Model
                 session = new InferenceSession(model_path);
                 runOptions = new RunOptions();
-                ready = true;
 
                 // Init Tensor Processor
                 tensorProcessor = new TensorProcessor(normalize);
+                ready = true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.StackTrace, "SR Init Fail!");
+                MessageBox.Show(ex.StackTrace, "SR Model Init Fail!");
                 ready = false;
             }
-
         }
         public Bitmap prediction(Bitmap lr_bmp)
         {
@@ -98,6 +96,7 @@ namespace AKC.VMS.AI
             }
             catch (Exception ex)
             {
+                MessageBox.Show(ex.StackTrace, "SR Model Prediction Fail!");
                 return null;
             }
         }
@@ -136,6 +135,7 @@ namespace AKC.VMS.AI
             }
             catch (Exception ex)
             {
+                MessageBox.Show(ex.StackTrace, "SR Model Prediction Fail!");
                 return null;
             }
         }

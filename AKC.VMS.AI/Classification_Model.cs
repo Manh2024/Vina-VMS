@@ -8,6 +8,10 @@ using AKC.VMS.Common;
 using Newtonsoft.Json;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Forms;
+using AKC.VMS.Common.DataBase;
+using System.Data;
+using static System.Windows.Forms.AxHost;
 
 namespace AKC.VMS.AI
 {
@@ -19,17 +23,17 @@ namespace AKC.VMS.AI
         public int inputWidth;
         public int channel;
         public int normalize;
+        public float threshold;
         public string[] classes;
     }
     public class Classification_Model
     {
-        public const float threshold = (float)0.7;
-
         static string model_path;
         static string input_name;
         static Size input_size;
         static int channel;
         static Normalize normalize;
+        public float threshold;
         public List<string> catalog;
 
         // Model Value
@@ -54,23 +58,66 @@ namespace AKC.VMS.AI
                 input_size = new Size(ClassificationConfig.inputHeigh, ClassificationConfig.inputWidth);
                 channel = ClassificationConfig.channel;
                 normalize = (Normalize)ClassificationConfig.normalize;
+                threshold = ClassificationConfig.threshold;
                 catalog = ClassificationConfig.classes.ToList();
                 catalog.Add("Unknown Class");
+
+                #region Update Defect Class to DataBase
+                // Compare Catalog (Model) with Defect Class (Database)
+                List<string> ListDefectClass = new List<string>();
+                using (var tb = DbMethod.LoadTableMappingDefectClassCode())
+                {
+                    foreach (DataRow row in tb.Rows)
+                    {
+                        ListDefectClass.Add(row[0].NullString());
+                    }
+                }
+                var addMapping =  catalog.Except(ListDefectClass);
+                var removeMapping = ListDefectClass.Except(catalog);
+                // Update to Database
+                bool bResult;
+                foreach (var item in addMapping)
+                {
+                    bResult = DbMethod.InsertMappingDefectClassCode(item, null);
+                    if (!bResult)
+                    {
+                        MessageBox.Show("Insert MappingDefectClassCode to database Fail!");
+                        throw new ArgumentException();
+                    }
+                }
+                foreach (var item in removeMapping)
+                {
+                    bResult = DbMethod.DeleteMappingDefectClassCode(item);
+                    if (!bResult)
+                    {
+                        MessageBox.Show("Delete MappingDefectClassCode to database Fail!");
+                        throw new ArgumentException();
+                    }
+                }
+
+                bResult = CommonData.LoadMappingDefectClassCode();
+                if (!bResult)
+                {
+                    MessageBox.Show("Load MappingDefectClassCode to database Fail!");
+                    throw new ArgumentException();
+                }
+                #endregion
 
                 // Init Model
                 session = new InferenceSession(model_path);
                 runOptions = new RunOptions();
-                ready = true;
 
                 // Init Tensor Processor
                 tensorProcessor = new TensorProcessor(normalize);
+                ready = true;
             }
             catch (Exception ex)
             {
+                MessageBox.Show(ex.StackTrace, "Classification Model Init Fail!");
                 ready = false;
-                return;
             }
         }
+
         public string prediction(Bitmap lr_bmp)
         {
             try
@@ -113,12 +160,14 @@ namespace AKC.VMS.AI
             }
             catch (Exception ex)
             {
+                MessageBox.Show(ex.StackTrace, "Classification Model Prediction Fail!");
                 return null;
             }
         }
 
         public string[] prediction(List<Bitmap> img_lst)
         {
+            if (!try_prediction()) return null;
             try
             {
                 string[] index_outputs = new string[img_lst.Count];
@@ -135,8 +184,16 @@ namespace AKC.VMS.AI
             }
             catch (Exception ex)
             {
+                MessageBox.Show(ex.StackTrace, "Classification Model Prediction Fail!");
                 return null;
             }
+        }
+        private bool try_prediction()
+        {
+            Bitmap bitmap = new Bitmap(input_size.Width, input_size.Height);
+            string output = prediction(bitmap);
+            if (output != null) return true;
+            else return false;
         }
     }
 }

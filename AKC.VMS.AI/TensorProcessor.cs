@@ -6,15 +6,14 @@ using System.Threading.Tasks;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using System.Drawing.Imaging;
 using System.Drawing;
-using System.Runtime.Remoting.Channels;
 
 namespace AKC.VMS.AI
 {
     public enum Normalize
     {
-        None,
-        Rescale_0_1,
-        Rescale__1_1,
+        None,           // Tensor Value: [0:255]
+        Rescale_0_1,    // Tensor Value: [0:1]
+        Rescale__1_1,   // Tensor Value: [-1:1]
     }
     public static class BitmapExtension
     {
@@ -192,7 +191,7 @@ namespace AKC.VMS.AI
                         }
                         else if (channel == 1)
                         {
-                            bytes[offset] = (byte)pixelTensor[0, y, x, 0]; // red
+                            bytes[offset] = (byte)pixelTensor[0, y, x, 0];
                         }
                     }
                 }

@@ -36,13 +36,13 @@
             this.label1 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.chkbUseAiClassif = new System.Windows.Forms.CheckBox();
-            this.dgvMapDefectCodeList = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel11 = new AKC.VMS.UICustom.Panel1();
-            this.ColDefectName = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.ColDefectCode = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.dgvMapDefectCodeList = new AKC.VMS.UICustom.DataGridViewCustom();
             this.ColDefectClass = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvMapDefectCodeList)).BeginInit();
+            this.ColDefectCode = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.ColDefectName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.panel11.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMapDefectCodeList)).BeginInit();
             this.SuspendLayout();
             // 
             // chkbUseAiSR
@@ -73,7 +73,6 @@
             // 
             this.label3.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label3.AutoSize = true;
-            this.label3.Enabled = false;
             this.label3.Font = new System.Drawing.Font("Segoe UI Semibold", 15.75F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.ForeColor = System.Drawing.Color.DodgerBlue;
             this.label3.Location = new System.Drawing.Point(247, 158);
@@ -87,13 +86,21 @@
             this.chkbUseAiClassif.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.chkbUseAiClassif.AutoSize = true;
             this.chkbUseAiClassif.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.chkbUseAiClassif.Enabled = false;
             this.chkbUseAiClassif.Location = new System.Drawing.Point(254, 204);
             this.chkbUseAiClassif.Name = "chkbUseAiClassif";
             this.chkbUseAiClassif.Size = new System.Drawing.Size(64, 21);
             this.chkbUseAiClassif.TabIndex = 31;
             this.chkbUseAiClassif.Text = "Active:";
             this.chkbUseAiClassif.UseVisualStyleBackColor = true;
+            this.chkbUseAiClassif.CheckedChanged += new System.EventHandler(this.chkbUseAiClassif_CheckedChanged);
+            // 
+            // panel11
+            // 
+            this.panel11.Controls.Add(this.dgvMapDefectCodeList);
+            this.panel11.Location = new System.Drawing.Point(252, 308);
+            this.panel11.Name = "panel11";
+            this.panel11.Size = new System.Drawing.Size(467, 266);
+            this.panel11.TabIndex = 33;
             // 
             // dgvMapDefectCodeList
             // 
@@ -119,7 +126,6 @@
             this.ColDefectCode,
             this.ColDefectName});
             this.dgvMapDefectCodeList.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvMapDefectCodeList.Enabled = false;
             this.dgvMapDefectCodeList.EnableHeadersVisualStyles = false;
             this.dgvMapDefectCodeList.Location = new System.Drawing.Point(0, 0);
             this.dgvMapDefectCodeList.MultiSelect = false;
@@ -135,24 +141,18 @@
             this.dgvMapDefectCodeList.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvMapDefectCodeList.Size = new System.Drawing.Size(467, 266);
             this.dgvMapDefectCodeList.TabIndex = 32;
-            this.dgvMapDefectCodeList.Visible = false;
+            this.dgvMapDefectCodeList.CurrentCellDirtyStateChanged += new System.EventHandler(this.dgvMapDefectCodeList_CurrentCellDirtyStateChanged);
+            this.dgvMapDefectCodeList.EditingControlShowing += new System.Windows.Forms.DataGridViewEditingControlShowingEventHandler(this.dgvMapDefectCodeList_EditingControlShowing);
+            this.dgvMapDefectCodeList.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dgvMapDefectCodeList_KeyDown);
             // 
-            // panel11
+            // ColDefectClass
             // 
-            this.panel11.Controls.Add(this.dgvMapDefectCodeList);
-            this.panel11.Location = new System.Drawing.Point(252, 308);
-            this.panel11.Name = "panel11";
-            this.panel11.Size = new System.Drawing.Size(467, 266);
-            this.panel11.TabIndex = 33;
-            // 
-            // ColDefectName
-            // 
-            this.ColDefectName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
-            this.ColDefectName.HeaderText = "Defect Name";
-            this.ColDefectName.MinimumWidth = 150;
-            this.ColDefectName.Name = "ColDefectName";
-            this.ColDefectName.ReadOnly = true;
-            this.ColDefectName.Width = 150;
+            this.ColDefectClass.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            this.ColDefectClass.HeaderText = "Defect Class";
+            this.ColDefectClass.MinimumWidth = 200;
+            this.ColDefectClass.Name = "ColDefectClass";
+            this.ColDefectClass.ReadOnly = true;
+            this.ColDefectClass.Width = 200;
             // 
             // ColDefectCode
             // 
@@ -164,14 +164,14 @@
             this.ColDefectCode.MinimumWidth = 100;
             this.ColDefectCode.Name = "ColDefectCode";
             // 
-            // ColDefectClass
+            // ColDefectName
             // 
-            this.ColDefectClass.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
-            this.ColDefectClass.HeaderText = "Defect Class";
-            this.ColDefectClass.MinimumWidth = 200;
-            this.ColDefectClass.Name = "ColDefectClass";
-            this.ColDefectClass.ReadOnly = true;
-            this.ColDefectClass.Width = 200;
+            this.ColDefectName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            this.ColDefectName.HeaderText = "Defect Name";
+            this.ColDefectName.MinimumWidth = 150;
+            this.ColDefectName.Name = "ColDefectName";
+            this.ColDefectName.ReadOnly = true;
+            this.ColDefectName.Width = 150;
             // 
             // ucAiModels
             // 
@@ -189,8 +189,8 @@
             this.Name = "ucAiModels";
             this.Size = new System.Drawing.Size(953, 577);
             this.Load += new System.EventHandler(this.uc_AiModels_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvMapDefectCodeList)).EndInit();
             this.panel11.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMapDefectCodeList)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 

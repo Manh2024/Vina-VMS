@@ -74,8 +74,8 @@ namespace AKC.VMS.FormView
         // Deep Learning:
         // ---- Super Resolution Model
         private SR_Model sr_Model;
-        //// ---- Classification Model
-        //private Classification_Model classif_Model;
+        // ---- Classification Model
+        private Classification_Model classif_Model;
         #endregion
         public frmDefectView()
         {
@@ -263,20 +263,22 @@ namespace AKC.VMS.FormView
 
         public async void Reload_AI_Models()
         {
-            if (CommonData.ProgSetting.UseAIForSR)
+            using (var task = Task.Run(() =>
             {
-                using (var task = Task.Run(() =>
+                if (CommonData.ProgSetting.UseAIForSR)
                 {
-                    sr_Model = new SR_Model();
-                    //classif_Model = new Classification_Model();
-                    //if (classif_Model.ready == false)
-                    //{
-                    //    MessageBox.Show("Classification Model Init Fail !!!");
-                    //}
-                }))
-                {
-                    await task;
+                    if (sr_Model == null || sr_Model.ready == false)
+                        sr_Model = new SR_Model();
                 }
+                if (CommonData.ProgSetting.UseAIForClassification)
+                {
+                    if (classif_Model == null || classif_Model.ready == false)
+                        classif_Model = new Classification_Model();
+                }
+                UpdateVisibleButton_AutoClassification();
+            }))
+            {
+                    await task;
             }
         }
         private void RefreshViewPage()
@@ -661,6 +663,120 @@ namespace AKC.VMS.FormView
         {
             LoadHolesData(param);
             ChangeDisplayDefectView();
+        }
+        public void UpdateVisibleButton_AutoClassification()
+        {
+            if (classif_Model == null || classif_Model.ready == false)
+                btnAutoClassify.Invoke((MethodInvoker)(() => 
+                btnAutoClassify.Visible = false));
+            else
+                btnAutoClassify.Invoke((MethodInvoker)(() => 
+                btnAutoClassify.Visible = CommonData.ProgSetting.UseAIForClassification));
+        }
+        private void AutoClassification_Click(object sender, EventArgs e)
+        {
+            if (CommonData.dicDefectClassCode.Values.Any(item => item == ""))
+                MessageBox.Show("Mapping Defect Class - Defect Code Null \nPlease setting mapping at AI Models", "Warning");
+            else
+            {
+                SplashWaitForm.Show();
+                btnAutoClassify.Enabled = false;
+
+                try
+                {
+                    AutoClassification();
+                }
+                finally
+                {
+                    btnAutoClassify.Enabled = true;
+                }
+                SplashWaitForm.Close();
+                RefreshViewPage();
+                UpdateClfCount();
+            }
+        }
+        private void AutoClassification()
+        {
+            Stopwatch sw = new Stopwatch();
+
+            List<string> holeID_list = new List<string>();
+            Dictionary<int, Bitmap> dicHoleBmp = new Dictionary<int, Bitmap>();
+            string[] predict_outputs;
+
+            sw.Restart();
+
+            // Get Hole Images and Hole ID
+            if (usePathImage)
+            {
+                var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam);
+                for (int index = 0; index < tbHoleNG.Rows.Count; index++)
+                {
+                    DataRow row = tbHoleNG.Rows[index];
+                    if (GetDefectType(row) == null)
+                    {
+                        dicHoleBmp.Add(index, null);
+                    }
+                }
+
+                // Get Haven't Classification Hole
+                Parallel.For(0, tbHoleNG.Rows.Count, index =>
+                {
+                    DataRow row = tbHoleNG.Rows[index];
+                    if (GetDefectType(row) == null)
+                    {
+                        string ngType = "SizeNG";
+                        if (row[colTbHoles.AreaResult].NullString() == "NG")
+                        {
+                            ngType = "AreaNG";
+                        }
+                        else if (row[colTbHoles.RatioResult].NullString() == "NG")
+                        {
+                            ngType = "RatioNG";
+                        }
+                        else
+                        {
+                            ngType = "ShiftNG";
+                        }
+                        string imagePath = row[colTbHoles.ImagePath].NullString();
+                        if (string.IsNullOrWhiteSpace(imagePath))
+                        {
+                            imagePath = $"Q({row[colTbHoles.StripArray_X]},{row[colTbHoles.StripArray_Y]})_U({row[colTbHoles.UnitArray_X]},{row[colTbHoles.UnitArray_Y]})_{row[colTbHoles.HoleID]}_{ngType}.bmp";
+                        }
+                        imagePath = Path.Combine(pathFolderImgs, imagePath);
+                        dicHoleBmp[index] = new Bitmap(imagePath);
+                    }
+                });
+            }
+            else
+            {
+                // Get Haven't Classification Hole
+                for (int i = 0; i < tbHoleNG.Rows.Count; i++)
+                {
+                    DataRow row = tbHoleNG.Rows[i];
+                    if (GetDefectType(row) == null)
+                    {
+                        var holeID = row[colTbHoles.HoleID].ToString();
+                        dicHoleBmp[i] = holeImages[holeID];
+                    }
+                }
+            }
+
+            sw.Stop();
+            Console.WriteLine("Time Get Hole: " + sw.ElapsedMilliseconds.ToString());
+
+            sw.Restart();
+            predict_outputs = classif_Model.prediction(dicHoleBmp.Values.ToList());
+            sw.Stop();
+            Console.WriteLine("Time Classify: " + sw.ElapsedMilliseconds.ToString());
+
+            if (predict_outputs == null || predict_outputs.Any(item => item == null)) return;
+
+            var indexs = dicHoleBmp.Keys.ToArray();
+            for (int i = 0; i < predict_outputs.Length; i++)
+            {
+                tbHoleNG.Rows[indexs[i]][colTbHoles.DefectCode] = CommonData.dicDefectClassCode[predict_outputs[i]];
+                changeFlag = true;
+            }
         }
         private void ChangeDisplayDefectView()
         {
@@ -1696,6 +1812,7 @@ namespace AKC.VMS.FormView
             curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
 
             ShowHoleList(curParam);
+            btnAutoClassify.Enabled = true;
         }
 
         private void flPanelDefectView_Resize(object sender, EventArgs e)
@@ -1720,6 +1837,7 @@ namespace AKC.VMS.FormView
         {
             useGetTbFromDb = checkBox1.Checked;
             usePathImage = checkBox2.Checked;
+            btnAutoClassify.Enabled = false;
         }
 
         private void frmDefectView_Resize(object sender, EventArgs e)
