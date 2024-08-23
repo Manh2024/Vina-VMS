@@ -278,7 +278,7 @@ namespace AKC.VMS.FormView
                 UpdateVisibleButton_AutoClassification();
             }))
             {
-                    await task;
+                await task;
             }
         }
         private void RefreshViewPage()
@@ -388,7 +388,7 @@ namespace AKC.VMS.FormView
                 checkBox1.Visible = false;
                 checkBox2.Visible = false;
             }
-            
+
             tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
             tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(CommonData.ColsNameTable.TbManualKill);
 
@@ -398,6 +398,7 @@ namespace AKC.VMS.FormView
             pagingLayout1.pageChangedEvent += PageChanged;
             flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
             flPanelDefectView.Paint += FlPanelDefectView_Paint;
+            flPanelDefectView.Resize += flPanelDefectView_Resize;
 
             lbPanelNo.Text = "";
             lbStripNo.Text = "";
@@ -667,10 +668,10 @@ namespace AKC.VMS.FormView
         public void UpdateVisibleButton_AutoClassification()
         {
             if (classif_Model == null || classif_Model.ready == false)
-                btnAutoClassify.Invoke((MethodInvoker)(() => 
+                btnAutoClassify.Invoke((MethodInvoker)(() =>
                 btnAutoClassify.Visible = false));
             else
-                btnAutoClassify.Invoke((MethodInvoker)(() => 
+                btnAutoClassify.Invoke((MethodInvoker)(() =>
                 btnAutoClassify.Visible = CommonData.ProgSetting.UseAIForClassification));
         }
         private void AutoClassification_Click(object sender, EventArgs e)
@@ -697,6 +698,9 @@ namespace AKC.VMS.FormView
         }
         private void AutoClassification()
         {
+            if (tbHoleNG.IsNullOrEmpty())
+                return;
+
             Stopwatch sw = new Stopwatch();
 
             List<string> holeID_list = new List<string>();
@@ -708,15 +712,14 @@ namespace AKC.VMS.FormView
             // Get Hole Images and Hole ID
             if (usePathImage)
             {
-                var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam);
-                for (int index = 0; index < tbHoleNG.Rows.Count; index++)
-                {
-                    DataRow row = tbHoleNG.Rows[index];
-                    if (GetDefectType(row) == null)
-                    {
-                        dicHoleBmp.Add(index, null);
-                    }
-                }
+                //for (int index = 0; index < tbHoleNG.Rows.Count; index++)
+                //{
+                //    DataRow row = tbHoleNG.Rows[index];
+                //    if (GetDefectType(row) == null)
+                //    {
+                //        dicHoleBmp.Add(index, null);
+                //    }
+                //}
 
                 // Get Haven't Classification Hole
                 Parallel.For(0, tbHoleNG.Rows.Count, index =>
@@ -724,25 +727,7 @@ namespace AKC.VMS.FormView
                     DataRow row = tbHoleNG.Rows[index];
                     if (GetDefectType(row) == null)
                     {
-                        string ngType = "SizeNG";
-                        if (row[colTbHoles.AreaResult].NullString() == "NG")
-                        {
-                            ngType = "AreaNG";
-                        }
-                        else if (row[colTbHoles.RatioResult].NullString() == "NG")
-                        {
-                            ngType = "RatioNG";
-                        }
-                        else
-                        {
-                            ngType = "ShiftNG";
-                        }
-                        string imagePath = row[colTbHoles.ImagePath].NullString();
-                        if (string.IsNullOrWhiteSpace(imagePath))
-                        {
-                            imagePath = $"Q({row[colTbHoles.StripArray_X]},{row[colTbHoles.StripArray_Y]})_U({row[colTbHoles.UnitArray_X]},{row[colTbHoles.UnitArray_Y]})_{row[colTbHoles.HoleID]}_{ngType}.bmp";
-                        }
-                        imagePath = Path.Combine(pathFolderImgs, imagePath);
+                        string imagePath = GetImageFullPath(row);
                         dicHoleBmp[index] = new Bitmap(imagePath);
                     }
                 });
@@ -771,12 +756,14 @@ namespace AKC.VMS.FormView
 
             if (predict_outputs == null || predict_outputs.Any(item => item == null)) return;
 
-            var indexs = dicHoleBmp.Keys.ToArray();
+            var indexes = dicHoleBmp.Keys.ToArray();
             for (int i = 0; i < predict_outputs.Length; i++)
             {
-                tbHoleNG.Rows[indexs[i]][colTbHoles.DefectCode] = CommonData.dicDefectClassCode[predict_outputs[i]];
+                tbHoleNG.Rows[indexes[i]][colTbHoles.DefectCode] = CommonData.dicDefectClassCode[predict_outputs[i]];
                 changeFlag = true;
             }
+
+
         }
         private void ChangeDisplayDefectView()
         {
@@ -1015,6 +1002,7 @@ namespace AKC.VMS.FormView
         {
             return CommonMethod.GetDefectType(row);
         }
+
         private string GetDefectName(string code)
         {
             return CommonMethod.GetDefectName(code);

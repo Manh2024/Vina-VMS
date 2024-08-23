@@ -229,7 +229,7 @@ namespace AKC.VMS.Common.DataBase
             string query =
             @"SELECT [DefectClass]
                   ,[DefectCode]
-              FROM [AKC_DB].[dbo].[VmsMappingDefectClassCode]";
+              FROM VmsMappingDefectClassCode";
 
             return DbExecute.ExcuteQueryTable(query);
         }

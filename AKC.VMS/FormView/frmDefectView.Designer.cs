@@ -63,9 +63,10 @@ namespace AKC.VMS.FormView
             this.dtpStart = new System.Windows.Forms.DateTimePicker();
             this.panelDefectView = new AKC.VMS.UICustom.Panel1();
             this.flPanelDefectView = new AKC.VMS.UICustom.FlowLayoutPanelCustom();
+            this.panel11 = new System.Windows.Forms.Panel();
+            this.btnAutoClassify = new AKC.VMS.UICustom.ButtonCustom();
             this.pagingLayout1 = new AKC.VMS.UICustom.PagingLayout();
             this.panel2 = new System.Windows.Forms.Panel();
-            this.btnAutoClassify = new AKC.VMS.UICustom.ButtonCustom();
             this.btnManualKill = new AKC.VMS.UICustom.ButtonCustom();
             this.btnPassDefectCancel = new AKC.VMS.UICustom.ButtonCustom();
             this.btnImgDownload = new AKC.VMS.UICustom.ButtonCustom();
@@ -127,6 +128,7 @@ namespace AKC.VMS.FormView
             ((System.ComponentModel.ISupportInitialize)(this.dgvWorkSearchList)).BeginInit();
             this.groupBox1.SuspendLayout();
             this.panelDefectView.SuspendLayout();
+            this.panel11.SuspendLayout();
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             this.panelLeft.SuspendLayout();
@@ -547,9 +549,10 @@ namespace AKC.VMS.FormView
             // panelDefectView
             // 
             this.panelDefectView.Controls.Add(this.flPanelDefectView);
+            this.panelDefectView.Controls.Add(this.panel11);
             this.panelDefectView.Controls.Add(this.pagingLayout1);
             this.panelDefectView.Controls.Add(this.panel2);
-            this.panelDefectView.Location = new System.Drawing.Point(6, 375);
+            this.panelDefectView.Location = new System.Drawing.Point(6, 365);
             this.panelDefectView.Name = "panelDefectView";
             this.panelDefectView.Size = new System.Drawing.Size(815, 197);
             this.panelDefectView.TabIndex = 5;
@@ -559,9 +562,49 @@ namespace AKC.VMS.FormView
             this.flPanelDefectView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flPanelDefectView.Location = new System.Drawing.Point(0, 0);
             this.flPanelDefectView.Name = "flPanelDefectView";
-            this.flPanelDefectView.Size = new System.Drawing.Size(815, 113);
-            this.flPanelDefectView.TabIndex = 3;
-            this.flPanelDefectView.Resize += new System.EventHandler(this.flPanelDefectView_Resize);
+            this.flPanelDefectView.Size = new System.Drawing.Size(815, 74);
+            this.flPanelDefectView.TabIndex = 5;
+            // 
+            // panel11
+            // 
+            this.panel11.Controls.Add(this.btnAutoClassify);
+            this.panel11.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.panel11.Location = new System.Drawing.Point(0, 74);
+            this.panel11.Name = "panel11";
+            this.panel11.Size = new System.Drawing.Size(815, 39);
+            this.panel11.TabIndex = 4;
+            // 
+            // btnAutoClassify
+            // 
+            this.btnAutoClassify.AutoIconColor = false;
+            this.btnAutoClassify.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnAutoClassify.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnAutoClassify.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnAutoClassify.BorderRadius = 5;
+            this.btnAutoClassify.BorderSize = 1;
+            this.btnAutoClassify.Checked = false;
+            this.btnAutoClassify.FlatAppearance.BorderSize = 0;
+            this.btnAutoClassify.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnAutoClassify.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnAutoClassify.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAutoClassify.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAutoClassify.ForeColor = System.Drawing.Color.DodgerBlue;
+            this.btnAutoClassify.HideText = false;
+            this.btnAutoClassify.IconChar = FontAwesome.Sharp.IconChar.MicrochipAi;
+            this.btnAutoClassify.IconColor = System.Drawing.Color.DeepSkyBlue;
+            this.btnAutoClassify.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnAutoClassify.IconSize = 25;
+            this.btnAutoClassify.IsUseThemeColor = false;
+            this.btnAutoClassify.Location = new System.Drawing.Point(3, 0);
+            this.btnAutoClassify.Name = "btnAutoClassify";
+            this.btnAutoClassify.Size = new System.Drawing.Size(159, 39);
+            this.btnAutoClassify.TabIndex = 8;
+            this.btnAutoClassify.Text = "Classification By AI";
+            this.btnAutoClassify.TextColor = System.Drawing.Color.DodgerBlue;
+            this.btnAutoClassify.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnAutoClassify.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnAutoClassify.UseVisualStyleBackColor = false;
+            this.btnAutoClassify.Click += new System.EventHandler(this.AutoClassification_Click);
             // 
             // pagingLayout1
             // 
@@ -580,7 +623,6 @@ namespace AKC.VMS.FormView
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
-            this.panel2.Controls.Add(this.btnAutoClassify);
             this.panel2.Controls.Add(this.btnManualKill);
             this.panel2.Controls.Add(this.btnPassDefectCancel);
             this.panel2.Controls.Add(this.btnImgDownload);
@@ -591,38 +633,6 @@ namespace AKC.VMS.FormView
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(815, 47);
             this.panel2.TabIndex = 2;
-            // 
-            // btnAutoClassify
-            // 
-            this.btnAutoClassify.AutoIconColor = false;
-            this.btnAutoClassify.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.btnAutoClassify.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.btnAutoClassify.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.btnAutoClassify.BorderRadius = 5;
-            this.btnAutoClassify.BorderSize = 1;
-            this.btnAutoClassify.Checked = false;
-            this.btnAutoClassify.FlatAppearance.BorderSize = 0;
-            this.btnAutoClassify.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
-            this.btnAutoClassify.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
-            this.btnAutoClassify.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAutoClassify.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAutoClassify.ForeColor = System.Drawing.Color.HotPink;
-            this.btnAutoClassify.HideText = false;
-            this.btnAutoClassify.IconChar = FontAwesome.Sharp.IconChar.MicrochipAi;
-            this.btnAutoClassify.IconColor = System.Drawing.Color.PaleVioletRed;
-            this.btnAutoClassify.IconFont = FontAwesome.Sharp.IconFont.Solid;
-            this.btnAutoClassify.IconSize = 25;
-            this.btnAutoClassify.IsUseThemeColor = false;
-            this.btnAutoClassify.Location = new System.Drawing.Point(413, 4);
-            this.btnAutoClassify.Name = "btnAutoClassify";
-            this.btnAutoClassify.Size = new System.Drawing.Size(119, 39);
-            this.btnAutoClassify.TabIndex = 8;
-            this.btnAutoClassify.Text = "Auto Classify";
-            this.btnAutoClassify.TextColor = System.Drawing.Color.HotPink;
-            this.btnAutoClassify.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnAutoClassify.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnAutoClassify.UseVisualStyleBackColor = false;
-            this.btnAutoClassify.Click += new System.EventHandler(this.AutoClassification_Click);
             // 
             // btnManualKill
             // 
@@ -747,9 +757,9 @@ namespace AKC.VMS.FormView
             this.btnSave.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnSave.IconSize = 25;
             this.btnSave.IsUseThemeColor = false;
-            this.btnSave.Location = new System.Drawing.Point(558, 4);
+            this.btnSave.Location = new System.Drawing.Point(531, 4);
             this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(92, 39);
+            this.btnSave.Size = new System.Drawing.Size(120, 39);
             this.btnSave.TabIndex = 4;
             this.btnSave.Text = "Save";
             this.btnSave.TextColor = System.Drawing.Color.GhostWhite;
@@ -1583,6 +1593,7 @@ namespace AKC.VMS.FormView
             this.groupBox1.PerformLayout();
             this.panelDefectView.ResumeLayout(false);
             this.panelDefectView.PerformLayout();
+            this.panel11.ResumeLayout(false);
             this.panel2.ResumeLayout(false);
             this.panel1.ResumeLayout(false);
             this.panelLeft.ResumeLayout(false);
@@ -1622,7 +1633,6 @@ namespace AKC.VMS.FormView
         private UICustom.ButtonCustom btnShowDefectView;
         private UICustom.ButtonCustom btnShowSearchWork;
         private UICustom.ButtonCustom btnClearAll;
-        private FlowLayoutPanelCustom flPanelDefectView;
         private UICustom.ButtonCustom btnSearch;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label2;
@@ -1693,5 +1703,7 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.DataGridViewTextBoxColumn colCount;
         private ButtonCustom btnClearText;
         private ButtonCustom btnAutoClassify;
+        private FlowLayoutPanelCustom flPanelDefectView;
+        private System.Windows.Forms.Panel panel11;
     }
 }
