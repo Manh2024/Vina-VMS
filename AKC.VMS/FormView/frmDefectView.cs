@@ -712,14 +712,14 @@ namespace AKC.VMS.FormView
             // Get Hole Images and Hole ID
             if (usePathImage)
             {
-                //for (int index = 0; index < tbHoleNG.Rows.Count; index++)
-                //{
-                //    DataRow row = tbHoleNG.Rows[index];
-                //    if (GetDefectType(row) == null)
-                //    {
-                //        dicHoleBmp.Add(index, null);
-                //    }
-                //}
+                for (int index = 0; index < tbHoleNG.Rows.Count; index++)
+                {
+                    DataRow row = tbHoleNG.Rows[index];
+                    if (GetDefectType(row) == null)
+                    {
+                        dicHoleBmp.Add(index, null);
+                    }
+                }
 
                 // Get Haven't Classification Hole
                 Parallel.For(0, tbHoleNG.Rows.Count, index =>
