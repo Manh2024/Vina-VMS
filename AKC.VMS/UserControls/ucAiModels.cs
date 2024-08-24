@@ -26,7 +26,14 @@ namespace AKC.VMS.UserControls
 
             foreach (var item in CommonData.DefectCodes)
             {
-                if (item.DefectUse) ColDefectCode.Items.Add(item.Code);
+                if (item.DefectUse)
+                {
+                    if (CommonMethod.GetDefectType(item.Code) == DefectType.Defect ||
+                        CommonMethod.GetDefectType(item.Code) == DefectType.NotDefect)
+                    {
+                        ColDefectCode.Items.Add(item.Code);
+                    }
+                }
             }
             Refresh_DefectName_DataGridView();
             dgvMapDefectCodeList.Select();
