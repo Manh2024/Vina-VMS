@@ -30,10 +30,10 @@ namespace AKC.VMS.FormView
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.panelCenterView = new System.Windows.Forms.Panel();
             this.panelSearch = new System.Windows.Forms.Panel();
@@ -63,9 +63,13 @@ namespace AKC.VMS.FormView
             this.dtpStart = new System.Windows.Forms.DateTimePicker();
             this.panelDefectView = new AKC.VMS.UICustom.Panel1();
             this.flPanelDefectView = new AKC.VMS.UICustom.FlowLayoutPanelCustom();
-            this.panel11 = new System.Windows.Forms.Panel();
+            this.panel13 = new System.Windows.Forms.Panel();
             this.btnAutoClassify = new AKC.VMS.UICustom.ButtonCustom();
+            this.panel12 = new System.Windows.Forms.Panel();
             this.pagingLayout1 = new AKC.VMS.UICustom.PagingLayout();
+            this.btnResetZoom = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnZoomOut = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnZoomIn = new AKC.VMS.UICustom.ButtonCustom();
             this.panel2 = new System.Windows.Forms.Panel();
             this.btnManualKill = new AKC.VMS.UICustom.ButtonCustom();
             this.btnPassDefectCancel = new AKC.VMS.UICustom.ButtonCustom();
@@ -128,7 +132,8 @@ namespace AKC.VMS.FormView
             ((System.ComponentModel.ISupportInitialize)(this.dgvWorkSearchList)).BeginInit();
             this.groupBox1.SuspendLayout();
             this.panelDefectView.SuspendLayout();
-            this.panel11.SuspendLayout();
+            this.panel13.SuspendLayout();
+            this.panel12.SuspendLayout();
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             this.panelLeft.SuspendLayout();
@@ -232,14 +237,14 @@ namespace AKC.VMS.FormView
             this.dgvWorkSearchList.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkSearchList.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkSearchList.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkSearchList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvWorkSearchList.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkSearchList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkSearchList.EnableHeadersVisualStyles = false;
@@ -549,8 +554,8 @@ namespace AKC.VMS.FormView
             // panelDefectView
             // 
             this.panelDefectView.Controls.Add(this.flPanelDefectView);
-            this.panelDefectView.Controls.Add(this.panel11);
-            this.panelDefectView.Controls.Add(this.pagingLayout1);
+            this.panelDefectView.Controls.Add(this.panel13);
+            this.panelDefectView.Controls.Add(this.panel12);
             this.panelDefectView.Controls.Add(this.panel2);
             this.panelDefectView.Location = new System.Drawing.Point(6, 365);
             this.panelDefectView.Name = "panelDefectView";
@@ -562,17 +567,17 @@ namespace AKC.VMS.FormView
             this.flPanelDefectView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flPanelDefectView.Location = new System.Drawing.Point(0, 0);
             this.flPanelDefectView.Name = "flPanelDefectView";
-            this.flPanelDefectView.Size = new System.Drawing.Size(815, 74);
-            this.flPanelDefectView.TabIndex = 5;
+            this.flPanelDefectView.Size = new System.Drawing.Size(815, 75);
+            this.flPanelDefectView.TabIndex = 6;
             // 
-            // panel11
+            // panel13
             // 
-            this.panel11.Controls.Add(this.btnAutoClassify);
-            this.panel11.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panel11.Location = new System.Drawing.Point(0, 74);
-            this.panel11.Name = "panel11";
-            this.panel11.Size = new System.Drawing.Size(815, 39);
-            this.panel11.TabIndex = 4;
+            this.panel13.Controls.Add(this.btnAutoClassify);
+            this.panel13.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.panel13.Location = new System.Drawing.Point(0, 75);
+            this.panel13.Name = "panel13";
+            this.panel13.Size = new System.Drawing.Size(815, 39);
+            this.panel13.TabIndex = 5;
             // 
             // btnAutoClassify
             // 
@@ -607,19 +612,124 @@ namespace AKC.VMS.FormView
             this.btnAutoClassify.Visible = false;
             this.btnAutoClassify.Click += new System.EventHandler(this.AutoClassification_Click);
             // 
+            // panel12
+            // 
+            this.panel12.Controls.Add(this.pagingLayout1);
+            this.panel12.Controls.Add(this.btnResetZoom);
+            this.panel12.Controls.Add(this.btnZoomOut);
+            this.panel12.Controls.Add(this.btnZoomIn);
+            this.panel12.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.panel12.Location = new System.Drawing.Point(0, 114);
+            this.panel12.Name = "panel12";
+            this.panel12.Size = new System.Drawing.Size(815, 36);
+            this.panel12.TabIndex = 3;
+            // 
             // pagingLayout1
             // 
             this.pagingLayout1.AutoSize = true;
             this.pagingLayout1.BackColor = System.Drawing.Color.Transparent;
             this.pagingLayout1.CurrentPageNo = 0;
-            this.pagingLayout1.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pagingLayout1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pagingLayout1.ForeColor = System.Drawing.Color.Gainsboro;
             this.pagingLayout1.isFocusText = false;
-            this.pagingLayout1.Location = new System.Drawing.Point(0, 113);
+            this.pagingLayout1.Location = new System.Drawing.Point(0, 0);
+            this.pagingLayout1.Margin = new System.Windows.Forms.Padding(0);
             this.pagingLayout1.Name = "pagingLayout1";
-            this.pagingLayout1.Size = new System.Drawing.Size(815, 37);
-            this.pagingLayout1.TabIndex = 1;
-            this.pagingLayout1.KeyDown += new System.Windows.Forms.KeyEventHandler(this.pagingLayout1_KeyDown);
+            this.pagingLayout1.Size = new System.Drawing.Size(710, 36);
+            this.pagingLayout1.TabIndex = 13;
+            // 
+            // btnResetZoom
+            // 
+            this.btnResetZoom.AutoIconColor = false;
+            this.btnResetZoom.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnResetZoom.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnResetZoom.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnResetZoom.BorderRadius = 0;
+            this.btnResetZoom.BorderSize = 0;
+            this.btnResetZoom.Checked = false;
+            this.btnResetZoom.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnResetZoom.FlatAppearance.BorderColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnResetZoom.FlatAppearance.BorderSize = 0;
+            this.btnResetZoom.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnResetZoom.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnResetZoom.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnResetZoom.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnResetZoom.HideText = false;
+            this.btnResetZoom.IconChar = FontAwesome.Sharp.IconChar.MagnifyingGlassArrowsRotate;
+            this.btnResetZoom.IconColor = System.Drawing.Color.IndianRed;
+            this.btnResetZoom.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnResetZoom.IconSize = 25;
+            this.btnResetZoom.IsUseThemeColor = false;
+            this.btnResetZoom.Location = new System.Drawing.Point(710, 0);
+            this.btnResetZoom.Name = "btnResetZoom";
+            this.btnResetZoom.Size = new System.Drawing.Size(35, 36);
+            this.btnResetZoom.TabIndex = 12;
+            this.btnResetZoom.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnResetZoom.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnResetZoom.UseVisualStyleBackColor = false;
+            this.btnResetZoom.Click += new System.EventHandler(this.btnResetZoom_Click);
+            // 
+            // btnZoomOut
+            // 
+            this.btnZoomOut.AutoIconColor = false;
+            this.btnZoomOut.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnZoomOut.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnZoomOut.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnZoomOut.BorderRadius = 0;
+            this.btnZoomOut.BorderSize = 0;
+            this.btnZoomOut.Checked = false;
+            this.btnZoomOut.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnZoomOut.FlatAppearance.BorderColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnZoomOut.FlatAppearance.BorderSize = 0;
+            this.btnZoomOut.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnZoomOut.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnZoomOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnZoomOut.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnZoomOut.HideText = false;
+            this.btnZoomOut.IconChar = FontAwesome.Sharp.IconChar.SearchMinus;
+            this.btnZoomOut.IconColor = System.Drawing.Color.IndianRed;
+            this.btnZoomOut.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnZoomOut.IconSize = 25;
+            this.btnZoomOut.IsUseThemeColor = false;
+            this.btnZoomOut.Location = new System.Drawing.Point(745, 0);
+            this.btnZoomOut.Name = "btnZoomOut";
+            this.btnZoomOut.Size = new System.Drawing.Size(35, 36);
+            this.btnZoomOut.TabIndex = 9;
+            this.btnZoomOut.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnZoomOut.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnZoomOut.UseVisualStyleBackColor = false;
+            this.btnZoomOut.Click += new System.EventHandler(this.btnZoomOut_Click);
+            // 
+            // btnZoomIn
+            // 
+            this.btnZoomIn.AutoIconColor = false;
+            this.btnZoomIn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnZoomIn.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnZoomIn.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnZoomIn.BorderRadius = 0;
+            this.btnZoomIn.BorderSize = 0;
+            this.btnZoomIn.Checked = false;
+            this.btnZoomIn.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnZoomIn.FlatAppearance.BorderColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnZoomIn.FlatAppearance.BorderSize = 0;
+            this.btnZoomIn.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnZoomIn.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnZoomIn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnZoomIn.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnZoomIn.HideText = false;
+            this.btnZoomIn.IconChar = FontAwesome.Sharp.IconChar.MagnifyingGlassPlus;
+            this.btnZoomIn.IconColor = System.Drawing.Color.IndianRed;
+            this.btnZoomIn.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnZoomIn.IconSize = 25;
+            this.btnZoomIn.IsUseThemeColor = false;
+            this.btnZoomIn.Location = new System.Drawing.Point(780, 0);
+            this.btnZoomIn.Name = "btnZoomIn";
+            this.btnZoomIn.Size = new System.Drawing.Size(35, 36);
+            this.btnZoomIn.TabIndex = 10;
+            this.btnZoomIn.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnZoomIn.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnZoomIn.UseVisualStyleBackColor = false;
+            this.btnZoomIn.Click += new System.EventHandler(this.btnZoomIn_Click);
             // 
             // panel2
             // 
@@ -907,14 +1017,14 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvWorkInfoListPanel.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvWorkInfoListPanel.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvWorkInfoListPanel.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvWorkInfoListPanel.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkInfoListPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkInfoListPanel.EnableHeadersVisualStyles = false;
@@ -1321,13 +1431,13 @@ namespace AKC.VMS.FormView
             this.dgvClfResult.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvClfResult.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvClfResult.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvClfResult.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvClfResult.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
             this.dgvClfResult.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvClfResult.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colNoResult,
@@ -1514,13 +1624,13 @@ namespace AKC.VMS.FormView
             this.dgvHotKey.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvHotKey.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvHotKey.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvHotKey.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
+            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvHotKey.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
             this.dgvHotKey.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvHotKey.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colNo,
@@ -1593,8 +1703,9 @@ namespace AKC.VMS.FormView
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             this.panelDefectView.ResumeLayout(false);
-            this.panelDefectView.PerformLayout();
-            this.panel11.ResumeLayout(false);
+            this.panel13.ResumeLayout(false);
+            this.panel12.ResumeLayout(false);
+            this.panel12.PerformLayout();
             this.panel2.ResumeLayout(false);
             this.panel1.ResumeLayout(false);
             this.panelLeft.ResumeLayout(false);
@@ -1624,7 +1735,6 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.DateTimePicker dtpStart;
-        private UICustom.PagingLayout pagingLayout1;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Panel panelCenterView;
@@ -1703,8 +1813,13 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.DataGridViewTextBoxColumn colNameResult;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCount;
         private ButtonCustom btnClearText;
+        private ButtonCustom btnZoomIn;
+        private ButtonCustom btnZoomOut;
+        private System.Windows.Forms.Panel panel12;
+        private System.Windows.Forms.Panel panel13;
         private ButtonCustom btnAutoClassify;
         private FlowLayoutPanelCustom flPanelDefectView;
-        private System.Windows.Forms.Panel panel11;
+        private ButtonCustom btnResetZoom;
+        private PagingLayout pagingLayout1;
     }
 }

@@ -588,7 +588,6 @@ namespace AKC.VMS.FormView
         }
         private void LoadHolesData(ParamsValue param)
         {
-            SplashWaitForm.Show();
             using (Task task1 = Task.Run(() =>
             {
                 ClearTable(tbHoleNG);
@@ -626,7 +625,6 @@ namespace AKC.VMS.FormView
                 task2.Wait();
             }
             UpdateClfCount();
-            SplashWaitForm.Close();
         }
         private void UpdateUnitManualKill()
         {
@@ -662,8 +660,10 @@ namespace AKC.VMS.FormView
         }
         private void ShowHoleList(ParamsValue param)
         {
+            SplashWaitForm.Show();
             LoadHolesData(param);
             ChangeDisplayDefectView();
+            SplashWaitForm.Close();
         }
         public void UpdateVisibleButton_AutoClassification()
         {
@@ -766,6 +766,8 @@ namespace AKC.VMS.FormView
 
 
         }
+        float ratio = 1;
+        ucPicDefect ucPicSample = new ucPicDefect();
         private void ChangeDisplayDefectView()
         {
             if (tbHoleNG == null) return;
@@ -775,14 +777,14 @@ namespace AKC.VMS.FormView
             var holeCntInPage = 0;
             if (holeCnt > 0)
             {
-                var uc = new ucPicDefect();
-                var w = uc.Width + uc.Margin.Left + uc.Margin.Right;
-                var h = uc.Height + uc.Margin.Top + uc.Margin.Bottom;
+                //var uc = new ucPicDefect();
+                int w = (int)(ucPicSample.Width * ratio);
+                int h = (int)(ucPicSample.Height * ratio);
 
-                var x = parent.Width / w;
-                var y = parent.Height / h;
+                int x = parent.Width / (w + ucPicSample.Margin.Left + ucPicSample.Margin.Right);
+                int y = parent.Height / (h + ucPicSample.Margin.Top + ucPicSample.Margin.Bottom);
                 holeCntInPage = x * y;
-                if (holeCntInPage > 0 && (holeIn1Page != holeCntInPage || holeIn1Row != x))
+                if (holeCntInPage > 0)
                 {
                     holeIn1Page = holeCntInPage;
                     holeIn1Row = x;
@@ -791,9 +793,13 @@ namespace AKC.VMS.FormView
                     flPanelDefectView.Controls.Clear();
                     for (int i = 0; i < holeCntInPage; i++)
                     {
-                        uc = new ucPicDefect();
+                        var uc = new ucPicDefect();
                         uc.Click += Uc_Click;
                         uc.DoubleClick += Uc_DoubleClick;
+                        uc.Font = new Font(uc.Font.FontFamily, uc.Font.Size * ratio);
+                        uc.Width = w;
+                        uc.Height = h;
+
                         flPanelDefectView.Controls.Add(uc);
                     }
                 }
@@ -2048,6 +2054,29 @@ namespace AKC.VMS.FormView
             txtJobID.Text = "";
             txtTopLayer.Text = "";
             txtBottomLayer.Text = "";
+        }
+
+        private void btnZoomIn_Click(object sender, EventArgs e)
+        {
+            if (ratio > 3) return;
+            ratio *= 1.1f;
+            ChangeDisplayDefectView();
+        }
+
+        private void btnZoomOut_Click(object sender, EventArgs e)
+        {
+            if (ratio < 0.5) return;
+            ratio /= 1.1f;
+            ChangeDisplayDefectView();
+        }
+
+        private void btnResetZoom_Click(object sender, EventArgs e)
+        {
+            if (ratio != 1)
+            {
+                ratio = 1;
+                ChangeDisplayDefectView();
+            }
         }
     }
 }
