@@ -33,11 +33,11 @@
             this.panelChangePass = new System.Windows.Forms.Panel();
             this.btnUpdatePass = new AKC.VMS.UICustom.ButtonCustom();
             this.txtConfirmNewPass = new System.Windows.Forms.TextBox();
-            this.label4 = new System.Windows.Forms.Label();
+            this.PW_CONFIRM = new System.Windows.Forms.Label();
             this.txtNewPass = new System.Windows.Forms.TextBox();
-            this.label3 = new System.Windows.Forms.Label();
+            this.PW_NEW = new System.Windows.Forms.Label();
             this.txtCurPass = new System.Windows.Forms.TextBox();
-            this.label2 = new System.Windows.Forms.Label();
+            this.PW_CUR = new System.Windows.Forms.Label();
             this.panel2 = new System.Windows.Forms.Panel();
             this.btnShowRegist = new AKC.VMS.UICustom.ButtonCustom();
             this.btnShowChangePass = new AKC.VMS.UICustom.ButtonCustom();
@@ -45,19 +45,19 @@
             this.btnDeleteImage = new AKC.VMS.UICustom.ButtonCustom();
             this.pbImage = new System.Windows.Forms.PictureBox();
             this.panelHeader = new System.Windows.Forms.Panel();
-            this.label1 = new System.Windows.Forms.Label();
+            this.userManager = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
             this.panelRegist = new System.Windows.Forms.Panel();
             this.cbRole = new AKC.VMS.UICustom.ComboBoxCustom();
-            this.label8 = new System.Windows.Forms.Label();
+            this.ROLE = new System.Windows.Forms.Label();
             this.btnRegist = new AKC.VMS.UICustom.ButtonCustom();
             this.txtPassRegist = new System.Windows.Forms.TextBox();
-            this.label5 = new System.Windows.Forms.Label();
+            this.PW = new System.Windows.Forms.Label();
             this.txtUserName = new System.Windows.Forms.TextBox();
-            this.label6 = new System.Windows.Forms.Label();
+            this.USER_NAME = new System.Windows.Forms.Label();
             this.txtUserID = new System.Windows.Forms.TextBox();
-            this.label7 = new System.Windows.Forms.Label();
+            this.USER_ID = new System.Windows.Forms.Label();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.panelChangePass.SuspendLayout();
             this.panel2.SuspendLayout();
@@ -73,14 +73,14 @@
             this.panelChangePass.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.panelChangePass.Controls.Add(this.btnUpdatePass);
             this.panelChangePass.Controls.Add(this.txtConfirmNewPass);
-            this.panelChangePass.Controls.Add(this.label4);
+            this.panelChangePass.Controls.Add(this.PW_CONFIRM);
             this.panelChangePass.Controls.Add(this.txtNewPass);
-            this.panelChangePass.Controls.Add(this.label3);
+            this.panelChangePass.Controls.Add(this.PW_NEW);
             this.panelChangePass.Controls.Add(this.txtCurPass);
-            this.panelChangePass.Controls.Add(this.label2);
+            this.panelChangePass.Controls.Add(this.PW_CUR);
             this.panelChangePass.Location = new System.Drawing.Point(3, 246);
             this.panelChangePass.Name = "panelChangePass";
-            this.panelChangePass.Size = new System.Drawing.Size(311, 110);
+            this.panelChangePass.Size = new System.Drawing.Size(390, 119);
             this.panelChangePass.TabIndex = 7;
             // 
             // btnUpdatePass
@@ -128,15 +128,15 @@
             this.txtConfirmNewPass.Size = new System.Drawing.Size(237, 25);
             this.txtConfirmNewPass.TabIndex = 16;
             // 
-            // label4
+            // PW_CONFIRM
             // 
-            this.label4.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(3, 127);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(158, 21);
-            this.label4.TabIndex = 15;
-            this.label4.Text = "Confirm new password:";
-            this.label4.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.PW_CONFIRM.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.PW_CONFIRM.Location = new System.Drawing.Point(3, 127);
+            this.PW_CONFIRM.Name = "PW_CONFIRM";
+            this.PW_CONFIRM.Size = new System.Drawing.Size(158, 21);
+            this.PW_CONFIRM.TabIndex = 15;
+            this.PW_CONFIRM.Text = "Confirm new password:";
+            this.PW_CONFIRM.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // txtNewPass
             // 
@@ -151,15 +151,15 @@
             this.txtNewPass.Size = new System.Drawing.Size(237, 25);
             this.txtNewPass.TabIndex = 14;
             // 
-            // label3
+            // PW_NEW
             // 
-            this.label3.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(3, 81);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(158, 21);
-            this.label3.TabIndex = 13;
-            this.label3.Text = "New password:";
-            this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.PW_NEW.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.PW_NEW.Location = new System.Drawing.Point(3, 81);
+            this.PW_NEW.Name = "PW_NEW";
+            this.PW_NEW.Size = new System.Drawing.Size(158, 21);
+            this.PW_NEW.TabIndex = 13;
+            this.PW_NEW.Text = "New password:";
+            this.PW_NEW.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // txtCurPass
             // 
@@ -174,15 +174,15 @@
             this.txtCurPass.Size = new System.Drawing.Size(237, 25);
             this.txtCurPass.TabIndex = 12;
             // 
-            // label2
+            // PW_CUR
             // 
-            this.label2.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(3, 35);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(158, 21);
-            this.label2.TabIndex = 11;
-            this.label2.Text = "Current password:";
-            this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.PW_CUR.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.PW_CUR.Location = new System.Drawing.Point(3, 35);
+            this.PW_CUR.Name = "PW_CUR";
+            this.PW_CUR.Size = new System.Drawing.Size(158, 21);
+            this.PW_CUR.TabIndex = 11;
+            this.PW_CUR.Text = "Current password:";
+            this.PW_CUR.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // panel2
             // 
@@ -302,7 +302,6 @@
             this.btnDeleteImage.TabIndex = 1;
             this.btnDeleteImage.TextColor = System.Drawing.Color.Gainsboro;
             this.btnDeleteImage.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.toolTip1.SetToolTip(this.btnDeleteImage, "Delete Image");
             this.btnDeleteImage.UseVisualStyleBackColor = false;
             this.btnDeleteImage.Click += new System.EventHandler(this.btnDeleteImage_Click);
             // 
@@ -322,7 +321,7 @@
             // panelHeader
             // 
             this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
-            this.panelHeader.Controls.Add(this.label1);
+            this.panelHeader.Controls.Add(this.userManager);
             this.panelHeader.Controls.Add(this.pictureBox1);
             this.panelHeader.Controls.Add(this.btnCloseForm);
             this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
@@ -333,16 +332,16 @@
             this.panelHeader.Size = new System.Drawing.Size(414, 40);
             this.panelHeader.TabIndex = 0;
             // 
-            // label1
+            // userManager
             // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.ForeColor = System.Drawing.Color.DeepSkyBlue;
-            this.label1.Location = new System.Drawing.Point(38, 13);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(98, 16);
-            this.label1.TabIndex = 4;
-            this.label1.Text = "User Manager";
+            this.userManager.AutoSize = true;
+            this.userManager.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.userManager.ForeColor = System.Drawing.Color.DeepSkyBlue;
+            this.userManager.Location = new System.Drawing.Point(38, 13);
+            this.userManager.Name = "userManager";
+            this.userManager.Size = new System.Drawing.Size(98, 16);
+            this.userManager.TabIndex = 4;
+            this.userManager.Text = "User Manager";
             // 
             // pictureBox1
             // 
@@ -390,17 +389,17 @@
             // 
             this.panelRegist.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.panelRegist.Controls.Add(this.cbRole);
-            this.panelRegist.Controls.Add(this.label8);
+            this.panelRegist.Controls.Add(this.ROLE);
             this.panelRegist.Controls.Add(this.btnRegist);
             this.panelRegist.Controls.Add(this.txtPassRegist);
-            this.panelRegist.Controls.Add(this.label5);
+            this.panelRegist.Controls.Add(this.PW);
             this.panelRegist.Controls.Add(this.txtUserName);
-            this.panelRegist.Controls.Add(this.label6);
+            this.panelRegist.Controls.Add(this.USER_NAME);
             this.panelRegist.Controls.Add(this.txtUserID);
-            this.panelRegist.Controls.Add(this.label7);
-            this.panelRegist.Location = new System.Drawing.Point(51, 362);
+            this.panelRegist.Controls.Add(this.USER_ID);
+            this.panelRegist.Location = new System.Drawing.Point(0, 371);
             this.panelRegist.Name = "panelRegist";
-            this.panelRegist.Size = new System.Drawing.Size(337, 157);
+            this.panelRegist.Size = new System.Drawing.Size(393, 148);
             this.panelRegist.TabIndex = 8;
             // 
             // cbRole
@@ -422,15 +421,15 @@
             this.cbRole.Size = new System.Drawing.Size(238, 27);
             this.cbRole.TabIndex = 18;
             // 
-            // label8
+            // ROLE
             // 
-            this.label8.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.Location = new System.Drawing.Point(3, 174);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(158, 21);
-            this.label8.TabIndex = 17;
-            this.label8.Text = "Role:";
-            this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.ROLE.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.ROLE.Location = new System.Drawing.Point(3, 174);
+            this.ROLE.Name = "ROLE";
+            this.ROLE.Size = new System.Drawing.Size(158, 21);
+            this.ROLE.TabIndex = 17;
+            this.ROLE.Text = "Role:";
+            this.ROLE.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // btnRegist
             // 
@@ -477,15 +476,15 @@
             this.txtPassRegist.Size = new System.Drawing.Size(237, 25);
             this.txtPassRegist.TabIndex = 16;
             // 
-            // label5
+            // PW
             // 
-            this.label5.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(3, 127);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(158, 21);
-            this.label5.TabIndex = 15;
-            this.label5.Text = "Password:";
-            this.label5.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.PW.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.PW.Location = new System.Drawing.Point(3, 127);
+            this.PW.Name = "PW";
+            this.PW.Size = new System.Drawing.Size(158, 21);
+            this.PW.TabIndex = 15;
+            this.PW.Text = "Password:";
+            this.PW.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // txtUserName
             // 
@@ -499,15 +498,15 @@
             this.txtUserName.Size = new System.Drawing.Size(237, 25);
             this.txtUserName.TabIndex = 14;
             // 
-            // label6
+            // USER_NAME
             // 
-            this.label6.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label6.Location = new System.Drawing.Point(3, 81);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(158, 21);
-            this.label6.TabIndex = 13;
-            this.label6.Text = "User Name:";
-            this.label6.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.USER_NAME.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.USER_NAME.Location = new System.Drawing.Point(3, 81);
+            this.USER_NAME.Name = "USER_NAME";
+            this.USER_NAME.Size = new System.Drawing.Size(158, 21);
+            this.USER_NAME.TabIndex = 13;
+            this.USER_NAME.Text = "User Name:";
+            this.USER_NAME.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // txtUserID
             // 
@@ -521,15 +520,15 @@
             this.txtUserID.Size = new System.Drawing.Size(237, 25);
             this.txtUserID.TabIndex = 12;
             // 
-            // label7
+            // USER_ID
             // 
-            this.label7.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label7.Location = new System.Drawing.Point(3, 35);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(158, 21);
-            this.label7.TabIndex = 11;
-            this.label7.Text = "User ID:";
-            this.label7.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.USER_ID.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.USER_ID.Location = new System.Drawing.Point(3, 35);
+            this.USER_ID.Name = "USER_ID";
+            this.USER_ID.Size = new System.Drawing.Size(158, 21);
+            this.USER_ID.TabIndex = 11;
+            this.USER_ID.Text = "User ID:";
+            this.USER_ID.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // frmUserManager
             // 
@@ -566,7 +565,7 @@
         private System.Windows.Forms.Panel panelHeader;
         private AKC.VMS.UICustom.ButtonCustom btnCloseForm;
         private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label userManager;
         private UICustom.ButtonCustom btnUpdatePass;
         private System.Windows.Forms.Panel panel2;
         private UICustom.ButtonCustom btnShowRegist;
@@ -574,22 +573,22 @@
         private UICustom.Controls_Custom.PanelGradient panelGradient1;
         private System.Windows.Forms.Panel panelChangePass;
         private System.Windows.Forms.TextBox txtCurPass;
-        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label PW_CUR;
         private System.Windows.Forms.TextBox txtConfirmNewPass;
-        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label PW_CONFIRM;
         private System.Windows.Forms.TextBox txtNewPass;
-        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label PW_NEW;
         private System.Windows.Forms.PictureBox pbImage;
         private System.Windows.Forms.Panel panelRegist;
         private UICustom.ComboBoxCustom cbRole;
-        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label ROLE;
         private UICustom.ButtonCustom btnRegist;
         private System.Windows.Forms.TextBox txtPassRegist;
-        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Label PW;
         private System.Windows.Forms.TextBox txtUserName;
-        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Label USER_NAME;
         private System.Windows.Forms.TextBox txtUserID;
-        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.Label USER_ID;
         private UICustom.ButtonCustom btnDeleteImage;
         private System.Windows.Forms.ToolTip toolTip1;
     }

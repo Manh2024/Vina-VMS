@@ -18,7 +18,7 @@ namespace AKC.VMS.FormDialog
 
             InitializeComponent();
 
-            AllowMoveFormByControl(new Control[] { panelHeader, label1 }, FormBorderStyle.FixedSingle);
+            AllowMoveFormByControl(new Control[] { panelHeader, userManager }, FormBorderStyle.FixedSingle);
 
             using (GraphicsPath gp = new GraphicsPath())
             {
@@ -48,6 +48,9 @@ namespace AKC.VMS.FormDialog
                 cbRole.Items.AddRange(levelAllowRegist);
                 cbRole.SelectedIndex = 0;
             }
+
+            toolTip1.SetToolTip(pbImage, "IMG_CHANGE".Translate());
+            toolTip1.SetToolTip(btnDeleteImage, "IMG_DELETE".Translate());
         }
 
         private void btnCloseForm_Click(object sender, EventArgs e)

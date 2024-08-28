@@ -32,13 +32,14 @@ namespace AKC.VMS
         public FormMain()
         {
             InitializeComponent();
-
+            this.Load += FormMain_Load;
             AllowMoveFormByControl(new Control[] { panelHeader, lbTime, pbLogo }, FormBorderStyle.Sizable);
-
+        }
+        private void FormMain_Load(object sender, EventArgs e)
+        {
             leftBorderBtn = new Panel();
             panelMenu.Controls.Add(leftBorderBtn);
-            VisibilityTextBtn();
-
+            
             using (GraphicsPath gp = new GraphicsPath())
             {
                 gp.AddEllipse(0, 0, btnUserSetting.Width, btnUserSetting.Height);
@@ -52,8 +53,17 @@ namespace AKC.VMS
                 Environment.Exit(0);
             }
             LogInOutChange();//logout
+            GetVersion();
         }
-
+        private void GetVersion()
+        {
+            string path = "version.txt";
+            if (File.Exists(path))
+            {
+                string version = File.ReadAllLines(path)[0];
+                lbVersion.Text = $"Version: {version}";
+            }
+        }
         private void VisibilityTextBtn()
         {
             if (!isShowTextBtn)
@@ -130,11 +140,8 @@ namespace AKC.VMS
             if (!isLogin)
             {
                 //login success
+                VisibilityTextBtn();
                 isLogin = !isLogin;
-                //tbPanelUserInfo.Visible = true;
-                //btnLogInOut.Location = new Point(btnLogInOut.Location.X - tbPanelUserInfo.Width, btnLogInOut.Location.Y);
-                //btnLogInOut.Text = "Logout";
-                //btnLogInOut.IconChar = IconChar.RightFromBracket;
 
                 lbUserID.Text = CommonData.CurUser.UserName;
                 lbRole.Text = CommonData.CurUser.UserLevel.ToString();
@@ -343,9 +350,6 @@ namespace AKC.VMS
                 LogInOutChange();
         }
 
-        private void FormMain_Load(object sender, EventArgs e)
-        {
 
-        }
     }
 }

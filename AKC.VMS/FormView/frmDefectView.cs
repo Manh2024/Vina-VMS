@@ -667,11 +667,12 @@ namespace AKC.VMS.FormView
         }
         public void UpdateVisibleButton_AutoClassification()
         {
+            if (!this.Created) return;
             if (classif_Model == null || classif_Model.ready == false)
-                btnAutoClassify.Invoke((MethodInvoker)(() =>
+                btnAutoClassify.BeginInvoke((MethodInvoker)(() =>
                 btnAutoClassify.Visible = false));
             else
-                btnAutoClassify.Invoke((MethodInvoker)(() =>
+                btnAutoClassify.BeginInvoke((MethodInvoker)(() =>
                 btnAutoClassify.Visible = CommonData.ProgSetting.UseAIForClassification));
         }
         private void AutoClassification_Click(object sender, EventArgs e)
@@ -701,13 +702,13 @@ namespace AKC.VMS.FormView
             if (tbHoleNG.IsNullOrEmpty())
                 return;
 
-            Stopwatch sw = new Stopwatch();
+            //Stopwatch sw = new Stopwatch();
 
             List<string> holeID_list = new List<string>();
             Dictionary<int, Bitmap> dicHoleBmp = new Dictionary<int, Bitmap>();
             string[] predict_outputs;
 
-            sw.Restart();
+            //sw.Restart();
 
             // Get Hole Images and Hole ID
             if (usePathImage)
@@ -746,13 +747,13 @@ namespace AKC.VMS.FormView
                 }
             }
 
-            sw.Stop();
-            Console.WriteLine("Time Get Hole: " + sw.ElapsedMilliseconds.ToString());
+            //sw.Stop();
+            //Console.WriteLine("Time Get Hole: " + sw.ElapsedMilliseconds.ToString());
 
-            sw.Restart();
+            //sw.Restart();
             predict_outputs = classif_Model.prediction(dicHoleBmp.Values.ToList());
-            sw.Stop();
-            Console.WriteLine("Time Classify: " + sw.ElapsedMilliseconds.ToString());
+            //sw.Stop();
+            //Console.WriteLine("Time Classify: " + sw.ElapsedMilliseconds.ToString());
 
             if (predict_outputs == null || predict_outputs.Any(item => item == null)) return;
 

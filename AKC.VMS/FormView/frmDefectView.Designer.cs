@@ -597,13 +597,14 @@ namespace AKC.VMS.FormView
             this.btnAutoClassify.IsUseThemeColor = false;
             this.btnAutoClassify.Location = new System.Drawing.Point(3, 0);
             this.btnAutoClassify.Name = "btnAutoClassify";
-            this.btnAutoClassify.Size = new System.Drawing.Size(159, 39);
+            this.btnAutoClassify.Size = new System.Drawing.Size(189, 39);
             this.btnAutoClassify.TabIndex = 8;
             this.btnAutoClassify.Text = "Classification By AI";
             this.btnAutoClassify.TextColor = System.Drawing.Color.DodgerBlue;
             this.btnAutoClassify.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnAutoClassify.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnAutoClassify.UseVisualStyleBackColor = false;
+            this.btnAutoClassify.Visible = false;
             this.btnAutoClassify.Click += new System.EventHandler(this.AutoClassification_Click);
             // 
             // pagingLayout1

@@ -37,7 +37,7 @@
             this.btnClose = new AKC.VMS.UICustom.ButtonCustom();
             this.label4 = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
-            this.PASSW = new System.Windows.Forms.Label();
+            this.PW = new System.Windows.Forms.Label();
             this.txtUserID = new System.Windows.Forms.TextBox();
             this.USER_ID = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
@@ -57,7 +57,7 @@
             this.panelGradient1.Controls.Add(this.btnClose);
             this.panelGradient1.Controls.Add(this.label4);
             this.panelGradient1.Controls.Add(this.txtPassword);
-            this.panelGradient1.Controls.Add(this.PASSW);
+            this.panelGradient1.Controls.Add(this.PW);
             this.panelGradient1.Controls.Add(this.txtUserID);
             this.panelGradient1.Controls.Add(this.USER_ID);
             this.panelGradient1.Controls.Add(this.label1);
@@ -219,19 +219,19 @@
             this.txtPassword.TabIndex = 2;
             this.txtPassword.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtPassword_KeyDown);
             // 
-            // PASSW
+            // PW
             // 
-            this.PASSW.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.PASSW.AutoSize = true;
-            this.PASSW.BackColor = System.Drawing.Color.Transparent;
-            this.PASSW.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.PASSW.ForeColor = System.Drawing.Color.Silver;
-            this.PASSW.Location = new System.Drawing.Point(42, 291);
-            this.PASSW.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.PASSW.Name = "PASSW";
-            this.PASSW.Size = new System.Drawing.Size(67, 17);
-            this.PASSW.TabIndex = 4;
-            this.PASSW.Text = "Password:";
+            this.PW.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.PW.AutoSize = true;
+            this.PW.BackColor = System.Drawing.Color.Transparent;
+            this.PW.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.PW.ForeColor = System.Drawing.Color.Silver;
+            this.PW.Location = new System.Drawing.Point(42, 291);
+            this.PW.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.PW.Name = "PW";
+            this.PW.Size = new System.Drawing.Size(67, 17);
+            this.PW.TabIndex = 4;
+            this.PW.Text = "Password:";
             // 
             // txtUserID
             // 
@@ -317,7 +317,7 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label USER_ID;
         private System.Windows.Forms.TextBox txtPassword;
-        private System.Windows.Forms.Label PASSW;
+        private System.Windows.Forms.Label PW;
         private System.Windows.Forms.Label label4;
         private UICustom.ButtonCustom btnClose;
         private UICustom.ButtonCustom btnLogin;
