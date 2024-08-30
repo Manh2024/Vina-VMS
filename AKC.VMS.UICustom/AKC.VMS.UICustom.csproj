@@ -88,7 +88,7 @@
     <Compile Include="Controls Custom\PagingLayout.Designer.cs">
       <DependentUpon>PagingLayout.cs</DependentUpon>
     </Compile>
-    <Compile Include="Controls Custom\Panel1.cs">
+    <Compile Include="Controls Custom\PanelDoubleBuffered.cs">
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="Controls Custom\PanelGradient.cs">

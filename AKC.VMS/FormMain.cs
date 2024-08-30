@@ -323,6 +323,13 @@ namespace AKC.VMS
         private void btnUserSetting_Click(object sender, EventArgs e)
         {
             var c = sender as Control;
+            foreach(var item in contextMenuUser.Items)
+            {
+                if (item is ToolStripMenuItem tsmi)
+                {
+                    tsmi.Text = tsmi.Name.Translate();
+                }
+            }
             contextMenuUser.Show(c, c.Width - contextMenuUser.Width, c.Height);
         }
 

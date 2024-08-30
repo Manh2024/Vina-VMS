@@ -61,7 +61,7 @@ namespace AKC.VMS.FormView
             this.label3 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
             this.dtpStart = new System.Windows.Forms.DateTimePicker();
-            this.panelDefectView = new AKC.VMS.UICustom.Panel1();
+            this.panelDefectView = new AKC.VMS.UICustom.PanelDoubleBuffered();
             this.flPanelDefectView = new AKC.VMS.UICustom.FlowLayoutPanelCustom();
             this.panel13 = new System.Windows.Forms.Panel();
             this.btnAutoClassify = new AKC.VMS.UICustom.ButtonCustom();
@@ -1784,7 +1784,7 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.TextBox txtInfoRecipeID;
         private System.Windows.Forms.Label label11;
-        private Panel1 panelDefectView;
+        private PanelDoubleBuffered panelDefectView;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.CheckBox checkBox2;
         private System.Windows.Forms.CheckBox checkBox1;

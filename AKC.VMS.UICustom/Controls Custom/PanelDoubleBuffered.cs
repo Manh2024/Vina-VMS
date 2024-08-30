@@ -8,12 +8,11 @@ using System.Windows.Forms;
 
 namespace AKC.VMS.UICustom
 { 
-    public class Panel1: Panel
+    public class PanelDoubleBuffered: Panel
     {
-        public Panel1() 
+        public PanelDoubleBuffered() 
         {
             DoubleBuffered = true;
         }
-
     }
 }

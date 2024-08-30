@@ -118,10 +118,10 @@ namespace AKC.VMS.UserControls
                 dgvMapDefectCodeList.CommitEdit(DataGridViewDataErrorContexts.Commit);
 
                 var index = dgvMapDefectCodeList.CurrentCell.RowIndex;
-                var newValue = dgvMapDefectCodeList.CurrentCell.Value;
+                var newValue = dgvMapDefectCodeList.CurrentCell.Value.NullString();
 
                 var cells = dgvMapDefectCodeList.Rows[index].Cells;
-                cells[ColDefectName.Index].Value = CommonData.DefectCodes.FirstOrDefault(d => d.Code == (string)newValue).DefectName;
+                cells[ColDefectName.Index].Value = CommonMethod.GetDefectName(newValue);
             }
         }
 
@@ -141,7 +141,7 @@ namespace AKC.VMS.UserControls
                 var cells = dgvMapDefectCodeList.Rows[i].Cells;
                 cells[ColDefectClass.Index].Value = defectClassArray[i];
                 cells[ColDefectCode.Index].Value = defectCodeArray[i];
-                cells[ColDefectName.Index].Value = (CommonData.DefectCodes.FirstOrDefault(d => d.Code == defectCodeArray[i])?? new DefectCode()).DefectName;
+                cells[ColDefectName.Index].Value = CommonMethod.GetDefectName(defectCodeArray[i]);
             }
         }
 

@@ -36,7 +36,6 @@ namespace AKC.VMS.UICustom.Controls_Custom
         {
             base.OnPaint(e);
 
-            // Tạo một LinearGradientBrush để vẽ gradient
             using (LinearGradientBrush brush = new LinearGradientBrush(this.ClientRectangle, GradientColor1, GradientColor2, GradientAngle))
             {
                 e.Graphics.FillRectangle(brush, this.ClientRectangle);

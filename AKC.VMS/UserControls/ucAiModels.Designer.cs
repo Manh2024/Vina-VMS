@@ -36,7 +36,7 @@
             this.label1 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.chkbUseAiClassif = new System.Windows.Forms.CheckBox();
-            this.panel11 = new AKC.VMS.UICustom.Panel1();
+            this.panel11 = new AKC.VMS.UICustom.PanelDoubleBuffered();
             this.dgvMapDefectCodeList = new AKC.VMS.UICustom.DataGridViewCustom();
             this.ColDefectClass = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.ColDefectCode = new System.Windows.Forms.DataGridViewComboBoxColumn();
@@ -204,7 +204,7 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.CheckBox chkbUseAiClassif;
         private UICustom.DataGridViewCustom dgvMapDefectCodeList;
-        private UICustom.Panel1 panel11;
+        private UICustom.PanelDoubleBuffered panel11;
         private System.Windows.Forms.DataGridViewTextBoxColumn ColDefectClass;
         private System.Windows.Forms.DataGridViewComboBoxColumn ColDefectCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn ColDefectName;

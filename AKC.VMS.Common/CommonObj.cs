@@ -68,6 +68,8 @@ namespace AKC.VMS.Common
             SkipDataColor = src.SkipDataColor;
             OtherSideColor = src.OtherSideColor;
             Language = src.Language;
+            UseAIForSR = src.UseAIForSR;
+            UseAIForClassification = src.UseAIForClassification;
         }
     }
     public class DefectCode

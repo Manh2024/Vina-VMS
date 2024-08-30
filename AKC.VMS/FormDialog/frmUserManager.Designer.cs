@@ -356,6 +356,7 @@
             // 
             // btnCloseForm
             // 
+            this.btnCloseForm.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnCloseForm.AutoIconColor = false;
             this.btnCloseForm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
             this.btnCloseForm.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
@@ -364,7 +365,6 @@
             this.btnCloseForm.BorderSize = 0;
             this.btnCloseForm.Checked = false;
             this.btnCloseForm.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCloseForm.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnCloseForm.FlatAppearance.BorderSize = 0;
             this.btnCloseForm.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.btnCloseForm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -373,12 +373,11 @@
             this.btnCloseForm.IconChar = FontAwesome.Sharp.IconChar.Close;
             this.btnCloseForm.IconColor = System.Drawing.Color.White;
             this.btnCloseForm.IconFont = FontAwesome.Sharp.IconFont.Solid;
-            this.btnCloseForm.IconSize = 27;
-            this.btnCloseForm.ImageAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnCloseForm.IconSize = 25;
             this.btnCloseForm.IsUseThemeColor = false;
-            this.btnCloseForm.Location = new System.Drawing.Point(377, 0);
+            this.btnCloseForm.Location = new System.Drawing.Point(382, 5);
             this.btnCloseForm.Name = "btnCloseForm";
-            this.btnCloseForm.Size = new System.Drawing.Size(37, 40);
+            this.btnCloseForm.Size = new System.Drawing.Size(30, 30);
             this.btnCloseForm.TabIndex = 2;
             this.btnCloseForm.TextColor = System.Drawing.SystemColors.ControlText;
             this.btnCloseForm.Theme = AKC.VMS.UICustom.Theme.Dark;

@@ -42,7 +42,7 @@
             this.tbPanelUserInfo = new System.Windows.Forms.TableLayoutPanel();
             this.lbRole = new System.Windows.Forms.Label();
             this.ROLE = new System.Windows.Forms.Label();
-            this.USER_ID = new System.Windows.Forms.Label();
+            this.USER_NAME = new System.Windows.Forms.Label();
             this.lbUserID = new System.Windows.Forms.Label();
             this.btnUserSetting = new System.Windows.Forms.Button();
             this.lbTime = new System.Windows.Forms.Label();
@@ -274,7 +274,7 @@
             this.tbPanelUserInfo.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tbPanelUserInfo.Controls.Add(this.lbRole, 3, 0);
             this.tbPanelUserInfo.Controls.Add(this.ROLE, 2, 0);
-            this.tbPanelUserInfo.Controls.Add(this.USER_ID, 0, 0);
+            this.tbPanelUserInfo.Controls.Add(this.USER_NAME, 0, 0);
             this.tbPanelUserInfo.Controls.Add(this.lbUserID, 1, 0);
             this.tbPanelUserInfo.Controls.Add(this.btnUserSetting, 4, 0);
             this.tbPanelUserInfo.Location = new System.Drawing.Point(798, 25);
@@ -310,18 +310,18 @@
             this.ROLE.Text = "Role:";
             this.ROLE.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
-            // USER_ID
+            // USER_NAME
             // 
-            this.USER_ID.AutoSize = true;
-            this.USER_ID.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.USER_ID.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.USER_ID.ForeColor = System.Drawing.Color.LightBlue;
-            this.USER_ID.Location = new System.Drawing.Point(3, 0);
-            this.USER_ID.Name = "USER_ID";
-            this.USER_ID.Size = new System.Drawing.Size(70, 35);
-            this.USER_ID.TabIndex = 8;
-            this.USER_ID.Text = "User Name:";
-            this.USER_ID.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.USER_NAME.AutoSize = true;
+            this.USER_NAME.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.USER_NAME.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.USER_NAME.ForeColor = System.Drawing.Color.LightBlue;
+            this.USER_NAME.Location = new System.Drawing.Point(3, 0);
+            this.USER_NAME.Name = "USER_NAME";
+            this.USER_NAME.Size = new System.Drawing.Size(70, 35);
+            this.USER_NAME.TabIndex = 8;
+            this.USER_NAME.Text = "User Name:";
+            this.USER_NAME.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // lbUserID
             // 
@@ -339,6 +339,7 @@
             // btnUserSetting
             // 
             this.btnUserSetting.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(64)))));
+            this.btnUserSetting.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnUserSetting.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.btnUserSetting.FlatAppearance.BorderSize = 0;
             this.btnUserSetting.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
@@ -557,7 +558,7 @@
         private System.Windows.Forms.TableLayoutPanel tbPanelUserInfo;
         private System.Windows.Forms.Label lbRole;
         private System.Windows.Forms.Label ROLE;
-        private System.Windows.Forms.Label USER_ID;
+        private System.Windows.Forms.Label USER_NAME;
         private System.Windows.Forms.Button btnUserSetting;
         private UICustom.ContextMenuStripCustom contextMenuUser;
         private UICustom.ToolStripMenuItemCustom userManager;
