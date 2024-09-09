@@ -266,5 +266,10 @@ namespace AKC.VMS.Common.DataBase
 
             return DbExecute.ExecuteNonQuery(queryInsert) >= 0;
         }
+        public static DataTable GetPanelByLotClassificated(string LotNo, string Tool)
+        {
+            string query = DbQuery.GetPanelByLotNoClassificated( LotNo, Tool);
+            return DbExecute.ExcuteQueryTable(query);
+        }
     }
 }

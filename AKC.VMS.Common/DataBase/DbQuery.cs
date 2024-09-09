@@ -248,8 +248,8 @@ namespace AKC.VMS.Common.DataBase
 
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     TOP 1000");
-            sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");           
-            sql.AppendLine($"    , a.LotNo          as '{colsName.LotID}'");
+            //sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");           
+            sql.AppendLine($"     a.LotNo          as '{colsName.LotID}'");
             sql.AppendLine($"    , a.Tool           as '{colsName.Tool}'");
             sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");          
             sql.AppendLine($"    , b.RecipeId       as '{colsName.RecipeID}'");
@@ -281,8 +281,8 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine($"    AND a.HDate BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
             }
             sql.AppendLine(" GROUP BY");
-            sql.AppendLine("     a.HDate, a.Tool , a.LotNo , a.JobId , b.RecipeId ");
-            sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
+            sql.AppendLine("     a.Tool , a.LotNo , a.JobId , b.RecipeId ");
+           // sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
 
             return sql.ToString();
         }
@@ -587,6 +587,16 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
             sql.AppendLine("     AND Tool= '" + Tool + "'");
             sql.AppendLine("     AND HDate= '" + Date + "'");
+            sql.AppendLine(";");
+            return sql.ToString();
+        }
+        public static string GetPanelByLotNoClassificated(string LotNo, string Tool)
+        {//select * from ClassificationResult where LotNo='00000000' AND Tool='W09-033-AC' and HDate='20240516' 
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" Select * FROM");            
+            sql.AppendLine("     ClassificationResult ");
+            sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
+            sql.AppendLine("     AND Tool= '" + Tool + "'");           
             sql.AppendLine(";");
             return sql.ToString();
         }
