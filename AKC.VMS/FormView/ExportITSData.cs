@@ -626,11 +626,12 @@ namespace AKC.VMS.FormView
                 {
                     if (slPanle.Contains(element.PanelNo))
                     {
-                        var path_sub = Path.Combine(path, txtModel.Text, txt_LotID.Text, element.PanelNo, element.Layer);
+                        
+                        string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + element.PanelNo + "_" + element.Layer+"_"+ element.Date+element.Time+"_"+element.Side+"HoleClassificationStatus.csv";
                         try
                         {
-                            Directory.CreateDirectory(path_sub);
-                            var path_des = Path.Combine(path_sub, element.Side + "Classificate.dat");
+                            
+                            var path_des = Path.Combine(path, nameFileSave);
                             File.Copy(element.Classificate_path, path_des, true);
                             
                         }
@@ -675,12 +676,11 @@ namespace AKC.VMS.FormView
                 {
                     if (slPanle.Contains(element.PanelNo))
                     {
-                        var path_sub = Path.Combine(path, txtModel.Text, txt_LotID.Text, element.PanelNo, element.Layer);
+                        string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + element.PanelNo+"_"+element.Layer+"_"+element.Date+element.Time+"_" + element.Side+ "Report.csv";                    
                         try
                         {
-                            Directory.CreateDirectory(path_sub);
-                            var path_des = Path.Combine(path_sub, element.Side + "Result.dat");
-                            File.Copy(element.Result_path, path_des, true);
+                            var path_des = Path.Combine(path, nameFileSave);
+                            File.Copy(element.Report_path, path_des, true);
                             
                         }
                         catch (Exception ex)
