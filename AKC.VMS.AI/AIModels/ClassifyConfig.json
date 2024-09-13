@@ -5,7 +5,7 @@
   "inputWidth": 80,
   "channel": 3,
   "normalize": 1,
-  "threshold": 0.7,
+  "threshold": 0.8,
   "classes": [
     "Foreign material",
     "Over etching",

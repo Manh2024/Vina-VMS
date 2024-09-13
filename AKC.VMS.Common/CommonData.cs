@@ -87,7 +87,7 @@ namespace AKC.VMS.Common
             using (var tb = DbMethod.LoadTableMappingDefectClassCode())
             {
                 dicDefectClassCode.Clear();
-                if (tb == null || tb.Rows.Count == 0) return false;
+                if (tb == null) return false;
                 foreach (DataRow row in tb.Rows)
                 {
                     dicDefectClassCode[row[0].NullString()] = row[1].NullString();
