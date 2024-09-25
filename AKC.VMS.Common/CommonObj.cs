@@ -240,9 +240,9 @@ namespace AKC.VMS.Common
             public string topStrip { get; } = "Top Strip Defect";
             public string topPanel { get; } = "Top Panel Defect";
 
-            public string bottomUnit { get; } = "BTM Unit Defect";
-            public string bottomStrip { get; } = "BTM Strip Defect";
-            public string bottomPanel { get; } = "BTM Panel Defect";
+            public string bottomdefectUnit { get; } = "BTM Unit Defect";
+            public string bottomdefectStrip { get; } = "BTM Strip Defect";
+            public string bottomdefectPanel { get; } = "BTM Panel Defect";
             public string Total { get; } = "Total";
         }
         public class ITSReportInfor

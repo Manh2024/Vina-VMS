@@ -102,6 +102,7 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.InsertIntoClassification_Result(param);
             return DbExecute.ExcuteQueryTable(query);
         }
+      
         public static DataTable ClearClassificationResult(ParamsValue param)
         {
             string query = DbQuery.ClearClassificationResult(param);
@@ -269,6 +270,16 @@ namespace AKC.VMS.Common.DataBase
         public static DataTable GetPanelByLotClassificated(string LotNo, string Tool)
         {
             string query = DbQuery.GetPanelByLotNoClassificated( LotNo, Tool);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable CheckClassificatedExist(string LotNo, string Tool, string PanelNo, string Date, string LayerTop, string LayerBottom)
+        {
+            string query = DbQuery.CheckClassificatedByLotNo(LotNo,Tool,PanelNo,Date,LayerTop,LayerBottom);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer)
+        {
+            string query = DbQuery.UpdateIntoClassification_Result(LotID,Tool,PanelNo,Date,BottomLayer,TopLayer);
             return DbExecute.ExcuteQueryTable(query);
         }
     }

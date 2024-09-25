@@ -20,6 +20,7 @@ using AKC.VMS.Common.Tool;
 using System.Threading;
 using System.Runtime.InteropServices;
 using System.IO.Compression;
+using System.Collections;
 
 namespace AKC.VMS.FormView
 {
@@ -1349,7 +1350,9 @@ namespace AKC.VMS.FormView
                         break;
                     }
                 }
-                DbMethod.ClearClassificationResult(curParam);
+              
+                //DbMethod.ClearClassificationResult(curParam);
+
                 if (isFinish)
                 {
                     if (!isReadCSVCompleted)
@@ -1361,7 +1364,15 @@ namespace AKC.VMS.FormView
                     }
                     else
                     {
-                        DbMethod.InsertIntoClassification_Result(curParam);
+                        var x = DbMethod.CheckClassificatedExist(curParam.LotID,curParam.Tool,curParam.PanelNo,curParam.Date,curParam.BottomLayer,curParam.TopLayer);
+                        if (x.Rows.Count > 0)
+                        {
+                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer);
+                        }
+                        else
+                        {
+                            DbMethod.InsertIntoClassification_Result(curParam);
+                        }                             
                         ClassifitionResultSaveToFile();
                     }
                 }

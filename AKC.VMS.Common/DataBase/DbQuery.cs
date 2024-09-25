@@ -506,11 +506,15 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(" INSERT INTO");
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     ( ");
-            sql.AppendLine("       HDate ");
-            sql.AppendLine("     , HTime ");
+            sql.AppendLine("       HDate ");           
             sql.AppendLine("     , Tool ");
-            sql.AppendLine("     , Layer ");
-            sql.AppendLine("     , Side ");
+            sql.AppendLine("     , Layer_Bottom ");
+            sql.AppendLine("     , Layer_Top ");
+            if (CommonData.IsTopLayer)
+            {
+                sql.AppendLine("     , End_Top ");
+            }
+            else sql.AppendLine("     , End_Bottom ");
             sql.AppendLine("     , PanelNo ");
             sql.AppendLine("     , LotNo ");                          
             sql.AppendLine("     , JobID");
@@ -520,20 +524,11 @@ namespace AKC.VMS.Common.DataBase
            // {
                 StringBuilder insert = new StringBuilder();
                 insert.AppendLine("     ( ");
-                insert.AppendLine("       '" + param.Date+"'");
-                insert.AppendLine("       ,'" + param.Time+"'");
+                insert.AppendLine("       '" + param.Date+"'");                
                 insert.AppendLine("       ,'" + param.Tool + "'");
-                if (CommonData.IsTopLayer)
-                {
-                    insert.AppendLine("       ,'" + param.TopLayer + "'");
-                    insert.AppendLine("       ,'T'");
-
-                }
-                else
-                {
-                    insert.AppendLine("       ,'" + param.BottomLayer + "'");
-                    insert.AppendLine("       ,'B'");
-                }
+                insert.AppendLine("       ,'" + param.BottomLayer + "'");
+                insert.AppendLine("       ,'" + param.TopLayer + "'");              
+                insert.AppendLine("       ,'End'");               
                 insert.AppendLine("       ,'" + param.PanelNo + "'");
                 insert.AppendLine("       ,'" + param.LotID + "'");          
                 insert.AppendLine("       ,'" + param.JobID + "'");
@@ -548,6 +543,43 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(" ;");
             return sql.ToString();
         }
+        public static string UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer)
+        {
+            StringBuilder sql = new StringBuilder();
+            if (CommonData.IsTopLayer)
+            {
+                sql.AppendLine(" UPDATE ClassificationResult");
+                sql.AppendLine("     SET ");
+                sql.AppendLine("       End_Top= ");                           
+                sql.AppendLine("       'End'");
+                sql.AppendLine("     WHERE ");                
+                sql.AppendLine("       HDate= '" + Date + "'");
+                sql.AppendLine("     AND Tool= '" + Tool + "'");
+                sql.AppendLine("     AND PanelNo= '" + PanelNo + "'");
+                sql.AppendLine("     AND LotNo= '" + LotID + "'");
+                sql.AppendLine("     AND LayerBottom= '" + BottomLayer + "'");
+                sql.AppendLine("     AND LayerTop= '" + TopLayer + "'");
+                sql.AppendLine(" ;");
+            }
+            else
+            {
+                sql.AppendLine(" UPDATE ClassificationResult");
+                sql.AppendLine("     SET ");
+                sql.AppendLine("       End_Bottom= ");
+                sql.AppendLine("       'End'");
+                sql.AppendLine("     WHERE ");               
+                sql.AppendLine("       HDate= '" + Date + "'");
+                sql.AppendLine("     AND Tool= '" + Tool + "'");
+                sql.AppendLine("     AND PanelNo= '" + PanelNo + "'");
+                sql.AppendLine("     AND LotNo= '" + LotID + "'");
+                sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
+                sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
+                sql.AppendLine(" ;");
+
+            }
+            return sql.ToString();
+        }
+
         public static string ClearClassificationResult(ParamsValue param)
         {
             StringBuilder sql = new StringBuilder();
@@ -558,8 +590,13 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     AND Tool= '" + param.Tool + "'");
             sql.AppendLine("     AND PanelNO= '" + param.PanelNo + "'");
             sql.AppendLine("     AND LotNO= '" + param.LotID + "'");
-            sql.AppendLine("     AND JobID= '" + param.JobID + "'");          
-
+            sql.AppendLine("     AND JobID= '" + param.JobID + "'");
+            if (CommonData.IsTopLayer)
+            {
+                sql.AppendLine("     AND Layer= '" + param.TopLayer + "'");
+            }
+            else
+                sql.AppendLine("     AND Layer= '" + param.BottomLayer + "'");
             return sql.ToString();
         }
         public static string CheckExistClassificationResult(ParamsValue param)
@@ -598,6 +635,19 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
             sql.AppendLine("     AND Tool= '" + Tool + "'");           
             sql.AppendLine(";");
+            return sql.ToString();
+        }
+        public static string CheckClassificatedByLotNo(string LotNo, string Tool,string PanelNo, string Date,string LayerTop, string LayerBottom)
+        { 
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine(" Select * FROM");
+            sql.AppendLine("     ClassificationResult ");
+            sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
+            sql.AppendLine("     AND Tool= '" + Tool + "'");
+            sql.AppendLine("     AND HDate= '" + Date + "'");
+            sql.AppendLine("     AND PanelNo= '" + PanelNo + "'");
+            sql.AppendLine("     AND Layer_Bottom= '" + LayerTop + "'");
+            sql.AppendLine("     AND Layer_Top= '" + LayerBottom + "'");         
             return sql.ToString();
         }
     }

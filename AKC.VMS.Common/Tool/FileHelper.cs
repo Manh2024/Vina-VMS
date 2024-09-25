@@ -102,7 +102,7 @@ namespace AKC.VMS.Common.Tool
                             {
                                 sw.WriteLine($"{param.LotID}," +
                                              $"{param.PanelNo}," +
-                                             $"{state},{state}," +
+                                             $"{state}," +
                                              $"{stripChar}," +
                                              $"{rowHole[colsName.UnitArray_X]}," +
                                              $"{rowHole[colsName.UnitArray_Y]}," +
