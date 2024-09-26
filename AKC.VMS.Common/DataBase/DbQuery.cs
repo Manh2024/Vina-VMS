@@ -519,31 +519,24 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     , LotNo ");                          
             sql.AppendLine("     , JobID");
             sql.AppendLine("     ) ");
-            sql.AppendLine("  VALUES ");
-           //for(int i=0;i<defect.Rows.Count;i++)
-           // {
-                StringBuilder insert = new StringBuilder();
-                insert.AppendLine("     ( ");
-                insert.AppendLine("       '" + param.Date+"'");                
-                insert.AppendLine("       ,'" + param.Tool + "'");
-                insert.AppendLine("       ,'" + param.BottomLayer + "'");
-                insert.AppendLine("       ,'" + param.TopLayer + "'");              
-                insert.AppendLine("       ,'End'");               
-                insert.AppendLine("       ,'" + param.PanelNo + "'");
-                insert.AppendLine("       ,'" + param.LotID + "'");          
-                insert.AppendLine("       ,'" + param.JobID + "'");
-                insert.AppendLine("     ) ");
-             /*   if (i!=defect.Rows.Count - 1)
-                {
-                    insert.AppendLine(",");
-                }*/
-                
-                sql.Append(insert.ToString());
+            sql.AppendLine("  VALUES ");          
+            StringBuilder insert = new StringBuilder();
+            insert.AppendLine("     ( ");
+            insert.AppendLine("       '" + param.Date+"'");                
+            insert.AppendLine("       ,'" + param.Tool + "'");
+            insert.AppendLine("       ,'" + param.BottomLayer + "'");
+            insert.AppendLine("       ,'" + param.TopLayer + "'");              
+            insert.AppendLine("       ,'End'");               
+            insert.AppendLine("       ,'" + param.PanelNo + "'");
+            insert.AppendLine("       ,'" + param.LotID + "'");          
+            insert.AppendLine("       ,'" + param.JobID + "'");
+            insert.AppendLine("     ) ");                          
+            sql.Append(insert.ToString());
             //}
             sql.AppendLine(" ;");
             return sql.ToString();
         }
-        public static string UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer)
+        public static string UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer,string JobID)
         {
             StringBuilder sql = new StringBuilder();
             if (CommonData.IsTopLayer)
@@ -559,6 +552,7 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine("     AND LotNo= '" + LotID + "'");
                 sql.AppendLine("     AND LayerBottom= '" + BottomLayer + "'");
                 sql.AppendLine("     AND LayerTop= '" + TopLayer + "'");
+                sql.AppendLine("     AND JobId= '" + JobID + "'");
                 sql.AppendLine(" ;");
             }
             else
@@ -574,6 +568,7 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine("     AND LotNo= '" + LotID + "'");
                 sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                 sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
+                sql.AppendLine("     AND JobId= '" + JobID + "'");
                 sql.AppendLine(" ;");
 
             }
@@ -627,17 +622,18 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(";");
             return sql.ToString();
         }
-        public static string GetPanelByLotNoClassificated(string LotNo, string Tool)
+        public static string GetPanelByLotNoClassificated(string LotNo, string Tool,string JobID)
         {//select * from ClassificationResult where LotNo='00000000' AND Tool='W09-033-AC' and HDate='20240516' 
             StringBuilder sql = new StringBuilder();
             sql.AppendLine(" Select * FROM");            
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
             sql.AppendLine("     AND Tool= '" + Tool + "'");           
+            sql.AppendLine("     AND JobId= '" + JobID + "'");
             sql.AppendLine(";");
             return sql.ToString();
         }
-        public static string CheckClassificatedByLotNo(string LotNo, string Tool,string PanelNo, string Date,string LayerTop, string LayerBottom)
+        public static string CheckClassificatedByLotNo(string LotNo, string Tool,string PanelNo, string Date,string LayerTop, string LayerBottom,string JobID)
         { 
             StringBuilder sql = new StringBuilder();
             sql.AppendLine(" Select * FROM");
@@ -647,7 +643,9 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     AND HDate= '" + Date + "'");
             sql.AppendLine("     AND PanelNo= '" + PanelNo + "'");
             sql.AppendLine("     AND Layer_Bottom= '" + LayerTop + "'");
-            sql.AppendLine("     AND Layer_Top= '" + LayerBottom + "'");         
+            sql.AppendLine("     AND Layer_Top= '" + LayerBottom + "'");
+            sql.AppendLine("     AND HDate= '" + Date + "'");
+            sql.AppendLine("     AND JobId= '" + JobID + "'");
             return sql.ToString();
         }
     }

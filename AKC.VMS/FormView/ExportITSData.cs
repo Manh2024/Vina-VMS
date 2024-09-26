@@ -386,13 +386,12 @@ namespace AKC.VMS.FormView
         private void dgvClassificatedSearchInfo_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)/////////////////////////
         {
             dataTable.Clear();
-           
+            if (e.RowIndex < 0) return;
             btnITSReport.Enabled = true;
             btnClassifiicateReport.Enabled = true;
             btnResult.Enabled = true;
             btnInit();
-            if (e.RowIndex < 0) return;
-           
+        
             var dgvclassificated = sender as DataGridView;
             var row = dgvclassificated.Rows[e.RowIndex];
             var colsNameClassificated = CommonData.ColsNameTable.TbClassificatedWorkInfo;           
@@ -400,8 +399,9 @@ namespace AKC.VMS.FormView
             string lotID = row.Cells[colsNameClassificated.LotID].Value.NullString();           
             string recipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();            
             string jobID = row.Cells[colsNameClassificated.JobID].Value.NullString();
+            
 
-            var ResultbyPanel = DbMethod.GetPanelByLotClassificated(lotID,tool);
+            var ResultbyPanel = DbMethod.GetPanelByLotClassificated(lotID,tool,jobID);
             listDataInfor = new List<DataInfor>();
             for(int i=0;i< ResultbyPanel.Rows.Count;i++) 
             {

@@ -267,19 +267,19 @@ namespace AKC.VMS.Common.DataBase
 
             return DbExecute.ExecuteNonQuery(queryInsert) >= 0;
         }
-        public static DataTable GetPanelByLotClassificated(string LotNo, string Tool)
+        public static DataTable GetPanelByLotClassificated(string LotNo, string Tool,string JobID)
         {
-            string query = DbQuery.GetPanelByLotNoClassificated( LotNo, Tool);
+            string query = DbQuery.GetPanelByLotNoClassificated( LotNo, Tool,JobID);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable CheckClassificatedExist(string LotNo, string Tool, string PanelNo, string Date, string LayerTop, string LayerBottom)
+        public static DataTable CheckClassificatedExist(string LotNo, string Tool, string PanelNo, string Date, string LayerTop, string LayerBottom,string JobID)
         {
-            string query = DbQuery.CheckClassificatedByLotNo(LotNo,Tool,PanelNo,Date,LayerTop,LayerBottom);
+            string query = DbQuery.CheckClassificatedByLotNo(LotNo,Tool,PanelNo,Date,LayerTop,LayerBottom,JobID);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer)
+        public static DataTable UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer,string JobID)
         {
-            string query = DbQuery.UpdateIntoClassification_Result(LotID,Tool,PanelNo,Date,BottomLayer,TopLayer);
+            string query = DbQuery.UpdateIntoClassification_Result(LotID,Tool,PanelNo,Date,BottomLayer,TopLayer,JobID);
             return DbExecute.ExcuteQueryTable(query);
         }
     }

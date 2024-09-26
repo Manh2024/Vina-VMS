@@ -1362,10 +1362,10 @@ namespace AKC.VMS.FormView
                     }
                     else
                     {
-                        var x = DbMethod.CheckClassificatedExist(curParam.LotID,curParam.Tool,curParam.PanelNo,curParam.Date,curParam.BottomLayer,curParam.TopLayer);
+                        var x = DbMethod.CheckClassificatedExist(curParam.LotID,curParam.Tool,curParam.PanelNo,curParam.Date,curParam.BottomLayer,curParam.TopLayer,curParam.JobID);
                         if (x.Rows.Count > 0)
                         {
-                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer);
+                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer,curParam.JobID);
                         }
                         else
                         {
