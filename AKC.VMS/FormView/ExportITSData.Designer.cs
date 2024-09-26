@@ -53,10 +53,10 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle23 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle27 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle28 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle29 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle24 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle25 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle26 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle29 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.panel1 = new System.Windows.Forms.Panel();
             this.panel13 = new System.Windows.Forms.Panel();
@@ -162,6 +162,20 @@
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.panel29 = new System.Windows.Forms.Panel();
             this.gdvworkPanelInfor = new AKC.VMS.UICustom.DataGridViewCustom();
+            this.chk = new System.Windows.Forms.DataGridViewCheckBoxColumn();
+            this.PanelNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Top_Classification_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Top_Inspection_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.BTM_Classification_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.BTM_Inspection_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Total_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Defect_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Yeild_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Total_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Defect_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Yeild_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Defect_Panel = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.Date = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.dataGridViewCustom1 = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel12 = new System.Windows.Forms.Panel();
             this.btnClassifiicateReport = new AKC.VMS.UICustom.ButtonCustom();
@@ -182,20 +196,6 @@
             this.panel28 = new System.Windows.Forms.Panel();
             this.panel4 = new System.Windows.Forms.Panel();
             this.label2 = new System.Windows.Forms.Label();
-            this.chk = new System.Windows.Forms.DataGridViewCheckBoxColumn();
-            this.PanelNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Top_Classification_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Top_Inspection_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.BTM_Classification_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.BTM_Inspection_End = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Total_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Defect_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Yeild_Unit = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Total_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Defect_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Yeild_Strip = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Defect_Panel = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Date = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel1.SuspendLayout();
             this.panel13.SuspendLayout();
@@ -814,7 +814,7 @@
             this.btnBottomReport.Name = "btnBottomReport";
             this.btnBottomReport.Size = new System.Drawing.Size(153, 35);
             this.btnBottomReport.TabIndex = 53;
-            this.btnBottomReport.Text = "Export BottomITS";
+            this.btnBottomReport.Text = "Export Btm Report";
             this.btnBottomReport.TextColor = System.Drawing.Color.GhostWhite;
             this.btnBottomReport.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnBottomReport.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -925,11 +925,11 @@
             this.btnTopReport.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnTopReport.IconSize = 25;
             this.btnTopReport.IsUseThemeColor = false;
-            this.btnTopReport.Location = new System.Drawing.Point(371, 4);
+            this.btnTopReport.Location = new System.Drawing.Point(333, 4);
             this.btnTopReport.Name = "btnTopReport";
-            this.btnTopReport.Size = new System.Drawing.Size(127, 35);
+            this.btnTopReport.Size = new System.Drawing.Size(165, 35);
             this.btnTopReport.TabIndex = 53;
-            this.btnTopReport.Text = "Export TopITS";
+            this.btnTopReport.Text = "Export Top Report";
             this.btnTopReport.TextColor = System.Drawing.Color.GhostWhite;
             this.btnTopReport.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnTopReport.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -1394,12 +1394,12 @@
             this.btnBottomClassification.Name = "btnBottomClassification";
             this.btnBottomClassification.Size = new System.Drawing.Size(153, 35);
             this.btnBottomClassification.TabIndex = 53;
-            this.btnBottomClassification.Text = "Export BottomITS";
+            this.btnBottomClassification.Text = "Export Classification";
             this.btnBottomClassification.TextColor = System.Drawing.Color.GhostWhite;
             this.btnBottomClassification.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnBottomClassification.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnBottomClassification.UseVisualStyleBackColor = false;
-            this.btnBottomClassification.Click += new System.EventHandler(this.btClassifiicateReport_Click);
+            this.btnBottomClassification.Click += new System.EventHandler(this.btnExportClassificationStatus_Click);
             // 
             // label13
             // 
@@ -1505,11 +1505,11 @@
             this.btnTopClassification.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnTopClassification.IconSize = 25;
             this.btnTopClassification.IsUseThemeColor = false;
-            this.btnTopClassification.Location = new System.Drawing.Point(371, 4);
+            this.btnTopClassification.Location = new System.Drawing.Point(346, 4);
             this.btnTopClassification.Name = "btnTopClassification";
-            this.btnTopClassification.Size = new System.Drawing.Size(127, 35);
+            this.btnTopClassification.Size = new System.Drawing.Size(152, 35);
             this.btnTopClassification.TabIndex = 53;
-            this.btnTopClassification.Text = "Export TopITS";
+            this.btnTopClassification.Text = "Export Classification";
             this.btnTopClassification.TextColor = System.Drawing.Color.GhostWhite;
             this.btnTopClassification.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnTopClassification.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -1939,6 +1939,97 @@
             this.gdvworkPanelInfor.CellMouseClick += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.gdvworkPanelInfor_CellMouseClick);
             this.gdvworkPanelInfor.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.gdvworkPanelInfor_CellPainting);
             // 
+            // chk
+            // 
+            dataGridViewCellStyle24.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle24.NullValue = false;
+            this.chk.DefaultCellStyle = dataGridViewCellStyle24;
+            this.chk.HeaderText = "";
+            this.chk.Name = "chk";
+            this.chk.ReadOnly = true;
+            // 
+            // PanelNo
+            // 
+            dataGridViewCellStyle25.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.PanelNo.DefaultCellStyle = dataGridViewCellStyle25;
+            this.PanelNo.HeaderText = "Panel No";
+            this.PanelNo.Name = "PanelNo";
+            this.PanelNo.ReadOnly = true;
+            // 
+            // Top_Classification_End
+            // 
+            dataGridViewCellStyle26.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            this.Top_Classification_End.DefaultCellStyle = dataGridViewCellStyle26;
+            this.Top_Classification_End.HeaderText = "Top Classification End";
+            this.Top_Classification_End.Name = "Top_Classification_End";
+            this.Top_Classification_End.ReadOnly = true;
+            // 
+            // Top_Inspection_End
+            // 
+            this.Top_Inspection_End.HeaderText = "Top Inspection End";
+            this.Top_Inspection_End.Name = "Top_Inspection_End";
+            this.Top_Inspection_End.ReadOnly = true;
+            // 
+            // BTM_Classification_End
+            // 
+            this.BTM_Classification_End.HeaderText = "BTM Classification End";
+            this.BTM_Classification_End.Name = "BTM_Classification_End";
+            this.BTM_Classification_End.ReadOnly = true;
+            // 
+            // BTM_Inspection_End
+            // 
+            this.BTM_Inspection_End.HeaderText = "BTM Inspection End";
+            this.BTM_Inspection_End.Name = "BTM_Inspection_End";
+            this.BTM_Inspection_End.ReadOnly = true;
+            // 
+            // Total_Unit
+            // 
+            this.Total_Unit.HeaderText = "Total Unit";
+            this.Total_Unit.Name = "Total_Unit";
+            this.Total_Unit.ReadOnly = true;
+            // 
+            // Defect_Unit
+            // 
+            this.Defect_Unit.HeaderText = "Defect Unit";
+            this.Defect_Unit.Name = "Defect_Unit";
+            this.Defect_Unit.ReadOnly = true;
+            // 
+            // Yeild_Unit
+            // 
+            this.Yeild_Unit.HeaderText = "Yeild Unit";
+            this.Yeild_Unit.Name = "Yeild_Unit";
+            this.Yeild_Unit.ReadOnly = true;
+            // 
+            // Total_Strip
+            // 
+            this.Total_Strip.HeaderText = "Total Strip";
+            this.Total_Strip.Name = "Total_Strip";
+            this.Total_Strip.ReadOnly = true;
+            // 
+            // Defect_Strip
+            // 
+            this.Defect_Strip.HeaderText = "Defect Strip";
+            this.Defect_Strip.Name = "Defect_Strip";
+            this.Defect_Strip.ReadOnly = true;
+            // 
+            // Yeild_Strip
+            // 
+            this.Yeild_Strip.HeaderText = "Yeild Strip";
+            this.Yeild_Strip.Name = "Yeild_Strip";
+            this.Yeild_Strip.ReadOnly = true;
+            // 
+            // Defect_Panel
+            // 
+            this.Defect_Panel.HeaderText = "Defect Panel";
+            this.Defect_Panel.Name = "Defect_Panel";
+            this.Defect_Panel.ReadOnly = true;
+            // 
+            // Date
+            // 
+            this.Date.HeaderText = "Date";
+            this.Date.Name = "Date";
+            this.Date.ReadOnly = true;
+            // 
             // dataGridViewCustom1
             // 
             this.dataGridViewCustom1.AllowUserToAddRows = false;
@@ -2268,97 +2359,6 @@
             this.label2.TabIndex = 0;
             this.label2.Text = "CLASSIFICATED INFORMATION";
             this.label2.Click += new System.EventHandler(this.label2_Click);
-            // 
-            // chk
-            // 
-            dataGridViewCellStyle24.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle24.NullValue = false;
-            this.chk.DefaultCellStyle = dataGridViewCellStyle24;
-            this.chk.HeaderText = "";
-            this.chk.Name = "chk";
-            this.chk.ReadOnly = true;
-            // 
-            // PanelNo
-            // 
-            dataGridViewCellStyle25.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.PanelNo.DefaultCellStyle = dataGridViewCellStyle25;
-            this.PanelNo.HeaderText = "Panel No";
-            this.PanelNo.Name = "PanelNo";
-            this.PanelNo.ReadOnly = true;
-            // 
-            // Top_Classification_End
-            // 
-            dataGridViewCellStyle26.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            this.Top_Classification_End.DefaultCellStyle = dataGridViewCellStyle26;
-            this.Top_Classification_End.HeaderText = "Top Classification End";
-            this.Top_Classification_End.Name = "Top_Classification_End";
-            this.Top_Classification_End.ReadOnly = true;
-            // 
-            // Top_Inspection_End
-            // 
-            this.Top_Inspection_End.HeaderText = "Top Inspection End";
-            this.Top_Inspection_End.Name = "Top_Inspection_End";
-            this.Top_Inspection_End.ReadOnly = true;
-            // 
-            // BTM_Classification_End
-            // 
-            this.BTM_Classification_End.HeaderText = "BTM Classification End";
-            this.BTM_Classification_End.Name = "BTM_Classification_End";
-            this.BTM_Classification_End.ReadOnly = true;
-            // 
-            // BTM_Inspection_End
-            // 
-            this.BTM_Inspection_End.HeaderText = "BTM Inspection End";
-            this.BTM_Inspection_End.Name = "BTM_Inspection_End";
-            this.BTM_Inspection_End.ReadOnly = true;
-            // 
-            // Total_Unit
-            // 
-            this.Total_Unit.HeaderText = "Total Unit";
-            this.Total_Unit.Name = "Total_Unit";
-            this.Total_Unit.ReadOnly = true;
-            // 
-            // Defect_Unit
-            // 
-            this.Defect_Unit.HeaderText = "Defect Unit";
-            this.Defect_Unit.Name = "Defect_Unit";
-            this.Defect_Unit.ReadOnly = true;
-            // 
-            // Yeild_Unit
-            // 
-            this.Yeild_Unit.HeaderText = "Yeild Unit";
-            this.Yeild_Unit.Name = "Yeild_Unit";
-            this.Yeild_Unit.ReadOnly = true;
-            // 
-            // Total_Strip
-            // 
-            this.Total_Strip.HeaderText = "Total Strip";
-            this.Total_Strip.Name = "Total_Strip";
-            this.Total_Strip.ReadOnly = true;
-            // 
-            // Defect_Strip
-            // 
-            this.Defect_Strip.HeaderText = "Defect Strip";
-            this.Defect_Strip.Name = "Defect_Strip";
-            this.Defect_Strip.ReadOnly = true;
-            // 
-            // Yeild_Strip
-            // 
-            this.Yeild_Strip.HeaderText = "Yeild Strip";
-            this.Yeild_Strip.Name = "Yeild_Strip";
-            this.Yeild_Strip.ReadOnly = true;
-            // 
-            // Defect_Panel
-            // 
-            this.Defect_Panel.HeaderText = "Defect Panel";
-            this.Defect_Panel.Name = "Defect_Panel";
-            this.Defect_Panel.ReadOnly = true;
-            // 
-            // Date
-            // 
-            this.Date.HeaderText = "Date";
-            this.Date.Name = "Date";
-            this.Date.ReadOnly = true;
             // 
             // frmExportITSData
             // 

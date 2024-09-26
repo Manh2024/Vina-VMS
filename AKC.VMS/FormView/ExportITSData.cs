@@ -246,7 +246,7 @@ namespace AKC.VMS.FormView
 
                     }
                 }
-                else
+                else//report file
                 {
                     string[] lines = File.ReadAllLines(filePath);
                     for (int i = 0; i < lines.Length; i++)
@@ -292,7 +292,7 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)
                 {
                 path = folderPicker.ResultPath;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "B_Report.csv";
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_B_Report.csv";
                     string destinationFilePath = Path.Combine(path, nameFileSave);
                     try
                     {                       
@@ -317,7 +317,7 @@ namespace AKC.VMS.FormView
             }
             
             string savePath = CommonData.ProgSetting.PathItsDownload;
-            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+LayerTop+"_"+ "T-80" + "_" + Panel +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss")+".dat";
+            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+LayerTop+"_"+ "T-80" + "_" + Panel +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") +"_"+ DateTime.Now.ToString("hhmmss")+".dat";
             string destinationFilePath = Path.Combine(savePath, nameFileSave);
             try
             {                     
@@ -339,7 +339,7 @@ namespace AKC.VMS.FormView
             }
 
             string savePath = CommonData.ProgSetting.PathItsDownload;
-            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + LayerBottom + "_" + "B-80" + "_" + Panel + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + DateTime.Now.ToString("hhmmss") + ".dat";
+            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + LayerBottom + "_" + "B-80" + "_" + Panel + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") +"_"+ DateTime.Now.ToString("hhmmss") + ".dat";
             string destinationFilePath = Path.Combine(savePath, nameFileSave);
             try
             {
@@ -354,7 +354,7 @@ namespace AKC.VMS.FormView
 
         private void btnExportClassificationStatus_Click(object sender, EventArgs e)
         {
-            if (!File.Exists(ClassfileTop))
+            if (!File.Exists(ClassfileBottom))
             {
                 MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
@@ -366,11 +366,11 @@ namespace AKC.VMS.FormView
             if (result== DialogResult.OK)//hiển thị folder muốn lưu trữ file
                 {
                     path = folderPicker.ResultPath;
-                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel+"_"+ LayerTop + "_HoleClassificationStatus.csv";
+                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel+"_"+ LayerBottom + "_BHoleClassificationStatus.csv";
                     string destinationFilePath = Path.Combine(path, nameFileSave);
                     try
                     {                        
-                        File.Copy(ClassfileTop, destinationFilePath, true);
+                        File.Copy(ClassfileBottom, destinationFilePath, true);
                         MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
                     }
                     catch (IOException ex)
@@ -572,7 +572,7 @@ namespace AKC.VMS.FormView
 
                 // gộp 2 file ở đây
                 var sideResult = CombineTopBottomResult(sideResultTop, sideResultBottom,itsTop,itsBottom);
-                gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResultTop[0];         
+                gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0];         
                 gdvInfor.Rows[k].Cells["Top_Classification_End"].Value = TopClassificationEnd;
                 gdvInfor.Rows[k].Cells["Top_Inspection_End"].Value = TopInspectionEnd;
                 gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
@@ -634,8 +634,11 @@ namespace AKC.VMS.FormView
                 if (listDataInfor[i].PanelNo ==  row.Cells["PanelNo"].Value.NullString()&& listDataInfor[i].Date == row.Cells["Date"].Value.NullString())
                 {                   
                     ClassfileTop= listDataInfor[i].Classificate_path_Top;
+                    ClassfileBottom = listDataInfor[i].Classificate_path_Bottom;
                     ITSfileTop = listDataInfor[i].ITS_path_Top;
-                    ReportfileTop = listDataInfor[i].Report_path_Top;               
+                    ITSfileBottom = listDataInfor[i].ITS_path_Bottom;
+                    ReportfileTop = listDataInfor[i].Report_path_Top;
+                    ReportfileBottom = listDataInfor[i].Report_path_Bottom;
                     sidetop = listDataInfor[i].End_Top;
                     sidebottom = listDataInfor[i].End_Bottom;
                     LayerTop = listDataInfor[i].Layer_Top;
@@ -922,7 +925,7 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)
             {
                 path = folderPicker.ResultPath;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "T_Report.csv";
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_T_Report.csv";
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {
@@ -940,51 +943,37 @@ namespace AKC.VMS.FormView
 
         private void btnTopClassification_Click(object sender, EventArgs e)
         {
-            List<string> slPanle = new List<string>();
-            for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
+
+            if (!File.Exists(ClassfileTop))
             {
-                if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
-                {
-                    slPanle.Add(gdvworkPanelInfor.Rows[i].Cells["PanelNo"].Value.ToString());
-                }
-            }
-            if (slPanle.Count <= 0)
-            {
-                MessageBox.Show("Please select the data to generate the report!");
+                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
             }
             FolderPicker folderPicker = new FolderPicker();
             DialogResult result;
-            bool hasError = false;
             string path;
             result = folderPicker.ShowDialog();
-            if (result == DialogResult.OK)
+            if (result == DialogResult.OK)//hiển thị folder muốn lưu trữ file
             {
                 path = folderPicker.ResultPath;
-                foreach (var element in listDataInfor)
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_" + LayerTop + "_THoleClassificationStatus.csv";
+                string destinationFilePath = Path.Combine(path, nameFileSave);
+                try
                 {
-                    if (slPanle.Contains(element.PanelNo))
-                    {
-
-                        string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + element.PanelNo + "_" + element.Layer_Top + "_" + element.Date +  "_THoleClassificationStatus.csv";
-                        try
-                        {
-
-                            var path_des = Path.Combine(path, nameFileSave);
-                            File.Copy(element.Classificate_path_Top, path_des, true);
-
-                        }
-                        catch (Exception ex)
-                        {
-                            hasError = true;
-                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-                        }
-
-                    }
-
+                    File.Copy(ClassfileTop, destinationFilePath, true);
+                    MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
                 }
-                if (!hasError) MessageBox.Show($"Successfully Exported!");
+                catch (IOException ex)
+                {
+                    MessageBox.Show($"An exception error occurred: {ex.Message}");
+                }
+
             }
+        }
+
+        private void tabcontrol_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            //
         }
     }
 }

@@ -1349,9 +1349,7 @@ namespace AKC.VMS.FormView
                         isFinish = false;
                         break;
                     }
-                }
-              
-                //DbMethod.ClearClassificationResult(curParam);
+                }                             
 
                 if (isFinish)
                 {
