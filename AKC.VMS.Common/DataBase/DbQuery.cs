@@ -550,8 +550,8 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine("     AND Tool= '" + Tool + "'");
                 sql.AppendLine("     AND PanelNo= '" + PanelNo + "'");
                 sql.AppendLine("     AND LotNo= '" + LotID + "'");
-                sql.AppendLine("     AND LayerBottom= '" + BottomLayer + "'");
-                sql.AppendLine("     AND LayerTop= '" + TopLayer + "'");
+                sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
+                sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                 sql.AppendLine("     AND JobId= '" + JobID + "'");
                 sql.AppendLine(" ;");
             }
