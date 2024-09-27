@@ -14,7 +14,10 @@ namespace AKC.VMS.Common.DataBase
         public static bool UpdateDefectCodeAll(DataTable tbHoleHistory, ParamsValue param)
         {
             //delete first
-            string queryDelete = $"DELETE HOLE_IMAGE_HISTORY WHERE HDate = {param.Date} AND HTime = {param.Time}";
+            string holeIDsUpdate = string.Join(",", tbHoleHistory.AsEnumerable().Select(r => r[CommonData.ColsNameTable.TbHoleNG.HoleID].NullString()));
+
+            string queryDelete = $"DELETE HOLE_IMAGE_HISTORY WHERE HDate = '{param.Date}' AND HTime = '{param.Time}'";
+                //+ $" AND HoleID in ({holeIDsUpdate})";
             var count = DbExecute.ExecuteNonQuery(queryDelete);
             var result = count >= 0;
 
