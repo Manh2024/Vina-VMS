@@ -1562,7 +1562,12 @@ namespace AKC.VMS.FormView
 
         private bool Save(bool refreshPage = true)
         {
-            if (!changeFlag) return true;
+            if (!changeFlag)
+            {
+                MessageBox.Show("Save success!");
+                return true;
+            }
+
             SplashWaitForm.Show();
 
             bool saveSucess;
