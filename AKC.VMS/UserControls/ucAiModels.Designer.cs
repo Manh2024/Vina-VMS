@@ -41,6 +41,7 @@
             this.ColDefectClass = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.ColDefectCode = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.ColDefectName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.ColDefectType = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.panel11.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvMapDefectCodeList)).BeginInit();
             this.SuspendLayout();
@@ -99,7 +100,7 @@
             this.panel11.Controls.Add(this.dgvMapDefectCodeList);
             this.panel11.Location = new System.Drawing.Point(252, 308);
             this.panel11.Name = "panel11";
-            this.panel11.Size = new System.Drawing.Size(467, 266);
+            this.panel11.Size = new System.Drawing.Size(504, 300);
             this.panel11.TabIndex = 33;
             // 
             // dgvMapDefectCodeList
@@ -124,7 +125,8 @@
             this.dgvMapDefectCodeList.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.ColDefectClass,
             this.ColDefectCode,
-            this.ColDefectName});
+            this.ColDefectName,
+            this.ColDefectType});
             this.dgvMapDefectCodeList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvMapDefectCodeList.EnableHeadersVisualStyles = false;
             this.dgvMapDefectCodeList.Location = new System.Drawing.Point(0, 0);
@@ -139,7 +141,7 @@
             this.dgvMapDefectCodeList.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvMapDefectCodeList.RowTemplate.Height = 30;
             this.dgvMapDefectCodeList.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvMapDefectCodeList.Size = new System.Drawing.Size(467, 266);
+            this.dgvMapDefectCodeList.Size = new System.Drawing.Size(504, 300);
             this.dgvMapDefectCodeList.TabIndex = 32;
             this.dgvMapDefectCodeList.CurrentCellDirtyStateChanged += new System.EventHandler(this.dgvMapDefectCodeList_CurrentCellDirtyStateChanged);
             this.dgvMapDefectCodeList.EditingControlShowing += new System.Windows.Forms.DataGridViewEditingControlShowingEventHandler(this.dgvMapDefectCodeList_EditingControlShowing);
@@ -149,14 +151,14 @@
             // 
             this.ColDefectClass.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
             this.ColDefectClass.HeaderText = "Defect Class";
-            this.ColDefectClass.MinimumWidth = 200;
+            this.ColDefectClass.MinimumWidth = 150;
             this.ColDefectClass.Name = "ColDefectClass";
             this.ColDefectClass.ReadOnly = true;
-            this.ColDefectClass.Width = 200;
+            this.ColDefectClass.Width = 173;
             // 
             // ColDefectCode
             // 
-            this.ColDefectCode.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            this.ColDefectCode.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             this.ColDefectCode.DefaultCellStyle = dataGridViewCellStyle2;
             this.ColDefectCode.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -168,10 +170,18 @@
             // 
             this.ColDefectName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
             this.ColDefectName.HeaderText = "Defect Name";
-            this.ColDefectName.MinimumWidth = 150;
+            this.ColDefectName.MinimumWidth = 120;
             this.ColDefectName.Name = "ColDefectName";
             this.ColDefectName.ReadOnly = true;
-            this.ColDefectName.Width = 150;
+            this.ColDefectName.Width = 120;
+            // 
+            // ColDefectType
+            // 
+            this.ColDefectType.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            this.ColDefectType.HeaderText = "Defect Type";
+            this.ColDefectType.MinimumWidth = 100;
+            this.ColDefectType.Name = "ColDefectType";
+            this.ColDefectType.ReadOnly = true;
             // 
             // ucAiModels
             // 
@@ -208,5 +218,6 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn ColDefectClass;
         private System.Windows.Forms.DataGridViewComboBoxColumn ColDefectCode;
         private System.Windows.Forms.DataGridViewTextBoxColumn ColDefectName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn ColDefectType;
     }
 }

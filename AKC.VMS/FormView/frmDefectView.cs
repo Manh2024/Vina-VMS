@@ -218,6 +218,8 @@ namespace AKC.VMS.FormView
                                 if (updateDbSucess)
                                 {
                                     curRow[colTbHoles.DefectCode] = codePressKey;
+                                    bClassifiByAiHoleFlags[curSelectedIndex] = false;
+                                    SetUcActiveLabelAI(curSelectedIndex);
                                     if (defectTypePressKey == DefectType.NotDefect)
                                     {
                                         PassDefectCancel();
@@ -287,6 +289,8 @@ namespace AKC.VMS.FormView
                                     if (updateDbSucess)
                                     {
                                         curRow[colTbHoles.DefectCode] = codePressKey;
+                                        bClassifiByAiHoleFlags[curSelectedIndex] = false;
+                                        SetUcActiveLabelAI(curSelectedIndex);
                                         SetUcChangeDefectCode(curSelectedIndex);
                                     }
                                     else
@@ -311,6 +315,7 @@ namespace AKC.VMS.FormView
                                                 if (i != curSelectedIndex && GetDefectType(tbHoleNG.Rows[i]) == null)
                                                 {
                                                     tbHoleNG.Rows[i][colTbHoles.DefectCode] = codePassDefect;
+                                                    bClassifiByAiHoleFlags[i] = false;
                                                     //SetUcChangeDefectCode(i);
                                                 }
                                             }
@@ -894,7 +899,6 @@ namespace AKC.VMS.FormView
             if (param == null) return;
 
             SplashWaitForm.Show();
-            
             if (!CheckAndSaveChangePanelData())
             {
                 SplashWaitForm.Close();
@@ -902,7 +906,7 @@ namespace AKC.VMS.FormView
             }
 
             await LoadHolesData(param);
-
+            bClassifiByAiHoleFlags = new bool[tbHoleNG.Rows.Count];
             ChangeDisplayDefectView();
 
             SplashWaitForm.Close();
@@ -939,6 +943,17 @@ namespace AKC.VMS.FormView
                 UpdateClfCount();
             }
         }
+        bool[] bClassifiByAiHoleFlags;
+        private void ClearAllClassifyByAiHoleFlags()
+        {
+            if(bClassifiByAiHoleFlags != null)
+            {
+                for(int i = 0; i < bClassifiByAiHoleFlags.Length; i++)
+                {
+                    bClassifiByAiHoleFlags[i] = false;
+                }
+            }
+        }
         private void AutoClassification()
         {
             if (tbHoleNG.IsNullOrEmpty())
@@ -946,7 +961,6 @@ namespace AKC.VMS.FormView
 
             //Stopwatch sw = new Stopwatch();
 
-            List<string> holeID_list = new List<string>();
             Dictionary<int, Bitmap> dicHoleBmp = new Dictionary<int, Bitmap>();
             string[] predict_outputs;
 
@@ -1000,14 +1014,20 @@ namespace AKC.VMS.FormView
             if (predict_outputs == null || predict_outputs.Any(item => item == null)) return;
 
             var indexes = dicHoleBmp.Keys.ToArray();
+
+            // Update flag classify by AI
+            foreach (var index in indexes)
+            {
+                bClassifiByAiHoleFlags[index] = true;
+            }
+
             for (int i = 0; i < predict_outputs.Length; i++)
             {
                 tbHoleNG.Rows[indexes[i]][colTbHoles.DefectCode] = CommonData.dicDefectClassCode[predict_outputs[i]];
                 changeFlag = true;
             }
-
-
         }
+
         float ratio = 1;
         ucPicDefect ucPicSample = new ucPicDefect();
         private void ChangeDisplayDefectView()
@@ -1075,6 +1095,7 @@ namespace AKC.VMS.FormView
                     if (rowIndex >= indexEndPage) { uc.Visible = false; continue; }
                     else uc.Visible = true;
                     SetUcDefectParam(uc, rowIndex);
+                    SetUcActiveLabelAI(rowIndex);
                 }
 
                 if (indexStartPage > curSelectedIndex || indexEndPage <= curSelectedIndex)
@@ -1113,6 +1134,17 @@ namespace AKC.VMS.FormView
                     color = GetColorFromDefectType(type);
                 }
                 uc.BackColorDefectName = color;
+            }
+        }
+        private void SetUcActiveLabelAI(int rowIndex)
+        {   
+            var uc = GetUcDefect(rowIndex);
+            if (uc != null)
+            {
+                if (bClassifiByAiHoleFlags[rowIndex])
+                    uc.ActiveLabelAI();
+                else
+                    uc.DeactiveLabelAI();
             }
         }
         private string GetNgType(DataRow row, out string ngState)
@@ -2132,6 +2164,7 @@ namespace AKC.VMS.FormView
         private void btnClearAll_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
+            ClearAllClassifyByAiHoleFlags();
             bool updateDbSucess = true;
             if (useGetTbFromDb)
             {
@@ -2204,6 +2237,7 @@ namespace AKC.VMS.FormView
         private void btnSave_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
+            ClearAllClassifyByAiHoleFlags();
             frmSelectNotDefect f = new frmSelectNotDefect();
             var result = f.ShowDialog();
             if (result == DialogResult.OK)

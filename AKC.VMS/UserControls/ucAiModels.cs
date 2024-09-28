@@ -1,4 +1,5 @@
-﻿using AKC.VMS.Common;
+﻿using AKC.VMS.AI;
+using AKC.VMS.Common;
 using AKC.VMS.Common.DataBase;
 using System;
 using System.Linq;
@@ -122,13 +123,21 @@ namespace AKC.VMS.UserControls
 
                 var cells = dgvMapDefectCodeList.Rows[index].Cells;
                 cells[ColDefectName.Index].Value = CommonMethod.GetDefectName(newValue);
+                cells[ColDefectType.Index].Value = CommonMethod.GetDefectType(newValue);
             }
         }
 
         private void chkbUseAiClassif_CheckedChanged(object sender, EventArgs e)
         {
             dgvMapDefectCodeList.Visible = chkbUseAiClassif.Checked;
-            dgvMapDefectCodeList.Select();
+            if (dgvMapDefectCodeList.Visible)
+            {
+                // Update Table MappingDefectClassCode with catalog into classification model
+                var tmp = new Classification_Model();
+                dgvMapDefectCodeList.Rows.Clear();
+                Refresh_DefectName_DataGridView();
+                dgvMapDefectCodeList.Select();
+            }
         }
         private void Refresh_DefectName_DataGridView()
         {
@@ -142,6 +151,7 @@ namespace AKC.VMS.UserControls
                 cells[ColDefectClass.Index].Value = defectClassArray[i];
                 cells[ColDefectCode.Index].Value = defectCodeArray[i];
                 cells[ColDefectName.Index].Value = CommonMethod.GetDefectName(defectCodeArray[i]);
+                cells[ColDefectType.Index].Value = CommonMethod.GetDefectType(defectCodeArray[i]);
             }
         }
 

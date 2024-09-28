@@ -22,7 +22,6 @@ namespace AKC.VMS.UserControls
         public ucPicDefect()
         {
             InitializeComponent();
-            //tableLayoutPanel1.Paint += TableLayoutPanel1_Paint;
             RegistEvent(this.Controls);
         }
         private void RegistEvent(ControlCollection controls)
@@ -55,16 +54,6 @@ namespace AKC.VMS.UserControls
         public int Index { get; set; }
         public string HoleID { get; set; }
         
-
-        private void TableLayoutPanel1_Paint(object sender, PaintEventArgs e)
-        {
-            //var g = e.Graphics;
-            //if (isSelected)
-            //    using (Pen pen = new Pen(colorSelected, 3))
-            //    {
-            //        g.DrawRectangle(pen, ClientRectangle);
-            //    }
-        }
         public bool IsSelected
         {
             get => isSelected;
@@ -83,7 +72,6 @@ namespace AKC.VMS.UserControls
                     lbStateNG.BackColor = Color.Transparent;
                     lbStateNG.ForeColor = Color.Gainsboro;
                 }
-                //tableLayoutPanel1.Invalidate();
             }
         }
         public string NgState
@@ -113,7 +101,18 @@ namespace AKC.VMS.UserControls
                 backColorDefectName = value;
                 lbDefectName.BackColor = value;
                 lbDefectName.ForeColor = Color.FromArgb(255 - value.R, 255 - value.G, 255 - value.B);
+                iconAI.BackColor = value;
+                iconAI.IconColor = Color.FromArgb(255 - value.R, 255 - value.G, 255 - value.B);
             }
+        }
+
+        public void ActiveLabelAI()
+        {
+            iconAI.IconChar = FontAwesome.Sharp.IconChar.MicrochipAi;
+        }
+        public void DeactiveLabelAI()
+        {
+            iconAI.IconChar = FontAwesome.Sharp.IconChar.None;
         }
     }
 }

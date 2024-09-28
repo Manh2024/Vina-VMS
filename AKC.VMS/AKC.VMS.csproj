@@ -243,6 +243,7 @@
     </EmbeddedResource>
     <EmbeddedResource Include="UserControls\ucAiModels.resx">
       <DependentUpon>ucAiModels.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="UserControls\ucPicDefect.resx">
       <DependentUpon>ucPicDefect.cs</DependentUpon>
