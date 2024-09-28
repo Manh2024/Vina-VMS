@@ -35,7 +35,7 @@
             this.panel2 = new System.Windows.Forms.Panel();
             this.btnNotDefectAndSave = new AKC.VMS.UICustom.ButtonCustom();
             this.btnCancel = new AKC.VMS.UICustom.ButtonCustom();
-            this.btnSave = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnSaveCurWork = new AKC.VMS.UICustom.ButtonCustom();
             this.panelHeader = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
@@ -99,7 +99,7 @@
             this.panel2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(30)))), ((int)(((byte)(45)))));
             this.panel2.Controls.Add(this.btnNotDefectAndSave);
             this.panel2.Controls.Add(this.btnCancel);
-            this.panel2.Controls.Add(this.btnSave);
+            this.panel2.Controls.Add(this.btnSaveCurWork);
             this.panel2.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel2.Location = new System.Drawing.Point(0, 547);
             this.panel2.Name = "panel2";
@@ -170,37 +170,37 @@
             this.btnCancel.UseVisualStyleBackColor = false;
             this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
-            // btnSave
+            // btnSaveCurWork
             // 
-            this.btnSave.AutoIconColor = false;
-            this.btnSave.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(38)))), ((int)(((byte)(58)))));
-            this.btnSave.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(38)))), ((int)(((byte)(58)))));
-            this.btnSave.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.btnSave.BorderRadius = 5;
-            this.btnSave.BorderSize = 1;
-            this.btnSave.Checked = false;
-            this.btnSave.FlatAppearance.BorderSize = 0;
-            this.btnSave.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
-            this.btnSave.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
-            this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSave.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSave.ForeColor = System.Drawing.Color.Gainsboro;
-            this.btnSave.HideText = false;
-            this.btnSave.IconChar = FontAwesome.Sharp.IconChar.FloppyDisks;
-            this.btnSave.IconColor = System.Drawing.Color.Turquoise;
-            this.btnSave.IconFont = FontAwesome.Sharp.IconFont.Solid;
-            this.btnSave.IconSize = 25;
-            this.btnSave.IsUseThemeColor = false;
-            this.btnSave.Location = new System.Drawing.Point(1, 2);
-            this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(162, 39);
-            this.btnSave.TabIndex = 5;
-            this.btnSave.Text = "Current Work Save";
-            this.btnSave.TextColor = System.Drawing.Color.Gainsboro;
-            this.btnSave.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnSave.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnSave.UseVisualStyleBackColor = false;
-            this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
+            this.btnSaveCurWork.AutoIconColor = false;
+            this.btnSaveCurWork.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(38)))), ((int)(((byte)(58)))));
+            this.btnSaveCurWork.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(38)))), ((int)(((byte)(58)))));
+            this.btnSaveCurWork.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnSaveCurWork.BorderRadius = 5;
+            this.btnSaveCurWork.BorderSize = 1;
+            this.btnSaveCurWork.Checked = false;
+            this.btnSaveCurWork.FlatAppearance.BorderSize = 0;
+            this.btnSaveCurWork.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnSaveCurWork.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnSaveCurWork.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSaveCurWork.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSaveCurWork.ForeColor = System.Drawing.Color.Gainsboro;
+            this.btnSaveCurWork.HideText = false;
+            this.btnSaveCurWork.IconChar = FontAwesome.Sharp.IconChar.FloppyDisks;
+            this.btnSaveCurWork.IconColor = System.Drawing.Color.Turquoise;
+            this.btnSaveCurWork.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnSaveCurWork.IconSize = 25;
+            this.btnSaveCurWork.IsUseThemeColor = false;
+            this.btnSaveCurWork.Location = new System.Drawing.Point(1, 2);
+            this.btnSaveCurWork.Name = "btnSaveCurWork";
+            this.btnSaveCurWork.Size = new System.Drawing.Size(162, 39);
+            this.btnSaveCurWork.TabIndex = 5;
+            this.btnSaveCurWork.Text = "Current Work Save";
+            this.btnSaveCurWork.TextColor = System.Drawing.Color.Gainsboro;
+            this.btnSaveCurWork.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnSaveCurWork.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnSaveCurWork.UseVisualStyleBackColor = false;
+            this.btnSaveCurWork.Click += new System.EventHandler(this.btnSave_Click);
             // 
             // panelHeader
             // 
@@ -302,7 +302,7 @@
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.Panel panel1;
         private UICustom.DataGridViewCustom dgvNotDefectList;
-        private UICustom.ButtonCustom btnSave;
+        private UICustom.ButtonCustom btnSaveCurWork;
         private UICustom.ButtonCustom btnCancel;
         private UICustom.ButtonCustom btnNotDefectAndSave;
     }

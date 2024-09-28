@@ -172,8 +172,8 @@ namespace AKC.VMS.UserControls
 
                 }
             }
-            if (!isValidNotDefect) MessageBox.Show("Chưa có 'Not Defect' nào được sử dụng!");
-            if (!isValidHotkey) MessageBox.Show("Các hotkey đang sử dụng không được trùng nhau!");
+            if (!isValidNotDefect) MessageBox.Show("No 'Not Defect' has been used yet!");
+            if (!isValidHotkey) MessageBox.Show("Hotkeys in use cannot be duplicated!");
 
             return isValidNotDefect && isValidHotkey;
         }
@@ -200,7 +200,7 @@ namespace AKC.VMS.UserControls
                     bSave = DbMethod.UpdateDefectCodeSetting(code, defectID, defectName, defectType, hotKey, use);
                     if (!bSave)
                     {
-                        MessageBox.Show("Lưu dữ liệu lên database thất bại!");
+                        MessageBox.Show("Failed to save data to database!");
                         return bSave;
                     }
                 }

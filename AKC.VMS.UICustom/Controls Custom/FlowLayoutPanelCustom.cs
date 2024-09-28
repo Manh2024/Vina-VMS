@@ -28,5 +28,9 @@ namespace AKC.VMS.UICustom
         {
             return base.ProcessCmdKey(ref msg, keyData);
         }
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+        }
     }
 }

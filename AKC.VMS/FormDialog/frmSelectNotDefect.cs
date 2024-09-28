@@ -56,7 +56,7 @@ namespace AKC.VMS.FormDialog
             }
             else
             {
-                MessageBox.Show("Hãy chọn dòng rồi thử lại!");
+                MessageBox.Show("Select a not defect code and try again!");
                 DialogResult = DialogResult.None;
             }
         }

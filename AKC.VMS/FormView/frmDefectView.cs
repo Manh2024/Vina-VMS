@@ -82,9 +82,49 @@ namespace AKC.VMS.FormView
         public frmDefectView()
         {
             InitializeComponent();
+
             colTbHoles = CommonData.ColsNameTable.TbHoleNG;
             Init();
         }
+        private void Init()
+        {
+            panelDefectView.Dock = DockStyle.Fill;
+            panelSearch.Dock = DockStyle.Fill;
+
+            btnShowSearchWork_Click(btnShowSearchWork, null);
+            btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
+            //dtpStart.Value = dtpEnd.Value.AddMonths(-12);
+
+            if (CommonData.CurUser.UserLevel != UserLevel.Developer)
+            {
+                button1.Visible = false;
+                checkBox1.Visible = false;
+                checkBox2.Visible = false;
+            }
+
+            tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
+            tbHoleRemoved = tbHoleNG.Clone();
+            tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(CommonData.ColsNameTable.TbManualKill);
+
+            // Init AI Models
+            Reload_AI_Models();
+
+            pagingLayout1.pageChangedEvent += PageChanged;
+            flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
+            flPanelDefectView.Paint += FlPanelDefectView_Paint;
+            flPanelDefectView.Resize += flPanelDefectView_Resize;
+            flPanelDefectView.MouseWheel += FlPanelDefectView_MouseWheel;
+
+            lbPanelNo.Text = "";
+            lbStripNo.Text = "";
+            lbUnitNo.Text = "";
+
+            LoadHotKeyTable();
+
+            btnManualKill.Enabled = false;
+            isReadCSVCompleted = false;
+        }
+
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
@@ -110,44 +150,62 @@ namespace AKC.VMS.FormView
                 var selectIndex = curSelectedIndex + holeIn1Row;
                 SelectPic(selectIndex);
             }
-            else if (keyData == Keys.PageUp)
+            else if (keyData == Keys.PageUp || keyData == (Keys.Alt | Keys.Left))
             {
                 var selectIndex = curSelectedIndex - holeIn1Page;
                 SelectPic(selectIndex);
             }
-            else if (keyData == Keys.PageDown)
+            else if (keyData == Keys.PageDown || keyData == (Keys.Alt | Keys.Right))
             {
                 var selectIndex = curSelectedIndex + holeIn1Page;
                 SelectPic(selectIndex);
             }
+            else if (keyData == Keys.Tab)
+            {
+                btnSave_Click(btnSave, null);
+            }
             else
             {
                 string key = keyData.KeyToString();
-                if (CommonData.DefectCodes.Count(d => d.HotKey == key && d.DefectUse) > 0)
+                if (keyData == (Keys.Control | Keys.ControlKey) || CommonData.DefectCodes.Count(d => d.HotKey == key && d.DefectUse) > 0)
                 {
                     if (tbHoleNG.Rows.Count > 0)
                     {
-                        //load func
-                        bool defectUnitPass = CommonData.ProgSetting.DefectUnitPass;
-                        bool unit1Defect1 = CommonData.ProgSetting.Unit1Defect1;
-
-                        var defectCode = CommonData.DefectCodes.First(d => d.HotKey == key && d.DefectUse);
-                        string codePressKey = defectCode.Code;
-                        var defectTypePressKey = defectCode.DefectType;
-
                         DataRow curRow = tbHoleNG.Rows[curSelectedIndex];
                         string selectedCode = curRow[colTbHoles.DefectCode].NullString();
+                        string curUnitKey = GetUnitKey(curRow);
 
                         if (IsDefectType(curRow, DefectType.ManualKill))
                         {
-                            MessageBox.Show("Hole này đã được phân loại manual kill");//need update
+                            MessageBox.Show("MSG_WARNING_008".Translate());
                         }
-                        else if (listUnitOtherSide.Contains(GetUnitKey(curRow)))
+                        else if (listUnitOtherSide.Contains(curUnitKey))
                         {
-                            MessageBox.Show("Panel này đã được phân loại ở layer khác!");
+                            MessageBox.Show("MSG_WARNING_009".Translate());
+                        }
+                        else if (keyData == (Keys.Control | Keys.ControlKey))
+                        {
+                            var holesInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnitKey);
+                            foreach (DataRow row in holesInUnit)
+                            {
+                                if (!changeFlag && GetDefectType(row) != null)
+                                {
+                                    changeFlag = true;
+                                }
+                                row[colTbHoles.DefectCode] = "";
+                            }
+                            RefreshViewPage();
+                            UpdateClfCount();
                         }
                         else
                         {
+                            bool defectUnitPass = CommonData.ProgSetting.DefectUnitPass;
+                            bool unit1Defect1 = CommonData.ProgSetting.Unit1Defect1;
+
+                            var defectCode = CommonData.DefectCodes.First(d => d.HotKey == key && d.DefectUse);
+                            string codePressKey = defectCode.Code;
+                            var defectTypePressKey = defectCode.DefectType;
+
                             bool updateDbSucess = true;
                             //trường hợp not defect hoặc không chọn function nào
                             if (defectTypePressKey == DefectType.NotDefect || !defectUnitPass && !unit1Defect1)
@@ -160,6 +218,11 @@ namespace AKC.VMS.FormView
                                 if (updateDbSucess)
                                 {
                                     curRow[colTbHoles.DefectCode] = codePressKey;
+                                    if (defectTypePressKey == DefectType.NotDefect)
+                                    {
+                                        PassDefectCancel();
+                                        RefreshViewPage();
+                                    }
                                     SetUcChangeDefectCode(curSelectedIndex);
 
                                     if (curSelectedIndex + 1 >= tbHoleNG.Rows.Count)
@@ -212,7 +275,7 @@ namespace AKC.VMS.FormView
                                 }
                                 if (unit1Defect1 && haveDefect)
                                 {
-                                    MessageBox.Show("unit này đã có hole là 'Defect', không thể chọn lại do chọn unit1defect1 ");//need update
+                                    MessageBox.Show("MSG_WARNING_010".Translate());
                                 }
                                 else
                                 {
@@ -417,43 +480,7 @@ namespace AKC.VMS.FormView
             //                  })
             //                  .CopyToDataTable();
         }
-        private void Init()
-        {
-            panelDefectView.Dock = DockStyle.Fill;
-            panelSearch.Dock = DockStyle.Fill;
 
-            btnShowSearchWork_Click(btnShowSearchWork, null);
-            btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
-            dtpStart.Value = dtpEnd.Value.AddMonths(-12);
-
-            if (CommonData.CurUser.UserLevel != UserLevel.Developer)
-            {
-                button1.Visible = false;
-                checkBox1.Visible = false;
-                checkBox2.Visible = false;
-            }
-
-            tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
-            tbHoleRemoved = tbHoleNG.Clone();
-            tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(CommonData.ColsNameTable.TbManualKill);
-
-            // Init AI Models
-            Reload_AI_Models();
-
-            pagingLayout1.pageChangedEvent += PageChanged;
-            flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
-            flPanelDefectView.Paint += FlPanelDefectView_Paint;
-            flPanelDefectView.Resize += flPanelDefectView_Resize;
-
-            lbPanelNo.Text = "";
-            lbStripNo.Text = "";
-            lbUnitNo.Text = "";
-
-            LoadHotKeyTable();
-
-            btnManualKill.Enabled = false;
-            isReadCSVCompleted = false;
-        }
         private void SetTextWorkInfo(ParamsValue param)
         {
             ParamsValue paramsValue;
@@ -695,7 +722,7 @@ namespace AKC.VMS.FormView
                 if (fileSkipInfo != null)
                 {
                     string pathFileSkip = fileSkipInfo.FullName;
-                    var lines =  File.ReadAllLines(pathFileSkip);
+                    var lines = File.ReadAllLines(pathFileSkip);
 
                     await taskReadCSVFile;
                     int totalStripNum = areaPanel.Count;
@@ -751,7 +778,7 @@ namespace AKC.VMS.FormView
         private string GetUnitKeySkipData(string unitKey)
         {
             //bỏ đi phần tử thứ 2 của unitKey
-            string result = string.Join(".", unitKey.Split('.').Where((x, idx) => idx != 1).ToArray()); 
+            string result = string.Join(".", unitKey.Split('.').Where((x, idx) => idx != 1).ToArray());
             return result;
         }
         private string GetUnitKeySkipData(DataRow r)
@@ -784,11 +811,11 @@ namespace AKC.VMS.FormView
 
                 if (!tbHoleNG.IsNullOrEmpty())
                 {
-                    if (chkbLoadSkipData.Checked )
+                    if (chkbLoadSkipData.Checked)
                     {
                         listSkipData = await GetListSkipData(param);
                         var rowsRemove = tbHoleNG.AsEnumerable()
-                                    .Where(r => 
+                                    .Where(r =>
                                         listSkipData.Contains(GetUnitKeySkipData(r)))
                                     .ToArray();
                         foreach (DataRow r in rowsRemove)
@@ -858,7 +885,7 @@ namespace AKC.VMS.FormView
                 }
                 else
                 {
-                    MessageBox.Show("Không có code manual kill nào đang được sử dụng! Xem lại setting defect code!");
+                    MessageBox.Show("No manual kill code is being used!\r\nSetting defect code and try again!");
                 }
             }
         }
@@ -867,6 +894,12 @@ namespace AKC.VMS.FormView
             if (param == null) return;
 
             SplashWaitForm.Show();
+            
+            if (!CheckAndSaveChangePanelData())
+            {
+                SplashWaitForm.Close();
+                return;
+            }
 
             await LoadHolesData(param);
 
@@ -1533,17 +1566,15 @@ namespace AKC.VMS.FormView
             SplashWaitForm.Show();
 
             bool saveSucess;
+            var tbUpdate = tbHoleNG.Copy();
+            foreach (DataRow row in tbHoleRemoved.Rows)
+            {
+                tbUpdate.Rows.Add(row.ItemArray);
+            }
+            tbUpdate.Columns.Remove(colTbHoles.Selected);
             if (useGetTbFromDb)
             {
-                var tbUpdate = tbHoleNG.Copy();
-                foreach (DataRow row in tbHoleRemoved.Rows)
-                {
-                    tbUpdate.Rows.Add(row.ItemArray);
-                }
-                tbUpdate.Columns.Remove(colTbHoles.Selected);
                 saveSucess = DbMethod.UpdateDefectCodeAll(tbUpdate, curParam);
-                tbUpdate.Clear();
-                tbUpdate.Dispose();
             }
             else
             {
@@ -1563,7 +1594,7 @@ namespace AKC.VMS.FormView
                         isFinish = false;
                         break;
                     }
-                }                             
+                }
 
                 if (isFinish)
                 {
@@ -1576,16 +1607,16 @@ namespace AKC.VMS.FormView
                     }
                     else
                     {
-                        var x = DbMethod.CheckClassificatedExist(curParam.LotID,curParam.Tool,curParam.PanelNo,curParam.Date,curParam.BottomLayer,curParam.TopLayer,curParam.JobID);
+                        var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
                         if (x.Rows.Count > 0)
                         {
-                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer,curParam.JobID);
+                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
                         }
                         else
                         {
                             DbMethod.InsertIntoClassification_Result(curParam);
-                        }                             
-                        ClassifitionResultSaveToFile();
+                        }
+                        ClassifitionResultSaveToFile(tbUpdate);
                     }
                 }
                 SplashWaitForm.Close();
@@ -1598,6 +1629,7 @@ namespace AKC.VMS.FormView
                 SplashWaitForm.Close();
                 MessageBox.Show("Save fail!");
             }
+            ClearTable(tbUpdate);
 
             if (refreshPage)
             {
@@ -2056,6 +2088,18 @@ namespace AKC.VMS.FormView
             ChangeDisplayDefectView();
         }
 
+        private void FlPanelDefectView_MouseWheel(object sender, MouseEventArgs e)
+        {
+            if (e.Delta > 0)
+            {
+                btnZoomIn_Click(btnZoomIn, null);
+            }
+            else
+            {
+                btnZoomOut_Click(btnZoomOut, null);
+            }
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
             var row = dgvWorkInfoListPanel.CurrentRow;
@@ -2106,6 +2150,18 @@ namespace AKC.VMS.FormView
 
         }
 
+        private void PassDefectCancel()
+        {
+            var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
+            foreach (DataRow row in holesNGInUnit)
+            {
+                if (GetDefectType(row) == DefectType.PassDefect)
+                {
+                    if (!changeFlag) changeFlag = true;
+                    row[colTbHoles.DefectCode] = "";
+                }
+            }
+        }
         private void btnPassDefectCancel_Click(object sender, EventArgs e)
         {
             bool updateDbSucess = true;
@@ -2115,15 +2171,7 @@ namespace AKC.VMS.FormView
             }
             if (updateDbSucess)
             {
-                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
-                foreach (DataRow row in holesNGInUnit)
-                {
-                    if (GetDefectType(row) == DefectType.PassDefect)
-                    {
-                        if (!changeFlag) changeFlag = true;
-                        row[colTbHoles.DefectCode] = "";
-                    }
-                }
+                PassDefectCancel();
                 if (changeFlag)
                 {
                     RefreshViewPage();
@@ -2253,7 +2301,7 @@ namespace AKC.VMS.FormView
             }
         }
 
-        private void ClassifitionResultSaveToFile()
+        private void ClassifitionResultSaveToFile(DataTable tbUpdate)
         {
             int totalStrip = holesPanel.Count;
             int totalUnit = 0;
@@ -2261,7 +2309,7 @@ namespace AKC.VMS.FormView
             {
                 totalUnit += strip.Count;
             }
-            FileHelper.WriteReportToFile(tbHoleNG, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit);
+            FileHelper.WriteReportToFile(tbUpdate, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit);
         }
         private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
         {
@@ -2304,14 +2352,14 @@ namespace AKC.VMS.FormView
 
         private void btnZoomIn_Click(object sender, EventArgs e)
         {
-            if (ratio > 3) return;
+            if (tbHoleNG.IsNullOrEmpty() || ratio > 3) return;
             ratio *= 1.1f;
             ChangeDisplayDefectView();
         }
 
         private void btnZoomOut_Click(object sender, EventArgs e)
         {
-            if (ratio < 0.5) return;
+            if (tbHoleNG.IsNullOrEmpty() || ratio < 0.5) return;
             ratio /= 1.1f;
             ChangeDisplayDefectView();
         }
