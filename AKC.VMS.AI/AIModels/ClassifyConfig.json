@@ -8,7 +8,9 @@
   "threshold": 0.8,
   "classes": [
     "Foreign material",
+    "OK",
     "Over etching",
+    "Oxidation",
     "Residue",
     "Resin",
     "Size not enough",
