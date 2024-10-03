@@ -1080,7 +1080,7 @@ namespace AKC.VMS.FormView
         }
         private void PageChanged(int pageNo)
         {
-            if (holeIn1Page > 0)
+            if (holeIn1Page > 0 && pageNo > 0 && !tbHoleNG.IsNullOrEmpty())
             {
                 int indexStartPage = (pageNo - 1) * holeIn1Page;
                 int indexEndPage = indexStartPage + holeIn1Page;
@@ -2420,6 +2420,11 @@ namespace AKC.VMS.FormView
         private async void chkbLoadSkipData_CheckedChanged(object sender, EventArgs e)
         {
             await ShowHoleList(curParam);
+        }
+
+        private void btnRefresh_Click(object sender, EventArgs e)
+        {
+            SetListWorkDetail(curParam);
         }
     }
 }

@@ -97,10 +97,11 @@
             // 
             // panel11
             // 
+            this.panel11.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.panel11.Controls.Add(this.dgvMapDefectCodeList);
-            this.panel11.Location = new System.Drawing.Point(252, 308);
+            this.panel11.Location = new System.Drawing.Point(252, 245);
             this.panel11.Name = "panel11";
-            this.panel11.Size = new System.Drawing.Size(504, 300);
+            this.panel11.Size = new System.Drawing.Size(533, 329);
             this.panel11.TabIndex = 33;
             // 
             // dgvMapDefectCodeList
@@ -141,7 +142,7 @@
             this.dgvMapDefectCodeList.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvMapDefectCodeList.RowTemplate.Height = 30;
             this.dgvMapDefectCodeList.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvMapDefectCodeList.Size = new System.Drawing.Size(504, 300);
+            this.dgvMapDefectCodeList.Size = new System.Drawing.Size(533, 329);
             this.dgvMapDefectCodeList.TabIndex = 32;
             this.dgvMapDefectCodeList.CurrentCellDirtyStateChanged += new System.EventHandler(this.dgvMapDefectCodeList_CurrentCellDirtyStateChanged);
             this.dgvMapDefectCodeList.EditingControlShowing += new System.Windows.Forms.DataGridViewEditingControlShowingEventHandler(this.dgvMapDefectCodeList_EditingControlShowing);
@@ -168,12 +169,11 @@
             // 
             // ColDefectName
             // 
-            this.ColDefectName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            this.ColDefectName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.ColDefectName.HeaderText = "Defect Name";
             this.ColDefectName.MinimumWidth = 120;
             this.ColDefectName.Name = "ColDefectName";
             this.ColDefectName.ReadOnly = true;
-            this.ColDefectName.Width = 120;
             // 
             // ColDefectType
             // 
