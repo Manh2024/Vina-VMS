@@ -14,6 +14,17 @@ namespace AKC.VMS.FormDialog
 
             AllowMoveFormByControl(panelHeader, FormBorderStyle.FixedSingle);
             this.Shown += FrmSelectNotDefect_Shown;
+
+            this.KeyPreview = true;
+            this.KeyDown += FrmSelectNotDefect_KeyDown;
+        }
+
+        private void FrmSelectNotDefect_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Tab)
+            {
+                btnNotDefectAndSave_Click(null, null);
+            }
         }
 
         private void FrmSelectNotDefect_Shown(object sender, EventArgs e)
