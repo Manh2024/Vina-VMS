@@ -185,14 +185,18 @@ namespace AKC.VMS.FormView
                         }
                         else if (keyData == (Keys.Control | Keys.ControlKey))
                         {
-                            var holesInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnitKey);
-                            foreach (DataRow row in holesInUnit)
+                            for (int i = 0; i < tbHoleNG.Rows.Count; i++)
                             {
-                                if (!changeFlag && GetDefectType(row) != null)
+                                if (GetUnitKey(tbHoleNG.Rows[i]) == curUnitKey)
                                 {
-                                    changeFlag = true;
+                                    var row = tbHoleNG.Rows[i];
+                                    if (!changeFlag && GetDefectType(row) != null)
+                                    {
+                                        changeFlag = true;
+                                    }
+                                    row[colTbHoles.DefectCode] = "";
+                                    bClassifiByAiHoleFlags[i] = false;
                                 }
-                                row[colTbHoles.DefectCode] = "";
                             }
                             RefreshViewPage();
                             UpdateClfCount();
