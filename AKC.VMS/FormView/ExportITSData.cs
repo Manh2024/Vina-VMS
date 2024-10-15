@@ -18,7 +18,8 @@ using AKC.VMS.Common.Tool;
 using System.Security.Cryptography;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using System.Web.UI.WebControls;
-
+using System.DirectoryServices;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 
 namespace AKC.VMS.FormView
 {
@@ -51,14 +52,14 @@ namespace AKC.VMS.FormView
         private bool gridChklag = false;
         public class DataInfor
         {
-            public DataInfor(string panel,string layer_Top,string layer_Bottom,string end_Top,string end_Bottom,string date,string ResultTop, string ClassificateTop, string ReportTop, string ITSTop, string ResultBottom, string ClassificateBottom, string ReportBottom, string ITSBottom)
+            public DataInfor(string panel, string layer_Top, string layer_Bottom, string end_Top, string end_Bottom, string date, string ResultTop, string ClassificateTop, string ReportTop, string ITSTop, string ResultBottom, string ClassificateBottom, string ReportBottom, string ITSBottom)
             {
                 Layer_Top = layer_Top;
                 Layer_Bottom = layer_Bottom;
                 PanelNo = panel;
                 End_Top = end_Top;
                 End_Bottom = end_Bottom;
-                Date = date;                
+                Date = date;
                 Result_path_Top = ResultTop;
                 Classificate_path_Top = ClassificateTop;
                 Report_path_Top = ReportTop;
@@ -82,7 +83,7 @@ namespace AKC.VMS.FormView
             public string Layer_Top { set; get; }
             public string Layer_Bottom { set; get; }
             public string PanelNo { set; get; }
-            public string Date { set; get; }            
+            public string Date { set; get; }
         }
         List<DataInfor> listDataInfor;
         public frmExportITSData()
@@ -124,10 +125,10 @@ namespace AKC.VMS.FormView
             //search thông tin dữ liệu mà đã được Phân loại
             btnITSReport.Enabled = false;
             btnClassifiicateReport.Enabled = false;
-            btnResult.Enabled = false;                            
+            btnResult.Enabled = false;
             gdvworkPanelInfor.Rows.Clear();
             dgvtotalInfor.Rows.Clear();
-            dataTable.Clear();            
+            dataTable.Clear();
             txtModel.Clear();
             txt_LotID.Clear();
             txt_JobID.Clear();
@@ -144,24 +145,24 @@ namespace AKC.VMS.FormView
         {
 
         }
-       
-        
-     /*   private void UpdateInfor(string[] sideResult, string[] sideClassification, string[] sideITS,string[] sideReport,string Side)
-        {
-            LoadFileToGridview(gdvworkPanelInfor, listDataInfor);            
-            LoadCsvToDataTable(Classfile, classtable,true);            
-            if (Side == "T") LoadCsvToDataTable(ITSfile, topITStable, true );
-            else LoadCsvToDataTable(ITSfile, botITStable, true);
-            LoadCsvToDataTable(Reportfile, reportttable, false);
 
-        }*/
+
+        /*   private void UpdateInfor(string[] sideResult, string[] sideClassification, string[] sideITS,string[] sideReport,string Side)
+           {
+               LoadFileToGridview(gdvworkPanelInfor, listDataInfor);            
+               LoadCsvToDataTable(Classfile, classtable,true);            
+               if (Side == "T") LoadCsvToDataTable(ITSfile, topITStable, true );
+               else LoadCsvToDataTable(ITSfile, botITStable, true);
+               LoadCsvToDataTable(Reportfile, reportttable, false);
+
+           }*/
 
         private void frmExportITSData_Load(object sender, EventArgs e)
         {
             var tbkccReport = CommonData.ColsNameTable.tbKCCReport;
             var tbItsInfor = CommonData.ColsNameTable.tbItsInfor;
             var tbClassStatusInfor = CommonData.ColsNameTable.tbClassStatusInfo;
-            var tbtopITSinfor=CommonData.ColsNameTable. tbTopITSinfor;
+            var tbtopITSinfor = CommonData.ColsNameTable.tbTopITSinfor;
             var tbbotITSinfor = CommonData.ColsNameTable.tbBotITSinfor;
             dgvClassificatedSearchInfo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvtotalInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;//dgvtotalInfor
@@ -170,7 +171,7 @@ namespace AKC.VMS.FormView
             CreateDataTable(dgvBottomReport, tbkccReport, reportttableBottom);
             CreateDataTable(dgvTopClass, tbClassStatusInfor, classtableTop);
             CreateDataTable(dgvBottomClass, tbClassStatusInfor, classtableBottom);
-            CreateDataTable(dgvTopITSReport,tbtopITSinfor,topITStable );
+            CreateDataTable(dgvTopITSReport, tbtopITSinfor, topITStable);
             CreateDataTable(dgvbotITSReport, tbbotITSinfor, botITStable);
             gdvworkPanelInfor.CellPainting += gdvworkPanelInfor_CellPainting;
         }
@@ -192,7 +193,7 @@ namespace AKC.VMS.FormView
             return true;
         }
         private void CreateDataTable(DataGridViewCustom dgv, object a, DataTable dataTable)
-        {           
+        {
             foreach (var prop in a.GetType().GetProperties())
             {
                 dataTable.Columns.Add(prop.GetValue(a)?.ToString() ?? prop.Name, typeof(string));
@@ -201,10 +202,10 @@ namespace AKC.VMS.FormView
             dgv.Dock = DockStyle.Fill;
             dgv.DataSource = dataTable;
             dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);            
+            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);
         }
 
-        private void LoadCsvToDataTable(string filePath, DataTable dataTable,bool NotReport)
+        private void LoadCsvToDataTable(string filePath, DataTable dataTable, bool NotReport)
         {
             int index = 0;
             using (var reader = new StreamReader(filePath))
@@ -238,7 +239,7 @@ namespace AKC.VMS.FormView
                         else
                         {
                             var row = dataTable.NewRow();
-                            row[0] = line;                            
+                            row[0] = line;
                             dataTable.Rows.Add(row);
                         }
 
@@ -260,10 +261,10 @@ namespace AKC.VMS.FormView
                                 {
                                     var row = dataTable.NewRow();
                                     row.ItemArray = values;
-                                  /*  for (int k = 0; k < dataTable.Columns.Count; k++)
-                                    {
-                                        row[k] = values[k];
-                                    }*/
+                                    /*  for (int k = 0; k < dataTable.Columns.Count; k++)
+                                      {
+                                          row[k] = values[k];
+                                      }*/
                                     dataTable.Rows.Add(row);
                                 }
                                 i = j;
@@ -277,7 +278,7 @@ namespace AKC.VMS.FormView
             }
 
         }
-        
+
         private void btnExportReport_Click(object sender, EventArgs e)
         {
             if (!File.Exists(ReportfileBottom))
@@ -290,22 +291,22 @@ namespace AKC.VMS.FormView
             string path;
             result = folderPicker.ShowDialog();
             if (result == DialogResult.OK)
-                {
+            {
                 path = folderPicker.ResultPath;
                 string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_B_Report.csv";
-                    string destinationFilePath = Path.Combine(path, nameFileSave);
-                    try
-                    {                       
-                        File.Copy(ReportfileBottom, destinationFilePath, true); 
-                        MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
-                    }
-                    catch (IOException ex)
-                    {
-                        MessageBox.Show($"An exception error occurred: {ex.Message}");
-                    }
-
+                string destinationFilePath = Path.Combine(path, nameFileSave);
+                try
+                {
+                    File.Copy(ReportfileBottom, destinationFilePath, true);
+                    MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
                 }
-            
+                catch (IOException ex)
+                {
+                    MessageBox.Show($"An exception error occurred: {ex.Message}");
+                }
+
+            }
+
         }
 
         private void btnExportTopIts_Click(object sender, EventArgs e)
@@ -315,19 +316,19 @@ namespace AKC.VMS.FormView
                 MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
             }
-            
+
             string savePath = CommonData.ProgSetting.PathItsDownload;
-            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text +"_"+LayerTop+"_"+ "T-80" + "_" + Panel +"_"+CommonData.CurUser.UserID + "_PAVIS3_VMS_"+ DateTime.Now.ToString("yyyyMMdd") +"_"+ DateTime.Now.ToString("hhmmss")+".dat";
+            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + LayerTop + "_" + "T-80" + "_" + Panel + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + "_" + DateTime.Now.ToString("hhmmss") + ".dat";
             string destinationFilePath = Path.Combine(savePath, nameFileSave);
             try
-            {                     
-                File.Copy(ITSfileTop, destinationFilePath, true); 
+            {
+                File.Copy(ITSfileTop, destinationFilePath, true);
                 MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
             }
             catch (IOException ex)
             {
                 MessageBox.Show($"An exception error occurred: {ex.Message}");
-            }                            
+            }
         }
 
         private void btnExportBottomIts_Click(object sender, EventArgs e)
@@ -339,7 +340,7 @@ namespace AKC.VMS.FormView
             }
 
             string savePath = CommonData.ProgSetting.PathItsDownload;
-            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + LayerBottom + "_" + "B-80" + "_" + Panel + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") +"_"+ DateTime.Now.ToString("hhmmss") + ".dat";
+            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + LayerBottom + "_" + "B-80" + "_" + Panel + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + "_" + DateTime.Now.ToString("hhmmss") + ".dat";
             string destinationFilePath = Path.Combine(savePath, nameFileSave);
             try
             {
@@ -363,26 +364,26 @@ namespace AKC.VMS.FormView
             DialogResult result;
             string path;
             result = folderPicker.ShowDialog();
-            if (result== DialogResult.OK)//hiển thị folder muốn lưu trữ file
+            if (result == DialogResult.OK)//hiển thị folder muốn lưu trữ file
+            {
+                path = folderPicker.ResultPath;
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_" + LayerBottom + "_BHoleClassificationStatus.csv";
+                string destinationFilePath = Path.Combine(path, nameFileSave);
+                try
                 {
-                    path = folderPicker.ResultPath;
-                    string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel+"_"+ LayerBottom + "_BHoleClassificationStatus.csv";
-                    string destinationFilePath = Path.Combine(path, nameFileSave);
-                    try
-                    {                        
-                        File.Copy(ClassfileBottom, destinationFilePath, true);
-                        MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
-                    }
-                    catch (IOException ex)
-                    {
-                        MessageBox.Show($"An exception error occurred: {ex.Message}");
-                    }
-
+                    File.Copy(ClassfileBottom, destinationFilePath, true);
+                    MessageBox.Show($"Successfully Exported file to {destinationFilePath}");
                 }
-            
+                catch (IOException ex)
+                {
+                    MessageBox.Show($"An exception error occurred: {ex.Message}");
+                }
+
+            }
+
         }
         //xây dựng kiểu dữ liệu listData
-        
+
         private void dgvClassificatedSearchInfo_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)/////////////////////////
         {
             dataTable.Clear();
@@ -391,24 +392,24 @@ namespace AKC.VMS.FormView
             btnClassifiicateReport.Enabled = true;
             btnResult.Enabled = true;
             btnInit();
-        
+
             var dgvclassificated = sender as DataGridView;
             var row = dgvclassificated.Rows[e.RowIndex];
-            var colsNameClassificated = CommonData.ColsNameTable.TbClassificatedWorkInfo;           
+            var colsNameClassificated = CommonData.ColsNameTable.TbClassificatedWorkInfo;
             string tool = row.Cells[colsNameClassificated.Tool].Value.NullString();
-            string lotID = row.Cells[colsNameClassificated.LotID].Value.NullString();           
-            string recipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();            
+            string lotID = row.Cells[colsNameClassificated.LotID].Value.NullString();
+            string recipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();
             string jobID = row.Cells[colsNameClassificated.JobID].Value.NullString();
-            
 
-            var ResultbyPanel = DbMethod.GetPanelByLotClassificated(lotID,tool,jobID);
+
+            var ResultbyPanel = DbMethod.GetPanelByLotClassificated(lotID, tool, jobID);
             listDataInfor = new List<DataInfor>();
-            for(int i=0;i< ResultbyPanel.Rows.Count;i++) 
+            for (int i = 0; i < ResultbyPanel.Rows.Count; i++)
             {
-                string date = ResultbyPanel.Rows[i]["HDate"].ToString();                
+                string date = ResultbyPanel.Rows[i]["HDate"].ToString();
                 string y = date.Substring(0, 4);
                 string m = date.Substring(4, 2);
-                string d = date.Substring(6, 2);               
+                string d = date.Substring(6, 2);
                 var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID);//, panelNo, layer, "CSV"
                 var endTop = ResultbyPanel.Rows[i]["End_Top"].ToString();
                 var endBottom = ResultbyPanel.Rows[i]["End_Bottom"].ToString();
@@ -422,7 +423,7 @@ namespace AKC.VMS.FormView
                 var resultBottom = "";
                 var classificateBottom = "";
                 var ITSBottom = "";
-                var reportBottom="";
+                var reportBottom = "";
                 if (endTop == "End")
                 {
                     resultTop = Path.Combine(path, panel, layerTop, "CSV", "TResult.11");
@@ -439,43 +440,43 @@ namespace AKC.VMS.FormView
                     reportBottom = Path.Combine(path, panel, layerBottom, "CSV", "BReport.11");
                 }
 
-                listDataInfor.Add(new DataInfor(panel, layerTop,layerBottom,endTop,endBottom,date, resultTop, classificateTop, reportTop, ITSTop, resultBottom, classificateBottom, reportBottom, ITSBottom));               
-            }                           
+                listDataInfor.Add(new DataInfor(panel, layerTop, layerBottom, endTop, endBottom, date, resultTop, classificateTop, reportTop, ITSTop, resultBottom, classificateBottom, reportBottom, ITSBottom));
+            }
             txtModel.Text = tool;
             txt_JobID.Text = jobID;
             txt_RecipeID.Text = recipeID;
             txt_LotID.Text = lotID;
             LoadFileToGridview(gdvworkPanelInfor, listDataInfor);
-        }  
+        }
         private List<string> CombineItsTopBottom(List<string> itsTop, List<string> itsBottom)
         {
             List<string> list = new List<string>();
             List<string> result = new List<string>();
-            list =list.Concat(itsTop).ToList();
-            list=list.Concat(itsBottom).ToList();
+            list = list.Concat(itsTop).ToList();
+            list = list.Concat(itsBottom).ToList();
             for (int i = 0; i < list.Count; i++)
             {
                 var cutlist = list[i].Split(',');
-                if (cutlist.Length>5) result.Add(list[i]);
+                if (cutlist.Length > 5) result.Add(list[i]);
             }
             return result;
         }
-        private List<string> CombineTopBottomResult(List<string> topResult, List<string> bottomResult,List<string> itsTop,List<string> itsBottom)
+        private List<string> CombineTopBottomResult(List<string> topResult, List<string> bottomResult, List<string> itsTop, List<string> itsBottom)
         {
             List<string> result = new List<string>();
-            if(topResult.Count==0 && bottomResult.Count > 5)
+            if (topResult.Count == 0 && bottomResult.Count > 5)
             {
                 result = bottomResult;
             }
-            if(topResult.Count>5 && bottomResult.Count == 0)
+            if (topResult.Count > 5 && bottomResult.Count == 0)
             {
-                result=topResult;
+                result = topResult;
             }
-            if (topResult.Count > 5 && bottomResult.Count >5)
+            if (topResult.Count > 5 && bottomResult.Count > 5)
             {
                 result.Add(topResult[0]);
                 result.Add(topResult[1]);
-                var its=CombineItsTopBottom(itsTop,itsBottom);
+                var its = CombineItsTopBottom(itsTop, itsBottom);
                 //xử lý trong đây
                 var groupedData = new Dictionary<string, List<string>>();
                 foreach (var entry in its)
@@ -508,7 +509,7 @@ namespace AKC.VMS.FormView
                 var unitper = (Math.Round(100d - (countByElements5_6.Count() * 100d / double.Parse(topResult[1])), 2) + "%");
                 var stripper = (Math.Round(100d - (groupedData.Count() * 100d / double.Parse(topResult[4])), 2) + "%");
 
-                result.Add(countByElements5_6.Count().ToString());                       
+                result.Add(countByElements5_6.Count().ToString());
                 result.Add(unitper.ToString());
                 result.Add(topResult[4]);
                 result.Add(groupedData.Count().ToString());
@@ -526,18 +527,18 @@ namespace AKC.VMS.FormView
         {
             int totalUnit = 0;
             int totaldeUnit = 0;
-            int totalyUnit=0;
+            int totalyUnit = 0;
             int totalStrip = 0;
             int totaldeStrip = 0;
-            int totalyStrip=0;
-            int totaldePanel=0;
+            int totalyStrip = 0;
+            int totaldePanel = 0;
             gdvInfor.Rows.Clear();
             dgvtotalInfor.Rows.Clear();
-            
+
             for (int k = 0; k < listDataInfor.Count; k++)
             {
-                List<string> sideResultTop=new List<string>();
-                List<string> sideResultBottom=new List<string>();
+                List<string> sideResultTop = new List<string>();
+                List<string> sideResultBottom = new List<string>();
                 List<string> itsTop = new List<string>();
                 List<string> itsBottom = new List<string>();
                 if (listDataInfor[k].End_Top == "End")
@@ -545,7 +546,7 @@ namespace AKC.VMS.FormView
                     TopInspectionEnd = "End";
                     TopClassificationEnd = "End";
                     var linesTop = File.ReadAllLines(listDataInfor[k].Result_path_Top);
-                    var linesITSTop= File.ReadAllLines(listDataInfor[k].ITS_path_Top);
+                    var linesITSTop = File.ReadAllLines(listDataInfor[k].ITS_path_Top);
                     sideResultTop = new List<string>(linesTop);
                     itsTop = new List<string>(linesITSTop);
                 }
@@ -555,7 +556,7 @@ namespace AKC.VMS.FormView
                     TopClassificationEnd = "No";
                 }
                 if (listDataInfor[k].End_Bottom == "End")
-                {                    
+                {
                     BottomInspectionEnd = "End";
                     BottomClassificationEnd = "End";
                     var linesBottom = File.ReadAllLines(listDataInfor[k].Result_path_Bottom);
@@ -571,8 +572,8 @@ namespace AKC.VMS.FormView
                 gdvInfor.Rows.Add();
 
                 // gộp 2 file ở đây
-                var sideResult = CombineTopBottomResult(sideResultTop, sideResultBottom,itsTop,itsBottom);
-                gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0];         
+                var sideResult = CombineTopBottomResult(sideResultTop, sideResultBottom, itsTop, itsBottom);
+                gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0];
                 gdvInfor.Rows[k].Cells["Top_Classification_End"].Value = TopClassificationEnd;
                 gdvInfor.Rows[k].Cells["Top_Inspection_End"].Value = TopInspectionEnd;
                 gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
@@ -581,17 +582,17 @@ namespace AKC.VMS.FormView
                 totalUnit = totalUnit + int.Parse(sideResult[1]);
                 gdvInfor.Rows[k].Cells["Defect_Unit"].Value = sideResult[2];
                 totaldeUnit = totaldeUnit + int.Parse(sideResult[2]);
-                gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3];                           
+                gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3];
                 gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[4];
                 totalStrip = totalStrip + int.Parse(sideResult[4]);
                 gdvInfor.Rows[k].Cells["Defect_Strip"].Value = sideResult[5];
-                totaldeStrip = totaldeStrip + int.Parse(sideResult[5]);                
-                gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];                
+                totaldeStrip = totaldeStrip + int.Parse(sideResult[5]);
+                gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];
                 gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7];
                 totaldePanel = totaldePanel + int.Parse(sideResult[7]);
-                gdvInfor.Rows[k].Cells["chk"].Value =false;
+                gdvInfor.Rows[k].Cells["chk"].Value = false;
                 gdvInfor.Rows[k].Cells["Date"].Value = listDataInfor[k].Date;
-                
+
                 DataGridViewCellStyle style = new DataGridViewCellStyle();
                 style.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 foreach (DataGridViewCell cell in gdvInfor.Rows[k].Cells)
@@ -612,10 +613,10 @@ namespace AKC.VMS.FormView
 
             row.Cells["LotTotalUnit"].Value = totalUnit.ToString();
             row.Cells["LotTotalDefectUnit"].Value = totaldeUnit.ToString();
-            row.Cells["LotTotalYeildUnit"].Value = UnitroundedResult.ToString()+"%";
+            row.Cells["LotTotalYeildUnit"].Value = UnitroundedResult.ToString() + "%";
             row.Cells["LotTotalStrip"].Value = totalStrip.ToString();
             row.Cells["LotTotalDefectStrip"].Value = totaldeStrip.ToString();
-            row.Cells["LotTotalYeildStrip"].Value = StriproundedResult.ToString()+"%";
+            row.Cells["LotTotalYeildStrip"].Value = StriproundedResult.ToString() + "%";
             row.Cells["LotTotalPanelDefect"].Value = totaldePanel.ToString();
             //dgvtotalInfor.Rows.Add(row);
         }
@@ -623,17 +624,17 @@ namespace AKC.VMS.FormView
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click dòng dữ liệu
         {
 
-            
-            if (e.RowIndex <0) return;
+
+            if (e.RowIndex < 0) return;
             btnTopReport.Enabled = true;
             btnTopClassification.Enabled = true;
             var row = gdvworkPanelInfor.Rows[e.RowIndex];
             btnInit();
             for (int i = 0; i < listDataInfor.Count; i++)
             {
-                if (listDataInfor[i].PanelNo ==  row.Cells["PanelNo"].Value.NullString()&& listDataInfor[i].Date == row.Cells["Date"].Value.NullString())
-                {                   
-                    ClassfileTop= listDataInfor[i].Classificate_path_Top;
+                if (listDataInfor[i].PanelNo == row.Cells["PanelNo"].Value.NullString() && listDataInfor[i].Date == row.Cells["Date"].Value.NullString())
+                {
+                    ClassfileTop = listDataInfor[i].Classificate_path_Top;
                     ClassfileBottom = listDataInfor[i].Classificate_path_Bottom;
                     ITSfileTop = listDataInfor[i].ITS_path_Top;
                     ITSfileBottom = listDataInfor[i].ITS_path_Bottom;
@@ -643,10 +644,10 @@ namespace AKC.VMS.FormView
                     sidebottom = listDataInfor[i].End_Bottom;
                     LayerTop = listDataInfor[i].Layer_Top;
                     LayerBottom = listDataInfor[i].Layer_Bottom;
-                    Panel = listDataInfor[i].PanelNo;                   
+                    Panel = listDataInfor[i].PanelNo;
                     if (listDataInfor[i].End_Top == "End")
                     {
-                        btnExportTopIts.Enabled = true; 
+                        btnExportTopIts.Enabled = true;
                         btnTopReport.Enabled = true;
                         btnTopClassification.Enabled = true;
                         LoadCsvToDataTable(listDataInfor[i].ITS_path_Top, topITStable, true);
@@ -654,33 +655,33 @@ namespace AKC.VMS.FormView
                         LoadCsvToDataTable(listDataInfor[i].Classificate_path_Top, classtableTop, true);
 
                     }
-                    if ( listDataInfor[i].End_Bottom == "End")
-                    {                        
+                    if (listDataInfor[i].End_Bottom == "End")
+                    {
                         btnExportBottomIts.Enabled = true;
                         btnBottomReport.Enabled = true;
                         btnBottomClassification.Enabled = true;
                         LoadCsvToDataTable(listDataInfor[i].ITS_path_Bottom, botITStable, true);
                         LoadCsvToDataTable(listDataInfor[i].Report_path_Bottom, reportttableBottom, false);
                         LoadCsvToDataTable(listDataInfor[i].Classificate_path_Bottom, classtableBottom, true);
-                    }                    
+                    }
                 }
-            
-        }
-          
+
+            }
+
         }
 
         private void gdvworkPanelInfor_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.ColumnIndex == 0 && e.RowIndex == -1 && ! gridChklag)
+            if (e.ColumnIndex == 0 && e.RowIndex == -1 && !gridChklag)
             {
                 e.PaintBackground(e.ClipBounds, false);
 
-                Point pt = e.CellBounds.Location; 
+                Point pt = e.CellBounds.Location;
 
                 int nChkBoxWidth = 15;
                 int nChkBoxHeight = 15;
                 int offsetx = (e.CellBounds.Width - nChkBoxWidth) / 2;
-                int offsety = (e.CellBounds.Height - nChkBoxHeight) / 2;                                            
+                int offsety = (e.CellBounds.Height - nChkBoxHeight) / 2;
                 pt.X += offsetx;
                 pt.Y += offsety;
 
@@ -700,26 +701,26 @@ namespace AKC.VMS.FormView
             {
                 row.Cells["chk"].Value = ((System.Windows.Forms.CheckBox)sender).Checked;
             }
-        }      
+        }
         private void gdvworkPanelInfor_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
             if (e.RowIndex < 0)
             {
                 return;
-            }        
+            }
 
             if (e.ColumnIndex == 0)
-            {              
+            {
                 DataGridViewCell cell = gdvworkPanelInfor.Rows[e.RowIndex].Cells[e.ColumnIndex];
                 bool currentValue = cell.Value != null && (bool)cell.Value;
                 cell.Value = !currentValue;
             }
         }
-                
+
         private void btITSReport_Click(object sender, EventArgs e)
-        {           
-            List<string> slPanle=new List<string>();
-            for(int i=0;i< gdvworkPanelInfor.Rows.Count;i++)
+        {
+            List<string> slPanle = new List<string>();
+            for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
             {
                 if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
                 {
@@ -732,47 +733,49 @@ namespace AKC.VMS.FormView
                 return;
             }
             //_HoleClassificationStatus         
-            bool hasError = false;                  
-            string   path = Path.Combine(CommonData.ProgSetting.PathItsDownload,txtModel.Text);
+            bool hasError = false;
+            string path = Path.Combine(CommonData.ProgSetting.PathItsDownload, txt_LotID.Text);
             Directory.CreateDirectory(path);
             foreach (var element in listDataInfor)
-            {                    
-                    if (slPanle.Contains(element.PanelNo))
+            {
+                if (slPanle.Contains(element.PanelNo))
+                {
+                    string time = DateTime.Now.ToString("hhmmss");
+                    if (element.End_Top == "End")
                     {
-                        if (element.End_Top == "End")
-                        {
-                            string nameFileSave = txt_LotID.Text + "_" + element.Layer_Top + "_" + "T-80" + "_" + element.PanelNo + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + element.Date +  ".dat";
-                            try
-                            {
-                                var path_des = Path.Combine(path, nameFileSave);
-                                File.Copy(element.ITS_path_Top, path_des, true);
-                            }
-                            catch (Exception ex)
-                            {
-                                hasError = true;
-                                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-                            }
-                        }
-                        if (element.End_Bottom== "End")
-                        {
-                            string nameFileSave = txt_LotID.Text + "_" + element.Layer_Bottom + "_" + "B-80" + "_" + element.PanelNo + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + element.Date + ".dat";
-                            try
-                            {
-                                var path_des = Path.Combine(path, nameFileSave);
-                                File.Copy(element.ITS_path_Bottom, path_des, true);
-                            }
-                            catch (Exception ex)
-                            {
-                                hasError = true;
-                                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-                            }
-                        }
 
+                        string nameFileSave = txt_LotID.Text + "_" + element.Layer_Top + "-" + "T-80" + "_" + element.PanelNo + "_T_akc" + "_PAVIS3_VMS_" + element.Date + time + ".dat";
+                        try
+                        {
+                            var path_des = Path.Combine(path, nameFileSave);
+                            File.Copy(element.ITS_path_Top, path_des, true);
+                        }
+                        catch (Exception ex)
+                        {
+                            hasError = true;
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                        }
                     }
-                   
+                    if (element.End_Bottom == "End")
+                    {
+                        string nameFileSave = txt_LotID.Text + "_" + element.Layer_Bottom + "-" + "B-80" + "_" + element.PanelNo + "_B_akc" + "_PAVIS3_VMS_" + element.Date + time + ".dat";
+                        try
+                        {
+                            var path_des = Path.Combine(path, nameFileSave);
+                            File.Copy(element.ITS_path_Bottom, path_des, true);
+                        }
+                        catch (Exception ex)
+                        {
+                            hasError = true;
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                        }
+                    }
+
+                }
+
             }
-                if (!hasError) MessageBox.Show($"Successfully Exported!");
-            
+            if (!hasError) MessageBox.Show($"Successfully Exported!");
+
         }
 
         private void btClassifiicateReport_Click(object sender, EventArgs e)
@@ -789,7 +792,7 @@ namespace AKC.VMS.FormView
             {
                 MessageBox.Show("Please select the data to generate the report!");
                 return;
-            }           
+            }
             FolderPicker folderPicker = new FolderPicker();
             DialogResult result;
             bool hasError = false;
@@ -906,7 +909,7 @@ namespace AKC.VMS.FormView
                     }
 
                 }
-                if(!hasError) MessageBox.Show($"Successfully Exported!");
+                if (!hasError) MessageBox.Show($"Successfully Exported!");
 
             }
         }

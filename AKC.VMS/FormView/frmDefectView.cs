@@ -1598,11 +1598,12 @@ namespace AKC.VMS.FormView
 
         private bool Save(bool refreshPage = true)
         {
-            if (!changeFlag)
-            {
-                MessageBox.Show("Save success!");
-                return true;
-            }
+            //0개도 저장하게 20241008
+            //if (!changeFlag)
+            //{
+            //    MessageBox.Show("Save success!");
+            //    return true;
+            //}
 
             SplashWaitForm.Show();
 
@@ -2240,7 +2241,8 @@ namespace AKC.VMS.FormView
         }
         private void btnSave_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty()) return;
+            //0개도 저장 20241008
+            //if (tbHoleNG.IsNullOrEmpty()) return;
             ClearAllClassifyByAiHoleFlags();
             frmSelectNotDefect f = new frmSelectNotDefect();
             var result = f.ShowDialog();

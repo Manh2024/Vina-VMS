@@ -85,11 +85,7 @@ namespace AKC.VMS.Common.Tool
 
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
                 {
-                    if(holesDefectOnly.Count()>0)
-                    {
-                        sw.WriteLine($"{holesDefectOnly.Count()},{param.LotID},{param.PanelNo}");
-                    }
-                   
+                    sw.WriteLine($"{holesDefectOnly.Count()},{param.LotID},{param.PanelNo}");
                     char stripChar = 'A';
                     foreach (string stripKey in stripKeys)
                     {
@@ -98,10 +94,7 @@ namespace AKC.VMS.Common.Tool
                         {
                             countDefectInStrip = dicStripsDefect[stripKey].Count();
                         }
-                        if (holesDefectOnly.Count() > 0)
-                        {
-                            sw.WriteLine($"{countDefectInStrip},{param.LotID},{param.PanelNo},{state},{stripChar}");
-                        }
+                        sw.WriteLine($"{countDefectInStrip},{param.LotID},{param.PanelNo},{state},{stripChar}");
 
                         if (dicStripsDefect.ContainsKey(stripKey))
                         {
@@ -111,9 +104,10 @@ namespace AKC.VMS.Common.Tool
                                              $"{param.PanelNo}," +
                                              $"{state}," +
                                              $"{stripChar}," +
-                                             $"{rowHole[colsName.UnitArray_X]}," +
                                              $"{rowHole[colsName.UnitArray_Y]}," +
-                                             $"{CommonMethod.GetDefectName(rowHole)}," +
+                                             $"{rowHole[colsName.UnitArray_X]}," +
+                                              //$"{CommonMethod.GetDefectName(rowHole)}," +
+                                              $"{CommonMethod.GetDefectID(rowHole)}," +
                                              $"{rowHole[colsName.PosX].ToFloat() / 1000}," +
                                              $"{rowHole[colsName.PosY].ToFloat() / 1000}"
                                             );

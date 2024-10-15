@@ -224,9 +224,18 @@ namespace AKC.VMS.Common
             DefectCode dc = GetDefectCodeFromCode(code);
             return dc.DefectName;
         }
+        public static string GetDefectID(string code)
+        {
+            DefectCode dc = GetDefectCodeFromCode(code);
+            return dc.ClassificationID;
+        }
         public static string GetDefectName(DataRow rowTbHoleNG)
         {
             return GetDefectName(rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString());
+        }
+        public static string GetDefectID(DataRow rowTbHoleNG)
+        {
+            return GetDefectID(rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString());
         }
         public static DefectCode GetDefectCodeFromCode(string code)
         {
