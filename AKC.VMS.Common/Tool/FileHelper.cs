@@ -84,8 +84,13 @@ namespace AKC.VMS.Common.Tool
                 var dicStripsDefect = groupedByStripDefect.ToDictionary(g => g.Key, g => g.ToList());
 
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
+<<<<<<< HEAD
                 {
                     sw.WriteLine($"{holesDefectOnly.Count()},{param.LotID},{param.PanelNo}");
+=======
+                {                   
+                    sw.WriteLine($"{holesDefectOnly.Count()},{param.LotID},{param.PanelNo}");                                    
+>>>>>>> 7ab37612c12f1f0c5ff8e3e04c15360206a0c388
                     char stripChar = 'A';
                     foreach (string stripKey in stripKeys)
                     {
@@ -93,9 +98,15 @@ namespace AKC.VMS.Common.Tool
                         if (dicStripsDefect.ContainsKey(stripKey))
                         {
                             countDefectInStrip = dicStripsDefect[stripKey].Count();
+<<<<<<< HEAD
                         }
                         sw.WriteLine($"{countDefectInStrip},{param.LotID},{param.PanelNo},{state},{stripChar}");
 
+=======
+                        }                     
+                        sw.WriteLine($"{countDefectInStrip},{param.LotID},{param.PanelNo},{state},{stripChar}");
+                        
+>>>>>>> 7ab37612c12f1f0c5ff8e3e04c15360206a0c388
                         if (dicStripsDefect.ContainsKey(stripKey))
                         {
                             foreach (DataRow rowHole in dicStripsDefect[stripKey])
