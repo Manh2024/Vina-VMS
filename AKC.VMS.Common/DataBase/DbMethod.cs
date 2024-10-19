@@ -285,5 +285,10 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.UpdateIntoClassification_Result(LotID,Tool,PanelNo,Date,BottomLayer,TopLayer,JobID);
             return DbExecute.ExcuteQueryTable(query);
         }
+        public static DataTable JoinMapingDefectCode()
+        {
+            string query = DbQuery.JoinMappingDefect();
+            return DbExecute.ExcuteQueryTable(query);
+        }
     }
 }

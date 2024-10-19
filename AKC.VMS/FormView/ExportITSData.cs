@@ -86,6 +86,48 @@ namespace AKC.VMS.FormView
             public string Date { set; get; }
         }
         List<DataInfor> listDataInfor;
+        public class LayerOverAll
+        {
+            public LayerOverAll(int TotalUnit=0, int TotalUnitDefect=0, double YeildTotalUnit=0, int TotalStrip = 0, int TotalStripDefect=0, double YeildTotalStrip = 0, int TotalPanelDefect=0, int ForeignMaterial = 0, int OverEtching=0, int Oxidation = 0, int Residue=0, int Resin = 0, int SizeNotEnough=0, int UnknowClass = 0, int UnProcessed = 0)
+            {
+                totalUnit = TotalUnit;
+                totalUnitDefect = TotalUnitDefect;
+                yeilTotalUnit = YeildTotalUnit;
+                totalStrip = TotalStrip;
+                totalStripDefect = TotalStripDefect;
+                yeildTotalStrip = YeildTotalStrip;
+                totalPanelDefect = TotalPanelDefect;
+                foreignMaterial = ForeignMaterial;
+                overEtching = OverEtching;
+                oxidation = Oxidation;
+                residue = Residue;
+                resin = Resin;
+                sizeNotEnough = SizeNotEnough;
+                unknowClass = UnknowClass;
+                unProcessed = UnProcessed;
+            }
+            public int totalUnit { set; get; }
+            public int totalUnitDefect { set; get; }
+            public double yeilTotalUnit { set; get; }
+            public int totalStrip { set; get; }
+            public int totalStripDefect { set; get; }
+            public double yeildTotalStrip { set; get; }
+            public int totalPanelDefect { set; get; }
+            public int foreignMaterial { set; get; }
+            public int overEtching { set; get; }
+            public int oxidation { set; get; }
+            public int residue { set; get; }
+            public int resin { set; get; }
+            public int sizeNotEnough { set; get; }
+            public int unknowClass { set; get; }
+            public int unProcessed { set; get; }
+        }
+        List<string> TopLayer;
+        List<string> BottomLayer;
+        LayerOverAll TopLayerOverAll;
+        LayerOverAll BottomLayerOverAll;
+        int TotalStrip = 0;
+        int TotalUnit = 0;
         public frmExportITSData()
         {
             InitializeComponent();
@@ -165,7 +207,8 @@ namespace AKC.VMS.FormView
             var tbtopITSinfor = CommonData.ColsNameTable.tbTopITSinfor;
             var tbbotITSinfor = CommonData.ColsNameTable.tbBotITSinfor;
             dgvClassificatedSearchInfo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvtotalInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;//dgvtotalInfor
+            //dgvtotalInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;//dgvtotalInfor
+            //dgvbotInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             gdvworkPanelInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             CreateDataTable(dgvTopReport, tbkccReport, reportttableTop);
             CreateDataTable(dgvBottomReport, tbkccReport, reportttableBottom);
@@ -466,16 +509,22 @@ namespace AKC.VMS.FormView
             List<string> result = new List<string>();
             if (topResult.Count == 0 && bottomResult.Count > 5)
             {
+                TotalUnit = int.Parse(bottomResult[1]);
+                TotalStrip = int.Parse(bottomResult[4]);
                 result = bottomResult;
             }
             if (topResult.Count > 5 && bottomResult.Count == 0)
             {
+                TotalUnit = int.Parse(topResult[1]);
+                TotalStrip = int.Parse(topResult[4]);
                 result = topResult;
             }
             if (topResult.Count > 5 && bottomResult.Count > 5)
             {
-                result.Add(topResult[0]);
-                result.Add(topResult[1]);
+                TotalUnit = int.Parse(topResult[1]);
+                TotalStrip = int.Parse(topResult[4]);
+                result.Add(topResult[0]);//panel
+                result.Add(topResult[1]);//totalunit
                 var its = CombineItsTopBottom(itsTop, itsBottom);
                 //xử lý trong đây
                 var groupedData = new Dictionary<string, List<string>>();
@@ -490,10 +539,11 @@ namespace AKC.VMS.FormView
                     }
                     groupedData[key].Add(entry);
                 }
-                var countByElements5_6 = new Dictionary<string, int>();
-
+                
+                int totalUnitDefect = 0;
                 foreach (var group in groupedData)
                 {
+                    var countByElements5_6 = new Dictionary<string, int>();
                     foreach (var entry in group.Value)
                     {
                         var parts = entry.Split(',');
@@ -505,11 +555,12 @@ namespace AKC.VMS.FormView
                         }
                         countByElements5_6[keyPair]++;
                     }
+                    totalUnitDefect = totalUnitDefect + countByElements5_6.Count();
                 }
-                var unitper = (Math.Round(100d - (countByElements5_6.Count() * 100d / double.Parse(topResult[1])), 2) + "%");
+                var unitper = (Math.Round(100d - (totalUnitDefect * 100d / double.Parse(topResult[1])), 2) + "%");
                 var stripper = (Math.Round(100d - (groupedData.Count() * 100d / double.Parse(topResult[4])), 2) + "%");
 
-                result.Add(countByElements5_6.Count().ToString());
+                result.Add(totalUnitDefect.ToString());
                 result.Add(unitper.ToString());
                 result.Add(topResult[4]);
                 result.Add(groupedData.Count().ToString());
@@ -523,6 +574,84 @@ namespace AKC.VMS.FormView
 
             return result;
         }
+          
+        private LayerOverAll TopBotLayerOverAll(List<string> LayerType)
+        {
+            LayerOverAll layerOverAll = new LayerOverAll();
+            List<string> combineITS=new List<string>();
+                foreach (string layerType in LayerType)
+                {
+                    var itssub = File.ReadAllLines(layerType);                               
+                    for (int i = 0; i<itssub.Count(); i++)
+                    {
+                        var cutlist = itssub[i].Split(',');
+                        if (cutlist.Length > 5) combineITS.Add(itssub[i]);
+                    }
+                }
+               
+                var groupedData = new Dictionary<string, List<string>>();
+                var defectType = new Dictionary<string, int>();//ClassName
+                var defectMappingType=new Dictionary<string, int>();
+                var tableDefectMapping = DbMethod.JoinMapingDefectCode();
+                foreach (var entry in combineITS)
+                {
+                        var parts = entry.Split(',');
+                        var key = parts[3];
+                        var keydefect= parts[6];
+
+                        if (!groupedData.ContainsKey(key))
+                        {
+                            groupedData[key] = new List<string>();
+                        }
+                        groupedData[key].Add(entry);
+
+                        if (!defectType.ContainsKey(keydefect))
+                        {
+                            defectType[keydefect] =0;
+                        }
+                            defectType[keydefect]++;
+                       
+                }
+                foreach (var sub in defectType)
+                {
+                    foreach (DataRow row in tableDefectMapping.Rows)
+                    {
+                        if (sub.Key == row["DefectName"])
+                        {
+                            defectMappingType.Add(row["DefectMapping"].ToString(), sub.Value);
+                        }
+                    }
+                }
+
+                var unitDefect = 0;
+                foreach (var group in groupedData)
+                {
+                    var countByElements5_6 = new Dictionary<string, int>();
+                    foreach (var entry in group.Value)
+                    {
+                            var parts = entry.Split(',');
+                            var keyPair = $"{parts[4]}_{parts[5]}"; // Cặp phần tử thứ 4 và 5
+
+                            if (!countByElements5_6.ContainsKey(keyPair))
+                            {
+                                countByElements5_6[keyPair] = 0;
+                            }
+                            countByElements5_6[keyPair]++;
+                    }
+                  unitDefect = unitDefect + countByElements5_6.Count();
+                }
+                double unitper = 0.0;
+                double stripper = 0.0;
+                if (LayerType.Count > 0)
+                {
+                     unitper = (Math.Round(100d - (unitDefect * 100d / (double)(LayerType.Count * TotalUnit)), 2));
+                     stripper = (Math.Round(100d - (groupedData.Count() * 100d / (double)(LayerType.Count * TotalStrip)), 2));
+                }                       
+                layerOverAll = new LayerOverAll(LayerType.Count * TotalUnit,unitDefect, unitper,
+                                                LayerType.Count * TotalStrip, groupedData.Count(), stripper,
+                                                0,0,0,0,0,0,0,0,0);
+            return layerOverAll;
+        }
         private void LoadFileToGridview(DataGridViewCustom gdvInfor, List<DataInfor> listDataInfor)
         {
             int totalUnit = 0;
@@ -532,11 +661,17 @@ namespace AKC.VMS.FormView
             int totaldeStrip = 0;
             int totalyStrip = 0;
             int totaldePanel = 0;
+            TotalUnit = 0;
+            TotalStrip = 0;
+            TopLayer = new List<string>();
+            BottomLayer = new List<string>();
+            TopLayerOverAll = new LayerOverAll();
+            BottomLayerOverAll = new LayerOverAll();
             gdvInfor.Rows.Clear();
             dgvtotalInfor.Rows.Clear();
-
+            dgvbotInfor.Rows.Clear();
             for (int k = 0; k < listDataInfor.Count; k++)
-            {
+            {               
                 List<string> sideResultTop = new List<string>();
                 List<string> sideResultBottom = new List<string>();
                 List<string> itsTop = new List<string>();
@@ -549,6 +684,7 @@ namespace AKC.VMS.FormView
                     var linesITSTop = File.ReadAllLines(listDataInfor[k].ITS_path_Top);
                     sideResultTop = new List<string>(linesTop);
                     itsTop = new List<string>(linesITSTop);
+                    TopLayer.Add(listDataInfor[k].ITS_path_Top);
                 }
                 else
                 {
@@ -563,12 +699,14 @@ namespace AKC.VMS.FormView
                     var linesITSBottom = File.ReadAllLines(listDataInfor[k].ITS_path_Bottom);
                     sideResultBottom = new List<string>(linesBottom);
                     itsBottom = new List<string>(linesITSBottom);
+                    BottomLayer.Add(listDataInfor[k].ITS_path_Bottom);
                 }
                 else
                 {
                     BottomInspectionEnd = "No";
                     BottomClassificationEnd = "No";
                 }
+
                 gdvInfor.Rows.Add();
 
                 // gộp 2 file ở đây
@@ -579,17 +717,17 @@ namespace AKC.VMS.FormView
                 gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
                 gdvInfor.Rows[k].Cells["BTM_Inspection_End"].Value = BottomInspectionEnd;
                 gdvInfor.Rows[k].Cells["Total_Unit"].Value = sideResult[1];
-                totalUnit = totalUnit + int.Parse(sideResult[1]);
+                //totalUnit = totalUnit + int.Parse(sideResult[1]);
                 gdvInfor.Rows[k].Cells["Defect_Unit"].Value = sideResult[2];
-                totaldeUnit = totaldeUnit + int.Parse(sideResult[2]);
+                //totaldeUnit = totaldeUnit + int.Parse(sideResult[2]);
                 gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3];
                 gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[4];
-                totalStrip = totalStrip + int.Parse(sideResult[4]);
+                //totalStrip = totalStrip + int.Parse(sideResult[4]);
                 gdvInfor.Rows[k].Cells["Defect_Strip"].Value = sideResult[5];
-                totaldeStrip = totaldeStrip + int.Parse(sideResult[5]);
+                //totaldeStrip = totaldeStrip + int.Parse(sideResult[5]);
                 gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6];
                 gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7];
-                totaldePanel = totaldePanel + int.Parse(sideResult[7]);
+                //totaldePanel = totaldePanel + int.Parse(sideResult[7]);
                 gdvInfor.Rows[k].Cells["chk"].Value = false;
                 gdvInfor.Rows[k].Cells["Date"].Value = listDataInfor[k].Date;
 
@@ -600,27 +738,95 @@ namespace AKC.VMS.FormView
                     cell.Style = style;
                 }
             }
+
+            /*   //Hiển thị cho phần Layer Top
+               int rowIndex = dgvtotalInfor.Rows.Add();
+               DataGridViewRow row = dgvtotalInfor.Rows[rowIndex];
+
+               double Unitpercentage = (double)totaldeUnit * 100 / (double)totalUnit;
+               double Unitresult = 100 - Unitpercentage;
+               double UnitroundedResult = Math.Round(Unitresult, 2);
+
+               double Strippercentage = (double)totaldeStrip * 100 / (double)totalStrip;
+               double Stripresult = 100 - Strippercentage;
+               double StriproundedResult = Math.Round(Stripresult, 2);
+
+               row.Cells["LotTotalUnit"].Value = totalUnit.ToString();
+               row.Cells["LotTotalDefectUnit"].Value = totaldeUnit.ToString();
+               row.Cells["LotTotalYeildUnit"].Value = UnitroundedResult.ToString() + "%";
+               row.Cells["LotTotalStrip"].Value = totalStrip.ToString();
+               row.Cells["LotTotalDefectStrip"].Value = totaldeStrip.ToString();
+               row.Cells["LotTotalYeildStrip"].Value = StriproundedResult.ToString() + "%";
+               row.Cells["LotTotalPanelDefect"].Value = totaldePanel.ToString();
+             */
+            TopLayerOverAll = TopBotLayerOverAll(TopLayer);
+            BottomLayerOverAll = TopBotLayerOverAll(BottomLayer);
+            UpdateItemOverAllTop( TopLayerOverAll);
+            UpdateItemOverAllBot(BottomLayerOverAll);
+
+        }
+        private void UpdateItemOverAllTop(LayerOverAll layeroverall)
+        {
+            //Hiển thị cho phần Layer Top
             int rowIndex = dgvtotalInfor.Rows.Add();
             DataGridViewRow row = dgvtotalInfor.Rows[rowIndex];
-
-            double Unitpercentage = (double)totaldeUnit * 100 / (double)totalUnit;
+/*
+            double Unitpercentage = (double)layeroverall.totalUnitDefect * 100 / (double)layeroverall.totalUnit;
             double Unitresult = 100 - Unitpercentage;
             double UnitroundedResult = Math.Round(Unitresult, 2);
 
-            double Strippercentage = (double)totaldeStrip * 100 / (double)totalStrip;
+            double Strippercentage = (double)layeroverall.totalStripDefect * 100 / (double)layeroverall.totalStrip;
             double Stripresult = 100 - Strippercentage;
-            double StriproundedResult = Math.Round(Stripresult, 2);
+            double StriproundedResult = Math.Round(Stripresult, 2);*/
 
-            row.Cells["LotTotalUnit"].Value = totalUnit.ToString();
-            row.Cells["LotTotalDefectUnit"].Value = totaldeUnit.ToString();
-            row.Cells["LotTotalYeildUnit"].Value = UnitroundedResult.ToString() + "%";
-            row.Cells["LotTotalStrip"].Value = totalStrip.ToString();
-            row.Cells["LotTotalDefectStrip"].Value = totaldeStrip.ToString();
-            row.Cells["LotTotalYeildStrip"].Value = StriproundedResult.ToString() + "%";
-            row.Cells["LotTotalPanelDefect"].Value = totaldePanel.ToString();
-            //dgvtotalInfor.Rows.Add(row);
+            row.Cells["LotTotalUnit"].Value = layeroverall.totalUnit.ToString();
+            row.Cells["LotTotalDefectUnit"].Value = layeroverall.totalUnitDefect.ToString();
+            row.Cells["LotTotalYeildUnit"].Value = layeroverall.yeilTotalUnit.ToString() + "%";
+            row.Cells["LotTotalStrip"].Value = layeroverall.totalStrip.ToString();
+            row.Cells["LotTotalDefectStrip"].Value = layeroverall.totalStripDefect.ToString();
+            row.Cells["LotTotalYeildStrip"].Value = layeroverall.yeildTotalStrip.ToString() + "%";
+            row.Cells["LotTotalPanelDefect"].Value = layeroverall.totalPanelDefect.ToString();
+
+            row.Cells["ForeignMaterial"].Value = layeroverall.foreignMaterial.ToString();
+            row.Cells["OverEtching"].Value = layeroverall.overEtching.ToString();
+            row.Cells["Oxidation"].Value = layeroverall.oxidation.ToString();
+            row.Cells["Residue"].Value = layeroverall.residue.ToString();
+            row.Cells["Resin"].Value = layeroverall.resin.ToString();
+            row.Cells["SizeNotEnough"].Value = layeroverall.sizeNotEnough.ToString();
+            row.Cells["UnknowClass"].Value = layeroverall.unknowClass.ToString();
+            row.Cells["UnProcessed"].Value = layeroverall.unProcessed.ToString();
         }
+        private void UpdateItemOverAllBot(LayerOverAll layeroverall)
+        {
+            //Hiển thị cho phần Layer Top
+            int rowIndex = dgvbotInfor.Rows.Add();
+            DataGridViewRow row = dgvbotInfor.Rows[rowIndex];
+            /*
+                        double Unitpercentage = (double)layeroverall.totalUnitDefect * 100 / (double)layeroverall.totalUnit;
+                        double Unitresult = 100 - Unitpercentage;
+                        double UnitroundedResult = Math.Round(Unitresult, 2);
 
+                        double Strippercentage = (double)layeroverall.totalStripDefect * 100 / (double)layeroverall.totalStrip;
+                        double Stripresult = 100 - Strippercentage;
+                        double StriproundedResult = Math.Round(Stripresult, 2);*/
+
+            row.Cells["B_LotTotalUnit"].Value = layeroverall.totalUnit.ToString();
+            row.Cells["B_LotTotalDefectUnit"].Value = layeroverall.totalUnitDefect.ToString();
+            row.Cells["B_LotTotalYeildUnit"].Value = layeroverall.yeilTotalUnit.ToString() + "%";
+            row.Cells["B_LotTotalStrip"].Value = layeroverall.totalStrip.ToString();
+            row.Cells["B_LotTotalDefectStrip"].Value = layeroverall.totalStripDefect.ToString();
+            row.Cells["B_LotTotalYeildStrip"].Value = layeroverall.yeildTotalStrip.ToString() + "%";
+            row.Cells["B_LotTotalPanelDefect"].Value = layeroverall.totalPanelDefect.ToString();
+
+            row.Cells["B_ForeignMaterial"].Value = layeroverall.foreignMaterial.ToString();
+            row.Cells["B_OverEtching"].Value = layeroverall.overEtching.ToString();
+            row.Cells["B_Oxidation"].Value = layeroverall.oxidation.ToString();
+            row.Cells["B_Residue"].Value = layeroverall.residue.ToString();
+            row.Cells["B_Resin"].Value = layeroverall.resin.ToString();
+            row.Cells["B_SizeNotEnough"].Value = layeroverall.sizeNotEnough.ToString();
+            row.Cells["B_UnknowClass"].Value = layeroverall.unknowClass.ToString();
+            row.Cells["B_UnProcessed"].Value = layeroverall.unProcessed.ToString();
+        }
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click dòng dữ liệu
         {
 
@@ -731,6 +937,27 @@ namespace AKC.VMS.FormView
             {
                 MessageBox.Show("Please select the data to generate the report!");
                 return;
+            }
+            bool unclassificate = false;
+            foreach (var element in listDataInfor)
+            {
+                if (slPanle.Contains(element.PanelNo))
+                {
+                    string time = DateTime.Now.ToString("hhmmss");
+                    if ((element.End_Top == "")||(element.End_Bottom==""))
+                    {
+                        unclassificate = true;
+                        break;
+                    }
+                }
+            }
+            if (unclassificate)
+            {
+                DialogResult result = MessageBox.Show("Exists Top Layer/Bottom Layer Unclassified.\nDo you want to continue exporting the ITS file? ", "Confirm", MessageBoxButtons.YesNo);
+                if (result == DialogResult.No)
+                {
+                    return;
+                }
             }
             //_HoleClassificationStatus         
             bool hasError = false;
@@ -977,6 +1204,16 @@ namespace AKC.VMS.FormView
         private void tabcontrol_SelectedIndexChanged(object sender, EventArgs e)
         {
             //
+        }
+
+        private void panel45_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void groupBox5_Enter(object sender, EventArgs e)
+        {
+
         }
     }
 }

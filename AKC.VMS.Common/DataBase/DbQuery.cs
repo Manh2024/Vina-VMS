@@ -648,5 +648,13 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     AND JobId= '" + JobID + "'");
             return sql.ToString();
         }
+        public static string JoinMappingDefect()
+        {
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine("    SELECT VMS_DEFECT_CODE_NAME.ClassNo as DefectID, VmsMappingDefectClassCode.DefectClass as DefectMapping,VMS_DEFECT_CODE_NAME.ClassID as DefectID,VMS_DEFECT_CODE_NAME.ClassName as DefectName");
+            sql.AppendLine("    FROM VmsMappingDefectClassCode");
+            sql.AppendLine("     JOIN VMS_DEFECT_CODE_NAME ON VmsMappingDefectClassCode.DefectCode = VMS_DEFECT_CODE_NAME.ClassNo;");           
+            return sql.ToString();
+        }
     }
 }
