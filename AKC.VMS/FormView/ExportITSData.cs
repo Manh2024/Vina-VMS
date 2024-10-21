@@ -88,7 +88,7 @@ namespace AKC.VMS.FormView
         List<DataInfor> listDataInfor;
         public class LayerOverAll
         {
-            public LayerOverAll(int TotalUnit=0, int TotalUnitDefect=0, double YeildTotalUnit=0, int TotalStrip = 0, int TotalStripDefect=0, double YeildTotalStrip = 0, int TotalPanelDefect=0, int ForeignMaterial = 0, int OverEtching=0, int Oxidation = 0, int Residue=0, int Resin = 0, int SizeNotEnough=0, int UnknowClass = 0, int UnProcessed = 0)
+            public LayerOverAll(int TotalUnit = 0, int TotalUnitDefect = 0, double YeildTotalUnit = 0, int TotalStrip = 0, int TotalStripDefect = 0, double YeildTotalStrip = 0, int TotalPanelDefect = 0, int TotalDefect = 0, int ForeignMaterial = 0, int OverEtching=0, int Oxidation = 0, int Residue=0, int Resin = 0, int SizeNotEnough=0, int UnProcessed = 0)
             {
                 totalUnit = TotalUnit;
                 totalUnitDefect = TotalUnitDefect;
@@ -103,7 +103,7 @@ namespace AKC.VMS.FormView
                 residue = Residue;
                 resin = Resin;
                 sizeNotEnough = SizeNotEnough;
-                unknowClass = UnknowClass;
+                totalDefect = TotalDefect;
                 unProcessed = UnProcessed;
             }
             public int totalUnit { set; get; }
@@ -119,7 +119,7 @@ namespace AKC.VMS.FormView
             public int residue { set; get; }
             public int resin { set; get; }
             public int sizeNotEnough { set; get; }
-            public int unknowClass { set; get; }
+            public int totalDefect { set; get; }
             public int unProcessed { set; get; }
         }
         List<string> TopLayer;
@@ -207,8 +207,8 @@ namespace AKC.VMS.FormView
             var tbtopITSinfor = CommonData.ColsNameTable.tbTopITSinfor;
             var tbbotITSinfor = CommonData.ColsNameTable.tbBotITSinfor;
             dgvClassificatedSearchInfo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            //dgvtotalInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;//dgvtotalInfor
-            //dgvbotInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvtotalInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;//dgvtotalInfor
+            dgvbotInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             gdvworkPanelInfor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             CreateDataTable(dgvTopReport, tbkccReport, reportttableTop);
             CreateDataTable(dgvBottomReport, tbkccReport, reportttableBottom);
@@ -577,6 +577,14 @@ namespace AKC.VMS.FormView
           
         private LayerOverAll TopBotLayerOverAll(List<string> LayerType)
         {
+            int Foreign = 0;
+            int OverEtching = 0;
+            int Oxidation = 0;
+            int Residue = 0;
+            int Resin = 0;
+            int SizeNotEnough = 0;
+            int TotalDefect = 0;
+            int UnProcessed = 0;
             LayerOverAll layerOverAll = new LayerOverAll();
             List<string> combineITS=new List<string>();
                 foreach (string layerType in LayerType)
@@ -588,7 +596,7 @@ namespace AKC.VMS.FormView
                         if (cutlist.Length > 5) combineITS.Add(itssub[i]);
                     }
                 }
-               
+                TotalDefect=combineITS.Count();
                 var groupedData = new Dictionary<string, List<string>>();
                 var defectType = new Dictionary<string, int>();//ClassName
                 var defectMappingType=new Dictionary<string, int>();
@@ -616,13 +624,22 @@ namespace AKC.VMS.FormView
                 {
                     foreach (DataRow row in tableDefectMapping.Rows)
                     {
-                        if (sub.Key == row["DefectName"])
+                        if (sub.Key.Trim() == row["DefectName"].ToString().Trim())
                         {
                             defectMappingType.Add(row["DefectMapping"].ToString(), sub.Value);
                         }
                     }
                 }
-
+                foreach (var submapping in defectMappingType)
+                {
+                    if (submapping.Key == "Foreign material") Foreign = submapping.Value;
+                    if (submapping.Key == "Over etching") OverEtching = submapping.Value;
+                    if (submapping.Key == "Oxidation") Oxidation = submapping.Value;
+                    if (submapping.Key == "Residue") Residue = submapping.Value;
+                    if (submapping.Key == "Resin") Resin = submapping.Value;
+                    if (submapping.Key == "Size not enough") SizeNotEnough = submapping.Value;                    
+                    if (submapping.Key == "UnProcessed") UnProcessed = submapping.Value;
+                }
                 var unitDefect = 0;
                 foreach (var group in groupedData)
                 {
@@ -649,7 +666,7 @@ namespace AKC.VMS.FormView
                 }                       
                 layerOverAll = new LayerOverAll(LayerType.Count * TotalUnit,unitDefect, unitper,
                                                 LayerType.Count * TotalStrip, groupedData.Count(), stripper,
-                                                0,0,0,0,0,0,0,0,0);
+                                                0,TotalDefect,Foreign,OverEtching,Oxidation,Residue,Resin,SizeNotEnough,UnProcessed);
             return layerOverAll;
         }
         private void LoadFileToGridview(DataGridViewCustom gdvInfor, List<DataInfor> listDataInfor)
@@ -761,15 +778,15 @@ namespace AKC.VMS.FormView
              */
             TopLayerOverAll = TopBotLayerOverAll(TopLayer);
             BottomLayerOverAll = TopBotLayerOverAll(BottomLayer);
-            UpdateItemOverAllTop( TopLayerOverAll);
-            UpdateItemOverAllBot(BottomLayerOverAll);
+            UpdateItemOverAllTopBot( TopLayerOverAll,"",dgvtotalInfor);
+            UpdateItemOverAllTopBot(BottomLayerOverAll,"B_",dgvbotInfor);
 
         }
-        private void UpdateItemOverAllTop(LayerOverAll layeroverall)
+        private void UpdateItemOverAllTopBot(LayerOverAll layeroverall,string TopBot,DataGridViewCustom dgv)
         {
             //Hiển thị cho phần Layer Top
-            int rowIndex = dgvtotalInfor.Rows.Add();
-            DataGridViewRow row = dgvtotalInfor.Rows[rowIndex];
+            int rowIndex = dgv.Rows.Add();
+            DataGridViewRow row = dgv.Rows[rowIndex];
 /*
             double Unitpercentage = (double)layeroverall.totalUnitDefect * 100 / (double)layeroverall.totalUnit;
             double Unitresult = 100 - Unitpercentage;
@@ -779,54 +796,23 @@ namespace AKC.VMS.FormView
             double Stripresult = 100 - Strippercentage;
             double StriproundedResult = Math.Round(Stripresult, 2);*/
 
-            row.Cells["LotTotalUnit"].Value = layeroverall.totalUnit.ToString();
-            row.Cells["LotTotalDefectUnit"].Value = layeroverall.totalUnitDefect.ToString();
-            row.Cells["LotTotalYeildUnit"].Value = layeroverall.yeilTotalUnit.ToString() + "%";
-            row.Cells["LotTotalStrip"].Value = layeroverall.totalStrip.ToString();
-            row.Cells["LotTotalDefectStrip"].Value = layeroverall.totalStripDefect.ToString();
-            row.Cells["LotTotalYeildStrip"].Value = layeroverall.yeildTotalStrip.ToString() + "%";
-            row.Cells["LotTotalPanelDefect"].Value = layeroverall.totalPanelDefect.ToString();
+            row.Cells[TopBot+"LotTotalUnit"].Value = layeroverall.totalUnit.ToString();
+            row.Cells[TopBot + "LotTotalDefectUnit"].Value = layeroverall.totalUnitDefect.ToString();
+            row.Cells[TopBot + "LotTotalYeildUnit"].Value = layeroverall.yeilTotalUnit.ToString() + "%";
+            row.Cells[TopBot + "LotTotalStrip"].Value = layeroverall.totalStrip.ToString();
+            row.Cells[TopBot + "LotTotalDefectStrip"].Value = layeroverall.totalStripDefect.ToString();
+            row.Cells[TopBot + "LotTotalYeildStrip"].Value = layeroverall.yeildTotalStrip.ToString() + "%";
+            row.Cells[TopBot + "LotTotalPanelDefect"].Value = layeroverall.totalPanelDefect.ToString();
 
-            row.Cells["ForeignMaterial"].Value = layeroverall.foreignMaterial.ToString();
-            row.Cells["OverEtching"].Value = layeroverall.overEtching.ToString();
-            row.Cells["Oxidation"].Value = layeroverall.oxidation.ToString();
-            row.Cells["Residue"].Value = layeroverall.residue.ToString();
-            row.Cells["Resin"].Value = layeroverall.resin.ToString();
-            row.Cells["SizeNotEnough"].Value = layeroverall.sizeNotEnough.ToString();
-            row.Cells["UnknowClass"].Value = layeroverall.unknowClass.ToString();
-            row.Cells["UnProcessed"].Value = layeroverall.unProcessed.ToString();
-        }
-        private void UpdateItemOverAllBot(LayerOverAll layeroverall)
-        {
-            //Hiển thị cho phần Layer Top
-            int rowIndex = dgvbotInfor.Rows.Add();
-            DataGridViewRow row = dgvbotInfor.Rows[rowIndex];
-            /*
-                        double Unitpercentage = (double)layeroverall.totalUnitDefect * 100 / (double)layeroverall.totalUnit;
-                        double Unitresult = 100 - Unitpercentage;
-                        double UnitroundedResult = Math.Round(Unitresult, 2);
-
-                        double Strippercentage = (double)layeroverall.totalStripDefect * 100 / (double)layeroverall.totalStrip;
-                        double Stripresult = 100 - Strippercentage;
-                        double StriproundedResult = Math.Round(Stripresult, 2);*/
-
-            row.Cells["B_LotTotalUnit"].Value = layeroverall.totalUnit.ToString();
-            row.Cells["B_LotTotalDefectUnit"].Value = layeroverall.totalUnitDefect.ToString();
-            row.Cells["B_LotTotalYeildUnit"].Value = layeroverall.yeilTotalUnit.ToString() + "%";
-            row.Cells["B_LotTotalStrip"].Value = layeroverall.totalStrip.ToString();
-            row.Cells["B_LotTotalDefectStrip"].Value = layeroverall.totalStripDefect.ToString();
-            row.Cells["B_LotTotalYeildStrip"].Value = layeroverall.yeildTotalStrip.ToString() + "%";
-            row.Cells["B_LotTotalPanelDefect"].Value = layeroverall.totalPanelDefect.ToString();
-
-            row.Cells["B_ForeignMaterial"].Value = layeroverall.foreignMaterial.ToString();
-            row.Cells["B_OverEtching"].Value = layeroverall.overEtching.ToString();
-            row.Cells["B_Oxidation"].Value = layeroverall.oxidation.ToString();
-            row.Cells["B_Residue"].Value = layeroverall.residue.ToString();
-            row.Cells["B_Resin"].Value = layeroverall.resin.ToString();
-            row.Cells["B_SizeNotEnough"].Value = layeroverall.sizeNotEnough.ToString();
-            row.Cells["B_UnknowClass"].Value = layeroverall.unknowClass.ToString();
-            row.Cells["B_UnProcessed"].Value = layeroverall.unProcessed.ToString();
-        }
+            row.Cells[TopBot + "ForeignMaterial"].Value = layeroverall.foreignMaterial.ToString();
+            row.Cells[TopBot + "OverEtching"].Value = layeroverall.overEtching.ToString();
+            row.Cells[TopBot + "Oxidation"].Value = layeroverall.oxidation.ToString();
+            row.Cells[TopBot + "Residue"].Value = layeroverall.residue.ToString();
+            row.Cells[TopBot + "Resin"].Value = layeroverall.resin.ToString();
+            row.Cells[TopBot + "SizeNotEnough"].Value = layeroverall.sizeNotEnough.ToString();
+            row.Cells[TopBot + "TotalDefect"].Value = layeroverall.totalDefect.ToString();
+            row.Cells[TopBot + "UnProcessed"].Value = layeroverall.unProcessed.ToString();
+        }       
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click dòng dữ liệu
         {
 
