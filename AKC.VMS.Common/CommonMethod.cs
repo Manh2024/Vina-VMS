@@ -228,7 +228,7 @@ namespace AKC.VMS.Common
         {
             DefectCode dc = GetDefectCodeFromCode(code);
             return dc.ClassificationID;
-        }
+        }     
         public static string GetDefectName(DataRow rowTbHoleNG)
         {
             return GetDefectName(rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString());
@@ -240,7 +240,7 @@ namespace AKC.VMS.Common
         public static DefectCode GetDefectCodeFromCode(string code)
         {
             return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
-        }
+        }     
         private static DefectCode dcNew = new DefectCode();
         public static string GetStripKey(DataRow rowTbHoleNG)
         {
@@ -249,6 +249,15 @@ namespace AKC.VMS.Common
         public static string GetUnitKey(DataRow rowTbHoleNG)
         {
             return $"{GetStripKey(rowTbHoleNG)}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_Y]}";
+        }
+        public static string GetDefectNo(string classID)
+        {
+            DefectCode dc = GetDefectCodeFromID(classID);
+            return dc.Code;
+        }
+        public static DefectCode GetDefectCodeFromID(string classID)
+        {
+            return CommonData.DefectCodes.FirstOrDefault(d => d.ClassificationID == classID) ?? dcNew;
         }
         #endregion
     }

@@ -290,5 +290,6 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.JoinMappingDefect();
             return DbExecute.ExcuteQueryTable(query);
         }
+       
     }
 }

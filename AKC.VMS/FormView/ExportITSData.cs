@@ -599,14 +599,14 @@ namespace AKC.VMS.FormView
                 }
                 TotalDefect=combineITS.Count();
                 var groupedData = new Dictionary<string, List<string>>();
-                var defectType = new Dictionary<string, int>();//ClassName
+                var defectType = new Dictionary<string, int>();//ClassID                
                 var defectMappingType=new Dictionary<string, int>();
                 var tableDefectMapping = DbMethod.JoinMapingDefectCode();
                 foreach (var entry in combineITS)
                 {
                         var parts = entry.Split(',');
                         var key = parts[3];
-                        var keydefect= parts[6];
+                        var keydefect = CommonMethod.GetDefectNo(parts[6]).ToString();
 
                         if (!groupedData.ContainsKey(key))
                         {
@@ -618,14 +618,14 @@ namespace AKC.VMS.FormView
                         {
                             defectType[keydefect] =0;
                         }
-                            defectType[keydefect]++;
-                       
-                }
+                            defectType[keydefect]++;                       
+                }             
+
                 foreach (var sub in defectType)
                 {
                     foreach (DataRow row in tableDefectMapping.Rows)
                     {
-                        if (sub.Key.Trim() == row["DefectName"].ToString().Trim())
+                        if (sub.Key.Trim() == row["DefectNo"].ToString().Trim())
                         {
                             defectMappingType.Add(row["DefectMapping"].ToString(), sub.Value);
                         }
