@@ -170,6 +170,7 @@ namespace AKC.VMS.FormView
             btnResult.Enabled = false;
             gdvworkPanelInfor.Rows.Clear();
             dgvtotalInfor.Rows.Clear();
+            dgvbotInfor.Rows.Clear();
             dataTable.Clear();
             txtModel.Clear();
             txt_LotID.Clear();
