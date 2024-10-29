@@ -115,6 +115,12 @@
     <Compile Include="FormBase.Designer.cs">
       <DependentUpon>FormBase.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormDialog\frmDetailDefect.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormDialog\frmDetailDefect.Designer.cs">
+      <DependentUpon>frmDetailDefect.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormDialog\frmHoleImage.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -206,6 +212,9 @@
     <Compile Include="UserControls\ucSettingPath.Designer.cs">
       <DependentUpon>ucSettingPath.cs</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="FormDialog\frmDetailDefect.resx">
+      <DependentUpon>frmDetailDefect.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="FormDialog\frmHoleImage.resx">
       <DependentUpon>frmHoleImage.cs</DependentUpon>
     </EmbeddedResource>

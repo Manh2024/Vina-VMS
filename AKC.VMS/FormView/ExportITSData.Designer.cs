@@ -202,13 +202,6 @@
             this.LotTotalYeildStrip = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.LotTotalPanelDefect = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.TotalDefect = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.ForeignMaterial = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.OverEtching = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Oxidation = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Residue = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Resin = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.SizeNotEnough = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.UnProcessed = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.B_LotTotalUnit = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.B_LotTotalDefectUnit = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.B_LotTotalYeildUnit = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -217,13 +210,12 @@
             this.B_LotTotalYeildStrip = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.B_LotTotalPanelDefect = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.B_TotalDefect = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.B_ForeignMaterial = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.B_OverEtching = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.B_Oxidation = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.B_Residue = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.B_Resin = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.B_SizeNotEnough = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.B_UnProcessed = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.panel47 = new System.Windows.Forms.Panel();
+            this.panel48 = new System.Windows.Forms.Panel();
+            this.panel49 = new System.Windows.Forms.Panel();
+            this.panel50 = new System.Windows.Forms.Panel();
+            this.panel51 = new System.Windows.Forms.Panel();
+            this.panel52 = new System.Windows.Forms.Panel();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel1.SuspendLayout();
             this.panel13.SuspendLayout();
@@ -294,6 +286,9 @@
             this.panel6.SuspendLayout();
             this.groupBox5.SuspendLayout();
             this.panel4.SuspendLayout();
+            this.panel48.SuspendLayout();
+            this.panel50.SuspendLayout();
+            this.panel52.SuspendLayout();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -695,18 +690,18 @@
             this.panel15.Controls.Add(this.panel17);
             this.panel15.Controls.Add(this.panel45);
             this.panel15.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel15.Location = new System.Drawing.Point(0, 386);
+            this.panel15.Location = new System.Drawing.Point(0, 377);
             this.panel15.Name = "panel15";
-            this.panel15.Size = new System.Drawing.Size(1058, 253);
+            this.panel15.Size = new System.Drawing.Size(1058, 262);
             this.panel15.TabIndex = 6;
             // 
             // panel17
             // 
             this.panel17.Controls.Add(this.tabcontrol);
             this.panel17.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel17.Location = new System.Drawing.Point(0, 100);
+            this.panel17.Location = new System.Drawing.Point(0, 91);
             this.panel17.Name = "panel17";
-            this.panel17.Size = new System.Drawing.Size(1058, 153);
+            this.panel17.Size = new System.Drawing.Size(1058, 171);
             this.panel17.TabIndex = 66;
             // 
             // tabcontrol
@@ -719,7 +714,7 @@
             this.tabcontrol.Location = new System.Drawing.Point(0, 0);
             this.tabcontrol.Name = "tabcontrol";
             this.tabcontrol.SelectedIndex = 0;
-            this.tabcontrol.Size = new System.Drawing.Size(1058, 153);
+            this.tabcontrol.Size = new System.Drawing.Size(1058, 171);
             this.tabcontrol.TabIndex = 65;
             // 
             // tabPage2
@@ -730,7 +725,7 @@
             this.tabPage2.Location = new System.Drawing.Point(4, 38);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(1050, 111);
+            this.tabPage2.Size = new System.Drawing.Size(1050, 129);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Report";
             // 
@@ -741,7 +736,7 @@
             this.panel19.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel19.Location = new System.Drawing.Point(3, 3);
             this.panel19.Name = "panel19";
-            this.panel19.Size = new System.Drawing.Size(1044, 105);
+            this.panel19.Size = new System.Drawing.Size(1044, 123);
             this.panel19.TabIndex = 46;
             // 
             // tableLayoutPanel3
@@ -758,7 +753,7 @@
             this.tableLayoutPanel3.RowCount = 1;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 104F));
-            this.tableLayoutPanel3.Size = new System.Drawing.Size(1044, 105);
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(1044, 123);
             this.tableLayoutPanel3.TabIndex = 1;
             // 
             // panel18
@@ -768,7 +763,7 @@
             this.panel18.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel18.Location = new System.Drawing.Point(525, 4);
             this.panel18.Name = "panel18";
-            this.panel18.Size = new System.Drawing.Size(515, 97);
+            this.panel18.Size = new System.Drawing.Size(515, 115);
             this.panel18.TabIndex = 1;
             // 
             // panel35
@@ -778,7 +773,7 @@
             this.panel35.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel35.Location = new System.Drawing.Point(0, 42);
             this.panel35.Name = "panel35";
-            this.panel35.Size = new System.Drawing.Size(515, 55);
+            this.panel35.Size = new System.Drawing.Size(515, 73);
             this.panel35.TabIndex = 2;
             // 
             // dgvBottomReport
@@ -815,7 +810,7 @@
             this.dgvBottomReport.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvBottomReport.RowTemplate.Height = 30;
             this.dgvBottomReport.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvBottomReport.Size = new System.Drawing.Size(515, 55);
+            this.dgvBottomReport.Size = new System.Drawing.Size(515, 73);
             this.dgvBottomReport.TabIndex = 2;
             // 
             // panel36
@@ -883,7 +878,7 @@
             this.panel37.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel37.Location = new System.Drawing.Point(4, 4);
             this.panel37.Name = "panel37";
-            this.panel37.Size = new System.Drawing.Size(514, 97);
+            this.panel37.Size = new System.Drawing.Size(514, 115);
             this.panel37.TabIndex = 0;
             // 
             // panel38
@@ -893,7 +888,7 @@
             this.panel38.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel38.Location = new System.Drawing.Point(0, 42);
             this.panel38.Name = "panel38";
-            this.panel38.Size = new System.Drawing.Size(514, 55);
+            this.panel38.Size = new System.Drawing.Size(514, 73);
             this.panel38.TabIndex = 1;
             // 
             // dgvTopReport
@@ -930,7 +925,7 @@
             this.dgvTopReport.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvTopReport.RowTemplate.Height = 30;
             this.dgvTopReport.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvTopReport.Size = new System.Drawing.Size(514, 55);
+            this.dgvTopReport.Size = new System.Drawing.Size(514, 73);
             this.dgvTopReport.TabIndex = 1;
             // 
             // panel39
@@ -998,7 +993,7 @@
             this.panel30.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel30.Location = new System.Drawing.Point(0, 0);
             this.panel30.Name = "panel30";
-            this.panel30.Size = new System.Drawing.Size(1044, 105);
+            this.panel30.Size = new System.Drawing.Size(1044, 123);
             this.panel30.TabIndex = 0;
             // 
             // dgvReport
@@ -1041,7 +1036,7 @@
             this.dgvReport.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvReport.RowTemplate.Height = 30;
             this.dgvReport.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvReport.Size = new System.Drawing.Size(1044, 105);
+            this.dgvReport.Size = new System.Drawing.Size(1044, 123);
             this.dgvReport.TabIndex = 2;
             // 
             // tabPage1
@@ -1633,14 +1628,14 @@
             // 
             // panel45
             // 
-            this.panel45.Controls.Add(this.groupBox6);
+            this.panel45.Controls.Add(this.panel50);
+            this.panel45.Controls.Add(this.panel49);
             this.panel45.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel45.Font = new System.Drawing.Font("Segoe UI Semibold", 11.5F, System.Drawing.FontStyle.Bold);
             this.panel45.Location = new System.Drawing.Point(0, 0);
             this.panel45.Name = "panel45";
-            this.panel45.Size = new System.Drawing.Size(1058, 100);
+            this.panel45.Size = new System.Drawing.Size(1058, 91);
             this.panel45.TabIndex = 65;
-            this.panel45.Paint += new System.Windows.Forms.PaintEventHandler(this.panel45_Paint);
             // 
             // groupBox6
             // 
@@ -1650,19 +1645,20 @@
             this.groupBox6.ForeColor = System.Drawing.Color.GhostWhite;
             this.groupBox6.Location = new System.Drawing.Point(0, 0);
             this.groupBox6.Name = "groupBox6";
-            this.groupBox6.Size = new System.Drawing.Size(1058, 100);
+            this.groupBox6.Size = new System.Drawing.Size(1058, 91);
             this.groupBox6.TabIndex = 7;
             this.groupBox6.TabStop = false;
             this.groupBox6.Text = "Total Bottom Layer Infor";
             // 
             // panel46
             // 
-            this.panel46.Controls.Add(this.dgvbotInfor);
+            this.panel46.Controls.Add(this.panel52);
+            this.panel46.Controls.Add(this.panel51);
             this.panel46.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel46.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel46.Location = new System.Drawing.Point(3, 30);
             this.panel46.Name = "panel46";
-            this.panel46.Size = new System.Drawing.Size(1052, 67);
+            this.panel46.Size = new System.Drawing.Size(1052, 58);
             this.panel46.TabIndex = 0;
             // 
             // dgvbotInfor
@@ -1672,7 +1668,7 @@
             this.dgvbotInfor.AllowUserToResizeRows = false;
             this.dgvbotInfor.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.dgvbotInfor.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvbotInfor.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
+            this.dgvbotInfor.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.dgvbotInfor.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
             dataGridViewCellStyle19.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle19.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
@@ -1691,14 +1687,7 @@
             this.B_LotTotalDefectStrip,
             this.B_LotTotalYeildStrip,
             this.B_LotTotalPanelDefect,
-            this.B_TotalDefect,
-            this.B_ForeignMaterial,
-            this.B_OverEtching,
-            this.B_Oxidation,
-            this.B_Residue,
-            this.B_Resin,
-            this.B_SizeNotEnough,
-            this.B_UnProcessed});
+            this.B_TotalDefect});
             dataGridViewCellStyle20.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle20.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle20.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
@@ -1730,7 +1719,7 @@
             this.dgvbotInfor.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvbotInfor.RowTemplate.Height = 30;
             this.dgvbotInfor.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvbotInfor.Size = new System.Drawing.Size(1052, 67);
+            this.dgvbotInfor.Size = new System.Drawing.Size(1052, 33);
             this.dgvbotInfor.TabIndex = 1;
             // 
             // panel11
@@ -1738,9 +1727,9 @@
             this.panel11.Controls.Add(this.panel24);
             this.panel11.Controls.Add(this.dataGridViewCustom9);
             this.panel11.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel11.Location = new System.Drawing.Point(0, 386);
+            this.panel11.Location = new System.Drawing.Point(0, 377);
             this.panel11.Name = "panel11";
-            this.panel11.Size = new System.Drawing.Size(1058, 253);
+            this.panel11.Size = new System.Drawing.Size(1058, 262);
             this.panel11.TabIndex = 5;
             // 
             // panel24
@@ -1841,7 +1830,7 @@
             this.panel10.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel10.Location = new System.Drawing.Point(0, 286);
             this.panel10.Name = "panel10";
-            this.panel10.Size = new System.Drawing.Size(1058, 100);
+            this.panel10.Size = new System.Drawing.Size(1058, 91);
             this.panel10.TabIndex = 4;
             // 
             // groupBox4
@@ -1852,19 +1841,20 @@
             this.groupBox4.ForeColor = System.Drawing.Color.GhostWhite;
             this.groupBox4.Location = new System.Drawing.Point(0, 0);
             this.groupBox4.Name = "groupBox4";
-            this.groupBox4.Size = new System.Drawing.Size(1058, 100);
+            this.groupBox4.Size = new System.Drawing.Size(1058, 91);
             this.groupBox4.TabIndex = 1;
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Total Top Layer Infor";
             // 
             // panel34
             // 
-            this.panel34.Controls.Add(this.dgvtotalInfor);
+            this.panel34.Controls.Add(this.panel48);
+            this.panel34.Controls.Add(this.panel47);
             this.panel34.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel34.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel34.Location = new System.Drawing.Point(3, 30);
             this.panel34.Name = "panel34";
-            this.panel34.Size = new System.Drawing.Size(1052, 67);
+            this.panel34.Size = new System.Drawing.Size(1052, 58);
             this.panel34.TabIndex = 0;
             // 
             // dgvtotalInfor
@@ -1874,7 +1864,7 @@
             this.dgvtotalInfor.AllowUserToResizeRows = false;
             this.dgvtotalInfor.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.dgvtotalInfor.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.dgvtotalInfor.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
+            this.dgvtotalInfor.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.dgvtotalInfor.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
             dataGridViewCellStyle23.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle23.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
@@ -1893,14 +1883,7 @@
             this.LotTotalDefectStrip,
             this.LotTotalYeildStrip,
             this.LotTotalPanelDefect,
-            this.TotalDefect,
-            this.ForeignMaterial,
-            this.OverEtching,
-            this.Oxidation,
-            this.Residue,
-            this.Resin,
-            this.SizeNotEnough,
-            this.UnProcessed});
+            this.TotalDefect});
             dataGridViewCellStyle24.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle24.BackColor = System.Drawing.SystemColors.Window;
             dataGridViewCellStyle24.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
@@ -1932,8 +1915,10 @@
             this.dgvtotalInfor.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvtotalInfor.RowTemplate.Height = 30;
             this.dgvtotalInfor.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvtotalInfor.Size = new System.Drawing.Size(1052, 67);
+            this.dgvtotalInfor.Size = new System.Drawing.Size(1052, 33);
             this.dgvtotalInfor.TabIndex = 1;
+            this.dgvtotalInfor.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvtotalInfor_CellContentClick);
+            this.dgvtotalInfor.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvtotalInfor_CellContentClick);
             // 
             // panel8
             // 
@@ -1949,12 +1934,12 @@
             this.groupBox2.Controls.Add(this.panel29);
             this.groupBox2.Controls.Add(this.dataGridViewCustom1);
             this.groupBox2.Controls.Add(this.panel12);
-            this.groupBox2.Dock = System.Windows.Forms.DockStyle.Top;
+            this.groupBox2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.groupBox2.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.groupBox2.ForeColor = System.Drawing.Color.GhostWhite;
             this.groupBox2.Location = new System.Drawing.Point(0, 0);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(1058, 176);
+            this.groupBox2.Size = new System.Drawing.Size(1058, 184);
             this.groupBox2.TabIndex = 3;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Work Panel Info List";
@@ -1966,7 +1951,7 @@
             this.panel29.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel29.Location = new System.Drawing.Point(3, 74);
             this.panel29.Name = "panel29";
-            this.panel29.Size = new System.Drawing.Size(1052, 99);
+            this.panel29.Size = new System.Drawing.Size(1052, 107);
             this.panel29.TabIndex = 6;
             // 
             // gdvworkPanelInfor
@@ -2034,7 +2019,7 @@
             this.gdvworkPanelInfor.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.gdvworkPanelInfor.RowTemplate.Height = 30;
             this.gdvworkPanelInfor.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gdvworkPanelInfor.Size = new System.Drawing.Size(1052, 99);
+            this.gdvworkPanelInfor.Size = new System.Drawing.Size(1052, 107);
             this.gdvworkPanelInfor.TabIndex = 1;
             this.gdvworkPanelInfor.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gdvworkPanelInfor_CellClick);
             this.gdvworkPanelInfor.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gdvworkPanelInfor_CellClick);
@@ -2049,6 +2034,7 @@
             this.chk.HeaderText = "";
             this.chk.Name = "chk";
             this.chk.ReadOnly = true;
+            this.chk.Width = 75;
             // 
             // PanelNo
             // 
@@ -2057,6 +2043,7 @@
             this.PanelNo.HeaderText = "Panel No";
             this.PanelNo.Name = "PanelNo";
             this.PanelNo.ReadOnly = true;
+            this.PanelNo.Width = 75;
             // 
             // Top_Classification_End
             // 
@@ -2065,72 +2052,84 @@
             this.Top_Classification_End.HeaderText = "Top Classification End";
             this.Top_Classification_End.Name = "Top_Classification_End";
             this.Top_Classification_End.ReadOnly = true;
+            this.Top_Classification_End.Width = 75;
             // 
             // Top_Inspection_End
             // 
             this.Top_Inspection_End.HeaderText = "Top Inspection End";
             this.Top_Inspection_End.Name = "Top_Inspection_End";
             this.Top_Inspection_End.ReadOnly = true;
+            this.Top_Inspection_End.Width = 75;
             // 
             // BTM_Classification_End
             // 
             this.BTM_Classification_End.HeaderText = "BTM Classification End";
             this.BTM_Classification_End.Name = "BTM_Classification_End";
             this.BTM_Classification_End.ReadOnly = true;
+            this.BTM_Classification_End.Width = 75;
             // 
             // BTM_Inspection_End
             // 
             this.BTM_Inspection_End.HeaderText = "BTM Inspection End";
             this.BTM_Inspection_End.Name = "BTM_Inspection_End";
             this.BTM_Inspection_End.ReadOnly = true;
+            this.BTM_Inspection_End.Width = 75;
             // 
             // Total_Unit
             // 
             this.Total_Unit.HeaderText = "Total Unit";
             this.Total_Unit.Name = "Total_Unit";
             this.Total_Unit.ReadOnly = true;
+            this.Total_Unit.Width = 75;
             // 
             // Defect_Unit
             // 
             this.Defect_Unit.HeaderText = "Defect Unit";
             this.Defect_Unit.Name = "Defect_Unit";
             this.Defect_Unit.ReadOnly = true;
+            this.Defect_Unit.Width = 75;
             // 
             // Yeild_Unit
             // 
             this.Yeild_Unit.HeaderText = "Yeild Unit";
             this.Yeild_Unit.Name = "Yeild_Unit";
             this.Yeild_Unit.ReadOnly = true;
+            this.Yeild_Unit.Width = 75;
             // 
             // Total_Strip
             // 
             this.Total_Strip.HeaderText = "Total Strip";
             this.Total_Strip.Name = "Total_Strip";
             this.Total_Strip.ReadOnly = true;
+            this.Total_Strip.Width = 75;
             // 
             // Defect_Strip
             // 
             this.Defect_Strip.HeaderText = "Defect Strip";
             this.Defect_Strip.Name = "Defect_Strip";
             this.Defect_Strip.ReadOnly = true;
+            this.Defect_Strip.Width = 75;
             // 
             // Yeild_Strip
             // 
             this.Yeild_Strip.HeaderText = "Yeild Strip";
             this.Yeild_Strip.Name = "Yeild_Strip";
             this.Yeild_Strip.ReadOnly = true;
+            this.Yeild_Strip.Width = 75;
             // 
             // Defect_Panel
             // 
             this.Defect_Panel.HeaderText = "Defect Panel";
             this.Defect_Panel.Name = "Defect_Panel";
             this.Defect_Panel.ReadOnly = true;
+            this.Defect_Panel.Width = 76;
             // 
             // Date
             // 
             this.Date.HeaderText = "Date";
             this.Date.Name = "Date";
             this.Date.ReadOnly = true;
+            this.Date.Width = 75;
             // 
             // dataGridViewCustom1
             // 
@@ -2162,7 +2161,7 @@
             this.dataGridViewCustom1.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dataGridViewCustom1.RowTemplate.Height = 30;
             this.dataGridViewCustom1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dataGridViewCustom1.Size = new System.Drawing.Size(1052, 99);
+            this.dataGridViewCustom1.Size = new System.Drawing.Size(1052, 107);
             this.dataGridViewCustom1.TabIndex = 5;
             // 
             // panel12
@@ -2307,7 +2306,6 @@
             this.groupBox5.TabIndex = 6;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Work Infomation";
-            this.groupBox5.Enter += new System.EventHandler(this.groupBox5_Enter);
             // 
             // txt_RecipeID
             // 
@@ -2432,183 +2430,165 @@
             // 
             // LotTotalUnit
             // 
+            this.LotTotalUnit.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LotTotalUnit.HeaderText = "Total Unit";
             this.LotTotalUnit.Name = "LotTotalUnit";
             this.LotTotalUnit.ReadOnly = true;
             // 
             // LotTotalDefectUnit
             // 
+            this.LotTotalDefectUnit.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LotTotalDefectUnit.HeaderText = "Defect Unit";
             this.LotTotalDefectUnit.Name = "LotTotalDefectUnit";
             this.LotTotalDefectUnit.ReadOnly = true;
             // 
             // LotTotalYeildUnit
             // 
+            this.LotTotalYeildUnit.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LotTotalYeildUnit.HeaderText = "Yeild Unit";
             this.LotTotalYeildUnit.Name = "LotTotalYeildUnit";
             this.LotTotalYeildUnit.ReadOnly = true;
             // 
             // LotTotalStrip
             // 
+            this.LotTotalStrip.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LotTotalStrip.HeaderText = "Total Strip";
             this.LotTotalStrip.Name = "LotTotalStrip";
             this.LotTotalStrip.ReadOnly = true;
             // 
             // LotTotalDefectStrip
             // 
+            this.LotTotalDefectStrip.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LotTotalDefectStrip.HeaderText = "Defect Strip";
             this.LotTotalDefectStrip.Name = "LotTotalDefectStrip";
             this.LotTotalDefectStrip.ReadOnly = true;
             // 
             // LotTotalYeildStrip
             // 
+            this.LotTotalYeildStrip.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LotTotalYeildStrip.HeaderText = "Yeild Strip";
             this.LotTotalYeildStrip.Name = "LotTotalYeildStrip";
             this.LotTotalYeildStrip.ReadOnly = true;
             // 
             // LotTotalPanelDefect
             // 
+            this.LotTotalPanelDefect.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.LotTotalPanelDefect.HeaderText = "Panel Defect";
             this.LotTotalPanelDefect.Name = "LotTotalPanelDefect";
             this.LotTotalPanelDefect.ReadOnly = true;
             // 
             // TotalDefect
             // 
+            this.TotalDefect.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.TotalDefect.HeaderText = "Total Defect";
             this.TotalDefect.Name = "TotalDefect";
             this.TotalDefect.ReadOnly = true;
             // 
-            // ForeignMaterial
-            // 
-            this.ForeignMaterial.HeaderText = "Foreign Material";
-            this.ForeignMaterial.Name = "ForeignMaterial";
-            this.ForeignMaterial.ReadOnly = true;
-            // 
-            // OverEtching
-            // 
-            this.OverEtching.HeaderText = "Over Etching";
-            this.OverEtching.Name = "OverEtching";
-            this.OverEtching.ReadOnly = true;
-            // 
-            // Oxidation
-            // 
-            this.Oxidation.HeaderText = "Oxidate";
-            this.Oxidation.Name = "Oxidation";
-            this.Oxidation.ReadOnly = true;
-            // 
-            // Residue
-            // 
-            this.Residue.HeaderText = "Residue";
-            this.Residue.Name = "Residue";
-            this.Residue.ReadOnly = true;
-            // 
-            // Resin
-            // 
-            this.Resin.HeaderText = "Resin";
-            this.Resin.Name = "Resin";
-            this.Resin.ReadOnly = true;
-            // 
-            // SizeNotEnough
-            // 
-            this.SizeNotEnough.HeaderText = "Size Not Enough";
-            this.SizeNotEnough.Name = "SizeNotEnough";
-            this.SizeNotEnough.ReadOnly = true;
-            // 
-            // UnProcessed
-            // 
-            this.UnProcessed.HeaderText = "Un Processed";
-            this.UnProcessed.Name = "UnProcessed";
-            this.UnProcessed.ReadOnly = true;
-            // 
             // B_LotTotalUnit
             // 
+            this.B_LotTotalUnit.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_LotTotalUnit.HeaderText = "Total Unit";
             this.B_LotTotalUnit.Name = "B_LotTotalUnit";
             this.B_LotTotalUnit.ReadOnly = true;
             // 
             // B_LotTotalDefectUnit
             // 
+            this.B_LotTotalDefectUnit.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_LotTotalDefectUnit.HeaderText = "Defect Unit";
             this.B_LotTotalDefectUnit.Name = "B_LotTotalDefectUnit";
             this.B_LotTotalDefectUnit.ReadOnly = true;
             // 
             // B_LotTotalYeildUnit
             // 
+            this.B_LotTotalYeildUnit.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_LotTotalYeildUnit.HeaderText = "Yeild Unit";
             this.B_LotTotalYeildUnit.Name = "B_LotTotalYeildUnit";
             this.B_LotTotalYeildUnit.ReadOnly = true;
             // 
             // B_LotTotalStrip
             // 
+            this.B_LotTotalStrip.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_LotTotalStrip.HeaderText = "Total Strip";
             this.B_LotTotalStrip.Name = "B_LotTotalStrip";
             this.B_LotTotalStrip.ReadOnly = true;
             // 
             // B_LotTotalDefectStrip
             // 
+            this.B_LotTotalDefectStrip.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_LotTotalDefectStrip.HeaderText = "Defect Strip";
             this.B_LotTotalDefectStrip.Name = "B_LotTotalDefectStrip";
             this.B_LotTotalDefectStrip.ReadOnly = true;
             // 
             // B_LotTotalYeildStrip
             // 
+            this.B_LotTotalYeildStrip.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_LotTotalYeildStrip.HeaderText = "Yeild Strip";
             this.B_LotTotalYeildStrip.Name = "B_LotTotalYeildStrip";
             this.B_LotTotalYeildStrip.ReadOnly = true;
             // 
             // B_LotTotalPanelDefect
             // 
+            this.B_LotTotalPanelDefect.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_LotTotalPanelDefect.HeaderText = "Panel Defect";
             this.B_LotTotalPanelDefect.Name = "B_LotTotalPanelDefect";
             this.B_LotTotalPanelDefect.ReadOnly = true;
             // 
             // B_TotalDefect
             // 
+            this.B_TotalDefect.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.B_TotalDefect.HeaderText = "Total Defect";
             this.B_TotalDefect.Name = "B_TotalDefect";
             this.B_TotalDefect.ReadOnly = true;
             // 
-            // B_ForeignMaterial
+            // panel47
             // 
-            this.B_ForeignMaterial.HeaderText = "Foreign Material";
-            this.B_ForeignMaterial.Name = "B_ForeignMaterial";
-            this.B_ForeignMaterial.ReadOnly = true;
+            this.panel47.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel47.Location = new System.Drawing.Point(0, 0);
+            this.panel47.Name = "panel47";
+            this.panel47.Size = new System.Drawing.Size(1052, 25);
+            this.panel47.TabIndex = 2;
             // 
-            // B_OverEtching
+            // panel48
             // 
-            this.B_OverEtching.HeaderText = "Over Etching";
-            this.B_OverEtching.Name = "B_OverEtching";
-            this.B_OverEtching.ReadOnly = true;
+            this.panel48.Controls.Add(this.dgvtotalInfor);
+            this.panel48.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel48.Location = new System.Drawing.Point(0, 25);
+            this.panel48.Name = "panel48";
+            this.panel48.Size = new System.Drawing.Size(1052, 33);
+            this.panel48.TabIndex = 3;
             // 
-            // B_Oxidation
+            // panel49
             // 
-            this.B_Oxidation.HeaderText = "Oxidate";
-            this.B_Oxidation.Name = "B_Oxidation";
-            this.B_Oxidation.ReadOnly = true;
+            this.panel49.Location = new System.Drawing.Point(26, 3);
+            this.panel49.Name = "panel49";
+            this.panel49.Size = new System.Drawing.Size(200, 25);
+            this.panel49.TabIndex = 8;
             // 
-            // B_Residue
+            // panel50
             // 
-            this.B_Residue.HeaderText = "Residue";
-            this.B_Residue.Name = "B_Residue";
-            this.B_Residue.ReadOnly = true;
+            this.panel50.Controls.Add(this.groupBox6);
+            this.panel50.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel50.Location = new System.Drawing.Point(0, 0);
+            this.panel50.Name = "panel50";
+            this.panel50.Size = new System.Drawing.Size(1058, 91);
+            this.panel50.TabIndex = 9;
             // 
-            // B_Resin
+            // panel51
             // 
-            this.B_Resin.HeaderText = "Resin";
-            this.B_Resin.Name = "B_Resin";
-            this.B_Resin.ReadOnly = true;
+            this.panel51.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel51.Location = new System.Drawing.Point(0, 0);
+            this.panel51.Name = "panel51";
+            this.panel51.Size = new System.Drawing.Size(1052, 25);
+            this.panel51.TabIndex = 2;
             // 
-            // B_SizeNotEnough
+            // panel52
             // 
-            this.B_SizeNotEnough.HeaderText = "Size Not Enough";
-            this.B_SizeNotEnough.Name = "B_SizeNotEnough";
-            this.B_SizeNotEnough.ReadOnly = true;
-            // 
-            // B_UnProcessed
-            // 
-            this.B_UnProcessed.HeaderText = "Un Processed";
-            this.B_UnProcessed.Name = "B_UnProcessed";
-            this.B_UnProcessed.ReadOnly = true;
+            this.panel52.Controls.Add(this.dgvbotInfor);
+            this.panel52.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel52.Location = new System.Drawing.Point(0, 25);
+            this.panel52.Name = "panel52";
+            this.panel52.Size = new System.Drawing.Size(1052, 33);
+            this.panel52.TabIndex = 3;
             // 
             // frmExportITSData
             // 
@@ -2700,6 +2680,9 @@
             this.groupBox5.PerformLayout();
             this.panel4.ResumeLayout(false);
             this.panel4.PerformLayout();
+            this.panel48.ResumeLayout(false);
+            this.panel50.ResumeLayout(false);
+            this.panel52.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -2848,13 +2831,6 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn B_LotTotalYeildStrip;
         private System.Windows.Forms.DataGridViewTextBoxColumn B_LotTotalPanelDefect;
         private System.Windows.Forms.DataGridViewTextBoxColumn B_TotalDefect;
-        private System.Windows.Forms.DataGridViewTextBoxColumn B_ForeignMaterial;
-        private System.Windows.Forms.DataGridViewTextBoxColumn B_OverEtching;
-        private System.Windows.Forms.DataGridViewTextBoxColumn B_Oxidation;
-        private System.Windows.Forms.DataGridViewTextBoxColumn B_Residue;
-        private System.Windows.Forms.DataGridViewTextBoxColumn B_Resin;
-        private System.Windows.Forms.DataGridViewTextBoxColumn B_SizeNotEnough;
-        private System.Windows.Forms.DataGridViewTextBoxColumn B_UnProcessed;
         private System.Windows.Forms.DataGridViewTextBoxColumn LotTotalUnit;
         private System.Windows.Forms.DataGridViewTextBoxColumn LotTotalDefectUnit;
         private System.Windows.Forms.DataGridViewTextBoxColumn LotTotalYeildUnit;
@@ -2863,12 +2839,11 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn LotTotalYeildStrip;
         private System.Windows.Forms.DataGridViewTextBoxColumn LotTotalPanelDefect;
         private System.Windows.Forms.DataGridViewTextBoxColumn TotalDefect;
-        private System.Windows.Forms.DataGridViewTextBoxColumn ForeignMaterial;
-        private System.Windows.Forms.DataGridViewTextBoxColumn OverEtching;
-        private System.Windows.Forms.DataGridViewTextBoxColumn Oxidation;
-        private System.Windows.Forms.DataGridViewTextBoxColumn Residue;
-        private System.Windows.Forms.DataGridViewTextBoxColumn Resin;
-        private System.Windows.Forms.DataGridViewTextBoxColumn SizeNotEnough;
-        private System.Windows.Forms.DataGridViewTextBoxColumn UnProcessed;
+        private System.Windows.Forms.Panel panel48;
+        private System.Windows.Forms.Panel panel47;
+        private System.Windows.Forms.Panel panel50;
+        private System.Windows.Forms.Panel panel49;
+        private System.Windows.Forms.Panel panel52;
+        private System.Windows.Forms.Panel panel51;
     }
 }
