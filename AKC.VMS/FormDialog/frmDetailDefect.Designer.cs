@@ -28,16 +28,13 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelHeader = new System.Windows.Forms.Panel();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
             this.dgvDetailDefect = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel1 = new System.Windows.Forms.Panel();
-            this.No = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.DefectIDType = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.Quantity = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.btnSavetoFile = new AKC.VMS.UICustom.ButtonCustom();
             this.panelHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
@@ -121,22 +118,19 @@
             this.dgvDetailDefect.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvDetailDefect.ColumnAutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.NotSet;
             this.dgvDetailDefect.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.Gainsboro;
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvDetailDefect.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(40)))), ((int)(((byte)(53)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvDetailDefect.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvDetailDefect.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvDetailDefect.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.No,
-            this.DefectIDType,
-            this.Quantity});
             this.dgvDetailDefect.Dock = System.Windows.Forms.DockStyle.Top;
             this.dgvDetailDefect.EnableHeadersVisualStyles = false;
             this.dgvDetailDefect.Location = new System.Drawing.Point(0, 0);
             this.dgvDetailDefect.Name = "dgvDetailDefect";
+            this.dgvDetailDefect.ReadOnly = true;
             this.dgvDetailDefect.RowHeadersVisible = false;
             this.dgvDetailDefect.RowHeadersWidth = 50;
             this.dgvDetailDefect.RowTemplate.DefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
@@ -159,26 +153,6 @@
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(599, 277);
             this.panel1.TabIndex = 3;
-            // 
-            // No
-            // 
-            this.No.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
-            this.No.HeaderText = "No";
-            this.No.MinimumWidth = 10;
-            this.No.Name = "No";
-            this.No.Width = 54;
-            // 
-            // DefectIDType
-            // 
-            this.DefectIDType.HeaderText = "Defect ID Type";
-            this.DefectIDType.MinimumWidth = 10;
-            this.DefectIDType.Name = "DefectIDType";
-            // 
-            // Quantity
-            // 
-            this.Quantity.HeaderText = "Quantity";
-            this.Quantity.MinimumWidth = 10;
-            this.Quantity.Name = "Quantity";
             // 
             // btnSavetoFile
             // 
@@ -240,9 +214,6 @@
         private UICustom.ButtonCustom btnCloseForm;
         private UICustom.DataGridViewCustom dgvDetailDefect;
         private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.DataGridViewTextBoxColumn No;
-        private System.Windows.Forms.DataGridViewTextBoxColumn DefectIDType;
-        private System.Windows.Forms.DataGridViewTextBoxColumn Quantity;
         private UICustom.ButtonCustom btnSavetoFile;
     }
 }

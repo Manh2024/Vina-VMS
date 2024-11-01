@@ -17,7 +17,10 @@ namespace AKC.VMS.FormDialog
             InitializeComponent();
             AllowMoveFormByControl(panelHeader, FormBorderStyle.Sizable);          
         }
-
+        public void LoadData(DataTable data)
+        {
+           dgvDetailDefect.DataSource = data;
+        }
         private void btnCloseForm_Click(object sender, EventArgs e)
         {
             this.Close();

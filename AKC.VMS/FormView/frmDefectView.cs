@@ -2169,6 +2169,7 @@ namespace AKC.VMS.FormView
         private void btnClearAll_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
+            var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
             ClearAllClassifyByAiHoleFlags();
             bool updateDbSucess = true;
             if (useGetTbFromDb)
@@ -2176,7 +2177,12 @@ namespace AKC.VMS.FormView
                 //updateDbSucess = DbMethod.UpdateClearAllDefectCode(curParam);
             }
             if (updateDbSucess)
-            {
+            {                                
+                if (x.Rows.Count > 0)
+                {
+                    DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
+                }               
+                //
                 foreach (DataRow row in tbHoleNG.Rows)
                 {
                     if (GetDefectType(row) != DefectType.ManualKill)
@@ -2185,6 +2191,7 @@ namespace AKC.VMS.FormView
                 PageChanged(1);
                 changeFlag = true;
                 UpdateClfCount();
+
             }
             else
             {

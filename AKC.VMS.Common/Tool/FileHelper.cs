@@ -65,6 +65,7 @@ namespace AKC.VMS.Common.Tool
                                           };
                 using (StreamWriter sw = new StreamWriter(classification_pathfile, false, Encoding.UTF8))
                 {
+                    sw.WriteLine($"Defect Name,Defect ID,Quantity");
                     foreach (var row in groupedByDefectCode)
                     {
                         sw.WriteLine($"{row.Defect.DefectName},{row.Defect.ClassificationID},{row.Count} ");
@@ -85,7 +86,9 @@ namespace AKC.VMS.Common.Tool
 
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
                 {
-                    sw.WriteLine($"{holesDefectOnly.Count()},{param.LotID},{param.PanelNo}");                                    
+                    sw.WriteLine($"Total Hole Defected,Lot ID,Panel No");
+                    sw.WriteLine($"{holesDefectOnly.Count()},{param.LotID},{param.PanelNo}");                   
+                    sw.WriteLine($",Lot ID,Panel No,Layer Top/Bottom,Strip,Unit_X,Unit_Y,Defect No,Defect ID, Pos_X, Pos_Y");
                     char stripChar = 'A';
                     foreach (string stripKey in stripKeys)
                     {
@@ -93,27 +96,27 @@ namespace AKC.VMS.Common.Tool
                         if (dicStripsDefect.ContainsKey(stripKey))
                         {
                             countDefectInStrip = dicStripsDefect[stripKey].Count();
-                        }
+                        }                        
                         sw.WriteLine($"{countDefectInStrip},{param.LotID},{param.PanelNo},{state},{stripChar}");
                         
                         if (dicStripsDefect.ContainsKey(stripKey))
                         {
                             foreach (DataRow rowHole in dicStripsDefect[stripKey])
                             {
-                                sw.WriteLine($"{param.LotID}," +
+                                sw.WriteLine($",{param.LotID}," +
                                              $"{param.PanelNo}," +
                                              $"{state}," +
                                              $"{stripChar}," +
                                              $"{rowHole[colsName.UnitArray_Y]}," +
                                              $"{rowHole[colsName.UnitArray_X]}," +
-                                              //$"{CommonMethod.GetDefectName(rowHole)}," +
+                                             $"{rowHole[colsName.DefectCode]}," +
                                               $"{CommonMethod.GetDefectID(rowHole)}," +
                                              $"{rowHole[colsName.PosX].ToFloat() / 1000}," +
                                              $"{rowHole[colsName.PosY].ToFloat() / 1000}"
                                             );
                             }
                         }
-                        sw.WriteLine($"{param.LotID},{param.PanelNo},{state},{stripChar},EOS");
+                        sw.WriteLine($",{param.LotID},{param.PanelNo},{state},{stripChar},EOS");
                         stripChar++;
                     }
                     sw.WriteLine($"{param.LotID},{param.PanelNo},{state},EOP");
@@ -125,20 +128,20 @@ namespace AKC.VMS.Common.Tool
 
                 using (StreamWriter sw = new StreamWriter(Result_pathfile, false, Encoding.UTF8))
                 {
-                    sw.WriteLine(param.PanelNo);
-                    sw.WriteLine(totalUnitCount);
-                    sw.WriteLine(groupedByUnitDefect.Count());
-                    sw.WriteLine(Math.Round(100d - (unitDefectCount * 100d / totalUnitCount), 2) + "%");
-                    sw.WriteLine(totalStripCount);
-                    sw.WriteLine(stripDefectCount.ToString());
-                    sw.WriteLine(Math.Round(100d - (stripDefectCount * 100d / totalStripCount), 2) + "%");
-                    sw.WriteLine("0");
-                    sw.WriteLine(param.LotID);
-                    sw.WriteLine(param.Tool);
-                    sw.WriteLine(param.JobID);
-                    sw.WriteLine(param.RecipeID);
-                    sw.WriteLine(param.TopLayer);
-                    sw.WriteLine(param.BottomLayer);
+                    sw.WriteLine($"Panel No,{param.PanelNo}");
+                    sw.WriteLine($"Total Unit Count,{totalUnitCount}");
+                    sw.WriteLine($"Count Unit Defect,{groupedByUnitDefect.Count()}");
+                    sw.WriteLine($"Yeild Unit,{Math.Round(100d - (unitDefectCount * 100d / totalUnitCount), 2)}" + "%");
+                    sw.WriteLine($"Total Strip,{totalStripCount}");
+                    sw.WriteLine($"Count Strip Defect,{stripDefectCount}");
+                    sw.WriteLine($"Yeild Strip,{Math.Round(100d - (stripDefectCount * 100d / totalStripCount), 2)}" + "%");
+                    sw.WriteLine("Panel Defect,0");
+                    sw.WriteLine($"Lot ID,{param.LotID}");
+                    sw.WriteLine($"Tool,{ param.Tool}");
+                    sw.WriteLine($"Job ID,{param.JobID}");
+                    sw.WriteLine($"Recipe ID,{param.RecipeID}");
+                    sw.WriteLine($"Top Layer,{param.TopLayer}");
+                    sw.WriteLine($"Bottom Layer,{param.BottomLayer}");
 
                 }
 

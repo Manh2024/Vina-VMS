@@ -290,6 +290,10 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.JoinMappingDefect();
             return DbExecute.ExcuteQueryTable(query);
         }
-       
+        public static DataTable ClearClassificationResult(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer, string JobID)
+        {
+            string query = DbQuery.ClearClassification_Result(LotID, Tool, PanelNo, Date, BottomLayer, TopLayer, JobID);
+            return DbExecute.ExcuteQueryTable(query);
+        }
     }
 }
