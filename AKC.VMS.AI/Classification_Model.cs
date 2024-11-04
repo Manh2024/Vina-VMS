@@ -60,7 +60,7 @@ namespace AKC.VMS.AI
                 normalize = (Normalize)ClassificationConfig.normalize;
                 threshold = ClassificationConfig.threshold;
                 catalog = ClassificationConfig.classes.ToList();
-                catalog.Add("Unknown Class");
+                //catalog.Add("Unknown Class");
 
                 #region Update Defect Class to DataBase
                 // Compare Catalog (Model) with Defect Class (Database)
@@ -149,14 +149,16 @@ namespace AKC.VMS.AI
                 var output = results[0].GetTensorDataAsSpan<float>().ToArray();
 
                 Memory<float> memory = new Memory<float>(output);
-                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { 1, classes_num - 1 });
+                DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { 1, classes_num});
 
                 var (maxValue, maxIndex) = OutputTensor.Select((x, i) => (x, i)).Max();
 
-                if (maxValue >= threshold)
-                    return catalog[maxIndex];
-                else
-                    return catalog.Last(); // Unknown Class
+                //if (maxValue >= threshold)
+                //    return catalog[maxIndex];
+                //else
+                //    return catalog.Last(); // Unknown Class
+
+                return catalog[maxIndex];
             }
             catch (Exception ex)
             {
