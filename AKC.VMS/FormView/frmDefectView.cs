@@ -415,7 +415,8 @@ namespace AKC.VMS.FormView
             {
                 saveSucess = Save(false);
             }
-            changeFlag = false;
+            if (saveSucess)
+                changeFlag = false;
             return saveSucess;
         }
         private void LoadHotKeyTable()
@@ -951,9 +952,9 @@ namespace AKC.VMS.FormView
         bool[] bClassifiByAiHoleFlags;
         private void ClearAllClassifyByAiHoleFlags()
         {
-            if(bClassifiByAiHoleFlags != null)
+            if (bClassifiByAiHoleFlags != null)
             {
-                for(int i = 0; i < bClassifiByAiHoleFlags.Length; i++)
+                for (int i = 0; i < bClassifiByAiHoleFlags.Length; i++)
                 {
                     bClassifiByAiHoleFlags[i] = false;
                 }
@@ -1142,7 +1143,7 @@ namespace AKC.VMS.FormView
             }
         }
         private void SetUcActiveLabelAI(int rowIndex)
-        {   
+        {
             var uc = GetUcDefect(rowIndex);
             if (uc != null)
             {
@@ -1442,11 +1443,14 @@ namespace AKC.VMS.FormView
                             //make image
                             if (!token.IsCancellationRequested)
                                 GetImgSample(stripSample, unitSample, token);
-
-                            btnManualKill.BeginInvoke(new Action(() =>
+                            try
                             {
-                                btnManualKill.Enabled = true;
-                            }));
+                                btnManualKill.BeginInvoke(new Action(() =>
+                                {
+                                    btnManualKill.Enabled = true;
+                                }));
+                            }
+                            catch { }
                             isReadCSVCompleted = true;
 
                         }, token);
@@ -1650,7 +1654,7 @@ namespace AKC.VMS.FormView
                     }
                     else
                     {
-                        var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,false);
+                        var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, false);
                         if (x.Rows.Count > 0)
                         {
                             DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
@@ -2170,8 +2174,8 @@ namespace AKC.VMS.FormView
         private void btnClearAll_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
-            var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,false);
-            var layerClass= DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,true);
+            var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, false);
+            var layerClass = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, true);
             ClearAllClassifyByAiHoleFlags();
             bool updateDbSucess = true;
             if (useGetTbFromDb)
@@ -2179,11 +2183,11 @@ namespace AKC.VMS.FormView
                 //updateDbSucess = DbMethod.UpdateClearAllDefectCode(curParam);
             }
             if (updateDbSucess)
-            {                                
+            {
                 if (x.Rows.Count > 0)
                 {
-                    DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,layerClass.Rows.Count);
-                }               
+                    DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, layerClass.Rows.Count);
+                }
                 //
                 foreach (DataRow row in tbHoleNG.Rows)
                 {

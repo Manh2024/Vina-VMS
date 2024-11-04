@@ -218,7 +218,6 @@ namespace AKC.VMS
         }
         private void btnMenu_Click(object sender, EventArgs e)
         {
-            ActivateButton(sender, Color.Turquoise);
 
             if (sender.Equals(btnMain))
             {
@@ -244,6 +243,7 @@ namespace AKC.VMS
                 fExport = new frmExportITSData();
                 OpenChildForm(fExport);
             }
+            ActivateButton(sender, Color.Turquoise);
         }
 
         private void btnShowTextBtn_Click(object sender, EventArgs e)
