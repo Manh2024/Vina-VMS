@@ -206,6 +206,10 @@ namespace AKC.VMS.UserControls
                 }
             }
             bSave = CommonData.LoadDefectCode();
+            if (bSave)
+            {
+                LoadListDefectCode();
+            }
             return bSave;
         }
     }

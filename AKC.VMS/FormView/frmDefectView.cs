@@ -561,7 +561,8 @@ namespace AKC.VMS.FormView
 
             if (index != curSelectedIndex)
             {
-                tbHoleNG.Rows[curSelectedIndex][colTbHoles.Selected] = false;
+                if (curSelectedIndex <= tbHoleNG.Rows.Count)
+                    tbHoleNG.Rows[curSelectedIndex][colTbHoles.Selected] = false;
                 var uc1 = GetUcDefect(curSelectedIndex);
                 if (uc1 != null)
                 {

@@ -72,6 +72,11 @@ namespace AKC.VMS.UICustom
                 double pages = itemTotalCount / itemCountIn1Page;
                 int pageTotalCount = (int)Math.Ceiling(pages);
 
+                if (currentPageNo > pageTotalCount)
+                {
+                    currentPageNo = pageTotalCount;
+                }
+
                 double pageViewIdx = (double)startPageNo / (double)pageViewCount;
                 int pageIdx = (int)Math.Ceiling(pageViewIdx);
 
