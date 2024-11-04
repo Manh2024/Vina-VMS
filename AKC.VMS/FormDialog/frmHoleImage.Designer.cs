@@ -34,6 +34,7 @@
             this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
             this.pbHoleImage = new System.Windows.Forms.PictureBox();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.btnDownloadImg = new AKC.VMS.UICustom.ButtonCustom();
             this.panelHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pbHoleImage)).BeginInit();
@@ -43,6 +44,7 @@
             // panelHeader
             // 
             this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.panelHeader.Controls.Add(this.btnDownloadImg);
             this.panelHeader.Controls.Add(this.label1);
             this.panelHeader.Controls.Add(this.pictureBox1);
             this.panelHeader.Controls.Add(this.btnCloseForm);
@@ -125,6 +127,36 @@
             this.panel1.Size = new System.Drawing.Size(495, 495);
             this.panel1.TabIndex = 2;
             // 
+            // btnDownloadImg
+            // 
+            this.btnDownloadImg.AutoIconColor = false;
+            this.btnDownloadImg.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnDownloadImg.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnDownloadImg.BorderColor = System.Drawing.Color.Turquoise;
+            this.btnDownloadImg.BorderRadius = 0;
+            this.btnDownloadImg.BorderSize = 0;
+            this.btnDownloadImg.Checked = false;
+            this.btnDownloadImg.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnDownloadImg.FlatAppearance.BorderSize = 0;
+            this.btnDownloadImg.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
+            this.btnDownloadImg.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDownloadImg.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.btnDownloadImg.HideText = false;
+            this.btnDownloadImg.IconChar = FontAwesome.Sharp.IconChar.Download;
+            this.btnDownloadImg.IconColor = System.Drawing.Color.White;
+            this.btnDownloadImg.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnDownloadImg.IconSize = 25;
+            this.btnDownloadImg.ImageAlign = System.Drawing.ContentAlignment.BottomRight;
+            this.btnDownloadImg.IsUseThemeColor = false;
+            this.btnDownloadImg.Location = new System.Drawing.Point(421, 0);
+            this.btnDownloadImg.Name = "btnDownloadImg";
+            this.btnDownloadImg.Size = new System.Drawing.Size(37, 37);
+            this.btnDownloadImg.TabIndex = 5;
+            this.btnDownloadImg.TextColor = System.Drawing.SystemColors.ControlText;
+            this.btnDownloadImg.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnDownloadImg.UseVisualStyleBackColor = true;
+            this.btnDownloadImg.Click += new System.EventHandler(this.btnDownloadImg_Click);
+            // 
             // frmHoleImage
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -157,5 +189,6 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.PictureBox pbHoleImage;
         private System.Windows.Forms.Panel panel1;
+        private UICustom.ButtonCustom btnDownloadImg;
     }
 }
