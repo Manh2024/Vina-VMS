@@ -978,17 +978,17 @@ namespace AKC.VMS.FormView
                 for (int index = 0; index < tbHoleNG.Rows.Count; index++)
                 {
                     DataRow row = tbHoleNG.Rows[index];
-                    if (GetDefectType(row) == null)
+                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKey(row)))
                     {
                         dicHoleBmp.Add(index, null);
                     }
                 }
 
-                // Get Haven't Classification Hole
+                // Get Haven't Classification Hole & No Other Side
                 Parallel.For(0, tbHoleNG.Rows.Count, index =>
                 {
                     DataRow row = tbHoleNG.Rows[index];
-                    if (GetDefectType(row) == null)
+                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKey(row)))
                     {
                         string imagePath = GetImageFullPath(row);
                         dicHoleBmp[index] = new Bitmap(imagePath);
@@ -997,11 +997,11 @@ namespace AKC.VMS.FormView
             }
             else
             {
-                // Get Haven't Classification Hole
+                // Get Haven't Classification Hole & No Other Side
                 for (int i = 0; i < tbHoleNG.Rows.Count; i++)
                 {
                     DataRow row = tbHoleNG.Rows[i];
-                    if (GetDefectType(row) == null)
+                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKey(row)))
                     {
                         var holeID = row[colTbHoles.HoleID].ToString();
                         dicHoleBmp[i] = holeImages[holeID];

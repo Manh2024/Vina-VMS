@@ -134,5 +134,22 @@ namespace AKC.VMS.FormDialog
                 this.Close();
             }
         }
+
+        private void btnDownloadImg_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.FileName = Text.Replace(':', '_');
+            saveFileDialog.Title = "Save Hole Image";
+            saveFileDialog.Filter = "JPG (*.jpg)|*.jpg|" +
+                                    "PNG (*.png)|*.png|" +
+                                    "BMP (*.bmp)|*.bmp|" +
+                                    "All files (*.*)|*.*";
+
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                HoleImage.Save(saveFileDialog.FileName);
+                MessageBox.Show("Save Image Success");
+            }
+        }
     }
 }
