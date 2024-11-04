@@ -990,7 +990,7 @@ namespace AKC.VMS.FormView
 
         private void btClassifiicateReport_Click(object sender, EventArgs e)
         {
-            List<string> slPanle = new List<string>();
+             List<string> slPanle = new List<string>();
             for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
             {
                 if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))

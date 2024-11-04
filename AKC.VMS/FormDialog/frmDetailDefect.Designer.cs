@@ -186,6 +186,7 @@
             this.btnSavetoFile.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnSavetoFile.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnSavetoFile.UseVisualStyleBackColor = false;
+            this.btnSavetoFile.Click += new System.EventHandler(this.btnSavetoFile_Click);
             // 
             // frmDetailDefect
             // 
