@@ -1009,28 +1009,39 @@ namespace AKC.VMS.FormView
                 }
             }
 
-            //sw.Stop();
-            //Console.WriteLine("Time Get Hole: " + sw.ElapsedMilliseconds.ToString());
-
-            //sw.Restart();
-            predict_outputs = classif_Model.prediction(dicHoleBmp.Values.ToList());
-            //sw.Stop();
-            //Console.WriteLine("Time Classify: " + sw.ElapsedMilliseconds.ToString());
-
-            if (predict_outputs == null || predict_outputs.Any(item => item == null)) return;
-
-            var indexes = dicHoleBmp.Keys.ToArray();
-
-            // Update flag classify by AI
-            foreach (var index in indexes)
+            if (dicHoleBmp.Count == 0)
+                MessageBox.Show("MSG_WARNING_011".Translate(), "WARNING".Translate(),
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.None,
+                                MessageBoxDefaultButton.Button1,
+                                MessageBoxOptions.ServiceNotification);
+            else
             {
-                bClassifiByAiHoleFlags[index] = true;
-            }
+                //sw.Stop();
+                //Console.WriteLine("Time Get Hole: " + sw.ElapsedMilliseconds.ToString());
 
-            for (int i = 0; i < predict_outputs.Length; i++)
-            {
-                tbHoleNG.Rows[indexes[i]][colTbHoles.DefectCode] = CommonData.dicDefectClassCode[predict_outputs[i]];
-                changeFlag = true;
+                //sw.Restart();
+                predict_outputs = classif_Model.prediction(dicHoleBmp.Values.ToList());
+                //sw.Stop();
+                //Console.WriteLine("Time Classify: " + sw.ElapsedMilliseconds.ToString());
+
+                if (predict_outputs == null || predict_outputs.Any(item => item == null)) return;
+
+                var indexes = dicHoleBmp.Keys.ToArray();
+
+                // Update flag classify by AI
+                foreach (var index in indexes)
+                {
+                    bClassifiByAiHoleFlags[index] = true;
+                }
+
+                for (int i = 0; i < predict_outputs.Length; i++)
+                {
+                    tbHoleNG.Rows[indexes[i]][colTbHoles.DefectCode] = CommonData.dicDefectClassCode[predict_outputs[i]];
+                    changeFlag = true;
+                }
+
+                SelectPic(indexes[0]);
             }
         }
 
