@@ -53,10 +53,6 @@ namespace AKC.VMS.Common.DataBase
                 {
                     sqlInfo.Write("CommandTimeout", "30", section);
                 }
-                if (cmdTimeout < 30)
-                {
-                    cmdTimeout = 30;
-                }
                 commandTimeout = cmdTimeout;
             }
             return connectionString;

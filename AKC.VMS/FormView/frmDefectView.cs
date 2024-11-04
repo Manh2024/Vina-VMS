@@ -415,7 +415,8 @@ namespace AKC.VMS.FormView
             {
                 saveSucess = Save(false);
             }
-            changeFlag = false;
+            if (saveSucess)
+                changeFlag = false;
             return saveSucess;
         }
         private void LoadHotKeyTable()
@@ -561,7 +562,8 @@ namespace AKC.VMS.FormView
 
             if (index != curSelectedIndex)
             {
-                tbHoleNG.Rows[curSelectedIndex][colTbHoles.Selected] = false;
+                if (curSelectedIndex <= tbHoleNG.Rows.Count)
+                    tbHoleNG.Rows[curSelectedIndex][colTbHoles.Selected] = false;
                 var uc1 = GetUcDefect(curSelectedIndex);
                 if (uc1 != null)
                 {
@@ -950,9 +952,9 @@ namespace AKC.VMS.FormView
         bool[] bClassifiByAiHoleFlags;
         private void ClearAllClassifyByAiHoleFlags()
         {
-            if(bClassifiByAiHoleFlags != null)
+            if (bClassifiByAiHoleFlags != null)
             {
-                for(int i = 0; i < bClassifiByAiHoleFlags.Length; i++)
+                for (int i = 0; i < bClassifiByAiHoleFlags.Length; i++)
                 {
                     bClassifiByAiHoleFlags[i] = false;
                 }
@@ -1141,7 +1143,7 @@ namespace AKC.VMS.FormView
             }
         }
         private void SetUcActiveLabelAI(int rowIndex)
-        {   
+        {
             var uc = GetUcDefect(rowIndex);
             if (uc != null)
             {
@@ -1441,11 +1443,14 @@ namespace AKC.VMS.FormView
                             //make image
                             if (!token.IsCancellationRequested)
                                 GetImgSample(stripSample, unitSample, token);
-
-                            btnManualKill.BeginInvoke(new Action(() =>
+                            try
                             {
-                                btnManualKill.Enabled = true;
-                            }));
+                                btnManualKill.BeginInvoke(new Action(() =>
+                                {
+                                    btnManualKill.Enabled = true;
+                                }));
+                            }
+                            catch { }
                             isReadCSVCompleted = true;
 
                         }, token);
