@@ -1614,12 +1614,11 @@ namespace AKC.VMS.FormView
 
         private bool Save(bool refreshPage = true)
         {
-            //0개도 저장하게 20241008
-            //if (!changeFlag)
-            //{
-            //    MessageBox.Show("Save success!");
-            //    return true;
-            //}
+            if (!changeFlag)
+            {
+                MessageBox.Show("Save success!");
+                return true;
+            }
 
             SplashWaitForm.Show();
 
