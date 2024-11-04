@@ -1637,7 +1637,7 @@ namespace AKC.VMS.FormView
                         break;
                     }
                 }
-
+                var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, false);
                 if (isFinish)
                 {
                     if (!isReadCSVCompleted)
@@ -1648,8 +1648,7 @@ namespace AKC.VMS.FormView
                         return false;
                     }
                     else
-                    {
-                        var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,false);
+                    {                        
                         if (x.Rows.Count > 0)
                         {
                             DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
@@ -1659,6 +1658,14 @@ namespace AKC.VMS.FormView
                             DbMethod.InsertIntoClassification_Result(curParam);
                         }
                         ClassifitionResultSaveToFile(tbUpdate);
+                    }
+                }
+                else//phân loại chưa xong
+                {                   
+                    var layerClass = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, true);
+                    if (x.Rows.Count > 0)
+                    {
+                        DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, layerClass.Rows.Count);
                     }
                 }
                 SplashWaitForm.Close();
@@ -2169,8 +2176,7 @@ namespace AKC.VMS.FormView
         private void btnClearAll_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
-            var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,false);
-            var layerClass= DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,true);
+           
             ClearAllClassifyByAiHoleFlags();
             bool updateDbSucess = true;
             if (useGetTbFromDb)
@@ -2178,12 +2184,7 @@ namespace AKC.VMS.FormView
                 //updateDbSucess = DbMethod.UpdateClearAllDefectCode(curParam);
             }
             if (updateDbSucess)
-            {                                
-                if (x.Rows.Count > 0)
-                {
-                    DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID,layerClass.Rows.Count);
-                }               
-                //
+            {                                                                             
                 foreach (DataRow row in tbHoleNG.Rows)
                 {
                     if (GetDefectType(row) != DefectType.ManualKill)

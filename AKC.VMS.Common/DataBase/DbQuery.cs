@@ -636,7 +636,7 @@ namespace AKC.VMS.Common.DataBase
         public static string CheckClassificatedByLotNo(string LotNo, string Tool,string PanelNo, string Date,string LayerTop, string LayerBottom,string JobID,bool ckBotTopEnd)
         { 
             StringBuilder sql = new StringBuilder();
-            sql.AppendLine(" Select * FROM");
+            sql.AppendLine(" Select 1 FROM");
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
             sql.AppendLine("     AND Tool= '" + Tool + "'");

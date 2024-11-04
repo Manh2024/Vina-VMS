@@ -18,12 +18,13 @@ namespace AKC.VMS.FormDialog
         public frmDetailDefect()
         {            
             InitializeComponent();
-            AllowMoveFormByControl(panelHeader, FormBorderStyle.Sizable);          
+            AllowMoveFormByControl(panelHeader, FormBorderStyle.Sizable);            
         }
         public void LoadData(DataTable data)
         {
            dgvDetailDefect.DataSource = data;
-           if (dgvDetailDefect.Rows.Count > 1) btnSavetoFile.Enabled = true;
+            btnSavetoFile.Enabled = false;
+            if (dgvDetailDefect.Rows.Count > 1) btnSavetoFile.Enabled = true;
         }
         private void btnCloseForm_Click(object sender, EventArgs e)
         {
