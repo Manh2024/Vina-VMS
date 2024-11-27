@@ -97,15 +97,15 @@ namespace AKC.VMS.Common
         public BotITSInfor tbBotITSinfor { get; set; } = new BotITSInfor();
         public class ColumnsNameTbHoleCSV
         {
-            public string ID = "ID";
-            public string Code = "Code";
-            public string StripX = "StripX";
-            public string StripY = "StripY";
-            public string UnitX = "UnitX";
-            public string UnitY = "UnitY";
-            public string X = "X";
-            public string Y = "Y";
-            public string Size = "Size";
+            public string ID { get; } = "ID";
+            public string Code { get; } = "Code";
+            public string StripX { get; } = "StripX";
+            public string StripY { get; } = "StripY";
+            public string UnitX { get; } = "UnitX";
+            public string UnitY { get; } = "UnitY";
+            public string X { get; } = "X";
+            public string Y { get; } = "Y";
+            public string Size { get; } = "Size";
             //test
         }
         public class ColumnsNameWorkSearch
