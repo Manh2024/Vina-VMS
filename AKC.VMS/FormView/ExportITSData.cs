@@ -22,6 +22,8 @@ using System.DirectoryServices;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 using AKC.VMS.FormDialog;
 using System.Diagnostics;
+using System.Xml.Linq;
+using System.Management.Instrumentation;
 
 namespace AKC.VMS.FormView
 {
@@ -250,76 +252,144 @@ namespace AKC.VMS.FormView
             dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);
         }
 
-        private void LoadCsvToDataTable(string filePath, DataTable dataTable, bool NotReport)
+        private void LoadCsvToDataTable(string filePath, DataTable dataTable, bool NotReport,bool addHeader)
         {
             int index = 0;
             using (var reader = new StreamReader(filePath))
             {
-                if (NotReport)
+                if (addHeader)
                 {
-                    while (!reader.EndOfStream)
+                    if (NotReport)
                     {
-
-                        string line = reader.ReadLine();
-                        if (dataTable.Columns.Count > 1)
+                        while (!reader.EndOfStream)
                         {
-                            index++;
-                            line = index.ToString() + "," + line;
-                            var values = line.Split(',');
-                            if (values.Length == dataTable.Columns.Count)
+
+                            string line = reader.ReadLine();
+                            if (dataTable.Columns.Count > 1)
                             {
-                                var row = dataTable.NewRow();
-                                row.ItemArray = values;
-                                /*for (int i = 0; i < dataTable.Columns.Count; i++)
-                                {
-                                    row[i] = values[i];
-                                }*/
-                                dataTable.Rows.Add(row);
-                            }
-                            else
-                            {
-
-                            }
-                        }
-                        else
-                        {
-                            var row = dataTable.NewRow();
-                            row[0] = line;
-                            dataTable.Rows.Add(row);
-                        }
-
-
-
-                    }
-                }
-                else//report file
-                {
-                    string[] lines = File.ReadAllLines(filePath);
-                    for (int i = 0; i < lines.Length; i++)
-                    {
-                        if (lines[i].EndsWith(","))
-                        {
-                            for (int j = i + 1; j < lines.Length; j++)
-                            {
-                                var values = lines[j].Split(',');
+                                index++;
+                                line = index.ToString() + "," + line;
+                                var values = line.Split(',');
                                 if (values.Length == dataTable.Columns.Count)
                                 {
                                     var row = dataTable.NewRow();
                                     row.ItemArray = values;
-                                    /*  for (int k = 0; k < dataTable.Columns.Count; k++)
-                                      {
-                                          row[k] = values[k];
-                                      }*/
+                                    /*for (int i = 0; i < dataTable.Columns.Count; i++)
+                                    {
+                                        row[i] = values[i];
+                                    }*/
                                     dataTable.Rows.Add(row);
                                 }
-                                i = j;
+                                else
+                                {
+
+                                }
                             }
+                            else
+                            {
+                                var row = dataTable.NewRow();
+                                row[0] = line;
+                                dataTable.Rows.Add(row);
+                            }
+
+
 
                         }
                     }
+                    else//report file
+                    {
+                        string[] lines = File.ReadAllLines(filePath);
+                        for (int i = 0; i < lines.Length; i++)
+                        {
+                            if (lines[i].EndsWith(","))
+                            {
+                                for (int j = i + 1; j < lines.Length; j++)
+                                {
+                                    var values = lines[j].Split(',');
+                                    if (values.Length == dataTable.Columns.Count)
+                                    {
+                                        var row = dataTable.NewRow();
+                                        row.ItemArray = values;
+                                        /*  for (int k = 0; k < dataTable.Columns.Count; k++)
+                                          {
+                                              row[k] = values[k];
+                                          }*/
+                                        dataTable.Rows.Add(row);
+                                    }
+                                    i = j;
+                                }
+
+                            }
+                        }
 
 
+                    }
                 }
+                else//không thêm header
+                {
+                    if (NotReport)//không phải kiểu file Report
+                    {
+                        while (!reader.EndOfStream)
+                        {
+                            string line = reader.ReadLine();
+                            if (dataTable.Columns.Count > 1)
+                            {
+                                index++;
+                                line = index.ToString() + "," + line;
+                                var values = line.Split(',');
+                                if ((values.Length == dataTable.Columns.Count)&& (!values.Contains("Defect Name")))
+                                {
+                                    var row = dataTable.NewRow();
+                                    row.ItemArray = values;                                  
+                                    dataTable.Rows.Add(row);
+                                }
+                                else
+                                {
+
+                                }
+                            }
+                            else
+                            {
+                                if(!line.Contains("Total Hole") && (!line.Contains("Lot ID")))
+                                {
+                                    if (line.First().ToString() == ",") line = line.Remove(0,1);
+                                    var row = dataTable.NewRow();
+                                    row[0] = line;
+                                    dataTable.Rows.Add(row);
+                                }
+                               
+                            }
+
+
+
+                        }
+                    }
+                    else//report file
+                    {
+                        string[] lines = File.ReadAllLines(filePath);
+                        for (int i = 0; i < lines.Length; i++)
+                        {
+                            if (lines[i].EndsWith(","))
+                            {
+                                for (int j = i + 1; j < lines.Length; j++)
+                                {
+                                    var values = lines[j].Split(',');
+                                    if (values.Length == dataTable.Columns.Count)
+                                    {
+                                        var row = dataTable.NewRow();
+                                        row.ItemArray = values;                                       
+                                        dataTable.Rows.Add(row);
+                                    }
+                                    i = j;
+                                }
+
+                            }
+                        }
+
+
+                    }
+                }
+                
             }
 
         }
@@ -342,7 +412,15 @@ namespace AKC.VMS.FormView
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {
-                    File.Copy(ReportfileBottom, destinationFilePath, true);
+                    if(chkAddHeader.Checked)
+                    {
+                        File.Copy(ReportfileBottom, destinationFilePath, true);
+                    }
+                    else
+                    {
+                        savetoFile(ReportfileBottom, destinationFilePath, "Lot ID", "Total Hole");
+                    }
+                    
                     var res = MessageBox.Show("Export successfully!\r\nDo you want to open the folder?", "Infomation", MessageBoxButtons.YesNo);
                     if (res == DialogResult.Yes)
                     {
@@ -371,7 +449,14 @@ namespace AKC.VMS.FormView
             string destinationFilePath = Path.Combine(savePath, nameFileSave);
             try
             {
-                File.Copy(ITSfileTop, destinationFilePath, true);
+                if(chkAddHeader.Checked)
+                {
+                    File.Copy(ITSfileTop, destinationFilePath, true);
+                }
+                else
+                {
+                    savetoFile(ITSfileTop, destinationFilePath, "Lot ID", "Total Hole");
+                }
                 var res = MessageBox.Show("Export successfully!\r\nDo you want to open the folder?", "Infomation", MessageBoxButtons.YesNo);
                 if (res == DialogResult.Yes)
                 {
@@ -428,7 +513,15 @@ namespace AKC.VMS.FormView
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {
-                    File.Copy(ClassfileBottom, destinationFilePath, true);
+                    if(chkAddHeader.Checked)
+                    {
+                        File.Copy(ClassfileBottom, destinationFilePath, true);
+                    }
+                    else
+                    {
+                        savetoFile(ClassfileBottom, destinationFilePath, "Defect Name", "Defect ID");
+                    }
+                    
                     var res = MessageBox.Show("Export successfully!\r\nDo you want to open the folder?", "Infomation", MessageBoxButtons.YesNo);
                     if (res == DialogResult.Yes)
                     {
@@ -763,8 +856,7 @@ namespace AKC.VMS.FormView
             row.Cells[TopBot + "TotalDefect"].Value = layeroverall.totalDefect.ToString();        
         }       
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click dòng dữ liệu
-        {
-            //
+        {            
             if (e.RowIndex < 0) return;
             btnTopReport.Enabled = true;
             btnTopClassification.Enabled = true;
@@ -791,9 +883,9 @@ namespace AKC.VMS.FormView
                         btnExportTopIts.Enabled = true;
                         btnTopReport.Enabled = true;
                         btnTopClassification.Enabled = true;
-                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Top, topITStable, true);
-                        LoadCsvToDataTable(listDataInfor[i].Report_path_Top, reportttableTop, false);
-                        LoadCsvToDataTable(listDataInfor[i].Classificate_path_Top, classtableTop, true);
+                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Top, topITStable, true, chkAddHeader.Checked);
+                        LoadCsvToDataTable(listDataInfor[i].Report_path_Top, reportttableTop, false, chkAddHeader.Checked);
+                        LoadCsvToDataTable(listDataInfor[i].Classificate_path_Top, classtableTop, true, chkAddHeader.Checked);
 
                     }
                     if (listDataInfor[i].End_Bottom == "End")
@@ -801,9 +893,9 @@ namespace AKC.VMS.FormView
                         btnExportBottomIts.Enabled = true;
                         btnBottomReport.Enabled = true;
                         btnBottomClassification.Enabled = true;
-                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Bottom, botITStable, true);
-                        LoadCsvToDataTable(listDataInfor[i].Report_path_Bottom, reportttableBottom, false);
-                        LoadCsvToDataTable(listDataInfor[i].Classificate_path_Bottom, classtableBottom, true);
+                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Bottom, botITStable, true, chkAddHeader.Checked);
+                        LoadCsvToDataTable(listDataInfor[i].Report_path_Bottom, reportttableBottom, false, chkAddHeader.Checked);
+                        LoadCsvToDataTable(listDataInfor[i].Classificate_path_Bottom, classtableBottom, true, chkAddHeader.Checked);
                     }
                 }
 
@@ -839,13 +931,13 @@ namespace AKC.VMS.FormView
         }
         private void gridtPanelResultList_HeaderCheckedChanged(object sender, EventArgs e)//chekc vào dòng muốn lấy dữ liệu
         {
-            foreach (DataGridViewRow row in gdvworkPanelInfor.Rows)
+            foreach (DataGridViewRow row in gdvworkPanelInfor.Rows) 
             {
                 row.Cells["chk"].Value = ((System.Windows.Forms.CheckBox)sender).Checked;
             }
         }
         private void gdvworkPanelInfor_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
-        {
+        {            
             if (e.RowIndex < 0)
             {
                 return;
@@ -910,8 +1002,16 @@ namespace AKC.VMS.FormView
                         string nameFileSave = txt_LotID.Text + "_" + element.Layer_Top + "-" + "T-80" + "_" + element.PanelNo + "_T_akc" + "_PAVIS3_VMS_" + element.Date + time + ".csv";
                         try
                         {
-                            var path_des = Path.Combine(path, nameFileSave);
-                            File.Copy(element.ITS_path_Top, path_des, true);
+                            var path_des = Path.Combine(path, nameFileSave);                                                      
+                            if(chkAddHeader.Checked)
+                            {
+                                File.Copy(element.ITS_path_Top, path_des, true);
+                            }
+                            else
+                            {                               
+                                savetoFile(element.ITS_path_Top, path_des, "Lot ID", "Total Hole");                                
+                            }
+                            
                         }
                         catch (Exception ex)
                         {
@@ -925,7 +1025,14 @@ namespace AKC.VMS.FormView
                         try
                         {
                             var path_des = Path.Combine(path, nameFileSave);
-                            File.Copy(element.ITS_path_Bottom, path_des, true);
+                            if (chkAddHeader.Checked)
+                            {
+                                File.Copy(element.ITS_path_Bottom, path_des, true);
+                            }
+                            else
+                            {
+                                savetoFile(element.ITS_path_Bottom, path_des, "Lot ID", "Total Hole");
+                            }
                         }
                         catch (Exception ex)
                         {
@@ -946,6 +1053,38 @@ namespace AKC.VMS.FormView
                 }
             }
 
+        }
+        private void savetoFile(string rootFile, string desFile, string detect1=null, string detect2=null)
+        {
+            var tempFile = Path.GetTempFileName();
+            try
+            {
+                var lines = File.ReadAllLines(rootFile);
+                var modifiedLines = lines
+                    .Where(line => !line.Contains(detect1) && !line.Contains(detect2))  // Lọc bỏ các dòng chứa "Lot ID"
+                    .Select(line =>
+                    {
+                        if (line.StartsWith(","))
+                        {
+                            return line.Substring(1);
+                        }
+                        return line;
+                    })
+                    .ToList();
+                File.WriteAllLines(tempFile, modifiedLines);
+                File.Copy(tempFile, desFile, true);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error during file operations: {ex.Message}");
+            }
+            finally
+            {
+                if (File.Exists(tempFile))
+                {
+                    File.Delete(tempFile);
+                }
+            }
         }
 
         private void btClassifiicateReport_Click(object sender, EventArgs e)
@@ -982,7 +1121,14 @@ namespace AKC.VMS.FormView
                             {
 
                                 var path_des = Path.Combine(path, nameFileSave);
-                                File.Copy(element.Classificate_path_Bottom, path_des, true);
+                                if (chkAddHeader.Checked)
+                                {
+                                    File.Copy(element.Classificate_path_Bottom, path_des, true);
+                                }
+                                else
+                                {
+                                    savetoFile(element.Classificate_path_Bottom, path_des, "Defect Name", "Defect ID");
+                                }
 
                             }
                             catch (Exception ex)
@@ -999,7 +1145,15 @@ namespace AKC.VMS.FormView
                             {
 
                                 var path_des = Path.Combine(path, nameFileSave);
-                                File.Copy(element.Classificate_path_Top, path_des, true);
+                                if (chkAddHeader.Checked)
+                                {
+                                    File.Copy(element.Classificate_path_Top, path_des, true);
+                                }
+                                else
+                                {
+                                    savetoFile(element.Classificate_path_Top, path_des, "Defect Name", "Defect ID");
+                                }
+                                
 
                             }
                             catch (Exception ex)
@@ -1151,7 +1305,14 @@ namespace AKC.VMS.FormView
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {
-                    File.Copy(ClassfileTop, destinationFilePath, true);
+                    if(chkAddHeader.Checked)
+                    {
+                        File.Copy(ClassfileTop, destinationFilePath, true);
+                    }
+                    else
+                    {
+                        savetoFile(ClassfileTop, destinationFilePath, "Defect Name", "Defect ID");
+                    }
                     var res = MessageBox.Show("Export successfully!\r\nDo you want to open the folder?", "Infomation", MessageBoxButtons.YesNo);
                     if (res == DialogResult.Yes)
                     {

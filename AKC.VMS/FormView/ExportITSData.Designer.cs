@@ -72,6 +72,7 @@
             this.panel9 = new System.Windows.Forms.Panel();
             this.panel7 = new System.Windows.Forms.Panel();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.chkAddHeader = new System.Windows.Forms.CheckBox();
             this.txtRecipeID = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
             this.txtJobID = new System.Windows.Forms.TextBox();
@@ -333,9 +334,9 @@
             // 
             this.panel14.Controls.Add(this.groupBox3);
             this.panel14.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel14.Location = new System.Drawing.Point(0, 207);
+            this.panel14.Location = new System.Drawing.Point(0, 211);
             this.panel14.Name = "panel14";
-            this.panel14.Size = new System.Drawing.Size(648, 393);
+            this.panel14.Size = new System.Drawing.Size(648, 389);
             this.panel14.TabIndex = 2;
             // 
             // groupBox3
@@ -348,7 +349,7 @@
             this.groupBox3.ForeColor = System.Drawing.Color.Gainsboro;
             this.groupBox3.Location = new System.Drawing.Point(0, 0);
             this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(648, 393);
+            this.groupBox3.Size = new System.Drawing.Size(648, 389);
             this.groupBox3.TabIndex = 4;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Work List Classificated";
@@ -360,7 +361,7 @@
             this.panel16.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.panel16.Location = new System.Drawing.Point(3, 40);
             this.panel16.Name = "panel16";
-            this.panel16.Size = new System.Drawing.Size(642, 350);
+            this.panel16.Size = new System.Drawing.Size(642, 346);
             this.panel16.TabIndex = 6;
             // 
             // dgvClassificatedSearchInfo
@@ -395,7 +396,7 @@
             this.dgvClassificatedSearchInfo.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvClassificatedSearchInfo.RowTemplate.Height = 30;
             this.dgvClassificatedSearchInfo.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvClassificatedSearchInfo.Size = new System.Drawing.Size(642, 350);
+            this.dgvClassificatedSearchInfo.Size = new System.Drawing.Size(642, 346);
             this.dgvClassificatedSearchInfo.TabIndex = 8;
             this.dgvClassificatedSearchInfo.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvClassificatedSearchInfo_CellContentDoubleClick);
             // 
@@ -429,7 +430,7 @@
             this.dataGridViewCustom3.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dataGridViewCustom3.RowTemplate.Height = 30;
             this.dataGridViewCustom3.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dataGridViewCustom3.Size = new System.Drawing.Size(642, 350);
+            this.dataGridViewCustom3.Size = new System.Drawing.Size(642, 346);
             this.dataGridViewCustom3.TabIndex = 5;
             // 
             // panel25
@@ -443,7 +444,7 @@
             // panel9
             // 
             this.panel9.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panel9.Location = new System.Drawing.Point(0, 199);
+            this.panel9.Location = new System.Drawing.Point(0, 203);
             this.panel9.Name = "panel9";
             this.panel9.Size = new System.Drawing.Size(648, 8);
             this.panel9.TabIndex = 1;
@@ -454,11 +455,12 @@
             this.panel7.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel7.Location = new System.Drawing.Point(0, 0);
             this.panel7.Name = "panel7";
-            this.panel7.Size = new System.Drawing.Size(648, 199);
+            this.panel7.Size = new System.Drawing.Size(648, 203);
             this.panel7.TabIndex = 0;
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.chkAddHeader);
             this.groupBox1.Controls.Add(this.txtRecipeID);
             this.groupBox1.Controls.Add(this.label6);
             this.groupBox1.Controls.Add(this.txtJobID);
@@ -477,10 +479,24 @@
             this.groupBox1.ForeColor = System.Drawing.Color.Gainsboro;
             this.groupBox1.Location = new System.Drawing.Point(0, 0);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(648, 194);
+            this.groupBox1.Size = new System.Drawing.Size(648, 197);
             this.groupBox1.TabIndex = 3;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Classificated Info To Search";
+            // 
+            // chkAddHeader
+            // 
+            this.chkAddHeader.AutoSize = true;
+            this.chkAddHeader.Checked = true;
+            this.chkAddHeader.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkAddHeader.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.chkAddHeader.Location = new System.Drawing.Point(387, 60);
+            this.chkAddHeader.Name = "chkAddHeader";
+            this.chkAddHeader.Size = new System.Drawing.Size(160, 21);
+            this.chkAddHeader.TabIndex = 35;
+            this.chkAddHeader.Text = "Add Header To Report";
+            this.chkAddHeader.UseVisualStyleBackColor = true;
+            this.chkAddHeader.CheckedChanged += new System.EventHandler(this.btnSearchClassificated_Click);
             // 
             // txtRecipeID
             // 
@@ -488,7 +504,7 @@
             this.txtRecipeID.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtRecipeID.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtRecipeID.ForeColor = System.Drawing.Color.GhostWhite;
-            this.txtRecipeID.Location = new System.Drawing.Point(301, 153);
+            this.txtRecipeID.Location = new System.Drawing.Point(278, 153);
             this.txtRecipeID.Margin = new System.Windows.Forms.Padding(4);
             this.txtRecipeID.Name = "txtRecipeID";
             this.txtRecipeID.Size = new System.Drawing.Size(108, 25);
@@ -497,7 +513,7 @@
             // label6
             // 
             this.label6.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label6.Location = new System.Drawing.Point(239, 155);
+            this.label6.Location = new System.Drawing.Point(216, 155);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(61, 21);
             this.label6.TabIndex = 33;
@@ -510,7 +526,7 @@
             this.txtJobID.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtJobID.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtJobID.ForeColor = System.Drawing.Color.GhostWhite;
-            this.txtJobID.Location = new System.Drawing.Point(301, 113);
+            this.txtJobID.Location = new System.Drawing.Point(278, 113);
             this.txtJobID.Margin = new System.Windows.Forms.Padding(4);
             this.txtJobID.Name = "txtJobID";
             this.txtJobID.Size = new System.Drawing.Size(108, 25);
@@ -519,7 +535,7 @@
             // label5
             // 
             this.label5.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(239, 115);
+            this.label5.Location = new System.Drawing.Point(216, 115);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(61, 21);
             this.label5.TabIndex = 31;
@@ -600,7 +616,7 @@
             this.btnSearchClassificated.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnSearchClassificated.IconSize = 30;
             this.btnSearchClassificated.IsUseThemeColor = false;
-            this.btnSearchClassificated.Location = new System.Drawing.Point(301, 38);
+            this.btnSearchClassificated.Location = new System.Drawing.Point(278, 38);
             this.btnSearchClassificated.Name = "btnSearchClassificated";
             this.btnSearchClassificated.Size = new System.Drawing.Size(90, 64);
             this.btnSearchClassificated.TabIndex = 25;
@@ -2878,5 +2894,6 @@
         private System.Windows.Forms.Label lbModel;
         private UICustom.ButtonCustom btnTopDetail;
         private UICustom.ButtonCustom btnBotDetail;
+        private System.Windows.Forms.CheckBox chkAddHeader;
     }
 }
