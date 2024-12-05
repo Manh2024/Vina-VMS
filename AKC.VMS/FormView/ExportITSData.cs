@@ -443,10 +443,15 @@ namespace AKC.VMS.FormView
                 MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
             }
-
-            string savePath = CommonData.ProgSetting.PathItsDownload;
-            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + LayerTop + "_" + "T-80" + "_" + Panel + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + "_" + DateTime.Now.ToString("hhmmss") + ".csv";
-            string destinationFilePath = Path.Combine(savePath, nameFileSave);
+            Process.Start(Path.GetDirectoryName(ITSfileTop));
+            //Modify to "open ITS File Path" 2024.Dec.05
+            /*string savePath = CommonData.ProgSetting.PathItsDownload+ @"\"+txtModel.Text+ @"\"+Panel+ @"\"+LayerTop;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
+            if (!Directory.Exists(savePath))
+            {
+                Directory.CreateDirectory(savePath);
+            }
+            string nameFileSave = txt_LotID.Text+".csv";
+            string destinationFilePath = Path.Combine(savePath, nameFileSave);          
             try
             {
                 if(chkAddHeader.Checked)
@@ -466,7 +471,7 @@ namespace AKC.VMS.FormView
             catch (IOException ex)
             {
                 MessageBox.Show($"An exception error occurred: {ex.Message}");
-            }
+            }*/
         }
 
         private void btnExportBottomIts_Click(object sender, EventArgs e)
@@ -476,9 +481,14 @@ namespace AKC.VMS.FormView
                 MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
                 return;
             }
-
-            string savePath = CommonData.ProgSetting.PathItsDownload;
-            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + LayerBottom + "_" + "B-80" + "_" + Panel + "_" + CommonData.CurUser.UserID + "_PAVIS3_VMS_" + DateTime.Now.ToString("yyyyMMdd") + "_" + DateTime.Now.ToString("hhmmss") + ".csv";
+            Process.Start(Path.GetDirectoryName(ITSfileBottom));
+            //Modify to "open ITS File Path" 2024.Dec.05
+            /*string savePath = CommonData.ProgSetting.PathItsDownload + @"\" + txtModel.Text + @"\" + Panel + @"\" + LayerBottom;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
+            if (!Directory.Exists(savePath))
+            {
+                Directory.CreateDirectory(savePath);
+            }
+            string nameFileSave = txt_LotID.Text + ".csv";
             string destinationFilePath = Path.Combine(savePath, nameFileSave);
             try
             {
@@ -492,7 +502,7 @@ namespace AKC.VMS.FormView
             catch (IOException ex)
             {
                 MessageBox.Show($"An exception error occurred: {ex.Message}");
-            }
+            }*/
         }
 
         private void btnExportClassificationStatus_Click(object sender, EventArgs e)
@@ -583,7 +593,7 @@ namespace AKC.VMS.FormView
                 {
                     resultTop = Path.Combine(path, panel, layerTop, "CSV", "TResult.11");
                     classificateTop = Path.Combine(path, panel, layerTop, "CSV", "TClassificate.11");
-                    ITSTop = Path.Combine(path, panel, layerTop, "CSV", "TITS.11");
+                    ITSTop = Path.Combine(CommonData.ProgSetting.PathItsDownload,tool , panel, layerTop,lotID+".csv");
                     reportTop = Path.Combine(path, panel, layerTop, "CSV", "TReport.11");
                 }
 
@@ -591,7 +601,7 @@ namespace AKC.VMS.FormView
                 {
                     resultBottom = Path.Combine(path, panel, layerBottom, "CSV", "BResult.11");
                     classificateBottom = Path.Combine(path, panel, layerBottom, "CSV", "BClassificate.11");
-                    ITSBottom = Path.Combine(path, panel, layerBottom, "CSV", "BITS.11");
+                    ITSBottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panel, layerBottom, lotID+ ".csv");
                     reportBottom = Path.Combine(path, panel, layerBottom, "CSV", "BReport.11");
                 }
 

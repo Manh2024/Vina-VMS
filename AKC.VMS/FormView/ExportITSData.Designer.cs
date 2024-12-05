@@ -1177,7 +1177,7 @@
             this.btnExportBottomIts.Name = "btnExportBottomIts";
             this.btnExportBottomIts.Size = new System.Drawing.Size(153, 35);
             this.btnExportBottomIts.TabIndex = 53;
-            this.btnExportBottomIts.Text = "Export BottomITS";
+            this.btnExportBottomIts.Text = "Open BottomITS Path";
             this.btnExportBottomIts.TextColor = System.Drawing.Color.GhostWhite;
             this.btnExportBottomIts.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnExportBottomIts.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -1290,7 +1290,7 @@
             this.btnExportTopIts.Name = "btnExportTopIts";
             this.btnExportTopIts.Size = new System.Drawing.Size(127, 35);
             this.btnExportTopIts.TabIndex = 53;
-            this.btnExportTopIts.Text = "Export TopITS";
+            this.btnExportTopIts.Text = "Open ITSTop Path";
             this.btnExportTopIts.TextColor = System.Drawing.Color.GhostWhite;
             this.btnExportTopIts.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnExportTopIts.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -2517,6 +2517,7 @@
             this.btnITSReport.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnITSReport.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnITSReport.UseVisualStyleBackColor = false;
+            this.btnITSReport.Visible = false;
             this.btnITSReport.Click += new System.EventHandler(this.btITSReport_Click);
             // 
             // panel6

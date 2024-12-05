@@ -1,20 +1,14 @@
-﻿using AKC.VMS.Common.DataBase;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
 
 namespace AKC.VMS.Common.Tool
 {
@@ -51,6 +45,7 @@ namespace AKC.VMS.Common.Tool
                 string Result_pathfile = Path.Combine(folderSave, state + "Result.11");
                 string ITS_pathfile = Path.Combine(folderSave, state + "ITS.11");
                 string Report_pathfile = Path.Combine(folderSave, state + "Report.11");
+                string ITS_SettingPath;
 
 
                 //WriteClassificationFile
@@ -74,14 +69,43 @@ namespace AKC.VMS.Common.Tool
                 }
 
 
-                //WriteITSFile
-
+                //WriteITSFile               
                 var holesDefectOnly = tbHoleNG.AsEnumerable()
                                        .Where(r => CommonMethod.GetDefectType(r) == DefectType.Defect);
-
                 var groupedByStripDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetStripKey(r));
                 var groupedByUnitDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetUnitKey(r));
-
+                string savePath;
+                if (CommonData.IsTopLayer)
+                {
+                    savePath=CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo + @"\" + param.TopLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
+                }
+                else
+                {
+                    savePath = CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo + @"\" + param.BottomLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
+                }                
+                if (!Directory.Exists(savePath))
+                {
+                    Directory.CreateDirectory(savePath);
+                }
+                using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
+                {
+                    var colName = CommonData.ColsNameTable.TbHoleNG;
+                    sw.WriteLine($"UserID,{CommonData.CurUser.UserID}");
+                    sw.WriteLine($"HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,DefectClassifitionID");
+                    foreach (DataRow row in tbHoleNG.Rows)
+                    {
+                        sw.WriteLine($"{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
+                                     $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
+                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()}, {row[colName.AreaResult].NullString()},{row[colName.AreaResult].NullString()}," +
+                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{CommonMethod.GetDefectID(row)}");                      
+                    }
+                }
+                string nameFileSave = param.LotID + ".csv";
+                string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                File.Copy(ITS_pathfile, destinationFilePath, true);
+                #region modify ITS
+                //modify ITS as Samsung request 2024.Dec.04
+                /*
                 var dicStripsDefect = groupedByStripDefect.ToDictionary(g => g.Key, g => g.ToList());
 
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
@@ -98,7 +122,7 @@ namespace AKC.VMS.Common.Tool
                             countDefectInStrip = dicStripsDefect[stripKey].Count();
                         }                        
                         sw.WriteLine($"{countDefectInStrip},{param.LotID},{param.PanelNo},{state},{stripChar}");
-                        
+
                         if (dicStripsDefect.ContainsKey(stripKey))
                         {
                             foreach (DataRow rowHole in dicStripsDefect[stripKey])
@@ -121,7 +145,8 @@ namespace AKC.VMS.Common.Tool
                     }
                     sw.WriteLine($"{param.LotID},{param.PanelNo},{state},EOP");
                 }
-
+                */
+                #endregion
                 //WriteResultFile
                 int stripDefectCount = groupedByStripDefect.Count();
                 int unitDefectCount = groupedByUnitDefect.Count();
