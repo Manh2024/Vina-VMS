@@ -759,8 +759,8 @@ namespace AKC.VMS.FormView
                 double stripper = 0.0;
                 if (LayerType.Count > 0)
                 {
-                     unitper = (Math.Round(100d - (UnitDefect * 100d / (double)(LayerType.Count * TotalUnit)), 2));
-                     stripper = (Math.Round(100d - (StripDefect * 100d / (double)(LayerType.Count * TotalStrip)), 2));
+                     unitper = (Math.Round(100d - (UnitDefect * 100d / (double)(count * TotalUnit)), 2));
+                     stripper = (Math.Round(100d - (StripDefect * 100d / (double)(count * TotalStrip)), 2));
                 }                       
                 layerOverAll = new LayerOverAll(count * TotalUnit,UnitDefect, unitper,count* TotalStrip,StripDefect, stripper,0,TotalDefect,defectType);
             return layerOverAll;
