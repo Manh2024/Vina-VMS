@@ -94,9 +94,11 @@ namespace AKC.VMS.Common.Tool
                     sw.WriteLine($"HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,DefectClassifitionID");
                     foreach (DataRow row in tbHoleNG.Rows)
                     {
+                        string Result = "NG";
+                        if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
                         sw.WriteLine($"{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
                                      $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
-                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()}, {row[colName.AreaResult].NullString()},{row[colName.AreaResult].NullString()}," +
+                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()}, {row[colName.AreaResult].NullString()},{Result}," +
                                      $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{CommonMethod.GetDefectID(row)}");                      
                     }
                 }

@@ -24,6 +24,7 @@ using AKC.VMS.FormDialog;
 using System.Diagnostics;
 using System.Xml.Linq;
 using System.Management.Instrumentation;
+using System.Linq.Expressions;
 
 namespace AKC.VMS.FormView
 {
@@ -255,7 +256,14 @@ namespace AKC.VMS.FormView
         private void LoadCsvToDataTable(string filePath, DataTable dataTable, bool NotReport,bool addHeader)
         {
             int index = 0;
-            using (var reader = new StreamReader(filePath))
+            string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)+@"\Template\";
+            string tempFile = Path.Combine(documentsPath, @"dowload.csv");
+            if (!Directory.Exists(documentsPath))
+            {
+                Directory.CreateDirectory(documentsPath);
+            }
+            File.Copy(filePath, tempFile, true);
+            using (var reader = new StreamReader(tempFile))
             {
                 if (addHeader)
                 {
@@ -273,11 +281,7 @@ namespace AKC.VMS.FormView
                                 if (values.Length == dataTable.Columns.Count)
                                 {
                                     var row = dataTable.NewRow();
-                                    row.ItemArray = values;
-                                    /*for (int i = 0; i < dataTable.Columns.Count; i++)
-                                    {
-                                        row[i] = values[i];
-                                    }*/
+                                    row.ItemArray = values;                                   
                                     dataTable.Rows.Add(row);
                                 }
                                 else
@@ -298,7 +302,7 @@ namespace AKC.VMS.FormView
                     }
                     else//report file
                     {
-                        string[] lines = File.ReadAllLines(filePath);
+                        string[] lines = File.ReadAllLines(tempFile);
                         for (int i = 0; i < lines.Length; i++)
                         {
                             if (lines[i].EndsWith(","))
@@ -366,7 +370,7 @@ namespace AKC.VMS.FormView
                     }
                     else//report file
                     {
-                        string[] lines = File.ReadAllLines(filePath);
+                        string[] lines = File.ReadAllLines(tempFile);
                         for (int i = 0; i < lines.Length; i++)
                         {
                             if (lines[i].EndsWith(","))
@@ -391,9 +395,18 @@ namespace AKC.VMS.FormView
                 }
                 
             }
+            try
+            {
+                if (File.Exists(tempFile))
+                {
+                    File.Delete(tempFile);
+                }
+            }
+            catch
+            {
 
+            }
         }
-
         private void btnExportReport_Click(object sender, EventArgs e)
         {
             if (!File.Exists(ReportfileBottom))
@@ -702,23 +715,18 @@ namespace AKC.VMS.FormView
             return result;
         }
           
-        private LayerOverAll TopBotLayerOverAll(List<string> LayerType, ProductTable tbDefect,int StripDefect, int UnitDefect)//combine ITS by Top layer/Bot Layer
+        private LayerOverAll TopBotLayerOverAll(List<string> LayerType, ProductTable tbDefect,int StripDefect, int UnitDefect, int count)//combine ITS by Top layer/Bot Layer
         {          
             int TotalDefect = 0;         
             LayerOverAll layerOverAll = new LayerOverAll();
             List<string> combineITS=new List<string>();
                 foreach (string layerType in LayerType)
-                {
-                    var itssub = File.ReadAllLines(layerType);                               
-                    for (int i = 0; i<itssub.Count(); i++)
-                    {
-                        if (!itssub[i].Contains(",Layer Top/Bottom,"))
+                {                    
+                        if (layerType.Contains(",Layer Top/Bottom,"))
                         {
-                            var cutlist = itssub[i].Split(',');
-                            if (cutlist.Length > 7) combineITS.Add(itssub[i]);
-                        }
-                      
-                    }
+                            var cutlist = layerType.Split(',');
+                            if (cutlist.Length > 7) combineITS.Add(layerType);
+                        }                                          
                 }
                 TotalDefect=combineITS.Count();
                 var groupedData = new Dictionary<string, List<string>>();
@@ -754,9 +762,7 @@ namespace AKC.VMS.FormView
                      unitper = (Math.Round(100d - (UnitDefect * 100d / (double)(LayerType.Count * TotalUnit)), 2));
                      stripper = (Math.Round(100d - (StripDefect * 100d / (double)(LayerType.Count * TotalStrip)), 2));
                 }                       
-                layerOverAll = new LayerOverAll(LayerType.Count * TotalUnit,UnitDefect, unitper,
-                                                LayerType.Count * TotalStrip,StripDefect, stripper,
-                                                0,TotalDefect,defectType);
+                layerOverAll = new LayerOverAll(count * TotalUnit,UnitDefect, unitper,count* TotalStrip,StripDefect, stripper,0,TotalDefect,defectType);
             return layerOverAll;
         }
         private void LoadFileToGridview(DataGridViewCustom gdvInfor, List<DataInfor> listDataInfor)
@@ -764,7 +770,9 @@ namespace AKC.VMS.FormView
             int topDefectStrip = 0;
             int topDefectUnit = 0;
             int botDefectStrip = 0;
-            int botDefectUnit = 0;           
+            int botDefectUnit = 0;
+            int countTop = 0;
+            int countBot = 0;
             TotalUnit = 0;
             TotalStrip = 0;
             TopLayer = new List<string>();
@@ -774,6 +782,11 @@ namespace AKC.VMS.FormView
             gdvInfor.Rows.Clear();
             dgvtotalInfor.Rows.Clear();
             dgvbotInfor.Rows.Clear();
+            string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)+ @"\Template\";
+            if (!Directory.Exists(documentsPath))
+            {
+                Directory.CreateDirectory(documentsPath);
+            }
             for (int k = 0; k < listDataInfor.Count; k++)
             {               
                 List<string> sideResultTop = new List<string>();
@@ -783,14 +796,32 @@ namespace AKC.VMS.FormView
                 if (listDataInfor[k].End_Top == "End")
                 {
                     TopInspectionEnd = "End";
-                    TopClassificationEnd = "End";
-                    var linesTop = File.ReadAllLines(listDataInfor[k].Result_path_Top);                   
-                    var linesITSTop = File.ReadAllLines(listDataInfor[k].ITS_path_Top);
-                    sideResultTop = new List<string>(linesTop);
-                    itsTop = new List<string>(linesITSTop);
-                    TopLayer.Add(listDataInfor[k].ITS_path_Top);
-                    topDefectStrip = topDefectStrip + int.Parse(linesTop[5].Split(',').Last());
-                    topDefectUnit = topDefectUnit + int.Parse(linesTop[2].Split(',').Last());
+                    TopClassificationEnd = "End";   
+                    countTop=countTop+1;
+                    string tempFile = Path.Combine(documentsPath, @"tempT.csv");
+                    try 
+                    {
+                        var linesTop = File.ReadAllLines(listDataInfor[k].Result_path_Top);                       
+                        File.Copy(listDataInfor[k].ITS_path_Top,tempFile, true);
+                        var linesITSTop = File.ReadAllLines(tempFile);                      
+                        sideResultTop = new List<string>(linesTop);
+                        itsTop = new List<string>(linesITSTop);
+                        TopLayer=TopLayer.Concat(linesITSTop).ToList();
+                        topDefectStrip = topDefectStrip + int.Parse(linesTop[5].Split(',').Last());
+                        topDefectUnit = topDefectUnit + int.Parse(linesTop[2].Split(',').Last());
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Error during file operations: {ex.Message}");
+                    }
+                    finally
+                    {
+                        if (File.Exists(tempFile))
+                        {
+                            File.Delete(tempFile);
+                        }
+                    }
+                                        
                 }
                 else
                 {
@@ -800,14 +831,31 @@ namespace AKC.VMS.FormView
                 if (listDataInfor[k].End_Bottom == "End")
                 {
                     BottomInspectionEnd = "End";
-                    BottomClassificationEnd = "End";
-                    var linesBottom = File.ReadAllLines(listDataInfor[k].Result_path_Bottom);
-                    var linesITSBottom = File.ReadAllLines(listDataInfor[k].ITS_path_Bottom);
-                    sideResultBottom = new List<string>(linesBottom);
-                    itsBottom = new List<string>(linesITSBottom);
-                    BottomLayer.Add(listDataInfor[k].ITS_path_Bottom);
-                    botDefectStrip = botDefectStrip + int.Parse(linesBottom[5].Split(',').Last());
-                    botDefectUnit = botDefectUnit + int.Parse(linesBottom[2].Split(',').Last());
+                    BottomClassificationEnd = "End";  
+                    countBot=countBot+1;
+                    string tempFile = Path.Combine(documentsPath, @"tempB.csv");
+                    try
+                    {
+                        var linesBottom = File.ReadAllLines(listDataInfor[k].Result_path_Bottom);
+                        File.Copy(listDataInfor[k].ITS_path_Bottom, tempFile, true);
+                        var linesITSBottom = File.ReadAllLines(tempFile);
+                        sideResultBottom = new List<string>(linesBottom);
+                        itsBottom = new List<string>(linesITSBottom);
+                        BottomLayer = BottomLayer.Concat(linesITSBottom).ToList();
+                        botDefectStrip = botDefectStrip + int.Parse(linesBottom[5].Split(',').Last());
+                        botDefectUnit = botDefectUnit + int.Parse(linesBottom[2].Split(',').Last());
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Error during file operations: {ex.Message}");
+                    }
+                    finally
+                    {
+                        if (File.Exists(tempFile))
+                        {
+                            File.Delete(tempFile);
+                        }
+                    }
                 }
                 else
                 {
@@ -844,8 +892,8 @@ namespace AKC.VMS.FormView
             top_tbDefectDetail=new ProductTable();
             bot_tbDefectDetail =new ProductTable();
 
-            TopLayerOverAll = TopBotLayerOverAll(TopLayer,top_tbDefectDetail,topDefectStrip,topDefectUnit);
-            BottomLayerOverAll = TopBotLayerOverAll(BottomLayer,bot_tbDefectDetail,botDefectStrip,botDefectUnit);
+            TopLayerOverAll = TopBotLayerOverAll(TopLayer,top_tbDefectDetail,topDefectStrip,topDefectUnit,countTop);
+            BottomLayerOverAll = TopBotLayerOverAll(BottomLayer,bot_tbDefectDetail,botDefectStrip,botDefectUnit, countBot);
             UpdateItemOverAllTopBot( TopLayerOverAll,"",dgvtotalInfor);
             UpdateItemOverAllTopBot(BottomLayerOverAll,"B_",dgvbotInfor);
 
