@@ -202,6 +202,10 @@ namespace AKC.VMS.Common
             public string HoleRoundness { get; } = "HoleRoundness";
 
             public string Selected { get; } = "Selected";
+
+            //chỉ số thực theo file drill
+            public string UnitArray_X_ID { get; } = "UnitArray_X_ID";
+            public string UnitArray_Y_ID { get; } = "UnitArray_Y_ID";
         }
         public class ColumnsNameManualKill
         {

@@ -102,8 +102,8 @@ namespace AKC.VMS.FormView
                 checkBox2.Visible = false;
             }
 
-            tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
-            tbHoleRemoved = tbHoleNG.Clone();
+            //tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
+            //tbHoleRemoved = tbHoleNG.Clone();
             tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(CommonData.ColsNameTable.TbManualKill);
 
             // Init AI Models
@@ -173,7 +173,7 @@ namespace AKC.VMS.FormView
                     {
                         DataRow curRow = tbHoleNG.Rows[curSelectedIndex];
                         string selectedCode = curRow[colTbHoles.DefectCode].NullString();
-                        string curUnitKey = GetUnitKey(curRow);
+                        string curUnitKey = GetUnitKeyDrillFile(curRow);
 
                         if (IsDefectType(curRow, DefectType.ManualKill))
                         {
@@ -187,7 +187,7 @@ namespace AKC.VMS.FormView
                         {
                             for (int i = 0; i < tbHoleNG.Rows.Count; i++)
                             {
-                                if (GetUnitKey(tbHoleNG.Rows[i]) == curUnitKey)
+                                if (GetUnitKeyDrillFile(tbHoleNG.Rows[i]) == curUnitKey)
                                 {
                                     var row = tbHoleNG.Rows[i];
                                     if (!changeFlag && GetDefectType(row) != null)
@@ -239,7 +239,7 @@ namespace AKC.VMS.FormView
                                     {
                                         for (int i = curSelectedIndex + 1; i < tbHoleNG.Rows.Count; i++)
                                         {
-                                            if (!listUnitOtherSide.Contains(GetUnitKey(tbHoleNG.Rows[i])) || i == tbHoleNG.Rows.Count - 1)
+                                            if (!listUnitOtherSide.Contains(GetUnitKeyDrillFile(tbHoleNG.Rows[i])) || i == tbHoleNG.Rows.Count - 1)
                                             {
                                                 SelectPic(i);
                                                 break;
@@ -332,7 +332,7 @@ namespace AKC.VMS.FormView
                                             {
                                                 for (int i = startIndexInUnit + countHoleInUnit; i < tbHoleNG.Rows.Count; i++)
                                                 {
-                                                    if (!listUnitOtherSide.Contains(GetUnitKey(tbHoleNG.Rows[i])) || i == tbHoleNG.Rows.Count - 1)
+                                                    if (!listUnitOtherSide.Contains(GetUnitKeyDrillFile(tbHoleNG.Rows[i])) || i == tbHoleNG.Rows.Count - 1)
                                                     {
                                                         SelectPic(i);
                                                         break;
@@ -357,7 +357,7 @@ namespace AKC.VMS.FormView
                                         {
                                             for (int i = curSelectedIndex + 1; i < tbHoleNG.Rows.Count; i++)
                                             {
-                                                if (!listUnitOtherSide.Contains(GetUnitKey(tbHoleNG.Rows[i])) || i == tbHoleNG.Rows.Count - 1)
+                                                if (!listUnitOtherSide.Contains(GetUnitKeyDrillFile(tbHoleNG.Rows[i])) || i == tbHoleNG.Rows.Count - 1)
                                                 {
                                                     SelectPic(i);
                                                     break;
@@ -534,7 +534,11 @@ namespace AKC.VMS.FormView
         {
             return CommonMethod.GetStripKey(r);
         }
-        private string GetUnitKey(DataRow r)
+        private string GetUnitKeyDrillFile(DataRow r)
+        {
+            return CommonMethod.GetUnitKeyDrillFile(r);
+        }
+        private string GetUnitKeyDisplay(DataRow r)
         {
             return CommonMethod.GetUnitKey(r);
         }
@@ -554,11 +558,11 @@ namespace AKC.VMS.FormView
 
             pointSelected = new Point(rowIndex[colTbHoles.PosX].ToInt(), rowIndex[colTbHoles.PosY].ToInt());
             curStrip = GetStripKey(rowIndex);
-            curUnit = GetUnitKey(rowIndex);
+            curUnit = GetUnitKeyDrillFile(rowIndex);
 
             lbPanelNo.Text = "Panel No: " + curParam.PanelNo;
             lbStripNo.Text = "Strip No: " + curStrip;
-            lbUnitNo.Text = "Unit No: " + curUnit;
+            lbUnitNo.Text = "Unit No: " + GetUnitKeyDisplay(rowIndex);
 
             if (index != curSelectedIndex)
             {
@@ -707,7 +711,7 @@ namespace AKC.VMS.FormView
                     {
                         if (GetDefectType(r) == DefectType.Defect)
                         {
-                            var unitKey = GetUnitKey(r);
+                            var unitKey = GetUnitKeyDrillFile(r);
                             if (!result.Contains(unitKey))
                             {
                                 result.Add(unitKey);
@@ -749,7 +753,9 @@ namespace AKC.VMS.FormView
                             {
                                 int stripNo = lineSplit[0].Split(' ')[1].Substring(2, 2).ToInt();
                                 stripNo = GetSkipDataStripNo(stripNo, totalStripNum);
-                                string unitKey = $"{lineSplit[2]}.{lineSplit[1]}";
+                                var x = lineSplit[2];
+                                var y = lineSplit[1];
+                                string unitKey = CommonMethod.GetStripUnitKey(x, y);
                                 string key = $"{stripNo}.{unitKey}";
 
                                 if (!result.Contains(key))
@@ -794,7 +800,7 @@ namespace AKC.VMS.FormView
         }
         private string GetUnitKeySkipData(DataRow r)
         {
-            string unitKey = GetUnitKey(r);
+            string unitKey = GetUnitKeyDrillFile(r);
             return GetUnitKeySkipData(unitKey);
         }
         private async Task LoadHolesData(ParamsValue param)
@@ -803,7 +809,6 @@ namespace AKC.VMS.FormView
             pointSelected = Point.Empty;
             listUnitOtherSide.Clear();
             listSkipData.Clear();
-            tbHoleRemoved.Clear();
 
             using (Task task1 = Task.Run(async () =>
             {
@@ -822,6 +827,8 @@ namespace AKC.VMS.FormView
 
                 if (!tbHoleNG.IsNullOrEmpty())
                 {
+                    tbHoleRemoved = tbHoleNG.Clone();
+
                     if (chkbLoadSkipData.Checked)
                     {
                         listSkipData = await GetListSkipData(param);
@@ -839,7 +846,7 @@ namespace AKC.VMS.FormView
                     listUnitOtherSide = GetListUnitOtherSide(param);
                     if (chkbMirrorFilter.Checked)
                     {
-                        var rowsRemove = tbHoleNG.AsEnumerable().Where(r => listUnitOtherSide.Contains(GetUnitKey(r))).ToArray();
+                        var rowsRemove = tbHoleNG.AsEnumerable().Where(r => listUnitOtherSide.Contains(GetUnitKeyDrillFile(r))).ToArray();
                         foreach (DataRow r in rowsRemove)
                         {
                             tbHoleRemoved.Rows.Add(r.ItemArray);
@@ -879,7 +886,7 @@ namespace AKC.VMS.FormView
                     foreach (DataRow row in tbHoleNG.Rows)
                     {
                         //unit là manual kill
-                        if (tbUnitsManualKill.AsEnumerable().Count(r => GetUnitKey(r) == GetUnitKey(row)) > 0)
+                        if (tbUnitsManualKill.AsEnumerable().Count(r => GetUnitKeyDisplay(r) == GetUnitKeyDrillFile(row)) > 0)
                         {
                             //nếu defect code hiện tại không là manual kill thì set defect code là code manual kill hiện tại.
                             if (GetDefectType(row) != DefectType.ManualKill)
@@ -912,6 +919,11 @@ namespace AKC.VMS.FormView
             }
 
             await LoadHolesData(param);
+            if (tbHoleNG == null)
+            {
+                SplashWaitForm.Close();
+                return;
+            }
             bClassifiByAiHoleFlags = new bool[tbHoleNG.Rows.Count];
             ChangeDisplayDefectView();
 
@@ -978,7 +990,7 @@ namespace AKC.VMS.FormView
                 for (int index = 0; index < tbHoleNG.Rows.Count; index++)
                 {
                     DataRow row = tbHoleNG.Rows[index];
-                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKey(row)))
+                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKeyDrillFile(row)))
                     {
                         dicHoleBmp.Add(index, null);
                     }
@@ -988,7 +1000,7 @@ namespace AKC.VMS.FormView
                 Parallel.For(0, tbHoleNG.Rows.Count, index =>
                 {
                     DataRow row = tbHoleNG.Rows[index];
-                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKey(row)))
+                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKeyDrillFile(row)))
                     {
                         string imagePath = GetImageFullPath(row);
                         dicHoleBmp[index] = new Bitmap(imagePath);
@@ -1001,7 +1013,7 @@ namespace AKC.VMS.FormView
                 for (int i = 0; i < tbHoleNG.Rows.Count; i++)
                 {
                     DataRow row = tbHoleNG.Rows[i];
-                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKey(row)))
+                    if ((GetDefectType(row) == null) && !listUnitOtherSide.Contains(GetUnitKeyDrillFile(row)))
                     {
                         var holeID = row[colTbHoles.HoleID].ToString();
                         dicHoleBmp[i] = holeImages[holeID];
@@ -1142,7 +1154,7 @@ namespace AKC.VMS.FormView
                 var type = code.DefectType;
                 Color color;
                 uc.DefectName = defectName;
-                if (listUnitOtherSide.Contains(GetUnitKey(row)))
+                if (listUnitOtherSide.Contains(GetUnitKeyDrillFile(row)))
                 {
                     color = CommonData.ProgSetting.OtherSideColor;
                 }
@@ -1407,8 +1419,8 @@ namespace AKC.VMS.FormView
                                 if ((row[cols.StripX].NullString() != "0" || row[cols.StripY].NullString() != "0")
                                     && (row[cols.UnitX].NullString() != "0" || row[cols.UnitY].NullString() != "0"))
                                 {
-                                    string rStrip = $"{row[cols.StripX]}.{row[cols.StripY]}";
-                                    string rUnit = $"{rStrip}.{row[cols.UnitX]}.{row[cols.UnitY]}";
+                                    string rStrip = CommonMethod.GetStripUnitKey(row[cols.StripX], row[cols.StripY]);
+                                    string rUnit = $"{rStrip}.{CommonMethod.GetStripUnitKey(row[cols.UnitX], row[cols.UnitY])}";
 
                                     if (!holesPanel.ContainsKey(rStrip))
                                     {
@@ -1485,6 +1497,14 @@ namespace AKC.VMS.FormView
                 pbStrip.Image = null;
             }
         }
+        private float GetXCoordinate(float x, float xMin, float xMax, float ratio, float offsetX)
+        {
+            return CommonMethod.GetXCoordinate(x, xMin, xMax, ratio, offsetX);
+        }
+        private float GetYCoordinate(float y, float yMin, float yMax, float ratio, float offsetY)
+        {
+            return CommonMethod.GetYCoordinate(y, yMin, yMax, ratio, offsetY);
+        }
         private void GetImgUnitSample(PictureBox pic, string stripName, string unitName)
         {
             imgUnit = new Bitmap(pic.Width, pic.Height);
@@ -1499,15 +1519,15 @@ namespace AKC.VMS.FormView
                     float yMin = fValues[idxYMin];
                     float yMax = fValues[idxYMax];
 
-                    float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                    float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
-                    var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                    var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                    var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                    var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
                     foreach (DataRow row in listHoleUnit)
                     {
-                        var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
-                        var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                        var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
+                        var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
                         DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
                     }
                 }
@@ -1526,16 +1546,16 @@ namespace AKC.VMS.FormView
                     float yMin = s.Min(u => u.Value[idxYMin]);
                     float yMax = s.Max(u => u.Value[idxYMax]);
 
-                    float ratio = Math.Min((float)pic.Width / ((xMax - xMin) * 1.05f), (float)pic.Height / ((yMax - yMin) * 1.05f));
+                    float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
-                    var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                    var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                    var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                    var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
                     foreach (var listHoleUnit in strip.Values)
                         foreach (DataRow row in listHoleUnit)
                         {
-                            var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
-                            var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                            var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
+                            var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
                             DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
                         }
                 }
@@ -1557,16 +1577,16 @@ namespace AKC.VMS.FormView
                         float yMin = fValues[idxYMin];
                         float yMax = fValues[idxYMax];
 
-                        float ratio = Math.Min((float)picSize.Width / ((xMax - xMin) * 1.05f), (float)picSize.Height / ((yMax - yMin) * 1.05f));
+                        float ratio = CommonMethod.GetRatio(picSize.Width, picSize.Height, xMax, xMin, yMax, yMin);
 
-                        var offsetX = (picSize.Width - (xMax - xMin) * ratio) / 2;
-                        var offsetY = (picSize.Height - (yMax - yMin) * ratio) / 2;
+                        var offsetX = CommonMethod.GetOffset(picSize.Width, xMax, xMin, ratio);
+                        var offsetY = CommonMethod.GetOffset(picSize.Height, yMax, yMin, ratio);
 
                         foreach (DataRow row in listHoleUnit)
                         {
                             if (token.IsCancellationRequested) break;
-                            var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
-                            var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                            var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
+                            var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
                             DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
                         }
                     }
@@ -1589,10 +1609,10 @@ namespace AKC.VMS.FormView
                         float yMin = s.Min(u => u.Value[idxYMin]);
                         float yMax = s.Max(u => u.Value[idxYMax]);
 
-                        float ratio = Math.Min((float)picSize.Width / ((xMax - xMin) * 1.05f), (float)picSize.Height / ((yMax - yMin) * 1.05f));
+                        float ratio = CommonMethod.GetRatio(picSize.Width, picSize.Height, xMax, xMin, yMax, yMin);
 
-                        var offsetX = (picSize.Width - (xMax - xMin) * ratio) / 2;
-                        var offsetY = (picSize.Height - (yMax - yMin) * ratio) / 2;
+                        var offsetX = CommonMethod.GetOffset(picSize.Width, xMax, xMin, ratio);
+                        var offsetY = CommonMethod.GetOffset(picSize.Height, yMax, yMin, ratio);
 
                         foreach (var listHoleUnit in strip.Values)
                         {
@@ -1600,8 +1620,8 @@ namespace AKC.VMS.FormView
                             foreach (DataRow row in listHoleUnit)
                             {
                                 if (token.IsCancellationRequested) break;
-                                var x = GetXCoordinate(row[6].ToInt(), xMin, ratio, offsetX);
-                                var y = GetYCoordinate(row[7].ToInt(), yMax, ratio, offsetY);
+                                var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
+                                var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
                                 DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
                             }
                         }
@@ -1663,7 +1683,7 @@ namespace AKC.VMS.FormView
                         return false;
                     }
                     else
-                    {                        
+                    {
                         if (x.Rows.Count > 0)
                         {
                             DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
@@ -1676,7 +1696,7 @@ namespace AKC.VMS.FormView
                     }
                 }
                 else//phân loại chưa xong
-                {                   
+                {
                     var layerClass = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, true);
                     if (x.Rows.Count > 0)
                     {
@@ -1736,14 +1756,6 @@ namespace AKC.VMS.FormView
         }
 
         //paint
-        private float GetXCoordinate(float x, float xMin, float ratio, float offsetX)
-        {
-            return (x - xMin) * ratio + offsetX;
-        }
-        private float GetYCoordinate(float y, float yMax, float ratio, float offsetY)
-        {
-            return (yMax - y) * ratio + offsetY;
-        }
 
         private void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
         {
@@ -1787,8 +1799,8 @@ namespace AKC.VMS.FormView
 
                 float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
-                var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
                 if (Math.Abs(pic.Width - imgUnit.Width) > 4 || Math.Abs(pic.Height - imgUnit.Height) > 4)
                 {
@@ -1796,11 +1808,11 @@ namespace AKC.VMS.FormView
                 }
                 g.DrawImage(imgUnit, 0, 0, pic.Width, pic.Height);
 
-                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
+                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
                 foreach (DataRow row in holesNGInUnit)
                 {
-                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, ratio, offsetX);
-                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMax, ratio, offsetY);
+                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleUnit * 2, Brushes.Red);
                 }
                 if (!pointSelected.IsEmpty)
@@ -1831,8 +1843,8 @@ namespace AKC.VMS.FormView
 
                 float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
-                var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
                 if (Math.Abs(pic.Width - imgStrip.Width) > 4 || Math.Abs(pic.Height - imgStrip.Height) > 4)
                 {
@@ -1843,8 +1855,8 @@ namespace AKC.VMS.FormView
                 var holesNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
                 foreach (DataRow row in holesNGInStrip)
                 {
-                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, ratio, offsetX);
-                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMax, ratio, offsetY);
+                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Red);
                 }
                 if (!pointSelected.IsEmpty)
@@ -1871,14 +1883,14 @@ namespace AKC.VMS.FormView
 
                 float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
-                var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
                 Dictionary<string, DefectType?> dicUnitsType = new Dictionary<string, DefectType?>();
                 //check color tbHoleNG
                 foreach (DataRow row in tbHoleNG.Rows)
                 {
-                    string unit = GetUnitKey(row);
+                    string unit = GetUnitKeyDrillFile(row);
                     DefectType? type = GetDefectType(row);
                     if (!dicUnitsType.TryGetValue(unit, out DefectType? unitType))
                     {
@@ -1914,8 +1926,10 @@ namespace AKC.VMS.FormView
                     {
                         string unitKey = areaUnit.Key;
                         var fUnit = areaUnit.Value;
-                        var x = (fUnit[idxXMin] - xMin) * ratio + offsetX;
-                        var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
+                        //var x = (fUnit[idxXMin] - xMin) * ratio + offsetX;
+                        //var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
+                        var x = GetXCoordinate(fUnit[idxXMin], xMin, xMax, ratio, offsetX);
+                        var y = GetYCoordinate(CommonData.FlipY? fUnit[idxYMin] : fUnit[idxYMax], yMin, yMax, ratio, offsetY);
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
                         var rect = new RectangleF(x, y, w, h);
@@ -1984,7 +1998,7 @@ namespace AKC.VMS.FormView
             if (unitMouseHover == null || tbHoleNG.IsNullOrEmpty()) return;
             for (int i = 0; i < tbHoleNG.Rows.Count; i++)
             {
-                if (GetUnitKey(tbHoleNG.Rows[i]) == unitMouseHover)
+                if (GetUnitKeyDrillFile(tbHoleNG.Rows[i]) == unitMouseHover)
                 {
                     SelectPic(i); break;
                 }
@@ -2191,7 +2205,7 @@ namespace AKC.VMS.FormView
         private void btnClearAll_Click(object sender, EventArgs e)
         {
             if (tbHoleNG.IsNullOrEmpty()) return;
-           
+
             ClearAllClassifyByAiHoleFlags();
             bool updateDbSucess = true;
             if (useGetTbFromDb)
@@ -2199,7 +2213,7 @@ namespace AKC.VMS.FormView
                 //updateDbSucess = DbMethod.UpdateClearAllDefectCode(curParam);
             }
             if (updateDbSucess)
-            {                                                                             
+            {
                 foreach (DataRow row in tbHoleNG.Rows)
                 {
                     if (GetDefectType(row) != DefectType.ManualKill)
@@ -2219,7 +2233,7 @@ namespace AKC.VMS.FormView
 
         private void PassDefectCancel()
         {
-            var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKey(r) == curUnit);
+            var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
             foreach (DataRow row in holesNGInUnit)
             {
                 if (GetDefectType(row) == DefectType.PassDefect)

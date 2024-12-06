@@ -209,6 +209,25 @@ namespace AKC.VMS.Common
         {
             return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
         }
+        public static float GetOffset(float size, float maxValue, float minValue, float ratio)
+        {
+            return (size - (maxValue - minValue) * ratio) / 2;
+        }
+        public static float GetXCoordinate(float x, float xMin, float xMax, float ratio, float offsetX)
+        {
+            return (x - xMin) * ratio + offsetX;
+        }
+        public static float GetYCoordinate(float y, float yMin, float yMax, float ratio, float offsetY)
+        {
+            if (CommonData.FlipY)
+            {
+                return (y - yMin) * ratio + offsetY;
+            }
+            else
+            {
+                return (yMax - y) * ratio + offsetY;
+            }
+        }
 
         public static DefectType? GetDefectType(string code)
         {
@@ -242,13 +261,55 @@ namespace AKC.VMS.Common
             return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
         }     
         private static DefectCode dcNew = new DefectCode();
+        public static string GetStripUnitKey(object x, object y)
+        {
+            if (y.ToInt() == 0)
+            {
+                return $"{x}.{y}";
+            }
+            return $"{y}.{x}";
+        }
+        public static void GetUnitStripArrayXY(string unitKey, out string stripX, out string stripY, out string unitX, out string unitY)
+        {
+            var splitKey = unitKey.Split('.');
+            if (splitKey.Length == 4)
+            {
+                stripX = splitKey[1].ToInt() == 0? splitKey[0] : splitKey[1];
+                stripY = splitKey[1].ToInt() == 0? splitKey[1] : splitKey[0];
+                unitX = splitKey[3].ToInt() == 0 ? splitKey[2] : splitKey[3];
+                unitY = splitKey[3].ToInt() == 0 ? splitKey[3] : splitKey[2];
+            }
+            else
+            {
+                stripX = "0";
+                stripY = "0";
+                unitX = "0";
+                unitY = "0";
+            }
+        }
         public static string GetStripKey(DataRow rowTbHoleNG)
         {
-            return $"{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.StripArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.StripArray_Y]}";
+            var x = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.StripArray_X];
+            var y = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.StripArray_Y];
+            return GetStripUnitKey(x, y);
         }
         public static string GetUnitKey(DataRow rowTbHoleNG)
         {
-            return $"{GetStripKey(rowTbHoleNG)}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_X]}.{rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_Y]}";
+            var stripKey = GetStripKey(rowTbHoleNG);
+            var x = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_X];
+            var y = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_Y];
+            var unitKey = GetStripUnitKey(x, y);
+
+            return $"{stripKey}.{unitKey}";
+        }
+        public static string GetUnitKeyDrillFile(DataRow rowTbHoleNG)
+        {
+            var stripKey = GetStripKey(rowTbHoleNG);
+            var x = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_X_ID];
+            var y = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_Y_ID];
+            var unitKey = GetStripUnitKey(x, y);
+
+            return $"{stripKey}.{unitKey}";
         }
         public static string GetDefectNo(string classID)
         {

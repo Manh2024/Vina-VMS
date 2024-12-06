@@ -94,16 +94,17 @@ namespace AKC.VMS.FormDialog
         }
         private void add(string unitKey)
         {
-            var spl = unitKey.Split('.');
             var row = tbUnitsManualKill.Rows.Add();
             row[colsName.LotNo] = param.LotID;
             row[colsName.PanelNo] = param.PanelNo;
             row[colsName.Tool] = param.Tool;
             row[colsName.JobId] = param.JobID;
-            row[colsName.StripArray_X] = spl[0];
-            row[colsName.StripArray_Y] = spl[1];
-            row[colsName.UnitArray_X] = spl[2];
-            row[colsName.UnitArray_Y] = spl[3];
+
+            CommonMethod.GetUnitStripArrayXY(unitKey, out string stripX, out string stripY, out string unitX, out string unitY);
+            row[colsName.StripArray_X] = stripX;
+            row[colsName.StripArray_Y] = stripY;
+            row[colsName.UnitArray_X] = unitX;
+            row[colsName.UnitArray_Y] = unitY;
         }
         private void SetRectSelected(int x, int y)
         {
@@ -182,17 +183,17 @@ namespace AKC.VMS.FormDialog
                 float yMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxYMin]));
                 float yMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxYMax]));
 
-                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin, 1.1f);
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin);
 
-                var offsetX = (pic.Width - (xMax - xMin) * ratio) / 2;
-                var offsetY = (pic.Height - (yMax - yMin) * ratio) / 2;
+                var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
                 foreach (var areaStrip in areaPanel)
                     foreach (var areaUnit in areaStrip.Value)
                     {
                         var fUnit = areaUnit.Value;
-                        var x = (fUnit[idxXMin] - xMin) * ratio + offsetX;
-                        var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
+                        var x = CommonMethod.GetXCoordinate(fUnit[idxXMin], xMin, xMax, ratio, offsetX);
+                        var y = CommonMethod.GetYCoordinate(CommonData.FlipY ? fUnit[idxYMin] : fUnit[idxYMax], yMin, yMax, ratio, offsetY);
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
                         var rect = new RectangleF(x, y, w, h);
