@@ -628,49 +628,6 @@ namespace AKC.VMS.FormView
             }
             return holdID;
         }
-        private bool CheckOtherSide(ParamsValue param)
-        {
-            bool result = false;
-            if (param == null) return result;
-            if (param.TopLayer == param.BottomLayer) return result;
-
-            //get list panel other side
-            var tbPanelsOtherSide = DbMethod.LoadTableWorkInfoDetail(curParam, !CommonData.IsTopLayer);
-            if (tbPanelsOtherSide.IsNullOrEmpty()) return result;
-
-            var cols = CommonData.ColsNameTable.TbWorkInfo;
-            DataTable tbHoleNGOtherSide = null;
-            if (tbPanelsOtherSide.AsEnumerable().Count(r => r[cols.PanelNo].NullString() == param.PanelNo) > 0)
-            {
-                var rowOtherSide = tbPanelsOtherSide.AsEnumerable().First(r => r[cols.PanelNo].NullString() == param.PanelNo);
-                ParamsValue paramOtherSide = curParam.Copy();
-                paramOtherSide.Date = rowOtherSide[cols.Date].NullString().Replace("-", "");
-                paramOtherSide.Time = rowOtherSide[cols.Time].NullString().Replace(":", "");
-
-                if (useGetTbFromDb)
-                {
-                    tbHoleNGOtherSide = DbMethod.LoadTableHoleNGInfo(paramOtherSide, !CommonData.IsTopLayer);
-                }
-                else
-                {
-                    var pathResult = CommonMethod.GetPathClassificationFile(paramOtherSide);
-                    if (File.Exists(pathResult))
-                    {
-                        tbHoleNGOtherSide = FileHelper.ReadResultClassification(paramOtherSide);
-                    }
-                }
-
-                if (!tbHoleNGOtherSide.IsNullOrEmpty())
-                {
-                    var colsHoleList = CommonData.ColsNameTable.TbHoleNG;
-                    result = tbHoleNGOtherSide.AsEnumerable().Count(r => (GetDefectType(r) != DefectType.ManualKill) && (GetDefectType(r) != null)) > 0;
-
-                    tbHoleNGOtherSide.Clear();
-                    tbHoleNGOtherSide.Dispose();
-                }
-            }
-            return result;
-        }
         private List<string> GetListUnitOtherSide(ParamsValue param)
         {
             List<string> result = new List<string>();
@@ -1634,11 +1591,11 @@ namespace AKC.VMS.FormView
 
         private bool Save(bool refreshPage = true)
         {
-            if (!changeFlag)
-            {
-                MessageBox.Show("Save success!");
-                return true;
-            }
+            //if (!changeFlag)
+            //{
+            //    MessageBox.Show("Save success!");
+            //    return true;
+            //}
 
             SplashWaitForm.Show();
 
@@ -1666,7 +1623,7 @@ namespace AKC.VMS.FormView
                 bool isFinish = true;
                 foreach (DataRow row in tbHoleNG.Rows)
                 {
-                    if (GetDefectType(row) == null)
+                    if (GetDefectType(row) == null && !listUnitOtherSide.Contains(GetUnitKeyDrillFile(row)))
                     {
                         isFinish = false;
                         break;
@@ -1817,8 +1774,8 @@ namespace AKC.VMS.FormView
                 }
                 if (!pointSelected.IsEmpty)
                 {
-                    var x = (pointSelected.X - xMin) * ratio + offsetX;
-                    var y = (yMax - pointSelected.Y) * ratio + offsetY;
+                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleUnit * 2, Brushes.Lime);
                 }
             }
@@ -1861,8 +1818,8 @@ namespace AKC.VMS.FormView
                 }
                 if (!pointSelected.IsEmpty)
                 {
-                    var x = (pointSelected.X - xMin) * ratio + offsetX;
-                    var y = (yMax - pointSelected.Y) * ratio + offsetY;
+                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Lime);
                 }
             }
@@ -2156,7 +2113,10 @@ namespace AKC.VMS.FormView
             curParam.Date = row.Cells[colsName.Date].Value.NullString().Replace("-", "");
             curParam.Time = row.Cells[colsName.Time].Value.NullString().Replace(":", "");
             curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
-
+            if (chkbRemoveMinusPanelNo.Checked)
+            {
+                curParam.PanelNo = curParam.PanelNo.Replace("-", "");
+            }
             await ShowHoleList(curParam);
             btnAutoClassify.Enabled = true;
         }
@@ -2469,6 +2429,15 @@ namespace AKC.VMS.FormView
         private void btnRefresh_Click(object sender, EventArgs e)
         {
             SetListWorkDetail(curParam);
+        }
+
+        private async void chkbRemoveMinusPanelNo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkbRemoveMinusPanelNo.Checked)
+            {
+                curParam.PanelNo = curParam.PanelNo.Replace("-", "");
+            }
+            await ShowHoleList(curParam);
         }
     }
 }

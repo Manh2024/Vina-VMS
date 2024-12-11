@@ -140,9 +140,10 @@ namespace AKC.VMS.FormDialog
             SaveFileDialog saveFileDialog = new SaveFileDialog();
             saveFileDialog.FileName = Text.Replace(':', '_');
             saveFileDialog.Title = "Save Hole Image";
-            saveFileDialog.Filter = "JPG (*.jpg)|*.jpg|" +
-                                    "PNG (*.png)|*.png|" +
+            saveFileDialog.Filter = 
                                     "BMP (*.bmp)|*.bmp|" +
+                                    "PNG (*.png)|*.png|" +
+                                    "JPG (*.jpg)|*.jpg|" +
                                     "All files (*.*)|*.*";
 
             if (saveFileDialog.ShowDialog() == DialogResult.OK)

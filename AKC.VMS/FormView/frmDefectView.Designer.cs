@@ -84,8 +84,7 @@ namespace AKC.VMS.FormView
             this.panelLeft = new System.Windows.Forms.Panel();
             this.dgvWorkInfoListPanel = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel7 = new System.Windows.Forms.Panel();
-            this.checkBox2 = new System.Windows.Forms.CheckBox();
-            this.checkBox1 = new System.Windows.Forms.CheckBox();
+            this.chkbRemoveMinusPanelNo = new System.Windows.Forms.CheckBox();
             this.chkbDistinct = new System.Windows.Forms.CheckBox();
             this.chkbOkOnly = new System.Windows.Forms.CheckBox();
             this.panel6 = new System.Windows.Forms.Panel();
@@ -93,6 +92,8 @@ namespace AKC.VMS.FormView
             this.btnShowWorkInfoBottom = new AKC.VMS.UICustom.ButtonCustom();
             this.btnShowWorkInfoTop = new AKC.VMS.UICustom.ButtonCustom();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.checkBox2 = new System.Windows.Forms.CheckBox();
+            this.checkBox1 = new System.Windows.Forms.CheckBox();
             this.button1 = new System.Windows.Forms.Button();
             this.txtInfoBottomLayer = new System.Windows.Forms.TextBox();
             this.label14 = new System.Windows.Forms.Label();
@@ -1080,8 +1081,7 @@ namespace AKC.VMS.FormView
             // 
             // panel7
             // 
-            this.panel7.Controls.Add(this.checkBox2);
-            this.panel7.Controls.Add(this.checkBox1);
+            this.panel7.Controls.Add(this.chkbRemoveMinusPanelNo);
             this.panel7.Controls.Add(this.chkbDistinct);
             this.panel7.Controls.Add(this.chkbOkOnly);
             this.panel7.Dock = System.Windows.Forms.DockStyle.Top;
@@ -1090,31 +1090,19 @@ namespace AKC.VMS.FormView
             this.panel7.Size = new System.Drawing.Size(393, 30);
             this.panel7.TabIndex = 8;
             // 
-            // checkBox2
+            // chkbRemoveMinusPanelNo
             // 
-            this.checkBox2.AutoSize = true;
-            this.checkBox2.Checked = true;
-            this.checkBox2.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBox2.Location = new System.Drawing.Point(289, 4);
-            this.checkBox2.Name = "checkBox2";
-            this.checkBox2.Size = new System.Drawing.Size(100, 21);
-            this.checkBox2.TabIndex = 3;
-            this.checkBox2.Text = "usePathImg";
-            this.checkBox2.UseVisualStyleBackColor = true;
-            this.checkBox2.CheckedChanged += new System.EventHandler(this.checkBox2_CheckedChanged);
-            // 
-            // checkBox1
-            // 
-            this.checkBox1.AutoSize = true;
-            this.checkBox1.Checked = true;
-            this.checkBox1.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBox1.Location = new System.Drawing.Point(218, 4);
-            this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(66, 21);
-            this.checkBox1.TabIndex = 2;
-            this.checkBox1.Text = "UseDB";
-            this.checkBox1.UseVisualStyleBackColor = true;
-            this.checkBox1.CheckedChanged += new System.EventHandler(this.checkBox2_CheckedChanged);
+            this.chkbRemoveMinusPanelNo.AutoSize = true;
+            this.chkbRemoveMinusPanelNo.Checked = true;
+            this.chkbRemoveMinusPanelNo.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkbRemoveMinusPanelNo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.chkbRemoveMinusPanelNo.Location = new System.Drawing.Point(238, 4);
+            this.chkbRemoveMinusPanelNo.Name = "chkbRemoveMinusPanelNo";
+            this.chkbRemoveMinusPanelNo.Size = new System.Drawing.Size(156, 21);
+            this.chkbRemoveMinusPanelNo.TabIndex = 2;
+            this.chkbRemoveMinusPanelNo.Text = "Remove \'-\' In PanelNo";
+            this.chkbRemoveMinusPanelNo.UseVisualStyleBackColor = true;
+            this.chkbRemoveMinusPanelNo.CheckedChanged += new System.EventHandler(this.chkbRemoveMinusPanelNo_CheckedChanged);
             // 
             // chkbDistinct
             // 
@@ -1265,6 +1253,8 @@ namespace AKC.VMS.FormView
             // 
             // groupBox3
             // 
+            this.groupBox3.Controls.Add(this.checkBox2);
+            this.groupBox3.Controls.Add(this.checkBox1);
             this.groupBox3.Controls.Add(this.button1);
             this.groupBox3.Controls.Add(this.txtInfoBottomLayer);
             this.groupBox3.Controls.Add(this.label14);
@@ -1288,10 +1278,38 @@ namespace AKC.VMS.FormView
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Work Infomation";
             // 
+            // checkBox2
+            // 
+            this.checkBox2.AutoSize = true;
+            this.checkBox2.Checked = true;
+            this.checkBox2.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.checkBox2.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.checkBox2.Location = new System.Drawing.Point(292, 211);
+            this.checkBox2.Name = "checkBox2";
+            this.checkBox2.Size = new System.Drawing.Size(94, 21);
+            this.checkBox2.TabIndex = 3;
+            this.checkBox2.Text = "usePathImg";
+            this.checkBox2.UseVisualStyleBackColor = true;
+            this.checkBox2.CheckedChanged += new System.EventHandler(this.checkBox2_CheckedChanged);
+            // 
+            // checkBox1
+            // 
+            this.checkBox1.AutoSize = true;
+            this.checkBox1.Checked = true;
+            this.checkBox1.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.checkBox1.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.checkBox1.Location = new System.Drawing.Point(221, 211);
+            this.checkBox1.Name = "checkBox1";
+            this.checkBox1.Size = new System.Drawing.Size(65, 21);
+            this.checkBox1.TabIndex = 2;
+            this.checkBox1.Text = "UseDB";
+            this.checkBox1.UseVisualStyleBackColor = true;
+            this.checkBox1.CheckedChanged += new System.EventHandler(this.checkBox2_CheckedChanged);
+            // 
             // button1
             // 
             this.button1.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button1.Location = new System.Drawing.Point(311, 209);
+            this.button1.Location = new System.Drawing.Point(311, 181);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(75, 23);
             this.button1.TabIndex = 2;
@@ -1888,5 +1906,6 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.CheckBox chkbLoadSkipData;
         private System.Windows.Forms.CheckBox chkbMirrorFilter;
         private ButtonCustom btnRefresh;
+        private System.Windows.Forms.CheckBox chkbRemoveMinusPanelNo;
     }
 }
