@@ -130,8 +130,7 @@ namespace AKC.VMS.FormView
 
             public ProductTable()
             {               
-                DTable = new DataTable();              
-                DTable.Columns.Add("Class No", typeof(string));
+                DTable = new DataTable();
                 DTable.Columns.Add("Class ID", typeof(string));
                 DTable.Columns.Add("Class Name", typeof(string));
                 DTable.Columns.Add("Quantity", typeof(int));
@@ -606,7 +605,7 @@ namespace AKC.VMS.FormView
                 {
                     resultTop = Path.Combine(path, panel, layerTop, "CSV", "TResult.11");
                     classificateTop = Path.Combine(path, panel, layerTop, "CSV", "TClassificate.11");
-                    ITSTop = Path.Combine(CommonData.ProgSetting.PathItsDownload,tool , panel, layerTop,lotID+".csv");
+                    ITSTop = Path.Combine(CommonData.ProgSetting.PathItsDownload,tool , panel.Replace("-",""), layerTop,lotID+"-"+panel.Replace("-","")+".csv");
                     reportTop = Path.Combine(path, panel, layerTop, "CSV", "TReport.11");
                 }
 
@@ -614,7 +613,7 @@ namespace AKC.VMS.FormView
                 {
                     resultBottom = Path.Combine(path, panel, layerBottom, "CSV", "BResult.11");
                     classificateBottom = Path.Combine(path, panel, layerBottom, "CSV", "BClassificate.11");
-                    ITSBottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panel, layerBottom, lotID+ ".csv");
+                    ITSBottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panel.Replace("-", ""), layerBottom, lotID+"-"+ panel.Replace("-", "") + ".csv");
                     reportBottom = Path.Combine(path, panel, layerBottom, "CSV", "BReport.11");
                 }
 
@@ -722,7 +721,7 @@ namespace AKC.VMS.FormView
             List<string> combineITS=new List<string>();
                 foreach (string layerType in LayerType)
                 {                    
-                        if (layerType.Contains(",Layer Top/Bottom,"))
+                        if (!layerType.Contains("HoleId,Line,"))
                         {
                             var cutlist = layerType.Split(',');
                             if (cutlist.Length > 7) combineITS.Add(layerType);
@@ -733,16 +732,8 @@ namespace AKC.VMS.FormView
                 var defectType = new Dictionary<string, int>();//ClassID                             
                 foreach (var entry in combineITS)
                 {
-                        var parts = entry.Split(',');
-                        var key = parts[4];
-                        var keydefect = parts[7].ToString();
-
-                        if (!groupedData.ContainsKey(key))
-                        {
-                            groupedData[key] = new List<string>();
-                        }
-                        groupedData[key].Add(entry);
-
+                        var parts = entry.Split(',');                        
+                        var keydefect = parts[parts.Length - 1].ToString();                      
                         if (!defectType.ContainsKey(keydefect))
                         {
                             defectType[keydefect] =0;
@@ -752,7 +743,7 @@ namespace AKC.VMS.FormView
 
                 foreach (var sub in defectType)
                 {
-                tbDefect.DTable.Rows.Add(sub.Key, CommonMethod.GetDefectID(sub.Key), CommonMethod.GetDefectName(sub.Key), sub.Value);
+                tbDefect.DTable.Rows.Add(sub.Key, CommonMethod.GetDefectNameFromDefectID(sub.Key), sub.Value);                
                 }
                
                 double unitper = 0.0;
@@ -787,107 +778,117 @@ namespace AKC.VMS.FormView
             {
                 Directory.CreateDirectory(documentsPath);
             }
-            for (int k = 0; k < listDataInfor.Count; k++)
-            {               
-                List<string> sideResultTop = new List<string>();
-                List<string> sideResultBottom = new List<string>();
-                List<string> itsTop = new List<string>();
-                List<string> itsBottom = new List<string>();
-                if (listDataInfor[k].End_Top == "End")
+            int k = 0;
+            foreach (var data in listDataInfor)
+            {
+                if (File.Exists(data.ITS_path_Bottom)|| File.Exists(data.ITS_path_Top))
                 {
-                    TopInspectionEnd = "End";
-                    TopClassificationEnd = "End";   
-                    countTop=countTop+1;
-                    string tempFile = Path.Combine(documentsPath, @"tempT.csv");
-                    try 
+
+               
+                    List<string> sideResultTop = new List<string>();
+                    List<string> sideResultBottom = new List<string>();
+                    List<string> itsTop = new List<string>();
+                    List<string> itsBottom = new List<string>();
+                    if (data.End_Top == "End")
                     {
-                        var linesTop = File.ReadAllLines(listDataInfor[k].Result_path_Top);                       
-                        File.Copy(listDataInfor[k].ITS_path_Top,tempFile, true);
-                        var linesITSTop = File.ReadAllLines(tempFile);                      
-                        sideResultTop = new List<string>(linesTop);
-                        itsTop = new List<string>(linesITSTop);
-                        TopLayer=TopLayer.Concat(linesITSTop).ToList();
-                        topDefectStrip = topDefectStrip + int.Parse(linesTop[5].Split(',').Last());
-                        topDefectUnit = topDefectUnit + int.Parse(linesTop[2].Split(',').Last());
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Error during file operations: {ex.Message}");
-                    }
-                    finally
-                    {
-                        if (File.Exists(tempFile))
+                        TopInspectionEnd = "End";
+                        TopClassificationEnd = "End";
+                        countTop = countTop + 1;
+                        string tempFile = Path.Combine(documentsPath, @"tempT.csv");
+                        try
                         {
-                            File.Delete(tempFile);
+                            var linesTop = File.ReadAllLines(data.Result_path_Top);
+                            File.Copy(data.ITS_path_Top, tempFile, true);
+                            var linesITSTop = File.ReadAllLines(tempFile);
+                            sideResultTop = new List<string>(linesTop);
+                            itsTop = new List<string>(linesITSTop);
+                            TopLayer = TopLayer.Concat(linesITSTop).ToList();
+                            topDefectStrip = topDefectStrip + int.Parse(linesTop[5].Split(',').Last());
+                            topDefectUnit = topDefectUnit + int.Parse(linesTop[2].Split(',').Last());
+                        }
+                        catch (Exception ex)
+                        {                            
+                        }
+                        finally
+                        {
+                            if (File.Exists(tempFile))
+                            {
+                                File.Delete(tempFile);
+                            }
+                        }
+
+                    }
+                    else
+                    {
+                        TopInspectionEnd = "No";
+                        TopClassificationEnd = "No";
+                    }
+                    if (data.End_Bottom == "End")
+                    {
+                        BottomInspectionEnd = "End";
+                        BottomClassificationEnd = "End";
+                        countBot = countBot + 1;
+                        string tempFile = Path.Combine(documentsPath, @"tempB.csv");
+                        try
+                        {
+                            var linesBottom = File.ReadAllLines(data.Result_path_Bottom);
+                            File.Copy(data.ITS_path_Bottom, tempFile, true);
+                            var linesITSBottom = File.ReadAllLines(tempFile);
+                            sideResultBottom = new List<string>(linesBottom);
+                            itsBottom = new List<string>(linesITSBottom);
+                            BottomLayer = BottomLayer.Concat(linesITSBottom).ToList();
+                            botDefectStrip = botDefectStrip + int.Parse(linesBottom[5].Split(',').Last());
+                            botDefectUnit = botDefectUnit + int.Parse(linesBottom[2].Split(',').Last());
+                        }
+                        catch (Exception ex)
+                        {
+                          
+                        }
+                        finally
+                        {
+                            if (File.Exists(tempFile))
+                            {
+                                File.Delete(tempFile);
+                            }
                         }
                     }
-                                        
-                }
-                else
-                {
-                    TopInspectionEnd = "No";
-                    TopClassificationEnd = "No";
-                }
-                if (listDataInfor[k].End_Bottom == "End")
-                {
-                    BottomInspectionEnd = "End";
-                    BottomClassificationEnd = "End";  
-                    countBot=countBot+1;
-                    string tempFile = Path.Combine(documentsPath, @"tempB.csv");
-                    try
+                    else
                     {
-                        var linesBottom = File.ReadAllLines(listDataInfor[k].Result_path_Bottom);
-                        File.Copy(listDataInfor[k].ITS_path_Bottom, tempFile, true);
-                        var linesITSBottom = File.ReadAllLines(tempFile);
-                        sideResultBottom = new List<string>(linesBottom);
-                        itsBottom = new List<string>(linesITSBottom);
-                        BottomLayer = BottomLayer.Concat(linesITSBottom).ToList();
-                        botDefectStrip = botDefectStrip + int.Parse(linesBottom[5].Split(',').Last());
-                        botDefectUnit = botDefectUnit + int.Parse(linesBottom[2].Split(',').Last());
+                        BottomInspectionEnd = "No";
+                        BottomClassificationEnd = "No";
                     }
-                    catch (Exception ex)
+
+                    gdvInfor.Rows.Add();
+
+                    // gộp 2 file ở đây
+                    var sideResult = CombineTopBottomResult(sideResultTop, sideResultBottom, itsTop, itsBottom);
+                    gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["Top_Classification_End"].Value = TopClassificationEnd;
+                    gdvInfor.Rows[k].Cells["Top_Inspection_End"].Value = TopInspectionEnd;
+                    gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
+                    gdvInfor.Rows[k].Cells["BTM_Inspection_End"].Value = BottomInspectionEnd;
+                    gdvInfor.Rows[k].Cells["Total_Unit"].Value = sideResult[1].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["Defect_Unit"].Value = sideResult[2].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[4].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["Defect_Strip"].Value = sideResult[5].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7].Split(',').Last();
+                    gdvInfor.Rows[k].Cells["chk"].Value = false;
+                    gdvInfor.Rows[k].Cells["Date"].Value = data.Date;
+                    
+                    DataGridViewCellStyle style = new DataGridViewCellStyle();
+                    style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    foreach (DataGridViewCell cell in gdvInfor.Rows[k].Cells)
                     {
-                        MessageBox.Show($"Error during file operations: {ex.Message}");
+                        cell.Style = style;
                     }
-                    finally
-                    {
-                        if (File.Exists(tempFile))
-                        {
-                            File.Delete(tempFile);
-                        }
-                    }
+                    k = k + 1;
                 }
-                else
+                /*else
                 {
-                    BottomInspectionEnd = "No";
-                    BottomClassificationEnd = "No";
-                }
-
-                gdvInfor.Rows.Add();
-
-                // gộp 2 file ở đây
-                var sideResult = CombineTopBottomResult(sideResultTop, sideResultBottom, itsTop, itsBottom);
-                gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0].Split(',').Last();
-                gdvInfor.Rows[k].Cells["Top_Classification_End"].Value = TopClassificationEnd;
-                gdvInfor.Rows[k].Cells["Top_Inspection_End"].Value = TopInspectionEnd;
-                gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
-                gdvInfor.Rows[k].Cells["BTM_Inspection_End"].Value = BottomInspectionEnd;
-                gdvInfor.Rows[k].Cells["Total_Unit"].Value = sideResult[1].Split(',').Last();             
-                gdvInfor.Rows[k].Cells["Defect_Unit"].Value = sideResult[2].Split(',').Last();               
-                gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3].Split(',').Last();
-                gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[4].Split(',').Last();               
-                gdvInfor.Rows[k].Cells["Defect_Strip"].Value = sideResult[5].Split(',').Last();               
-                gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6].Split(',').Last();
-                gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7].Split(',').Last();               
-                gdvInfor.Rows[k].Cells["chk"].Value = false;
-                gdvInfor.Rows[k].Cells["Date"].Value = listDataInfor[k].Date;
-
-                DataGridViewCellStyle style = new DataGridViewCellStyle();
-                style.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                foreach (DataGridViewCell cell in gdvInfor.Rows[k].Cells)
-                {
-                    cell.Style = style;
-                }
+                    MessageBox.Show("ITS File Path not Exist! Please classificate again!");
+                }*/
             }
             top_tbDefectDetail=new ProductTable();
             bot_tbDefectDetail =new ProductTable();

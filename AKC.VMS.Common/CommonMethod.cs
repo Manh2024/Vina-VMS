@@ -320,6 +320,15 @@ namespace AKC.VMS.Common
         {
             return CommonData.DefectCodes.FirstOrDefault(d => d.ClassificationID == classID) ?? dcNew;
         }
+        public static DefectCode GetDefectNameFromID(string classID)
+        {
+            return CommonData.DefectCodes.FirstOrDefault(d => d.ClassificationID == classID) ?? dcNew;
+        }
+        public static string GetDefectNameFromDefectID(string classID)
+        {
+            DefectCode dc = GetDefectNameFromID(classID);
+            return dc.DefectName;
+        }
         #endregion
     }
 }

@@ -75,13 +75,14 @@ namespace AKC.VMS.Common.Tool
                 var groupedByStripDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetStripKey(r));
                 var groupedByUnitDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetUnitKey(r));
                 string savePath;
+
                 if (CommonData.IsTopLayer)
                 {
-                    savePath=CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo + @"\" + param.TopLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
+                    savePath=CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo.Replace("-","") + @"\" + param.TopLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
                 }
                 else
                 {
-                    savePath = CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo + @"\" + param.BottomLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
+                    savePath = CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo.Replace("-", "") + @"\" + param.BottomLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
                 }                
                 if (!Directory.Exists(savePath))
                 {
@@ -92,7 +93,7 @@ namespace AKC.VMS.Common.Tool
                     var colName = CommonData.ColsNameTable.TbHoleNG;
                     sw.WriteLine($"UserID,{CommonData.CurUser.UserID}");
                     sw.WriteLine($"HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID");
-                    foreach (DataRow row in tbHoleNG.Rows)
+                    foreach (DataRow row in holesDefectOnly)
                     {
                         string Result = "NG";
                         if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
@@ -102,7 +103,7 @@ namespace AKC.VMS.Common.Tool
                                      $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)}");                      
                     }
                 }
-                string nameFileSave = param.LotID + ".csv";
+                string nameFileSave = param.LotID +"-"+param.PanelNo.Replace("-", "")+".csv";
                 string destinationFilePath = Path.Combine(savePath, nameFileSave);
                 File.Copy(ITS_pathfile, destinationFilePath, true);
                 #region modify ITS

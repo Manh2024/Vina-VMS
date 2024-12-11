@@ -22,7 +22,7 @@ namespace AKC.VMS.FormDialog
         }
         public void LoadData(DataTable data)
         {
-           dgvDetailDefect.DataSource = data;
+            dgvDetailDefect.DataSource = data;
             btnSavetoFile.Enabled = false;
             if (dgvDetailDefect.Rows.Count > 1) btnSavetoFile.Enabled = true;
         }
