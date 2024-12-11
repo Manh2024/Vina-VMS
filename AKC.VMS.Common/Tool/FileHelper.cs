@@ -103,7 +103,7 @@ namespace AKC.VMS.Common.Tool
                                      $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)}");                      
                     }
                 }
-                string nameFileSave = param.LotID +"-"+param.PanelNo.Replace("-", "")+".csv";
+                string nameFileSave = param.RecipeID+"_"+param.LotID +"-"+param.PanelNo.Replace("-", "")+".csv";
                 string destinationFilePath = Path.Combine(savePath, nameFileSave);
                 File.Copy(ITS_pathfile, destinationFilePath, true);
                 #region modify ITS

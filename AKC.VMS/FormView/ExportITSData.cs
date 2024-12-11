@@ -605,7 +605,7 @@ namespace AKC.VMS.FormView
                 {
                     resultTop = Path.Combine(path, panel, layerTop, "CSV", "TResult.11");
                     classificateTop = Path.Combine(path, panel, layerTop, "CSV", "TClassificate.11");
-                    ITSTop = Path.Combine(CommonData.ProgSetting.PathItsDownload,tool , panel.Replace("-",""), layerTop,lotID+"-"+panel.Replace("-","")+".csv");
+                    ITSTop = Path.Combine(CommonData.ProgSetting.PathItsDownload,tool , panel.Replace("-",""), layerTop, recipeID+"_"+lotID + "-"+panel.Replace("-","")+".csv");
                     reportTop = Path.Combine(path, panel, layerTop, "CSV", "TReport.11");
                 }
 
@@ -613,7 +613,7 @@ namespace AKC.VMS.FormView
                 {
                     resultBottom = Path.Combine(path, panel, layerBottom, "CSV", "BResult.11");
                     classificateBottom = Path.Combine(path, panel, layerBottom, "CSV", "BClassificate.11");
-                    ITSBottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panel.Replace("-", ""), layerBottom, lotID+"-"+ panel.Replace("-", "") + ".csv");
+                    ITSBottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panel.Replace("-", ""), layerBottom, recipeID + "_" + lotID +"-"+ panel.Replace("-", "") + ".csv");
                     reportBottom = Path.Combine(path, panel, layerBottom, "CSV", "BReport.11");
                 }
 
