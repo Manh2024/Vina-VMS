@@ -263,11 +263,12 @@ namespace AKC.VMS.Common
         private static DefectCode dcNew = new DefectCode();
         public static string GetStripUnitKey(object x, object y)
         {
-            if (y.ToInt() == 0)
-            {
-                return $"{x}.{y}";
-            }
-            return $"{y}.{x}";
+            //if (y.ToInt() == 0)
+            //{
+            //    return $"{x}.{y}";
+            //}
+            //return $"{y}.{x}";
+            return $"{x}.{y}";
         }
         public static void GetUnitStripArrayXY(string unitKey, out string stripX, out string stripY, out string unitX, out string unitY)
         {
