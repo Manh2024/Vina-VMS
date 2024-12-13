@@ -44,10 +44,7 @@ namespace AKC.VMS.Common.Tool
                 string classification_pathfile = Path.Combine(folderSave, state + "Classificate.11");
                 string Result_pathfile = Path.Combine(folderSave, state + "Result.11");
                 string ITS_pathfile = Path.Combine(folderSave, state + "ITS.11");
-                string Report_pathfile = Path.Combine(folderSave, state + "Report.11");
-                string ITS_SettingPath;
-
-
+                string Report_pathfile = Path.Combine(folderSave, state + "Report.11");               
                 //WriteClassificationFile
                 var groupedByDefectCode = from r in tbHoleNG.AsEnumerable()
                                           group r by new { Code = r[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString() } into g
@@ -88,24 +85,31 @@ namespace AKC.VMS.Common.Tool
                 {
                     Directory.CreateDirectory(savePath);
                 }
+                DateTime worktime = DateTime.Now;
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
                 {
-                    var colName = CommonData.ColsNameTable.TbHoleNG;
-                    sw.WriteLine($"UserID,{CommonData.CurUser.UserID}");
-                    sw.WriteLine($"HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID");
+                    var colName = CommonData.ColsNameTable.TbHoleNG;                    
+                    sw.WriteLine($"UserID,WorkTime,HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID,PathImage,ImageName");
                     foreach (DataRow row in holesDefectOnly)
                     {
                         string Result = "NG";
                         if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
-                        sw.WriteLine($"{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
+                        sw.WriteLine($"{CommonData.CurUser.UserID},{worktime.ToString("yyyyMMddHHmmss").NullString()},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
                                      $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
                                      $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()}, {row[colName.AreaResult].NullString()},{Result}," +
-                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)}");                      
+                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},{CommonMethod.GetPathImagesFolder(param)},{row[colName.ImagePath].NullString()}");                      
                     }
                 }
                 string nameFileSave = param.RecipeID+"_"+param.LotID +"-"+param.PanelNo.Replace("-", "")+".csv";
                 string destinationFilePath = Path.Combine(savePath, nameFileSave);
-                File.Copy(ITS_pathfile, destinationFilePath, true);
+                try
+                {
+                    File.Copy(ITS_pathfile, destinationFilePath, true);
+                }
+                catch (Exception)
+                {
+
+                }
                 #region modify ITS
                 //modify ITS as Samsung request 2024.Dec.04
                 /*

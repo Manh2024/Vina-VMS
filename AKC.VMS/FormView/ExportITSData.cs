@@ -57,9 +57,11 @@ namespace AKC.VMS.FormView
         string LayerTop;
         string LayerBottom;
         private bool gridChklag = false;
+        string ITSFileTopOnSV;
+        string ITSFileBottomOnSV;
         public class DataInfor
         {
-            public DataInfor(string panel, string layer_Top, string layer_Bottom, string end_Top, string end_Bottom, string date, string ResultTop, string ClassificateTop, string ReportTop, string ITSTop, string ResultBottom, string ClassificateBottom, string ReportBottom, string ITSBottom)
+            public DataInfor(string panel, string layer_Top, string layer_Bottom, string end_Top, string end_Bottom, string date, string ResultTop, string ClassificateTop, string ReportTop, string ITSTop, string ResultBottom, string ClassificateBottom, string ReportBottom, string ITSBottom, string ITSTopsv,string ITSBottomsv)
             {
                 Layer_Top = layer_Top;
                 Layer_Bottom = layer_Bottom;
@@ -75,6 +77,8 @@ namespace AKC.VMS.FormView
                 Classificate_path_Bottom = ClassificateBottom;
                 Report_path_Bottom = ReportBottom;
                 ITS_path_Bottom = ITSBottom;
+                ITS_path_Bottom_SV = ITSBottomsv;
+                ITS_path_Top_SV = ITSTopsv;
             }
 
             public string Result_path_Top { set; get; }
@@ -91,6 +95,8 @@ namespace AKC.VMS.FormView
             public string Layer_Bottom { set; get; }
             public string PanelNo { set; get; }
             public string Date { set; get; }
+            public string ITS_path_Top_SV { set; get; }
+            public string ITS_path_Bottom_SV { set; get; }
         }
         List<DataInfor> listDataInfor;
         public class LayerOverAll
@@ -450,10 +456,13 @@ namespace AKC.VMS.FormView
 
         private void btnExportTopIts_Click(object sender, EventArgs e)
         {
-            if (!File.Exists(ITSfileTop))
+            try          
             {
-                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
-                return;
+                File.Copy(ITSFileTopOnSV, ITSfileTop, true);
+            }
+            catch
+            {
+
             }
             Process.Start(Path.GetDirectoryName(ITSfileTop));
             //Modify to "open ITS File Path" 2024.Dec.05
@@ -488,10 +497,14 @@ namespace AKC.VMS.FormView
 
         private void btnExportBottomIts_Click(object sender, EventArgs e)
         {
-            if (!File.Exists(ITSfileBottom))
+            bool checkfile = true;
+            try            
             {
-                MessageBox.Show("No Exist File");//sẽ làm checkfile từ database sau
-                return;
+                File.Copy(ITSFileBottomOnSV, ITSfileBottom, true);
+            }
+            catch
+            {
+
             }
             Process.Start(Path.GetDirectoryName(ITSfileBottom));
             //Modify to "open ITS File Path" 2024.Dec.05
@@ -596,10 +609,12 @@ namespace AKC.VMS.FormView
                 var resultTop = "";
                 var classificateTop = "";
                 var ITSTop = "";
+                var ITSTopS = "";
                 var reportTop = "";
                 var resultBottom = "";
                 var classificateBottom = "";
                 var ITSBottom = "";
+                var ITSBottomS = "";
                 var reportBottom = "";
                 if (endTop == "End")
                 {
@@ -607,6 +622,7 @@ namespace AKC.VMS.FormView
                     classificateTop = Path.Combine(path, panel, layerTop, "CSV", "TClassificate.11");
                     ITSTop = Path.Combine(CommonData.ProgSetting.PathItsDownload,tool , panel.Replace("-",""), layerTop, recipeID+"_"+lotID + "-"+panel.Replace("-","")+".csv");
                     reportTop = Path.Combine(path, panel, layerTop, "CSV", "TReport.11");
+                    ITSTopS= Path.Combine(path, panel, layerTop, "CSV", "TITS.11");
                 }
 
                 if (endBottom == "End")
@@ -614,10 +630,11 @@ namespace AKC.VMS.FormView
                     resultBottom = Path.Combine(path, panel, layerBottom, "CSV", "BResult.11");
                     classificateBottom = Path.Combine(path, panel, layerBottom, "CSV", "BClassificate.11");
                     ITSBottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panel.Replace("-", ""), layerBottom, recipeID + "_" + lotID +"-"+ panel.Replace("-", "") + ".csv");
+                    ITSBottomS= Path.Combine(path, panel, layerBottom, "CSV", "BITS.11");
                     reportBottom = Path.Combine(path, panel, layerBottom, "CSV", "BReport.11");
                 }
 
-                listDataInfor.Add(new DataInfor(panel, layerTop, layerBottom, endTop, endBottom, date, resultTop, classificateTop, reportTop, ITSTop, resultBottom, classificateBottom, reportBottom, ITSBottom));
+                listDataInfor.Add(new DataInfor(panel, layerTop, layerBottom, endTop, endBottom, date, resultTop, classificateTop, reportTop, ITSTop, resultBottom, classificateBottom, reportBottom, ITSBottom,ITSTopS,ITSBottomS));
             }
             txtModel.Text = tool;
             txt_JobID.Text = jobID;
@@ -727,13 +744,12 @@ namespace AKC.VMS.FormView
                             if (cutlist.Length > 7) combineITS.Add(layerType);
                         }                                          
                 }
-                TotalDefect=combineITS.Count();
-                var groupedData = new Dictionary<string, List<string>>();
+                TotalDefect=combineITS.Count();                
                 var defectType = new Dictionary<string, int>();//ClassID                             
                 foreach (var entry in combineITS)
                 {
-                        var parts = entry.Split(',');                        
-                        var keydefect = parts[parts.Length - 1].ToString();                      
+                        var parts = entry.Split(',');                  
+                        var keydefect = parts[19].ToString();                      
                         if (!defectType.ContainsKey(keydefect))
                         {
                             defectType[keydefect] =0;
@@ -781,7 +797,7 @@ namespace AKC.VMS.FormView
             int k = 0;
             foreach (var data in listDataInfor)
             {
-                if (File.Exists(data.ITS_path_Bottom)|| File.Exists(data.ITS_path_Top))
+                if (File.Exists(data.ITS_path_Bottom_SV)|| File.Exists(data.ITS_path_Top_SV))
                 {
 
                
@@ -798,7 +814,7 @@ namespace AKC.VMS.FormView
                         try
                         {
                             var linesTop = File.ReadAllLines(data.Result_path_Top);
-                            File.Copy(data.ITS_path_Top, tempFile, true);
+                            File.Copy(data.ITS_path_Top_SV, tempFile, true);
                             var linesITSTop = File.ReadAllLines(tempFile);
                             sideResultTop = new List<string>(linesTop);
                             itsTop = new List<string>(linesITSTop);
@@ -832,7 +848,7 @@ namespace AKC.VMS.FormView
                         try
                         {
                             var linesBottom = File.ReadAllLines(data.Result_path_Bottom);
-                            File.Copy(data.ITS_path_Bottom, tempFile, true);
+                            File.Copy(data.ITS_path_Bottom_SV, tempFile, true);
                             var linesITSBottom = File.ReadAllLines(tempFile);
                             sideResultBottom = new List<string>(linesBottom);
                             itsBottom = new List<string>(linesITSBottom);
@@ -930,6 +946,8 @@ namespace AKC.VMS.FormView
                     ClassfileBottom = listDataInfor[i].Classificate_path_Bottom;
                     ITSfileTop = listDataInfor[i].ITS_path_Top;
                     ITSfileBottom = listDataInfor[i].ITS_path_Bottom;
+                    ITSFileBottomOnSV = listDataInfor[i].ITS_path_Bottom_SV;
+                    ITSFileTopOnSV = listDataInfor[i].ITS_path_Top_SV;
                     ReportfileTop = listDataInfor[i].Report_path_Top;
                     ReportfileBottom = listDataInfor[i].Report_path_Bottom;
                     sidetop = listDataInfor[i].End_Top;
@@ -942,7 +960,7 @@ namespace AKC.VMS.FormView
                         btnExportTopIts.Enabled = true;
                         btnTopReport.Enabled = true;
                         btnTopClassification.Enabled = true;
-                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Top, topITStable, true, chkAddHeader.Checked);
+                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Top_SV, topITStable, true, chkAddHeader.Checked);
                         LoadCsvToDataTable(listDataInfor[i].Report_path_Top, reportttableTop, false, chkAddHeader.Checked);
                         LoadCsvToDataTable(listDataInfor[i].Classificate_path_Top, classtableTop, true, chkAddHeader.Checked);
 
@@ -952,7 +970,7 @@ namespace AKC.VMS.FormView
                         btnExportBottomIts.Enabled = true;
                         btnBottomReport.Enabled = true;
                         btnBottomClassification.Enabled = true;
-                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Bottom, botITStable, true, chkAddHeader.Checked);
+                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Bottom_SV, botITStable, true, chkAddHeader.Checked);
                         LoadCsvToDataTable(listDataInfor[i].Report_path_Bottom, reportttableBottom, false, chkAddHeader.Checked);
                         LoadCsvToDataTable(listDataInfor[i].Classificate_path_Bottom, classtableBottom, true, chkAddHeader.Checked);
                     }
