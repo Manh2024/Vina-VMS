@@ -426,7 +426,7 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)
             {
                 path = folderPicker.ResultPath;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_B_Report.csv";
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel.Replace("-", "") + "_B_Report.csv";
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {
@@ -544,7 +544,7 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)//hiển thị folder muốn lưu trữ file
             {
                 path = folderPicker.ResultPath;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_" + LayerBottom + "_BHoleClassificationStatus.csv";
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel.Replace("-", "") + "_" + LayerBottom + "_BHoleClassificationStatus.csv";
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {
@@ -606,6 +606,7 @@ namespace AKC.VMS.FormView
                 var layerTop = ResultbyPanel.Rows[i]["Layer_Top"].ToString();
                 var layerBottom = ResultbyPanel.Rows[i]["Layer_Bottom"].ToString();
                 var panel = ResultbyPanel.Rows[i]["PanelNo"].ToString();
+                var panel_path = panel.Replace("-", "");
                 var resultTop = "";
                 var classificateTop = "";
                 var ITSTop = "";
@@ -618,20 +619,20 @@ namespace AKC.VMS.FormView
                 var reportBottom = "";
                 if (endTop == "End")
                 {
-                    resultTop = Path.Combine(path, panel, layerTop, "CSV", "TResult.11");
-                    classificateTop = Path.Combine(path, panel, layerTop, "CSV", "TClassificate.11");
+                    resultTop = Path.Combine(path, panel_path, layerTop, "CSV", "TResult.11");
+                    classificateTop = Path.Combine(path, panel_path, layerTop, "CSV", "TClassificate.11");
                     ITSTop = Path.Combine(CommonData.ProgSetting.PathItsDownload,tool , panel.Replace("-",""), layerTop, recipeID+"_"+lotID + "-"+panel.Replace("-","")+".csv");
-                    reportTop = Path.Combine(path, panel, layerTop, "CSV", "TReport.11");
-                    ITSTopS= Path.Combine(path, panel, layerTop, "CSV", "TITS.11");
+                    reportTop = Path.Combine(path, panel_path, layerTop, "CSV", "TReport.11");
+                    ITSTopS= Path.Combine(path, panel_path, layerTop, "CSV", "TITS.11");
                 }
 
                 if (endBottom == "End")
                 {
-                    resultBottom = Path.Combine(path, panel, layerBottom, "CSV", "BResult.11");
-                    classificateBottom = Path.Combine(path, panel, layerBottom, "CSV", "BClassificate.11");
+                    resultBottom = Path.Combine(path, panel_path, layerBottom, "CSV", "BResult.11");
+                    classificateBottom = Path.Combine(path, panel_path, layerBottom, "CSV", "BClassificate.11");
                     ITSBottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panel.Replace("-", ""), layerBottom, recipeID + "_" + lotID +"-"+ panel.Replace("-", "") + ".csv");
-                    ITSBottomS= Path.Combine(path, panel, layerBottom, "CSV", "BITS.11");
-                    reportBottom = Path.Combine(path, panel, layerBottom, "CSV", "BReport.11");
+                    ITSBottomS= Path.Combine(path, panel_path, layerBottom, "CSV", "BITS.11");
+                    reportBottom = Path.Combine(path, panel_path, layerBottom, "CSV", "BReport.11");
                 }
 
                 listDataInfor.Add(new DataInfor(panel, layerTop, layerBottom, endTop, endBottom, date, resultTop, classificateTop, reportTop, ITSTop, resultBottom, classificateBottom, reportBottom, ITSBottom,ITSTopS,ITSBottomS));
@@ -1343,7 +1344,7 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)
             {
                 path = folderPicker.ResultPath;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_T_Report.csv";
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel.Replace("-","") + "_T_Report.csv";
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {
@@ -1378,7 +1379,7 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)
             {
                 path = folderPicker.ResultPath;
-                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel + "_" + LayerTop + "_THoleClassificationStatus.csv";
+                string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + Panel.Replace("-", "") + "_" + LayerTop + "_THoleClassificationStatus.csv";
                 string destinationFilePath = Path.Combine(path, nameFileSave);
                 try
                 {

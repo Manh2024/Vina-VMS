@@ -97,7 +97,7 @@ namespace AKC.VMS.Common.Tool
                         sw.WriteLine($"{CommonData.CurUser.UserID},{worktime.ToString("yyyyMMddHHmmss").NullString()},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
                                      $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
                                      $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()}, {row[colName.AreaResult].NullString()},{Result}," +
-                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},{CommonMethod.GetPathImagesFolder(param)},{row[colName.ImagePath].NullString()}");                      
+                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param).Replace("\\","/").Replace("//","/")},{row[colName.ImagePath].NullString()}");                      
                     }
                 }
                 string nameFileSave = param.RecipeID+"_"+param.LotID +"-"+param.PanelNo.Replace("-", "")+".csv";
