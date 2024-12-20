@@ -907,6 +907,10 @@ namespace AKC.VMS.FormView
                     MessageBox.Show("ITS File Path not Exist! Please classificate again!");
                 }*/
             }
+            if (k == 0)
+            {
+                MessageBox.Show("Data not found! Please check the ITS path setting or check the connection to the server.");
+            }
             top_tbDefectDetail=new ProductTable();
             bot_tbDefectDetail =new ProductTable();
 
