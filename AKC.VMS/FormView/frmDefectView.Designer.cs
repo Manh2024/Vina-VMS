@@ -1076,6 +1076,7 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.TabIndex = 9;
             this.dgvWorkInfoListPanel.TabStop = false;
             this.dgvWorkInfoListPanel.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvWorkInfoListPanel_CellDoubleClick);
+            this.dgvWorkInfoListPanel.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvWorkInfoListPanel_CellFormatting);
             this.dgvWorkInfoListPanel.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
             this.dgvWorkInfoListPanel.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
             // 

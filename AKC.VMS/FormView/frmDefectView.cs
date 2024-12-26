@@ -2431,6 +2431,18 @@ namespace AKC.VMS.FormView
         private async void chkbRemoveMinusPanelNo_CheckedChanged(object sender, EventArgs e)
         {
             await ShowHoleList(curParam);
+            dgvWorkInfoListPanel.Invalidate();
+        }
+
+        private void dgvWorkInfoListPanel_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            var dgv = sender as DataGridView;
+            var colsName = CommonData.ColsNameTable.TbWorkInfo;
+            if (chkbRemoveMinusPanelNo.Checked && dgv.Columns[e.ColumnIndex].HeaderText == colsName.PanelNo)
+            {
+                e.Value = e.Value.NullString().Replace("-", "");
+                e.FormattingApplied = true;
+            }
         }
     }
 }
