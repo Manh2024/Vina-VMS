@@ -653,10 +653,10 @@ namespace AKC.VMS.FormView
                 }
                 else
                 {
-                    var pathResult = CommonMethod.GetPathClassificationFile(paramOtherSide);
+                    var pathResult = CommonMethod.GetPathClassificationFile(paramOtherSide, chkbRemoveMinusPanelNo.Checked);
                     if (File.Exists(pathResult))
                     {
-                        tbHoleNGOtherSide = FileHelper.ReadResultClassification(paramOtherSide);
+                        tbHoleNGOtherSide = FileHelper.ReadResultClassification(paramOtherSide, chkbRemoveMinusPanelNo.Checked);
                     }
                 }
 
@@ -779,7 +779,7 @@ namespace AKC.VMS.FormView
                 }
                 else//tb from 3 file .insp
                 {
-                    tbHoleNG = FileHelper.ReadResultClassification(param);
+                    tbHoleNG = FileHelper.ReadResultClassification(param, chkbRemoveMinusPanelNo.Checked);
                 }
 
                 if (!tbHoleNG.IsNullOrEmpty())
@@ -822,7 +822,7 @@ namespace AKC.VMS.FormView
                 }
                 else//from file .cimage
                 {
-                    var pathFiles = CommonMethod.GetPathImageFilesWithoutExt(param);
+                    var pathFiles = CommonMethod.GetPathImageFilesWithoutExt(param, chkbRemoveMinusPanelNo.Checked);
                     holeImages = FileHelper.GetHoleImages(pathFiles);
                 }
             }))
@@ -1200,7 +1200,7 @@ namespace AKC.VMS.FormView
         }
         private string GetImageFullPath(string imgPath)
         {
-            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam);
+            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam, chkbRemoveMinusPanelNo.Checked);
             return Path.Combine(pathFolderImgs, imgPath);
         }
         private string GetImageFullPath(DataRow row, string ngType)
@@ -1613,7 +1613,7 @@ namespace AKC.VMS.FormView
             else
             {
                 //lưu vào file .result
-                string fileName = CommonMethod.GetPathClassificationFile(curParam);
+                string fileName = CommonMethod.GetPathClassificationFile(curParam, chkbRemoveMinusPanelNo.Checked);
                 saveSucess = FileHelper.WriteResultClassification(tbHoleNG, fileName);
             }
             if (saveSucess) saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
@@ -2113,10 +2113,7 @@ namespace AKC.VMS.FormView
             curParam.Date = row.Cells[colsName.Date].Value.NullString().Replace("-", "");
             curParam.Time = row.Cells[colsName.Time].Value.NullString().Replace(":", "");
             curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
-            if (chkbRemoveMinusPanelNo.Checked)
-            {
-                curParam.PanelNo = curParam.PanelNo.Replace("-", "");
-            }
+
             await ShowHoleList(curParam);
             btnAutoClassify.Enabled = true;
         }
@@ -2147,7 +2144,7 @@ namespace AKC.VMS.FormView
             paramsValue.Time = row.Cells[colsName.Time].Value.NullString().Replace(":", "");
             paramsValue.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
 
-            var open = CommonMethod.GetPathInspFolder(paramsValue);
+            var open = CommonMethod.GetPathInspFolder(paramsValue, chkbRemoveMinusPanelNo.Checked);
             Process.Start(open);
         }
 
@@ -2352,7 +2349,7 @@ namespace AKC.VMS.FormView
             {
                 totalUnit += strip.Count;
             }
-            FileHelper.WriteReportToFile(tbUpdate, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit);
+            FileHelper.WriteReportToFile(tbUpdate, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit, chkbRemoveMinusPanelNo.Checked);
         }
         private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
         {
@@ -2433,10 +2430,6 @@ namespace AKC.VMS.FormView
 
         private async void chkbRemoveMinusPanelNo_CheckedChanged(object sender, EventArgs e)
         {
-            if (chkbRemoveMinusPanelNo.Checked)
-            {
-                curParam.PanelNo = curParam.PanelNo.Replace("-", "");
-            }
             await ShowHoleList(curParam);
         }
     }

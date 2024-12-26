@@ -126,7 +126,7 @@ namespace AKC.VMS.Common
         }
 
 
-        private static string GetPathInspecLayer(this ParamsValue param)
+        private static string GetPathInspecLayer(this ParamsValue param, bool isRemoveMinusPanelno)
         {
             try
             {
@@ -135,7 +135,10 @@ namespace AKC.VMS.Common
                 string m = param.Date.Substring(4, 2);
                 string d = param.Date.Substring(6, 2);
                 string tool = param.Tool;
-                var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, param.Tool, param.LotID, param.PanelNo, layer);
+                string lotID = param.LotID;
+                string panelNo = isRemoveMinusPanelno? param.PanelNo.Replace("-", "") : param.PanelNo;
+
+                var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer);
                 return path;
             }
             catch
@@ -143,41 +146,41 @@ namespace AKC.VMS.Common
                 return null;
             }
         }
-        public static string GetPathImagesFolder(this ParamsValue param)
+        public static string GetPathImagesFolder(this ParamsValue param, bool isRemoveMinusPanelno)
         {
-            string pathInspecLayer = GetPathInspecLayer(param);
+            string pathInspecLayer = GetPathInspecLayer(param, isRemoveMinusPanelno);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "Image", param.Time);
         }
-        public static string[] GetPathImageFilesWithoutExt(this ParamsValue param)
+        public static string[] GetPathImageFilesWithoutExt(this ParamsValue param, bool isRemoveMinusPanelno)
         {
             string[] pathFiles = new string[3];
-            string pathFolder = GetPathImagesFolder(param);
+            string pathFolder = GetPathImagesFolder(param, isRemoveMinusPanelno);
             for (int i = 1; i <= 3; i++)
             {
                 pathFiles[i - 1] = Path.Combine(pathFolder, param.Time + "_" + i);
             }
             return pathFiles;
         }
-        public static string GetPathInspFolder(this ParamsValue param)
+        public static string GetPathInspFolder(this ParamsValue param, bool isRemoveMinusPanelno)
         {
-            string pathInspecLayer = GetPathInspecLayer(param);
+            string pathInspecLayer = GetPathInspecLayer(param, isRemoveMinusPanelno);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "CSV");
         }
-        public static string[] GetPathInspFiles(this ParamsValue param)
+        public static string[] GetPathInspFiles(this ParamsValue param, bool isRemoveMinusPanelno)
         {
             string[] pathFiles = new string[3];
-            string pathFolder = GetPathInspFolder(param);
+            string pathFolder = GetPathInspFolder(param, isRemoveMinusPanelno);
             for (int i = 1; i <=3; i++)
             {
                 pathFiles[i - 1] = Path.Combine(pathFolder, param.Time + "_" + i + ".insp");
             }
             return pathFiles;
         }
-        public static string GetPathClassificationFile(this ParamsValue param)
+        public static string GetPathClassificationFile(this ParamsValue param, bool isRemoveMinusPanelno)
         {
-            string pathFolder = GetPathInspFolder(param);
+            string pathFolder = GetPathInspFolder(param, isRemoveMinusPanelno);
             return Path.Combine(pathFolder, param.Time + "_Classification.result");
         }
         public static string GetPathCSVDrillDataFile(this ParamsValue param)
