@@ -2,33 +2,18 @@
 using AKC.VMS.Common;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
-using static AKC.VMS.Common.ColumnsTableName;
 using AKC.VMS.UICustom;
-using System.Data.Common;
-using System.Globalization;
-using AKC.VMS.Common.Tool;
-using System.Security.Cryptography;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using System.Web.UI.WebControls;
-using System.DirectoryServices;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TaskbarClock;
 using AKC.VMS.FormDialog;
 using System.Diagnostics;
-using System.Xml.Linq;
-using System.Management.Instrumentation;
-using System.Linq.Expressions;
 
 namespace AKC.VMS.FormView
 {
-    
+
     public partial class frmExportITSData : FormBase
     {
         frmDetailDefect frmdetailDefect = new frmDetailDefect();

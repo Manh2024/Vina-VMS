@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Security;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -36,7 +37,17 @@ namespace AKC.VMS.Common.Tool
             {
                 var colsName = CommonData.ColsNameTable.TbHoleNG;
 
-                string folderSave = CommonMethod.GetPathInspFolder(param, isRemoveMinusPanelNo);
+                string folderSave = CommonMethod.GetPathInspFolder(param, true);
+                Directory.CreateDirectory(folderSave);
+
+                string panelNo = isRemoveMinusPanelNo? param.PanelNo.Replace("-", "") : param.PanelNo;
+                string tool = param.Tool;
+                string lotID = param.LotID;
+                string recipeID = param.RecipeID;
+                string jobID = param.JobID;
+                string topLayer = param.TopLayer;
+                string botLayer = param.BottomLayer;
+                string layerName = CommonData.IsTopLayer ? topLayer : botLayer;
 
                 string state;
                 state = CommonData.IsTopLayer ? "T" : "B";
@@ -44,7 +55,7 @@ namespace AKC.VMS.Common.Tool
                 string classification_pathfile = Path.Combine(folderSave, state + "Classificate.11");
                 string Result_pathfile = Path.Combine(folderSave, state + "Result.11");
                 string ITS_pathfile = Path.Combine(folderSave, state + "ITS.11");
-                string Report_pathfile = Path.Combine(folderSave, state + "Report.11");               
+                string Report_pathfile = Path.Combine(folderSave, state + "Report.11");
                 //WriteClassificationFile
                 var groupedByDefectCode = from r in tbHoleNG.AsEnumerable()
                                           group r by new { Code = r[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString() } into g
@@ -65,43 +76,34 @@ namespace AKC.VMS.Common.Tool
                     sw.WriteLine($"Total,,{tbHoleNG.Rows.Count}");
                 }
 
-
                 //WriteITSFile               
                 var holesDefectOnly = tbHoleNG.AsEnumerable()
                                        .Where(r => CommonMethod.GetDefectType(r) == DefectType.Defect);
                 var groupedByStripDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetStripKey(r));
                 var groupedByUnitDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetUnitKey(r));
-                string savePath;
 
-                if (CommonData.IsTopLayer)
+                var savePathITS = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panelNo.Replace("-", ""), layerName);
+                if (!Directory.Exists(savePathITS))
                 {
-                    savePath=CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo.Replace("-","") + @"\" + param.TopLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
-                }
-                else
-                {
-                    savePath = CommonData.ProgSetting.PathItsDownload + @"\" + param.Tool + @"\" + param.PanelNo.Replace("-", "") + @"\" + param.BottomLayer;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
-                }                
-                if (!Directory.Exists(savePath))
-                {
-                    Directory.CreateDirectory(savePath);
+                    Directory.CreateDirectory(savePathITS);
                 }
                 DateTime worktime = DateTime.Now;
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
                 {
-                    var colName = CommonData.ColsNameTable.TbHoleNG;                    
+                    var colName = CommonData.ColsNameTable.TbHoleNG;
                     sw.WriteLine($"UserID,WorkTime,HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID,PathImage,ImageName");
                     foreach (DataRow row in holesDefectOnly)
                     {
                         string Result = "NG";
                         if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
-                        sw.WriteLine($"{CommonData.CurUser.UserID},{worktime.ToString("yyyyMMddHHmmss").NullString()},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
+                        sw.WriteLine($"{CommonData.CurUser.UserID},{worktime:yyyyMMddHHmmss},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
                                      $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
-                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()}, {row[colName.AreaResult].NullString()},{Result}," +
-                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param, isRemoveMinusPanelNo).Replace("\\","/").Replace("//","/")},{row[colName.ImagePath].NullString()}");                      
+                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()},{row[colName.AreaResult].NullString()},{Result}," +
+                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param, isRemoveMinusPanelNo).Replace("\\", "/").Replace("//", "/")},{row[colName.ImagePath].NullString()}");
                     }
                 }
-                string nameFileSave = param.RecipeID+"_"+param.LotID +"-"+param.PanelNo.Replace("-", "")+".csv";
-                string destinationFilePath = Path.Combine(savePath, nameFileSave);
+                string nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + ".csv";
+                string destinationFilePath = Path.Combine(savePathITS, nameFileSave);
                 try
                 {
                     File.Copy(ITS_pathfile, destinationFilePath, true);
@@ -160,7 +162,7 @@ namespace AKC.VMS.Common.Tool
 
                 using (StreamWriter sw = new StreamWriter(Result_pathfile, false, Encoding.UTF8))
                 {
-                    sw.WriteLine($"Panel No,{param.PanelNo}");
+                    sw.WriteLine($"Panel No,{panelNo}");
                     sw.WriteLine($"Total Unit Count,{totalUnitCount}");
                     sw.WriteLine($"Count Unit Defect,{groupedByUnitDefect.Count()}");
                     sw.WriteLine($"Yeild Unit,{Math.Round(100d - (unitDefectCount * 100d / totalUnitCount), 2)}" + "%");
@@ -168,12 +170,12 @@ namespace AKC.VMS.Common.Tool
                     sw.WriteLine($"Count Strip Defect,{stripDefectCount}");
                     sw.WriteLine($"Yeild Strip,{Math.Round(100d - (stripDefectCount * 100d / totalStripCount), 2)}" + "%");
                     sw.WriteLine("Panel Defect,0");
-                    sw.WriteLine($"Lot ID,{param.LotID}");
-                    sw.WriteLine($"Tool,{ param.Tool}");
-                    sw.WriteLine($"Job ID,{param.JobID}");
-                    sw.WriteLine($"Recipe ID,{param.RecipeID}");
-                    sw.WriteLine($"Top Layer,{param.TopLayer}");
-                    sw.WriteLine($"Bottom Layer,{param.BottomLayer}");
+                    sw.WriteLine($"Lot ID,{lotID}");
+                    sw.WriteLine($"Tool,{tool}");
+                    sw.WriteLine($"Job ID,{jobID}");
+                    sw.WriteLine($"Recipe ID,{recipeID}");
+                    sw.WriteLine($"Top Layer,{topLayer}");
+                    sw.WriteLine($"Bottom Layer,{botLayer}");
 
                 }
 
@@ -181,14 +183,14 @@ namespace AKC.VMS.Common.Tool
                 //WriteReportFile
                 using (StreamWriter sw = new StreamWriter(Report_pathfile, false, Encoding.UTF8))
                 {
-                    sw.WriteLine(param.Tool);
-                    sw.WriteLine(param.LotID);
-                    sw.WriteLine(param.PanelNo);
+                    sw.WriteLine(tool);
+                    sw.WriteLine(lotID);
+                    sw.WriteLine(panelNo);
                     sw.WriteLine("Total PCS, " + tbHoleNG.Rows.Count);
                     sw.WriteLine("Scrapped Unit," + unitDefectCount);
                     sw.WriteLine("Scrapped Strip," + stripDefectCount);
                     sw.WriteLine("Scrapped Panel,0");
-                    sw.WriteLine("No,Defect,E Code," + param.TopLayer + ",,," + param.BottomLayer + ",,,Total");
+                    sw.WriteLine("No,Defect,E Code," + topLayer + ",,," + botLayer + ",,,Total");
                     sw.WriteLine(",,,PCS,STRIP,PNL,PCS,STRIP,PNL,");
 
                     int stt = 0;
