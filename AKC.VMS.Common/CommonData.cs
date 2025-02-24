@@ -17,7 +17,7 @@ namespace AKC.VMS.Common
         public static List<DefectCode> DefectCodes { get; } = new List<DefectCode>();
         public static Dictionary<string, string> dicDefectClassCode { get; set; } = new Dictionary<string, string>();
 
-        public static bool FlipY { get; } = true;
+        public static bool FlipY { get; } = true;//true if origin point is top-left, false if origin point is bottom-left
         public static bool LoadProgSetting()
         {
             using (var tb = DbMethod.LoadTableSetting())

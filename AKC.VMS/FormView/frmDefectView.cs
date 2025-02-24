@@ -1809,6 +1809,20 @@ namespace AKC.VMS.FormView
                 }
                 g.DrawImage(imgStrip, 0, 0, pic.Width, pic.Height);
 
+                //draw border unit selected
+                if (strip.TryGetValue(curUnit, out var curUnitArea))
+                {
+                    var xu = GetXCoordinate(curUnitArea[idxXMin], xMin, xMax, ratio, offsetX);
+                    var yu = GetYCoordinate(CommonData.FlipY ? curUnitArea[idxYMin] : curUnitArea[idxYMax], yMin, yMax, ratio, offsetY);
+                    var wu = (curUnitArea[idxXMax] - curUnitArea[idxXMin]) * ratio - 1;
+                    var hu = (curUnitArea[idxYMax] - curUnitArea[idxYMin]) * ratio - 1;
+                    Color colorDraw = CommonData.ProgSetting.SelectColor;
+                    using (var pen = new Pen(colorDraw, 2.5f))
+                    {
+                        g.DrawRectangle(pen, xu, yu, wu + radiusHoleStrip, hu + radiusHoleStrip);
+                    }
+                }
+
                 var holesNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
                 foreach (DataRow row in holesNGInStrip)
                 {
@@ -1816,6 +1830,7 @@ namespace AKC.VMS.FormView
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Red);
                 }
+
                 if (!pointSelected.IsEmpty)
                 {
                     var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
@@ -1882,7 +1897,7 @@ namespace AKC.VMS.FormView
                     foreach (var areaUnit in areaStrip.Value)
                     {
                         string unitKey = areaUnit.Key;
-                        var fUnit = areaUnit.Value;
+                        var fUnit = areaUnit.Value; 
                         //var x = (fUnit[idxXMin] - xMin) * ratio + offsetX;
                         //var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
                         var x = GetXCoordinate(fUnit[idxXMin], xMin, xMax, ratio, offsetX);
@@ -2443,6 +2458,16 @@ namespace AKC.VMS.FormView
                 e.Value = e.Value.NullString().Replace("-", "");
                 e.FormattingApplied = true;
             }
+        }
+
+        private void pbUnit_DoubleClick(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pbStrip_DoubleClick(object sender, EventArgs e)
+        {
+
         }
     }
 }
