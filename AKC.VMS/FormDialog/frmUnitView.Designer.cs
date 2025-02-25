@@ -31,9 +31,10 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmUnitView));
             this.pbView = new System.Windows.Forms.PictureBox();
             this.panelHeader = new System.Windows.Forms.Panel();
+            this.btnMinimizeForm = new AKC.VMS.UICustom.ButtonCustom();
             this.btnMaximumSizeForm = new AKC.VMS.UICustom.ButtonCustom();
             this.btnCloseForm = new AKC.VMS.UICustom.ButtonCustom();
-            this.label1 = new System.Windows.Forms.Label();
+            this.lbUnitNo = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             ((System.ComponentModel.ISupportInitialize)(this.pbView)).BeginInit();
             this.panelHeader.SuspendLayout();
@@ -54,9 +55,10 @@
             // panelHeader
             // 
             this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.panelHeader.Controls.Add(this.btnMinimizeForm);
             this.panelHeader.Controls.Add(this.btnMaximumSizeForm);
             this.panelHeader.Controls.Add(this.btnCloseForm);
-            this.panelHeader.Controls.Add(this.label1);
+            this.panelHeader.Controls.Add(this.lbUnitNo);
             this.panelHeader.Controls.Add(this.pictureBox1);
             this.panelHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelHeader.ForeColor = System.Drawing.Color.White;
@@ -65,6 +67,37 @@
             this.panelHeader.Name = "panelHeader";
             this.panelHeader.Size = new System.Drawing.Size(1184, 40);
             this.panelHeader.TabIndex = 0;
+            // 
+            // btnMinimizeForm
+            // 
+            this.btnMinimizeForm.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnMinimizeForm.AutoIconColor = false;
+            this.btnMinimizeForm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnMinimizeForm.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(21)))), ((int)(((byte)(32)))));
+            this.btnMinimizeForm.BorderColor = System.Drawing.Color.Turquoise;
+            this.btnMinimizeForm.BorderRadius = 0;
+            this.btnMinimizeForm.BorderSize = 0;
+            this.btnMinimizeForm.Checked = false;
+            this.btnMinimizeForm.FlatAppearance.BorderSize = 0;
+            this.btnMinimizeForm.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnMinimizeForm.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnMinimizeForm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMinimizeForm.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.btnMinimizeForm.HideText = false;
+            this.btnMinimizeForm.IconChar = FontAwesome.Sharp.IconChar.Subtract;
+            this.btnMinimizeForm.IconColor = System.Drawing.Color.White;
+            this.btnMinimizeForm.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnMinimizeForm.IconSize = 15;
+            this.btnMinimizeForm.IsUseThemeColor = false;
+            this.btnMinimizeForm.Location = new System.Drawing.Point(1088, 7);
+            this.btnMinimizeForm.Name = "btnMinimizeForm";
+            this.btnMinimizeForm.Size = new System.Drawing.Size(30, 26);
+            this.btnMinimizeForm.TabIndex = 8;
+            this.btnMinimizeForm.TextColor = System.Drawing.SystemColors.ControlText;
+            this.btnMinimizeForm.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnMinimizeForm.UseVisualStyleBackColor = true;
+            this.btnMinimizeForm.Visible = false;
+            this.btnMinimizeForm.Click += new System.EventHandler(this.btnMinimizeForm_Click);
             // 
             // btnMaximumSizeForm
             // 
@@ -126,16 +159,16 @@
             this.btnCloseForm.UseVisualStyleBackColor = true;
             this.btnCloseForm.Click += new System.EventHandler(this.btnCloseForm_Click_1);
             // 
-            // label1
+            // lbUnitNo
             // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.ForeColor = System.Drawing.Color.DeepSkyBlue;
-            this.label1.Location = new System.Drawing.Point(38, 13);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(66, 16);
-            this.label1.TabIndex = 4;
-            this.label1.Text = "Unit View";
+            this.lbUnitNo.AutoSize = true;
+            this.lbUnitNo.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold);
+            this.lbUnitNo.ForeColor = System.Drawing.Color.DeepSkyBlue;
+            this.lbUnitNo.Location = new System.Drawing.Point(38, 13);
+            this.lbUnitNo.Name = "lbUnitNo";
+            this.lbUnitNo.Size = new System.Drawing.Size(79, 21);
+            this.lbUnitNo.TabIndex = 4;
+            this.lbUnitNo.Text = "Unit View";
             // 
             // pictureBox1
             // 
@@ -172,10 +205,11 @@
 
         private System.Windows.Forms.Panel panelHeader;
         private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label lbUnitNo;
         private System.Windows.Forms.PictureBox pbView;
         private UICustom.ButtonCustom btnMaximumSizeForm;
         private UICustom.ButtonCustom btnCloseForm;
+        private UICustom.ButtonCustom btnMinimizeForm;
     }
 }
 

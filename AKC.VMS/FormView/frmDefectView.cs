@@ -1468,6 +1468,7 @@ namespace AKC.VMS.FormView
             if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
                 && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
             {
+                var cols = CommonData.ColsNameTable.TbHoleCSV;
                 using (var g = Graphics.FromImage(imgUnit))
                 {
                     var fValues = areaPanel[stripName][unitName];
@@ -1483,8 +1484,8 @@ namespace AKC.VMS.FormView
 
                     foreach (DataRow row in listHoleUnit)
                     {
-                        var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
-                        var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
+                        var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+                        var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
                         DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
                     }
                 }
@@ -1495,6 +1496,7 @@ namespace AKC.VMS.FormView
             imgStrip = new Bitmap(pic.Width, pic.Height);
             if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
             {
+                var cols = CommonData.ColsNameTable.TbHoleCSV;
                 using (var g = Graphics.FromImage(imgStrip))
                 {
                     var s = areaPanel[stripName];
@@ -1511,8 +1513,8 @@ namespace AKC.VMS.FormView
                     foreach (var listHoleUnit in strip.Values)
                         foreach (DataRow row in listHoleUnit)
                         {
-                            var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
-                            var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
+                            var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+                            var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
                             DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
                         }
                 }
@@ -1716,8 +1718,7 @@ namespace AKC.VMS.FormView
 
         private void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
         {
-            var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
-            g.FillEllipse(brush, rect);
+            CommonMethod.DrawCircle(g, x, y, radius, brush);
         }
         private void FlPanelDefectView_Paint(object sender, PaintEventArgs e)
         {
@@ -1809,6 +1810,13 @@ namespace AKC.VMS.FormView
                 }
                 g.DrawImage(imgStrip, 0, 0, pic.Width, pic.Height);
 
+                var holesNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
+                foreach (DataRow row in holesNGInStrip)
+                {
+                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Red);
+                }
                 //draw border unit selected
                 if (strip.TryGetValue(curUnit, out var curUnitArea))
                 {
@@ -1822,15 +1830,6 @@ namespace AKC.VMS.FormView
                         g.DrawRectangle(pen, xu, yu, wu + radiusHoleStrip, hu + radiusHoleStrip);
                     }
                 }
-
-                var holesNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
-                foreach (DataRow row in holesNGInStrip)
-                {
-                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Red);
-                }
-
                 if (!pointSelected.IsEmpty)
                 {
                     var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
@@ -2462,12 +2461,14 @@ namespace AKC.VMS.FormView
 
         private void pbUnit_DoubleClick(object sender, EventArgs e)
         {
-
+            frmUnitView frmUnitView = new frmUnitView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, pointSelected);
+            frmUnitView.ShowDialog();
         }
 
         private void pbStrip_DoubleClick(object sender, EventArgs e)
         {
-
+            frmStripView frmStripView = new frmStripView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, pointSelected);
+            frmStripView.ShowDialog();
         }
     }
 }
