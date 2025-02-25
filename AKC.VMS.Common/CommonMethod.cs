@@ -333,6 +333,11 @@ namespace AKC.VMS.Common
             DefectCode dc = GetDefectNameFromID(classID);
             return dc.DefectName;
         }
+        public static void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
+        {
+            var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
+            g.FillEllipse(brush, rect);
+        }
         #endregion
     }
 }

@@ -114,5 +114,15 @@ namespace AKC.VMS.UserControls
         {
             iconAI.IconChar = FontAwesome.Sharp.IconChar.None;
         }
+        
+        private void pictureBox1_Paint(object sender, PaintEventArgs e)
+        {
+            var fontDrawHoleID = new Font("Courier New", this.Font.Size);
+            var text = $"ID:{HoleID}";
+            var sizeText = e.Graphics.MeasureString(text, fontDrawHoleID);
+            var locationTextY = pictureBox1.Height - sizeText.Height - 1;
+            e.Graphics.FillRectangle(Brushes.Black, 0, locationTextY, sizeText.Width, sizeText.Height);
+            e.Graphics.DrawString(text, fontDrawHoleID, Brushes.White, 0, locationTextY);
+        }
     }
 }

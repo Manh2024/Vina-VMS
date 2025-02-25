@@ -127,6 +127,12 @@
     <Compile Include="FormDialog\frmHoleImage.Designer.cs">
       <DependentUpon>frmHoleImage.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormDialog\frmStripView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormDialog\frmStripView.Designer.cs">
+      <DependentUpon>frmStripView.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormDialog\frmUnitView.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -223,6 +229,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FormDialog\frmHoleImage.resx">
       <DependentUpon>frmHoleImage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormDialog\frmStripView.resx">
+      <DependentUpon>frmStripView.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormDialog\frmUnitView.resx">
       <DependentUpon>frmUnitView.cs</DependentUpon>

@@ -96,6 +96,7 @@
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 2;
             this.pictureBox1.TabStop = false;
+            this.pictureBox1.Paint += new System.Windows.Forms.PaintEventHandler(this.pictureBox1_Paint);
             // 
             // iconAI
             // 
@@ -137,7 +138,7 @@
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
         private System.Windows.Forms.Label lbStateNG;
         private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Label lbDefectName;
         private FontAwesome.Sharp.IconPictureBox iconAI;
+        private System.Windows.Forms.Label lbDefectName;
     }
 }
