@@ -1,17 +1,19 @@
 {
   "modelPath": "ClassifyModel.onnx",
   "inputName": "input_1",
-  "inputHeigh": 40,
-  "inputWidth": 40,
+  "inputHeigh": 80,
+  "inputWidth": 80,
   "channel": 3,
   "normalize": 1,
   "threshold": 0.8,
   "classes": [
-    "10~20㎛",
-    "20~40㎛",
-    "CH",
-    "HID",
-    "RMD",
-    "이물"
+    "Foreign material",
+    "OK",
+    "Over etching",
+    "Oxidation",
+    "Residue",
+    "Resin",
+    "Size not enough",
+    "UnProcessed"
   ]
 }
