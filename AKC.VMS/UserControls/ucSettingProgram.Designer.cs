@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ucSettingProgram));
             this.chkbDefectUnitPass = new System.Windows.Forms.CheckBox();
             this.chkbUnit1Defect1 = new System.Windows.Forms.CheckBox();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
@@ -50,6 +51,8 @@
             this.cbOtherSideColor = new AKC.VMS.UICustom.ComboBoxCustom();
             this.cbSkipDataType = new AKC.VMS.UICustom.ComboBoxCustom();
             this.label10 = new System.Windows.Forms.Label();
+            this.cbVersion = new AKC.VMS.UICustom.ComboBoxCustom();
+            this.label11 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // chkbDefectUnitPass
@@ -57,7 +60,7 @@
             this.chkbDefectUnitPass.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.chkbDefectUnitPass.AutoSize = true;
             this.chkbDefectUnitPass.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.chkbDefectUnitPass.Location = new System.Drawing.Point(294, 104);
+            this.chkbDefectUnitPass.Location = new System.Drawing.Point(294, 144);
             this.chkbDefectUnitPass.Name = "chkbDefectUnitPass";
             this.chkbDefectUnitPass.Size = new System.Drawing.Size(132, 21);
             this.chkbDefectUnitPass.TabIndex = 0;
@@ -69,7 +72,7 @@
             this.chkbUnit1Defect1.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.chkbUnit1Defect1.AutoSize = true;
             this.chkbUnit1Defect1.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.chkbUnit1Defect1.Location = new System.Drawing.Point(306, 144);
+            this.chkbUnit1Defect1.Location = new System.Drawing.Point(306, 184);
             this.chkbUnit1Defect1.Name = "chkbUnit1Defect1";
             this.chkbUnit1Defect1.Size = new System.Drawing.Size(120, 21);
             this.chkbUnit1Defect1.TabIndex = 1;
@@ -83,6 +86,7 @@
             this.cbNomalColor.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.cbNomalColor.BorderSize = 1;
             this.cbNomalColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbNomalColor.DataSource = ((object)(resources.GetObject("cbNomalColor.DataSource")));
             this.cbNomalColor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbNomalColor.ForeColor = System.Drawing.Color.Gainsboro;
             this.cbNomalColor.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
@@ -149,6 +153,7 @@
             this.cbDefectColor.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.cbDefectColor.BorderSize = 1;
             this.cbDefectColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbDefectColor.DataSource = ((object)(resources.GetObject("cbDefectColor.DataSource")));
             this.cbDefectColor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbDefectColor.ForeColor = System.Drawing.Color.Gainsboro;
             this.cbDefectColor.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
@@ -180,6 +185,7 @@
             this.cbNotDefectColor.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.cbNotDefectColor.BorderSize = 1;
             this.cbNotDefectColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbNotDefectColor.DataSource = ((object)(resources.GetObject("cbNotDefectColor.DataSource")));
             this.cbNotDefectColor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbNotDefectColor.ForeColor = System.Drawing.Color.Gainsboro;
             this.cbNotDefectColor.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
@@ -211,6 +217,7 @@
             this.cbManualKillColor.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.cbManualKillColor.BorderSize = 1;
             this.cbManualKillColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbManualKillColor.DataSource = ((object)(resources.GetObject("cbManualKillColor.DataSource")));
             this.cbManualKillColor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbManualKillColor.ForeColor = System.Drawing.Color.Gainsboro;
             this.cbManualKillColor.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
@@ -242,6 +249,7 @@
             this.cbSelectColor.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.cbSelectColor.BorderSize = 1;
             this.cbSelectColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbSelectColor.DataSource = ((object)(resources.GetObject("cbSelectColor.DataSource")));
             this.cbSelectColor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbSelectColor.ForeColor = System.Drawing.Color.Gainsboro;
             this.cbSelectColor.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
@@ -273,6 +281,7 @@
             this.cbSkipDataColor.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.cbSkipDataColor.BorderSize = 1;
             this.cbSkipDataColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbSkipDataColor.DataSource = ((object)(resources.GetObject("cbSkipDataColor.DataSource")));
             this.cbSkipDataColor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbSkipDataColor.ForeColor = System.Drawing.Color.Gainsboro;
             this.cbSkipDataColor.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
@@ -304,6 +313,7 @@
             this.cbOtherSideColor.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
             this.cbOtherSideColor.BorderSize = 1;
             this.cbOtherSideColor.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbOtherSideColor.DataSource = ((object)(resources.GetObject("cbOtherSideColor.DataSource")));
             this.cbOtherSideColor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cbOtherSideColor.ForeColor = System.Drawing.Color.Gainsboro;
             this.cbOtherSideColor.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
@@ -329,11 +339,9 @@
             this.cbSkipDataType.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.cbSkipDataType.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
             this.cbSkipDataType.IsColorTextbox = false;
-            this.cbSkipDataType.Items.AddRange(new object[] {
-            "KCC_P2"});
             this.cbSkipDataType.ListBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
             this.cbSkipDataType.ListTextColor = System.Drawing.Color.Gainsboro;
-            this.cbSkipDataType.Location = new System.Drawing.Point(406, 65);
+            this.cbSkipDataType.Location = new System.Drawing.Point(406, 105);
             this.cbSkipDataType.MinimumSize = new System.Drawing.Size(50, 27);
             this.cbSkipDataType.Name = "cbSkipDataType";
             this.cbSkipDataType.Padding = new System.Windows.Forms.Padding(1);
@@ -344,18 +352,52 @@
             // 
             this.label10.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label10.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label10.Location = new System.Drawing.Point(299, 67);
+            this.label10.Location = new System.Drawing.Point(299, 107);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(106, 21);
             this.label10.TabIndex = 30;
             this.label10.Text = "Skip Data Type:";
             this.label10.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
+            // cbVersion
+            // 
+            this.cbVersion.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.cbVersion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbVersion.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.cbVersion.BorderSize = 1;
+            this.cbVersion.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cbVersion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbVersion.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.cbVersion.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.cbVersion.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
+            this.cbVersion.IsColorTextbox = false;
+            this.cbVersion.ListBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbVersion.ListTextColor = System.Drawing.Color.Gainsboro;
+            this.cbVersion.Location = new System.Drawing.Point(406, 64);
+            this.cbVersion.MinimumSize = new System.Drawing.Size(50, 27);
+            this.cbVersion.Name = "cbVersion";
+            this.cbVersion.Padding = new System.Windows.Forms.Padding(1);
+            this.cbVersion.Size = new System.Drawing.Size(230, 27);
+            this.cbVersion.TabIndex = 31;
+            // 
+            // label11
+            // 
+            this.label11.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.label11.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label11.Location = new System.Drawing.Point(299, 66);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(106, 21);
+            this.label11.TabIndex = 32;
+            this.label11.Text = "Version:";
+            this.label11.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
             // ucSettingProgram
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.Controls.Add(this.cbVersion);
+            this.Controls.Add(this.label11);
             this.Controls.Add(this.cbSkipDataType);
             this.Controls.Add(this.label10);
             this.Controls.Add(this.label9);
@@ -409,5 +451,7 @@
         private UICustom.ComboBoxCustom cbOtherSideColor;
         private UICustom.ComboBoxCustom cbSkipDataType;
         private System.Windows.Forms.Label label10;
+        private UICustom.ComboBoxCustom cbVersion;
+        private System.Windows.Forms.Label label11;
     }
 }

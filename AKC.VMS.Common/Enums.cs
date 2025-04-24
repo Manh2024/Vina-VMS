@@ -34,4 +34,13 @@ namespace AKC.VMS.Common
         SuperResolution,
         Classification
     }
+    public enum VmsVersion
+    {
+        VMS,
+        TGV
+    }
+    public enum SkipDataType
+    {
+        KCC_P2
+    }
 }

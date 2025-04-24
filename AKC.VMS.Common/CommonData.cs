@@ -45,11 +45,12 @@ namespace AKC.VMS.Common
                 ProgSetting.SkipDataColor = row[paramsName.SkipDataColor].ToColorFromName();
                 ProgSetting.OtherSideColor = row[paramsName.OtherSideColor].ToColorFromName();
                 ProgSetting.Unit1Defect1 = row[paramsName.Unit1Defect1].NullString() == "1";
-                ProgSetting.SkipDataType = row[paramsName.SkipDataType].NullString();
-                ProgSetting.Language = row[paramsName.Language].ToEnum<Language>().Value;
+                ProgSetting.SkipDataType = row[paramsName.SkipDataType].ToEnum<SkipDataType>() ?? SkipDataType.KCC_P2;
+                ProgSetting.Language = row[paramsName.Language].ToEnum<Language>() ?? Language.English;
                 if (ProgSetting.Language == Language.None) ProgSetting.Language = Language.English;//default lang
                 ProgSetting.UseAIForSR = (bool)(row[paramsName.UseAIForSR] ?? false);
                 ProgSetting.UseAIForClassification = (bool)(row[paramsName.UseAIForClassification] ?? false);
+                ProgSetting.Version = row[paramsName.Version].ToEnum<VmsVersion>() ?? VmsVersion.VMS;
             }
             return true;
         }

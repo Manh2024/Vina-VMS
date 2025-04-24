@@ -17,6 +17,9 @@ namespace AKC.VMS.UserControls
         public ucSettingProgram()
         {
             InitializeComponent();
+            cbSkipDataType.Items.AddRange(Enum.GetNames(typeof(SkipDataType)));
+            cbVersion.Items.AddRange(Enum.GetNames(typeof(VmsVersion)));
+
             this.Load += UcSettingProgram_Load;
             toolTip1.SetToolTip(this.chkbDefectUnitPass, "MSG_INFO_001".Translate());
             toolTip1.SetToolTip(this.chkbUnit1Defect1, "MSG_INFO_002".Translate());
@@ -24,10 +27,10 @@ namespace AKC.VMS.UserControls
 
         private void UcSettingProgram_Load(object sender, EventArgs e)
         {
-            cbSkipDataType.SelectedIndex = 0;
+            cbSkipDataType.SelectedIndex = (int)CommonData.ProgSetting.SkipDataType;
+            cbVersion.SelectedIndex = (int)CommonData.ProgSetting.Version;
             chkbDefectUnitPass.Checked = CommonData.ProgSetting.DefectUnitPass;
             chkbUnit1Defect1.Checked = CommonData.ProgSetting.Unit1Defect1;
-
             cbNomalColor.SelectedItem = CommonData.ProgSetting.NormalColor.Name;
             cbDefectColor.SelectedItem = CommonData.ProgSetting.DefectColor.Name;
             cbNotDefectColor.SelectedItem = CommonData.ProgSetting.NotDefectColor.Name;
@@ -41,7 +44,8 @@ namespace AKC.VMS.UserControls
         {
             ProgramSetting curSettingPath = new ProgramSetting(CommonData.ProgSetting)
             {
-                SkipDataType = cbSkipDataType.Text,
+                SkipDataType = (SkipDataType)cbSkipDataType.SelectedIndex,
+                Version = (VmsVersion)cbVersion.SelectedIndex,
                 DefectUnitPass = chkbDefectUnitPass.Checked,
                 Unit1Defect1 = chkbUnit1Defect1.Checked,
                 NormalColor = Color.FromName(cbNomalColor.Text),

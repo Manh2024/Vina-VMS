@@ -100,7 +100,7 @@ namespace AKC.VMS.FormDialog
                 {
                     var x = CommonMethod.GetXCoordinate(row[colTbHoleCSV.X].ToInt(), xMin, xMax, ratio, offsetX);
                     var y = CommonMethod.GetYCoordinate(row[colTbHoleCSV.Y].ToInt(), yMin, yMax, ratio, offsetY);
-                    CommonMethod.DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
+                    CommonMethod.DrawCircle(g, x, y, radiusHoleUnit, Color.Gainsboro);
                 }
 
                 var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => CommonMethod.GetUnitKeyDrillFile(r) == unitName);
@@ -108,13 +108,13 @@ namespace AKC.VMS.FormDialog
                 {
                     var x = CommonMethod.GetXCoordinate(row[colTbHoleNG.PosX].ToInt(), xMin, xMax, ratio, offsetX);
                     var y = CommonMethod.GetYCoordinate(row[colTbHoleNG.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    CommonMethod.DrawCircle(g, x, y, radiusHoleUnit * 1.5f, Brushes.Red);
+                    CommonMethod.DrawCircle(g, x, y, radiusHoleUnit * 1.5f, Color.Red);
                 }
                 if (!pointSelected.IsEmpty)
                 {
                     var x = CommonMethod.GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
                     var y = CommonMethod.GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    CommonMethod.DrawCircle(g, x, y, radiusHoleUnit * 1.5f, Brushes.Lime);
+                    CommonMethod.DrawCircle(g, x, y, radiusHoleUnit * 1.5f, Color.Lime);
                 }
 
             }

@@ -100,14 +100,14 @@ namespace AKC.VMS.FormDialog
                     {
                         var x = CommonMethod.GetXCoordinate(row[colTbHoleCSV.X].ToInt(), xMin, xMax, ratio, offsetX);
                         var y = CommonMethod.GetYCoordinate(row[colTbHoleCSV.Y].ToInt(), yMin, yMax, ratio, offsetY);
-                        CommonMethod.DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
+                        CommonMethod.DrawCircle(g, x, y, radiusHoleStrip, Color.Gainsboro);
                     }
                 var holesNGInStrip = tbHoleNG.AsEnumerable().Where(r => CommonMethod.GetStripKey(r) == stripName);
                 foreach (DataRow row in holesNGInStrip)
                 {
                     var x = CommonMethod.GetXCoordinate(row[colTbHoleNG.PosX].ToInt(), xMin, xMax, ratio, offsetX);
                     var y = CommonMethod.GetYCoordinate(row[colTbHoleNG.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    CommonMethod.DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Red);
+                    CommonMethod.DrawCircle(g, x, y, radiusHoleStrip * 3, Color.Red);
                 }
                 //draw border unit selected
                 if (s.TryGetValue(unitName, out var curUnitArea))
@@ -126,7 +126,7 @@ namespace AKC.VMS.FormDialog
                 {
                     var x = CommonMethod.GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
                     var y = CommonMethod.GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    CommonMethod.DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Lime);
+                    CommonMethod.DrawCircle(g, x, y, radiusHoleStrip * 3, Color.Lime);
                 }
             }
         }

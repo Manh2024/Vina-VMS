@@ -90,6 +90,7 @@ namespace AKC.VMS.FormView
         {
             panelDefectView.Dock = DockStyle.Fill;
             panelSearch.Dock = DockStyle.Fill;
+            btnHoleSizeFix.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
 
             btnShowSearchWork_Click(btnShowSearchWork, null);
             btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
@@ -122,6 +123,7 @@ namespace AKC.VMS.FormView
             LoadHotKeyTable();
 
             btnManualKill.Enabled = false;
+            btnHoleSizeFix.Enabled = false;
             isReadCSVCompleted = false;
         }
 
@@ -134,35 +136,42 @@ namespace AKC.VMS.FormView
             {
                 var selectIndex = curSelectedIndex - 1;
                 SelectPic(selectIndex);
+                return true;
             }
             else if (keyData == Keys.Right)
             {
                 var selectIndex = curSelectedIndex + 1;
                 SelectPic(selectIndex);
+                return true;
             }
             else if (keyData == Keys.Up)
             {
                 var selectIndex = curSelectedIndex - holeIn1Row;
                 SelectPic(selectIndex);
+                return true;
             }
             else if (keyData == Keys.Down)
             {
                 var selectIndex = curSelectedIndex + holeIn1Row;
                 SelectPic(selectIndex);
+                return true;
             }
             else if (keyData == Keys.PageUp || keyData == (Keys.Alt | Keys.Left))
             {
                 var selectIndex = curSelectedIndex - holeIn1Page;
                 SelectPic(selectIndex);
+                return true;
             }
             else if (keyData == Keys.PageDown || keyData == (Keys.Alt | Keys.Right))
             {
                 var selectIndex = curSelectedIndex + holeIn1Page;
                 SelectPic(selectIndex);
+                return true;
             }
             else if (keyData == Keys.Tab)
             {
                 btnSave_Click(btnSave, null);
+                return true;
             }
             else
             {
@@ -251,7 +260,7 @@ namespace AKC.VMS.FormView
                                 else
                                 {
                                     MessageBox.Show("Update database set code err!");
-                                    return base.ProcessCmdKey(ref msg, keyData);
+                                    return true;
                                 }
                             }
                             //trường hợp là defect và chọn một trong các function
@@ -300,7 +309,7 @@ namespace AKC.VMS.FormView
                                     else
                                     {
                                         MessageBox.Show("Update database set code err!");
-                                        return base.ProcessCmdKey(ref msg, keyData);
+                                        return true;
                                     }
                                     //set unit defect pass
                                     if (defectUnitPass && countHoleInUnit > 1)
@@ -344,7 +353,7 @@ namespace AKC.VMS.FormView
                                         else
                                         {
                                             MessageBox.Show("Update database set defect pass err!");
-                                            return base.ProcessCmdKey(ref msg, keyData);
+                                            return true;
                                         }
                                     }
                                     else
@@ -372,6 +381,7 @@ namespace AKC.VMS.FormView
 
 
                     }
+                    return true;
                 }
             }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -406,6 +416,7 @@ namespace AKC.VMS.FormView
             RefreshViewPage();
             LoadHotKeyTable();
             UpdateClfCount();
+            btnHoleSizeFix.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
         }
         public bool CheckAndSaveChangePanelData()
         {
@@ -653,10 +664,10 @@ namespace AKC.VMS.FormView
                 }
                 else
                 {
-                    var pathResult = CommonMethod.GetPathClassificationFile(paramOtherSide, chkbRemoveMinusPanelNo.Checked);
+                    var pathResult = CommonMethod.GetPathClassificationFile(paramOtherSide);
                     if (File.Exists(pathResult))
                     {
-                        tbHoleNGOtherSide = FileHelper.ReadResultClassification(paramOtherSide, chkbRemoveMinusPanelNo.Checked);
+                        tbHoleNGOtherSide = FileHelper.ReadResultClassification(paramOtherSide);
                     }
                 }
 
@@ -730,7 +741,7 @@ namespace AKC.VMS.FormView
         private int GetSkipDataStripNo(int stripNo, int totalStripNum)
         {
             int skipStripNo = -1;
-            if (CommonData.ProgSetting.SkipDataType == "KCC_P2")
+            if (CommonData.ProgSetting.SkipDataType == SkipDataType.KCC_P2)
             {
                 int[] KCCP2 = null;
                 switch (totalStripNum)
@@ -779,7 +790,7 @@ namespace AKC.VMS.FormView
                 }
                 else//tb from 3 file .insp
                 {
-                    tbHoleNG = FileHelper.ReadResultClassification(param, chkbRemoveMinusPanelNo.Checked);
+                    tbHoleNG = FileHelper.ReadResultClassification(param);
                 }
 
                 if (!tbHoleNG.IsNullOrEmpty())
@@ -822,7 +833,7 @@ namespace AKC.VMS.FormView
                 }
                 else//from file .cimage
                 {
-                    var pathFiles = CommonMethod.GetPathImageFilesWithoutExt(param, chkbRemoveMinusPanelNo.Checked);
+                    var pathFiles = CommonMethod.GetPathImageFilesWithoutExt(param);
                     holeImages = FileHelper.GetHoleImages(pathFiles);
                 }
             }))
@@ -1133,85 +1144,17 @@ namespace AKC.VMS.FormView
                     uc.DeactiveLabelAI();
             }
         }
-        private string GetNgType(DataRow row, out string ngState)
+        private string GetNgState(DataRow rowTbHoleNG)
         {
-            string ngType = "SizeNG";
-            if (row[colTbHoles.TopSizeResult].NullString() == "NG")
-            {
-                ngState = "TopNG: " + row[colTbHoles.TopSize].NullString() + "µm";
-            }
-            else if (row[colTbHoles.BottomSizeResult].NullString() == "NG")
-            {
-                ngState = "BtmNG: " + row[colTbHoles.BottomSize].NullString() + "µm";
-            }
-            else if (row[colTbHoles.AreaResult].NullString() == "NG")
-            {
-                ngState = "AreaNG: " + row[colTbHoles.AreaHole].NullString() + "%";
-                ngType = "AreaNG";
-            }
-            else if (row[colTbHoles.RatioResult].NullString() == "NG")
-            {
-                ngState = "RatioNG: " + row[colTbHoles.RatioCircle].NullString();
-                ngType = "RatioNG";
-            }
-            else
-            {
-                ngState = "ShiftNG";
-                ngType = "ShiftNG";
-            }
-            return ngType;
+            return CommonMethod.GetNgState(rowTbHoleNG);
         }
-        private string GetNgType(DataRow row)
+        private string GetImageFileName(DataRow rowTbHoleNG)
         {
-            string ngType = "SizeNG";
-            if (row[colTbHoles.TopSizeResult].NullString() == "NG")
-            {
-            }
-            else if (row[colTbHoles.BottomSizeResult].NullString() == "NG")
-            {
-            }
-            else if (row[colTbHoles.AreaResult].NullString() == "NG")
-            {
-                ngType = "AreaNG";
-            }
-            else if (row[colTbHoles.RatioResult].NullString() == "NG")
-            {
-                ngType = "RatioNG";
-            }
-            else
-            {
-                ngType = "ShiftNG";
-            }
-            return ngType;
+            return CommonMethod.GetImageFileName(rowTbHoleNG);
         }
-        private string GetImagePath(DataRow row, string ngType)
+        private string GetImageFullPath(DataRow rowTbHoleNG)
         {
-            string imagePath = row[colTbHoles.ImagePath].NullString();
-            if (string.IsNullOrWhiteSpace(imagePath))
-            {
-                imagePath = $"Q({row[colTbHoles.StripArray_X]},{row[colTbHoles.StripArray_Y]})_U({row[colTbHoles.UnitArray_X]},{row[colTbHoles.UnitArray_Y]})_{row[colTbHoles.HoleID]}_{ngType}.bmp";
-            }
-            return imagePath;
-        }
-        private string GetImagePath(DataRow row)
-        {
-            string ngType = GetNgType(row);
-            return GetImagePath(row, ngType);
-        }
-        private string GetImageFullPath(string imgPath)
-        {
-            var pathFolderImgs = CommonMethod.GetPathImagesFolder(curParam, chkbRemoveMinusPanelNo.Checked);
-            return Path.Combine(pathFolderImgs, imgPath);
-        }
-        private string GetImageFullPath(DataRow row, string ngType)
-        {
-            var imgPath = GetImagePath(row, ngType);
-            return GetImageFullPath(imgPath);
-        }
-        private string GetImageFullPath(DataRow row)
-        {
-            string ngType = GetNgType(row);
-            return GetImageFullPath(row, ngType);
+            return CommonMethod.GetImageFullPath(rowTbHoleNG, curParam);
         }
         private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
         {
@@ -1221,12 +1164,11 @@ namespace AKC.VMS.FormView
             uc.HoleID = row[colTbHoles.HoleID].NullString();
             bool.TryParse(row[colTbHoles.Selected].NullString(), out bool bSelected);
             uc.IsSelected = bSelected;
-            string ngType = GetNgType(row, out string ngState);
-            uc.NgState = ngState;
+            uc.NgState = GetNgState(row);
 
             if (usePathImage)
             {
-                uc.ImagePath = GetImageFullPath(row, ngType);
+                uc.ImagePath = GetImageFullPath(row);
             }
             else
             {
@@ -1337,6 +1279,7 @@ namespace AKC.VMS.FormView
                 if (pathcsv == curPathCsv) { return; }
 
                 btnManualKill.Enabled = false;
+                btnHoleSizeFix.Enabled = false;
                 isReadCSVCompleted = false;
                 curPathCsv = pathcsv;
                 cts?.Cancel();
@@ -1429,6 +1372,10 @@ namespace AKC.VMS.FormView
                                 {
                                     btnManualKill.Enabled = true;
                                 }));
+                                btnHoleSizeFix.BeginInvoke(new Action(() =>
+                                {
+                                    btnHoleSizeFix.Enabled = true;
+                                }));
                             }
                             catch { }
                             isReadCSVCompleted = true;
@@ -1486,7 +1433,7 @@ namespace AKC.VMS.FormView
                     {
                         var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
                         var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
-                        DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
+                        DrawCircle(g, x, y, radiusHoleUnit, Color.Gainsboro);
                     }
                 }
             }
@@ -1515,7 +1462,7 @@ namespace AKC.VMS.FormView
                         {
                             var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
                             var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
-                            DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
+                            DrawCircle(g, x, y, radiusHoleStrip, Color.Gainsboro);
                         }
                 }
             }
@@ -1528,6 +1475,7 @@ namespace AKC.VMS.FormView
                 if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
                     && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
                 {
+                    var cols = CommonData.ColsNameTable.TbHoleCSV;
                     using (var g = Graphics.FromImage(bm))
                     {
                         var fValues = areaPanel[stripName][unitName];
@@ -1544,9 +1492,9 @@ namespace AKC.VMS.FormView
                         foreach (DataRow row in listHoleUnit)
                         {
                             if (token.IsCancellationRequested) break;
-                            var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
-                            var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
-                            DrawCircle(g, x, y, radiusHoleUnit, Brushes.Gainsboro);
+                            var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+                            var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+                            DrawCircle(g, x, y, radiusHoleUnit, Color.Gainsboro);
                         }
                     }
                 }
@@ -1560,6 +1508,7 @@ namespace AKC.VMS.FormView
             {
                 if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip))
                 {
+                    var cols = CommonData.ColsNameTable.TbHoleCSV;
                     using (var g = Graphics.FromImage(bm))
                     {
                         var s = areaPanel[stripName];
@@ -1579,9 +1528,9 @@ namespace AKC.VMS.FormView
                             foreach (DataRow row in listHoleUnit)
                             {
                                 if (token.IsCancellationRequested) break;
-                                var x = GetXCoordinate(row[6].ToInt(), xMin, xMax, ratio, offsetX);
-                                var y = GetYCoordinate(row[7].ToInt(), yMin, yMax, ratio, offsetY);
-                                DrawCircle(g, x, y, radiusHoleStrip, Brushes.Gainsboro);
+                                var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+                                var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+                                DrawCircle(g, x, y, radiusHoleStrip, Color.Gainsboro);
                             }
                         }
                     }
@@ -1615,7 +1564,7 @@ namespace AKC.VMS.FormView
             else
             {
                 //lưu vào file .result
-                string fileName = CommonMethod.GetPathClassificationFile(curParam, chkbRemoveMinusPanelNo.Checked);
+                string fileName = CommonMethod.GetPathClassificationFile(curParam);
                 saveSucess = FileHelper.WriteResultClassification(tbHoleNG, fileName);
             }
             if (saveSucess) saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
@@ -1716,9 +1665,9 @@ namespace AKC.VMS.FormView
 
         //paint
 
-        private void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
+        private void DrawCircle(Graphics g, float x, float y, float radius, Color color)
         {
-            CommonMethod.DrawCircle(g, x, y, radius, brush);
+            CommonMethod.DrawCircle(g, x, y, radius, color);
         }
         private void FlPanelDefectView_Paint(object sender, PaintEventArgs e)
         {
@@ -1771,13 +1720,13 @@ namespace AKC.VMS.FormView
                 {
                     var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleUnit * 2, Brushes.Red);
+                    DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Red);
                 }
                 if (!pointSelected.IsEmpty)
                 {
                     var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
                     var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleUnit * 2, Brushes.Lime);
+                    DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Lime);
                 }
             }
         }
@@ -1815,7 +1764,7 @@ namespace AKC.VMS.FormView
                 {
                     var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Red);
+                    DrawCircle(g, x, y, radiusHoleStrip * 3, Color.Red);
                 }
                 //draw border unit selected
                 if (strip.TryGetValue(curUnit, out var curUnitArea))
@@ -1834,7 +1783,7 @@ namespace AKC.VMS.FormView
                 {
                     var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
                     var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleStrip * 3, Brushes.Lime);
+                    DrawCircle(g, x, y, radiusHoleStrip * 3, Color.Lime);
                 }
             }
         }
@@ -1847,7 +1796,11 @@ namespace AKC.VMS.FormView
             {
                 var g = e.Graphics;
 
-                float xMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxXMin]));
+                float xMin = areaPanel.Min(s =>
+                {
+                    Func<KeyValuePair<string, float[]>, float> selector = u => u.Value[idxXMin];
+                    return s.Value.Min(selector);
+                });
                 float xMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxXMax]));
                 float yMin = areaPanel.Min(s => s.Value.Min(u => u.Value[idxYMin]));
                 float yMax = areaPanel.Max(s => s.Value.Max(u => u.Value[idxYMax]));
@@ -1896,11 +1849,11 @@ namespace AKC.VMS.FormView
                     foreach (var areaUnit in areaStrip.Value)
                     {
                         string unitKey = areaUnit.Key;
-                        var fUnit = areaUnit.Value; 
+                        var fUnit = areaUnit.Value;
                         //var x = (fUnit[idxXMin] - xMin) * ratio + offsetX;
                         //var y = (yMax - fUnit[idxYMax]) * ratio + offsetY;
                         var x = GetXCoordinate(fUnit[idxXMin], xMin, xMax, ratio, offsetX);
-                        var y = GetYCoordinate(CommonData.FlipY? fUnit[idxYMin] : fUnit[idxYMax], yMin, yMax, ratio, offsetY);
+                        var y = GetYCoordinate(CommonData.FlipY ? fUnit[idxYMin] : fUnit[idxYMax], yMin, yMax, ratio, offsetY);
                         var w = (fUnit[idxXMax] - fUnit[idxXMin]) * ratio - 1;
                         var h = (fUnit[idxYMax] - fUnit[idxYMin]) * ratio - 1;
                         var rect = new RectangleF(x, y, w, h);
@@ -2158,7 +2111,7 @@ namespace AKC.VMS.FormView
             paramsValue.Time = row.Cells[colsName.Time].Value.NullString().Replace(":", "");
             paramsValue.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
 
-            var open = CommonMethod.GetPathInspFolder(paramsValue, chkbRemoveMinusPanelNo.Checked);
+            var open = CommonMethod.GetPathInspFolder(paramsValue);
             Process.Start(open);
         }
 
@@ -2313,9 +2266,9 @@ namespace AKC.VMS.FormView
                 try
                 {
                     string defectName = GetDefectName(row) ?? "NON_CLASSIFICATION";
-                    string imgName = GetImagePath(row);
+                    string imgName = GetImageFileName(row);
 
-                    string srcFullPath = GetImageFullPath(imgName);
+                    string srcFullPath = GetImageFullPath(row);
                     if (File.Exists(srcFullPath))
                     {
                         string destFolder = Path.Combine(imgSaveFolderZip, defectName);
@@ -2363,7 +2316,7 @@ namespace AKC.VMS.FormView
             {
                 totalUnit += strip.Count;
             }
-            FileHelper.WriteReportToFile(tbUpdate, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit, chkbRemoveMinusPanelNo.Checked);
+            FileHelper.WriteReportToFile(tbUpdate, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit);
         }
         private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
         {
@@ -2444,8 +2397,12 @@ namespace AKC.VMS.FormView
 
         private async void chkbRemoveMinusPanelNo_CheckedChanged(object sender, EventArgs e)
         {
-            await ShowHoleList(curParam);
-            dgvWorkInfoListPanel.Invalidate();
+            if (curParam != null)
+            {
+                curParam.IsRemoveMinusPanelNo = chkbRemoveMinusPanelNo.Checked;
+                await ShowHoleList(curParam);
+                dgvWorkInfoListPanel.Invalidate();
+            }
         }
 
         private void dgvWorkInfoListPanel_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
@@ -2469,6 +2426,12 @@ namespace AKC.VMS.FormView
         {
             frmStripView frmStripView = new frmStripView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, pointSelected);
             frmStripView.ShowDialog();
+        }
+
+        private void btnHoleSizeFix_Click(object sender, EventArgs e)
+        {
+            frmHoleSizeFix frmHoleSizeFix = new frmHoleSizeFix(areaPanel, holesPanel, tbHoleNG, curParam);
+            frmHoleSizeFix.ShowDialog();
         }
     }
 }

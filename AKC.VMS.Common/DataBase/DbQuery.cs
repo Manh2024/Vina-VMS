@@ -154,32 +154,34 @@ namespace AKC.VMS.Common.DataBase
         }
         public static string GetUpdateProgSetting(ProgramSetting setting)
         {
+            var paramsName = CommonData.ColsNameTable.TbSettingParam;
             StringBuilder sql = new StringBuilder();
 
             sql.AppendLine($"UPDATE [dbo].[VMS_SET]");                             
-            sql.AppendLine($"   SET [UseAI]             = '{setting.UseAI}'");                            
-            sql.AppendLine($"      ,[delayTime]         = '{setting.DelayTime}'");                        
-            sql.AppendLine($"      ,[pathDrillData]     = '{setting.PathDrillData}'");                    
-            sql.AppendLine($"      ,[pathImage]         = '{setting.PathImage}'");                        
-            sql.AppendLine($"      ,[pathTraining]      = '{setting.PathTraining}'");                     
-            sql.AppendLine($"      ,[pathModelFile]     = '{setting.PathModelFile}'");                    
-            sql.AppendLine($"      ,[pathImageDownload] = '{setting.PathImageDownload}'");                
-            sql.AppendLine($"      ,[pathExcelDownload] = '{setting.PathExcelDownload}'");                
-            sql.AppendLine($"      ,[pathItsDownload]   = '{setting.PathItsDownload}'");                  
-            sql.AppendLine($"      ,[nomalColor]        = '{setting.NormalColor.Name}'");                 
-            sql.AppendLine($"      ,[defectColor]       = '{setting.DefectColor.Name}'");                 
-            sql.AppendLine($"      ,[notDefectColor]    = '{setting.NotDefectColor.Name}'");              
-            sql.AppendLine($"      ,[manualKillColor]   = '{setting.ManualKillColor.Name}'");             
-            sql.AppendLine($"      ,[selectColor]       = '{setting.SelectColor.Name}'");                 
-            sql.AppendLine($"      ,[defectUnitPass]    = '{(setting.DefectUnitPass ? 1 : 0)}'");           
-            sql.AppendLine($"      ,[pathSkipData]      = '{setting.PathSkipData}'");                     
-            sql.AppendLine($"      ,[SkipDataColor]     = '{setting.SkipDataColor.Name}'");               
-            sql.AppendLine($"      ,[OtherSideColor]    = '{setting.OtherSideColor.Name}'");              
-            sql.AppendLine($"      ,[Unit1Defect1]      = '{(setting.Unit1Defect1 ? 1 : 0)}'");             
-            sql.AppendLine($"      ,[SkipDataType]      = '{setting.SkipDataType}'");                     
-            sql.AppendLine($"      ,[Language]          = '{setting.Language}'");
-            sql.AppendLine($"      ,[UseAIForSR]          = '{setting.UseAIForSR}'");
-            sql.AppendLine($"      ,[UseAIForClassification]          = '{setting.UseAIForClassification}'");
+            sql.AppendLine($"   SET {paramsName.UseAI}             = '{setting.UseAI}'");                            
+            sql.AppendLine($"      ,{paramsName.delayTime}         = '{setting.DelayTime}'");                        
+            sql.AppendLine($"      ,{paramsName.pathDrillData}     = '{setting.PathDrillData}'");                    
+            sql.AppendLine($"      ,{paramsName.pathImage}         = '{setting.PathImage}'");                        
+            sql.AppendLine($"      ,{paramsName.pathTraining}      = '{setting.PathTraining}'");                     
+            sql.AppendLine($"      ,{paramsName.pathModelFile}     = '{setting.PathModelFile}'");                    
+            sql.AppendLine($"      ,{paramsName.pathImageDownload} = '{setting.PathImageDownload}'");                
+            sql.AppendLine($"      ,{paramsName.pathExcelDownload} = '{setting.PathExcelDownload}'");                
+            sql.AppendLine($"      ,{paramsName.pathItsDownload}   = '{setting.PathItsDownload}'");                  
+            sql.AppendLine($"      ,{paramsName.nomalColor}        = '{setting.NormalColor.Name}'");                 
+            sql.AppendLine($"      ,{paramsName.defectColor}       = '{setting.DefectColor.Name}'");                 
+            sql.AppendLine($"      ,{paramsName.notDefectColor}    = '{setting.NotDefectColor.Name}'");              
+            sql.AppendLine($"      ,{paramsName.manualKillColor}   = '{setting.ManualKillColor.Name}'");             
+            sql.AppendLine($"      ,{paramsName.selectColor}       = '{setting.SelectColor.Name}'");                 
+            sql.AppendLine($"      ,{paramsName.defectUnitPass}    = '{(setting.DefectUnitPass ? 1 : 0)}'");           
+            sql.AppendLine($"      ,{paramsName.pathSkipData}      = '{setting.PathSkipData}'");                     
+            sql.AppendLine($"      ,{paramsName.SkipDataColor}     = '{setting.SkipDataColor.Name}'");               
+            sql.AppendLine($"      ,{paramsName.OtherSideColor}    = '{setting.OtherSideColor.Name}'");              
+            sql.AppendLine($"      ,{paramsName.Unit1Defect1}      = '{(setting.Unit1Defect1 ? 1 : 0)}'");             
+            sql.AppendLine($"      ,{paramsName.SkipDataType}      = '{setting.SkipDataType}'");                     
+            sql.AppendLine($"      ,{paramsName.Language}          = '{setting.Language}'");
+            sql.AppendLine($"      ,{paramsName.UseAIForSR}        = '{setting.UseAIForSR}'");
+            sql.AppendLine($"      ,{paramsName.UseAIForClassification}          = '{setting.UseAIForClassification}'");
+            sql.AppendLine($"      ,{paramsName.Version}           = '{setting.Version}'");
 
             return sql.ToString();
         }

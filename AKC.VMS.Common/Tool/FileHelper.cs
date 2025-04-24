@@ -31,16 +31,16 @@ namespace AKC.VMS.Common.Tool
         {
             return new StreamWriter(path);
         }
-        public static void WriteReportToFile(DataTable tbHoleNG, ParamsValue param, string[] stripKeys, int totalStripCount, int totalUnitCount, bool isRemoveMinusPanelNo)
+        public static void WriteReportToFile(DataTable tbHoleNG, ParamsValue param, string[] stripKeys, int totalStripCount, int totalUnitCount)
         {
             try
             {
                 var colsName = CommonData.ColsNameTable.TbHoleNG;
 
-                string folderSave = CommonMethod.GetPathInspFolder(param, true);
+                string folderSave = CommonMethod.GetPathInspFolder(param);
                 Directory.CreateDirectory(folderSave);
 
-                string panelNo = isRemoveMinusPanelNo? param.PanelNo.Replace("-", "") : param.PanelNo;
+                string panelNo = param.IsRemoveMinusPanelNo? param.PanelNo.Replace("-", "") : param.PanelNo;
                 string tool = param.Tool;
                 string lotID = param.LotID;
                 string recipeID = param.RecipeID;
@@ -99,7 +99,7 @@ namespace AKC.VMS.Common.Tool
                         sw.WriteLine($"{CommonData.CurUser.UserID},{worktime:yyyyMMddHHmmss},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
                                      $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
                                      $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()},{row[colName.AreaResult].NullString()},{Result}," +
-                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param, isRemoveMinusPanelNo).Replace("\\", "/").Replace("//", "/")},{row[colName.ImagePath].NullString()}");
+                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param).Replace("\\", "/").Replace("//", "/")},{row[colName.ImagePath].NullString()}");
                     }
                 }
                 string nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + ".csv";
@@ -265,9 +265,9 @@ namespace AKC.VMS.Common.Tool
             }
             return saveSucess;
         }
-        public static DataTable ReadResultClassification(ParamsValue param, bool isRemoveMinusPanelNo)
+        public static DataTable ReadResultClassification(ParamsValue param)
         {
-            var pathResult = CommonMethod.GetPathClassificationFile(param, isRemoveMinusPanelNo);
+            var pathResult = CommonMethod.GetPathClassificationFile(param);
             var colsName = CommonData.ColsNameTable.TbHoleNG;
             DataTable dt = CommonMethod.GetTableFromColumnNameClass(colsName);
             if (File.Exists(pathResult))
@@ -304,7 +304,7 @@ namespace AKC.VMS.Common.Tool
                     if (endRead)
                     {
                         File.Delete(pathResult);
-                        dt = ReadInspFileToTable(param, pathResult, isRemoveMinusPanelNo);
+                        dt = ReadInspFileToTable(param, pathResult);
                     }
                 }
                 catch (Exception ex)
@@ -314,14 +314,14 @@ namespace AKC.VMS.Common.Tool
             }
             else
             {
-                dt = ReadInspFileToTable(param, pathResult, isRemoveMinusPanelNo);
+                dt = ReadInspFileToTable(param, pathResult);
             }
             return dt;
         }
 
-        private static DataTable ReadInspFileToTable(ParamsValue param, string pathResult, bool isRemoveMinusPanelNo)
+        private static DataTable ReadInspFileToTable(ParamsValue param, string pathResult)
         {
-            var pathInsp = CommonMethod.GetPathInspFiles(param, isRemoveMinusPanelNo);
+            var pathInsp = CommonMethod.GetPathInspFiles(param);
             var colsName = CommonData.ColsNameTable.TbHoleNG;
             DataTable dt = CommonMethod.GetTableFromColumnNameClass(colsName);
             dt.Columns[colsName.StripArray_X].DataType = typeof(int);

@@ -33,7 +33,7 @@ namespace AKC.VMS.Common
         public bool DefectUnitPass { get; set; }
         public bool Unit1Defect1 { get; set; }
         public string PathSkipData { get; set; }
-        public string SkipDataType { get; set; }
+        public SkipDataType SkipDataType { get; set; }
         public Color NormalColor { get; set; }
         public Color ManualKillColor { get; set; }
         public Color SelectColor { get; set; }
@@ -42,6 +42,7 @@ namespace AKC.VMS.Common
         public Language Language { get; set; }
         public bool UseAIForSR { get; set; }
         public bool UseAIForClassification { get; set; }
+        public VmsVersion Version { get; set; }
         public ProgramSetting()
         { }
 
@@ -70,6 +71,7 @@ namespace AKC.VMS.Common
             Language = src.Language;
             UseAIForSR = src.UseAIForSR;
             UseAIForClassification = src.UseAIForClassification;
+            Version = src.Version;
         }
     }
     public class DefectCode
@@ -159,6 +161,7 @@ namespace AKC.VMS.Common
             public string Language { get; } = "Language";
             public string UseAIForSR { get; } = "UseAIForSR";
             public string UseAIForClassification { get; } = "UseAIForClassification";
+            public string Version { get; } = "Version";
         }
         public class ColumnsNameHoleHistory: ColumnsNameManualKill
         {
@@ -330,6 +333,7 @@ namespace AKC.VMS.Common
         public string Date { get; set; } = "";
         public string Time { get; set; } = "";
         public string PanelNo { get; set; } = "";
+        public bool IsRemoveMinusPanelNo { get; set; } = false;
 
         public ParamsValue Copy()
         {

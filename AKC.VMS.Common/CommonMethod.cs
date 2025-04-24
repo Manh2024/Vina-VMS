@@ -126,7 +126,7 @@ namespace AKC.VMS.Common
         }
 
 
-        private static string GetPathInspecLayer(this ParamsValue param, bool isRemoveMinusPanelno)
+        private static string GetPathInspecLayer(this ParamsValue param)
         {
             try
             {
@@ -136,7 +136,7 @@ namespace AKC.VMS.Common
                 string d = param.Date.Substring(6, 2);
                 string tool = param.Tool;
                 string lotID = param.LotID;
-                string panelNo = isRemoveMinusPanelno? param.PanelNo.Replace("-", "") : param.PanelNo;
+                string panelNo = param.IsRemoveMinusPanelNo? param.PanelNo.Replace("-", "") : param.PanelNo;
 
                 var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer);
                 return path;
@@ -146,41 +146,41 @@ namespace AKC.VMS.Common
                 return null;
             }
         }
-        public static string GetPathImagesFolder(this ParamsValue param, bool isRemoveMinusPanelno)
+        public static string GetPathImagesFolder(this ParamsValue param)
         {
-            string pathInspecLayer = GetPathInspecLayer(param, isRemoveMinusPanelno);
+            string pathInspecLayer = GetPathInspecLayer(param);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "Image", param.Time);
         }
-        public static string[] GetPathImageFilesWithoutExt(this ParamsValue param, bool isRemoveMinusPanelno)
+        public static string[] GetPathImageFilesWithoutExt(this ParamsValue param)
         {
             string[] pathFiles = new string[3];
-            string pathFolder = GetPathImagesFolder(param, isRemoveMinusPanelno);
+            string pathFolder = GetPathImagesFolder(param);
             for (int i = 1; i <= 3; i++)
             {
                 pathFiles[i - 1] = Path.Combine(pathFolder, param.Time + "_" + i);
             }
             return pathFiles;
         }
-        public static string GetPathInspFolder(this ParamsValue param, bool isRemoveMinusPanelno)
+        public static string GetPathInspFolder(this ParamsValue param)
         {
-            string pathInspecLayer = GetPathInspecLayer(param, isRemoveMinusPanelno);
+            string pathInspecLayer = GetPathInspecLayer(param);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "CSV");
         }
-        public static string[] GetPathInspFiles(this ParamsValue param, bool isRemoveMinusPanelno)
+        public static string[] GetPathInspFiles(this ParamsValue param)
         {
             string[] pathFiles = new string[3];
-            string pathFolder = GetPathInspFolder(param, isRemoveMinusPanelno);
+            string pathFolder = GetPathInspFolder(param);
             for (int i = 1; i <=3; i++)
             {
                 pathFiles[i - 1] = Path.Combine(pathFolder, param.Time + "_" + i + ".insp");
             }
             return pathFiles;
         }
-        public static string GetPathClassificationFile(this ParamsValue param, bool isRemoveMinusPanelno)
+        public static string GetPathClassificationFile(this ParamsValue param)
         {
-            string pathFolder = GetPathInspFolder(param, isRemoveMinusPanelno);
+            string pathFolder = GetPathInspFolder(param);
             return Path.Combine(pathFolder, param.Time + "_Classification.result");
         }
         public static string GetPathCSVDrillDataFile(this ParamsValue param)
@@ -333,10 +333,90 @@ namespace AKC.VMS.Common
             DefectCode dc = GetDefectNameFromID(classID);
             return dc.DefectName;
         }
-        public static void DrawCircle(Graphics g, float x, float y, float radius, Brush brush)
+        public static void DrawCircle(Graphics g, float x, float y, float radius, Color color, bool bFill = true, float width = 1f)
         {
             var rect = new RectangleF(x - radius, y - radius, radius * 2, radius * 2);
-            g.FillEllipse(brush, rect);
+            if (bFill)
+            {
+                using (var brush = new SolidBrush(color))
+                {
+                    g.FillEllipse(brush, rect);
+                }
+            }
+            else
+            {
+                using (var pen = new Pen(color, width))
+                {
+                    g.DrawEllipse(pen, rect);
+                }
+            }
+        }
+        public static string GetNgState(DataRow row)
+        {
+            var colTbHoles = CommonData.ColsNameTable.TbHoleNG;
+            string ngState;
+            if (row[colTbHoles.TopSizeResult].NullString() == "NG")
+            {
+                ngState = "TopNG: " + row[colTbHoles.TopSize].NullString() + "µm";
+            }
+            else if (row[colTbHoles.BottomSizeResult].NullString() == "NG")
+            {
+                ngState = "BtmNG: " + row[colTbHoles.BottomSize].NullString() + "µm";
+            }
+            else if (row[colTbHoles.AreaResult].NullString() == "NG")
+            {
+                ngState = "AreaNG: " + row[colTbHoles.AreaHole].NullString() + "%";
+            }
+            else if (row[colTbHoles.RatioResult].NullString() == "NG")
+            {
+                ngState = "RatioNG: " + row[colTbHoles.RatioCircle].NullString();
+            }
+            else
+            {
+                ngState = "ShiftNG";
+            }
+            return ngState;
+        }
+        public static string GetNgType(DataRow rowTbHoleNG)
+        {
+            var colTbHoles = CommonData.ColsNameTable.TbHoleNG;
+            string ngType = "SizeNG";
+            if (rowTbHoleNG[colTbHoles.TopSizeResult].NullString() == "NG")
+            {
+            }
+            else if (rowTbHoleNG[colTbHoles.BottomSizeResult].NullString() == "NG")
+            {
+            }
+            else if (rowTbHoleNG[colTbHoles.AreaResult].NullString() == "NG")
+            {
+                ngType = "AreaNG";
+            }
+            else if (rowTbHoleNG[colTbHoles.RatioResult].NullString() == "NG")
+            {
+                ngType = "RatioNG";
+            }
+            else
+            {
+                ngType = "ShiftNG";
+            }
+            return ngType;
+        }
+        public static string GetImageFileName(DataRow rowTbHoleNG)
+        {
+            string ngType = GetNgType(rowTbHoleNG);
+            var colTbHoles = CommonData.ColsNameTable.TbHoleNG;
+            string imagePath = rowTbHoleNG[colTbHoles.ImagePath].NullString();
+            if (string.IsNullOrWhiteSpace(imagePath))
+            {
+                imagePath = $"Q({rowTbHoleNG[colTbHoles.StripArray_X]},{rowTbHoleNG[colTbHoles.StripArray_Y]})_U({rowTbHoleNG[colTbHoles.UnitArray_X]},{rowTbHoleNG[colTbHoles.UnitArray_Y]})_{rowTbHoleNG[colTbHoles.HoleID]}_{ngType}.bmp";
+            }
+            return imagePath;
+        }
+        public static string GetImageFullPath(DataRow rowTbHoleNG, ParamsValue param)
+        {
+            var imgFileName = GetImageFileName(rowTbHoleNG);
+            var pathFolderImgs = CommonMethod.GetPathImagesFolder(param);
+            return Path.Combine(pathFolderImgs, imgFileName);
         }
         #endregion
     }
