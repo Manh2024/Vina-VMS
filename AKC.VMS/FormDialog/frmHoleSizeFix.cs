@@ -10,6 +10,7 @@ using AKC.VMS.Common.DataBase;
 using System.Text.RegularExpressions;
 using System.Threading;
 using AKC.VMS.UICustom;
+using System.IO;
 
 namespace AKC.VMS.FormDialog
 {
@@ -28,11 +29,13 @@ namespace AKC.VMS.FormDialog
         string curUnit;
         Bitmap imgUnit;
         Bitmap imgStrip;
+        Bitmap imgHole;
         ParamsValue curParam;
         Dictionary<string, Dictionary<string, float[]>> areaPanel;
         Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
         DataTable tbHoleNG;
         PointF pointSelected;
+        DataTable tbSave;
         public frmHoleSizeFix(Dictionary<string, Dictionary<string, float[]>> areaPanel, Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel, DataTable tbHoleNG, ParamsValue curParam)
         {
             InitializeComponent();
@@ -41,7 +44,8 @@ namespace AKC.VMS.FormDialog
 
             this.areaPanel = areaPanel;
             this.holesPanel = holesPanel;
-            this.tbHoleNG = tbHoleNG;
+            this.tbSave = tbHoleNG;
+            this.tbHoleNG = tbHoleNG.Copy();
             this.curParam = curParam;
 
             this.Resize += frm_SizeChanged;
@@ -95,9 +99,17 @@ namespace AKC.VMS.FormDialog
 
             lbIndexInfo.Text = $"{index + 1} / {tbHoleNG.Rows.Count}";
 
-
-
-            pbHoleImage.ImageLocation = CommonMethod.GetImageFullPath(rowIndex, curParam);
+            pointsDrawCircleOrigin.Clear();
+            var imgFullPath = CommonMethod.GetImageFullPath(rowIndex, curParam);
+            if (File.Exists(imgFullPath))
+            {
+                imgHole = new Bitmap(imgFullPath);
+            }
+            else
+            {
+                imgHole = null;
+            }
+            pbHoleImage.ImageLocation = imgFullPath;
 
             pbUnit.Invalidate();
             pbStrip.Invalidate();
@@ -108,7 +120,9 @@ namespace AKC.VMS.FormDialog
             curSelectedIndex++;
             if (curSelectedIndex >= tbHoleNG.Rows.Count)
             {
-                curSelectedIndex = 0;
+                //curSelectedIndex = 0;
+                curSelectedIndex = tbHoleNG.Rows.Count - 1;
+                return;
             }
             SelectHole(curSelectedIndex);
         }
@@ -117,7 +131,9 @@ namespace AKC.VMS.FormDialog
             curSelectedIndex--;
             if (curSelectedIndex < 0)
             {
-                curSelectedIndex = tbHoleNG.Rows.Count - 1;
+                //curSelectedIndex = tbHoleNG.Rows.Count - 1;
+                curSelectedIndex = 0;
+                return;
             }
             SelectHole(curSelectedIndex);
         }
@@ -316,7 +332,7 @@ namespace AKC.VMS.FormDialog
 
             if (curStrip != null && holesPanel != null && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip))
             {
-                
+
                 var colTbHoleCSV = CommonData.ColsNameTable.TbHoleCSV;
                 var colTbHoleNG = CommonData.ColsNameTable.TbHoleNG;
 
@@ -371,10 +387,10 @@ namespace AKC.VMS.FormDialog
             var pic = (sender as PictureBox);
             var g = e.Graphics;
 
-            if (curStrip!= null && holesPanel != null && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip)
+            if (curStrip != null && holesPanel != null && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip)
                 && strip.TryGetValue(curUnit, out List<DataRow> listHoleUnit))
             {
-                
+
                 var colTbHoleCSV = CommonData.ColsNameTable.TbHoleCSV;
                 var colTbHoleNG = CommonData.ColsNameTable.TbHoleNG;
 
@@ -411,10 +427,140 @@ namespace AKC.VMS.FormDialog
 
             }
         }
+        private (float xc, float yc, float r)? FindCircleFrom3Points(PointF p1, PointF p2, PointF p3)
+        {
+            float x1 = p1.X, y1 = p1.Y;
+            float x2 = p2.X, y2 = p2.Y;
+            float x3 = p3.X, y3 = p3.Y;
+
+            double a = x1 * (y2 - y3) - y1 * (x2 - x3) + x2 * y3 - x3 * y2;
+            if (Math.Abs(a) < 1e-10)
+                return null; // 3 điểm thẳng hàng
+
+            float x1Sq = x1 * x1 + y1 * y1;
+            float x2Sq = x2 * x2 + y2 * y2;
+            float x3Sq = x3 * x3 + y3 * y3;
+
+            float D = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2));
+
+            float xc = (x1Sq * (y2 - y3) + x2Sq * (y3 - y1) + x3Sq * (y1 - y2)) / D;
+            float yc = (x1Sq * (x3 - x2) + x2Sq * (x1 - x3) + x3Sq * (x2 - x1)) / D;
+
+            float r = (float)Math.Sqrt((xc - x1) * (xc - x1) + (yc - y1) * (yc - y1));
+
+            return (xc, yc, r);
+        }
+        private PointF C2W(float dispW, float dispH, float orgW, float orgH, PointF pC)
+        {
+            float ratio = CommonMethod.GetRatio(dispW, dispH, orgW, 0, orgH, 0, 1f);
+            var offsetX = CommonMethod.GetOffset(dispW, orgW, 0, ratio);
+            var offsetY = CommonMethod.GetOffset(dispH, orgH, 0, ratio);
+
+            var x = (pC.X - offsetX) / ratio;
+            var y = (pC.Y - offsetY) / ratio;
+            return new PointF(x, y);
+        }
+        private PointF W2C(float dispW, float dispH, float orgW, float orgH, PointF pW)
+        {
+            float ratio = CommonMethod.GetRatio(dispW, dispH, orgW, 0, orgH, 0, 1f);
+            var offsetX = CommonMethod.GetOffset(dispW, orgW, 0, ratio);
+            var offsetY = CommonMethod.GetOffset(dispH, orgH, 0, ratio);
+
+            var x = pW.X * ratio + offsetX;
+            var y = pW.Y * ratio + offsetY;
+            return new PointF(x, y);
+        }
+        List<PointF> pointsDrawCircleOrigin = new List<PointF>();
+        private void pbHoleImage_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (imgHole == null) return;
+            if (pointsDrawCircleOrigin.Count >= 3)
+            {
+                pointsDrawCircleOrigin.Clear();
+                pbHoleImage.Invalidate();
+                return;
+            }
+
+            var pic = (sender as PictureBox);
+
+            var pWSelected = C2W(pic.Width, pic.Height, imgHole.Width, imgHole.Height, new PointF(e.X, e.Y));
+            pointsDrawCircleOrigin.Add(pWSelected);
+            pbHoleImage.Invalidate();
+        }
+        float ratioPixel2Micro = 5f;
+        float fixedRadius = 0f;
+
 
         private void pbHoleImage_Paint(object sender, PaintEventArgs e)
         {
+            fixedRadius = 0f;
+            if (imgHole == null || pointsDrawCircleOrigin.Count == 0) return;
 
+            var pic = (sender as PictureBox);
+            var g = e.Graphics;
+            using (Pen pen = new Pen(Color.Yellow, 2f))
+            {
+                var pointsDrawCircleDisp = new List<PointF>();
+                foreach (var point in pointsDrawCircleOrigin)
+                {
+                    var pointDisp = W2C(pic.Width, pic.Height, imgHole.Width, imgHole.Height, point);
+                    pointsDrawCircleDisp.Add(pointDisp);
+                    g.DrawEllipse(pen, pointDisp.X - 2f, pointDisp.Y - 2f, 4f, 4f);
+                }
+                if (pointsDrawCircleOrigin.Count == 3)
+                {
+                    var circleOrg = FindCircleFrom3Points(pointsDrawCircleOrigin[0], pointsDrawCircleOrigin[1], pointsDrawCircleOrigin[2]);
+                    var circleDisp = FindCircleFrom3Points(pointsDrawCircleDisp[0], pointsDrawCircleDisp[1], pointsDrawCircleDisp[2]);
+                    if (circleOrg != null && circleDisp != null)
+                    {
+                        g.DrawEllipse(pen, circleDisp.Value.xc - circleDisp.Value.r, circleDisp.Value.yc - circleDisp.Value.r, circleDisp.Value.r * 2, circleDisp.Value.r * 2);
+                        g.DrawLine(pen, circleDisp.Value.xc - 5f, circleDisp.Value.yc, circleDisp.Value.xc + 5f, circleDisp.Value.yc);
+                        g.DrawLine(pen, circleDisp.Value.xc, circleDisp.Value.yc - 5f, circleDisp.Value.xc, circleDisp.Value.yc + 5f);
+
+                        fixedRadius = circleOrg.Value.r * ratioPixel2Micro;
+                        g.DrawString($"Radius: {fixedRadius.ToString("F3")}", new Font("Segoe UI Semibold", 12, FontStyle.Bold), Brushes.Red, circleDisp.Value.xc - circleDisp.Value.r / 2f, circleDisp.Value.yc - circleDisp.Value.r / 2f);
+                    }
+                }
+            }
+        }
+
+
+
+        private void btnFixHoleSize_Click(object sender, EventArgs e)
+        {
+            if (fixedRadius == 0f)
+            {
+                MessageBox.Show("Please select 3 points to fix hole size!", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            lbDefectSize.Text = fixedRadius.ToString("F3");
+            var colTbHoles = CommonData.ColsNameTable.TbHoleNG;
+            var rowIndex = tbHoleNG.Rows[curSelectedIndex];
+            if (rowIndex[colTbHoles.BottomSizeResult].NullString().ToUpper() == "NA")
+            {
+                rowIndex[colTbHoles.TopSize] = fixedRadius.ToString("F3");
+            }
+            else
+            {
+                rowIndex[colTbHoles.BottomSize] = fixedRadius.ToString("F3");
+            }
+        }
+        private void btnSaveAll_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("Are you sure you want to save?", "Warning", MessageBoxButtons.OKCancel) == DialogResult.OK)
+            {
+                for (int i = 0; i < tbHoleNG.Rows.Count; i++)
+                {
+                    for (int j = 0; j < tbHoleNG.Columns.Count; j++)
+                    {
+                        tbSave.Rows[i][j] = tbHoleNG.Rows[i][j];
+                    }
+                }
+                tbHoleNG.Clear();
+
+                this.DialogResult = DialogResult.OK;
+            }
         }
     }
 }

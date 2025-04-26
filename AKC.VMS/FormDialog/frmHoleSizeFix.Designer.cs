@@ -73,6 +73,9 @@
             this.btnPrev = new AKC.VMS.UICustom.ButtonCustom();
             this.lbIndexInfo = new System.Windows.Forms.Label();
             this.btnFixHoleSize = new AKC.VMS.UICustom.ButtonCustom();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.btnCancel = new AKC.VMS.UICustom.ButtonCustom();
+            this.btnSaveAll = new AKC.VMS.UICustom.ButtonCustom();
             this.panelHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.tableLayoutPanel1.SuspendLayout();
@@ -86,6 +89,7 @@
             this.tableLayoutPanel2.SuspendLayout();
             this.tableLayoutPanel3.SuspendLayout();
             this.tableLayoutPanel4.SuspendLayout();
+            this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
             // panelHeader
@@ -252,6 +256,7 @@
             this.pbHoleImage.TabIndex = 8;
             this.pbHoleImage.TabStop = false;
             this.pbHoleImage.Paint += new System.Windows.Forms.PaintEventHandler(this.pbHoleImage_Paint);
+            this.pbHoleImage.MouseDown += new System.Windows.Forms.MouseEventHandler(this.pbHoleImage_MouseDown);
             // 
             // panel8
             // 
@@ -559,10 +564,11 @@
             this.tableLayoutPanel3.Controls.Add(this.label, 0, 0);
             this.tableLayoutPanel3.Controls.Add(this.tableLayoutPanel4, 0, 7);
             this.tableLayoutPanel3.Controls.Add(this.btnFixHoleSize, 0, 4);
+            this.tableLayoutPanel3.Controls.Add(this.panel1, 0, 8);
             this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel3.Location = new System.Drawing.Point(984, 357);
             this.tableLayoutPanel3.Name = "tableLayoutPanel3";
-            this.tableLayoutPanel3.RowCount = 8;
+            this.tableLayoutPanel3.RowCount = 9;
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
@@ -571,6 +577,9 @@
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
             this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 80F));
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 45F));
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanel3.Size = new System.Drawing.Size(322, 300);
             this.tableLayoutPanel3.TabIndex = 9;
             // 
@@ -580,9 +589,9 @@
             this.lbDefectSize.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lbDefectSize.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbDefectSize.ForeColor = System.Drawing.Color.Gainsboro;
-            this.lbDefectSize.Location = new System.Drawing.Point(132, 94);
+            this.lbDefectSize.Location = new System.Drawing.Point(132, 73);
             this.lbDefectSize.Name = "lbDefectSize";
-            this.lbDefectSize.Size = new System.Drawing.Size(186, 30);
+            this.lbDefectSize.Size = new System.Drawing.Size(186, 23);
             this.lbDefectSize.TabIndex = 8;
             this.lbDefectSize.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -591,9 +600,9 @@
             this.label14.AutoSize = true;
             this.label14.Dock = System.Windows.Forms.DockStyle.Fill;
             this.label14.ForeColor = System.Drawing.Color.Gainsboro;
-            this.label14.Location = new System.Drawing.Point(4, 94);
+            this.label14.Location = new System.Drawing.Point(4, 73);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(121, 30);
+            this.label14.Size = new System.Drawing.Size(121, 23);
             this.label14.TabIndex = 7;
             this.label14.Text = "Defect Size:";
             this.label14.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -604,9 +613,9 @@
             this.lbDefectType.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lbDefectType.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbDefectType.ForeColor = System.Drawing.Color.Gainsboro;
-            this.lbDefectType.Location = new System.Drawing.Point(132, 63);
+            this.lbDefectType.Location = new System.Drawing.Point(132, 49);
             this.lbDefectType.Name = "lbDefectType";
-            this.lbDefectType.Size = new System.Drawing.Size(186, 30);
+            this.lbDefectType.Size = new System.Drawing.Size(186, 23);
             this.lbDefectType.TabIndex = 6;
             this.lbDefectType.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -615,9 +624,9 @@
             this.label12.AutoSize = true;
             this.label12.Dock = System.Windows.Forms.DockStyle.Fill;
             this.label12.ForeColor = System.Drawing.Color.Gainsboro;
-            this.label12.Location = new System.Drawing.Point(4, 63);
+            this.label12.Location = new System.Drawing.Point(4, 49);
             this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(121, 30);
+            this.label12.Size = new System.Drawing.Size(121, 23);
             this.label12.TabIndex = 5;
             this.label12.Text = "Defect Type:";
             this.label12.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -628,9 +637,9 @@
             this.lbPosition.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lbPosition.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbPosition.ForeColor = System.Drawing.Color.Gainsboro;
-            this.lbPosition.Location = new System.Drawing.Point(132, 32);
+            this.lbPosition.Location = new System.Drawing.Point(132, 25);
             this.lbPosition.Name = "lbPosition";
-            this.lbPosition.Size = new System.Drawing.Size(186, 30);
+            this.lbPosition.Size = new System.Drawing.Size(186, 23);
             this.lbPosition.TabIndex = 4;
             this.lbPosition.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -639,9 +648,9 @@
             this.label8.AutoSize = true;
             this.label8.Dock = System.Windows.Forms.DockStyle.Fill;
             this.label8.ForeColor = System.Drawing.Color.Gainsboro;
-            this.label8.Location = new System.Drawing.Point(4, 32);
+            this.label8.Location = new System.Drawing.Point(4, 25);
             this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(121, 30);
+            this.label8.Size = new System.Drawing.Size(121, 23);
             this.label8.TabIndex = 3;
             this.label8.Text = "Position:";
             this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -654,7 +663,7 @@
             this.lbArray.ForeColor = System.Drawing.Color.Gainsboro;
             this.lbArray.Location = new System.Drawing.Point(132, 1);
             this.lbArray.Name = "lbArray";
-            this.lbArray.Size = new System.Drawing.Size(186, 30);
+            this.lbArray.Size = new System.Drawing.Size(186, 23);
             this.lbArray.TabIndex = 2;
             this.lbArray.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -665,7 +674,7 @@
             this.label.ForeColor = System.Drawing.Color.Gainsboro;
             this.label.Location = new System.Drawing.Point(4, 1);
             this.label.Name = "label";
-            this.label.Size = new System.Drawing.Size(121, 30);
+            this.label.Size = new System.Drawing.Size(121, 23);
             this.label.TabIndex = 1;
             this.label.Text = "Array:";
             this.label.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -681,12 +690,12 @@
             this.tableLayoutPanel4.Controls.Add(this.btnPrev, 0, 0);
             this.tableLayoutPanel4.Controls.Add(this.lbIndexInfo, 1, 0);
             this.tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel4.Location = new System.Drawing.Point(1, 218);
+            this.tableLayoutPanel4.Location = new System.Drawing.Point(1, 169);
             this.tableLayoutPanel4.Margin = new System.Windows.Forms.Padding(0);
             this.tableLayoutPanel4.Name = "tableLayoutPanel4";
             this.tableLayoutPanel4.RowCount = 1;
             this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.Size = new System.Drawing.Size(320, 81);
+            this.tableLayoutPanel4.Size = new System.Drawing.Size(320, 80);
             this.tableLayoutPanel4.TabIndex = 0;
             // 
             // btnNext
@@ -711,9 +720,10 @@
             this.btnNext.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnNext.IconSize = 70;
             this.btnNext.IsUseThemeColor = false;
-            this.btnNext.Location = new System.Drawing.Point(243, 3);
+            this.btnNext.Location = new System.Drawing.Point(241, 1);
+            this.btnNext.Margin = new System.Windows.Forms.Padding(1);
             this.btnNext.Name = "btnNext";
-            this.btnNext.Size = new System.Drawing.Size(74, 75);
+            this.btnNext.Size = new System.Drawing.Size(78, 78);
             this.btnNext.TabIndex = 2;
             this.btnNext.TextColor = System.Drawing.Color.Gainsboro;
             this.btnNext.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -742,9 +752,10 @@
             this.btnPrev.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnPrev.IconSize = 70;
             this.btnPrev.IsUseThemeColor = false;
-            this.btnPrev.Location = new System.Drawing.Point(3, 3);
+            this.btnPrev.Location = new System.Drawing.Point(1, 1);
+            this.btnPrev.Margin = new System.Windows.Forms.Padding(1);
             this.btnPrev.Name = "btnPrev";
-            this.btnPrev.Size = new System.Drawing.Size(74, 75);
+            this.btnPrev.Size = new System.Drawing.Size(78, 78);
             this.btnPrev.TabIndex = 0;
             this.btnPrev.TextColor = System.Drawing.Color.Gainsboro;
             this.btnPrev.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -759,7 +770,7 @@
             this.lbIndexInfo.ForeColor = System.Drawing.Color.Gainsboro;
             this.lbIndexInfo.Location = new System.Drawing.Point(83, 0);
             this.lbIndexInfo.Name = "lbIndexInfo";
-            this.lbIndexInfo.Size = new System.Drawing.Size(154, 81);
+            this.lbIndexInfo.Size = new System.Drawing.Size(154, 80);
             this.lbIndexInfo.TabIndex = 3;
             this.lbIndexInfo.Text = "1000 / 1000";
             this.lbIndexInfo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -788,16 +799,100 @@
             this.btnFixHoleSize.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.btnFixHoleSize.IconSize = 50;
             this.btnFixHoleSize.IsUseThemeColor = false;
-            this.btnFixHoleSize.Location = new System.Drawing.Point(1, 125);
+            this.btnFixHoleSize.Location = new System.Drawing.Point(1, 97);
             this.btnFixHoleSize.Margin = new System.Windows.Forms.Padding(0);
             this.btnFixHoleSize.Name = "btnFixHoleSize";
             this.tableLayoutPanel3.SetRowSpan(this.btnFixHoleSize, 3);
-            this.btnFixHoleSize.Size = new System.Drawing.Size(320, 92);
+            this.btnFixHoleSize.Size = new System.Drawing.Size(320, 71);
             this.btnFixHoleSize.TabIndex = 9;
             this.btnFixHoleSize.Text = "Size Fix";
             this.btnFixHoleSize.TextColor = System.Drawing.Color.Gainsboro;
             this.btnFixHoleSize.Theme = AKC.VMS.UICustom.Theme.Dark;
             this.btnFixHoleSize.UseVisualStyleBackColor = false;
+            this.btnFixHoleSize.Click += new System.EventHandler(this.btnFixHoleSize_Click);
+            // 
+            // panel1
+            // 
+            this.tableLayoutPanel3.SetColumnSpan(this.panel1, 2);
+            this.panel1.Controls.Add(this.btnCancel);
+            this.panel1.Controls.Add(this.btnSaveAll);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(1, 250);
+            this.panel1.Margin = new System.Windows.Forms.Padding(0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(320, 49);
+            this.panel1.TabIndex = 11;
+            // 
+            // btnCancel
+            // 
+            this.btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnCancel.AutoIconColor = false;
+            this.btnCancel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.btnCancel.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.btnCancel.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnCancel.BorderRadius = 0;
+            this.btnCancel.BorderSize = 1;
+            this.btnCancel.Checked = false;
+            this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.btnCancel.FlatAppearance.BorderColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnCancel.FlatAppearance.BorderSize = 0;
+            this.btnCancel.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnCancel.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCancel.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCancel.ForeColor = System.Drawing.Color.Tomato;
+            this.btnCancel.HideText = false;
+            this.btnCancel.IconChar = FontAwesome.Sharp.IconChar.Close;
+            this.btnCancel.IconColor = System.Drawing.Color.Tomato;
+            this.btnCancel.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnCancel.IconSize = 35;
+            this.btnCancel.IsUseThemeColor = false;
+            this.btnCancel.Location = new System.Drawing.Point(159, 1);
+            this.btnCancel.Margin = new System.Windows.Forms.Padding(0);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(160, 47);
+            this.btnCancel.TabIndex = 11;
+            this.btnCancel.Text = "Cancel";
+            this.btnCancel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnCancel.TextColor = System.Drawing.Color.Tomato;
+            this.btnCancel.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnCancel.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnCancel.UseVisualStyleBackColor = false;
+            // 
+            // btnSaveAll
+            // 
+            this.btnSaveAll.AutoIconColor = false;
+            this.btnSaveAll.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.btnSaveAll.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.btnSaveAll.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnSaveAll.BorderRadius = 0;
+            this.btnSaveAll.BorderSize = 1;
+            this.btnSaveAll.Checked = false;
+            this.btnSaveAll.FlatAppearance.BorderColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnSaveAll.FlatAppearance.BorderSize = 0;
+            this.btnSaveAll.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.btnSaveAll.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.btnSaveAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSaveAll.Font = new System.Drawing.Font("Segoe UI Semibold", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSaveAll.ForeColor = System.Drawing.Color.DodgerBlue;
+            this.btnSaveAll.HideText = false;
+            this.btnSaveAll.IconChar = FontAwesome.Sharp.IconChar.FloppyDisk;
+            this.btnSaveAll.IconColor = System.Drawing.Color.DodgerBlue;
+            this.btnSaveAll.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnSaveAll.IconSize = 35;
+            this.btnSaveAll.IsUseThemeColor = false;
+            this.btnSaveAll.Location = new System.Drawing.Point(1, 1);
+            this.btnSaveAll.Margin = new System.Windows.Forms.Padding(0);
+            this.btnSaveAll.Name = "btnSaveAll";
+            this.btnSaveAll.Size = new System.Drawing.Size(160, 47);
+            this.btnSaveAll.TabIndex = 10;
+            this.btnSaveAll.Text = "Save All";
+            this.btnSaveAll.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnSaveAll.TextColor = System.Drawing.Color.DodgerBlue;
+            this.btnSaveAll.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnSaveAll.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnSaveAll.UseVisualStyleBackColor = false;
+            this.btnSaveAll.Click += new System.EventHandler(this.btnSaveAll_Click);
             // 
             // frmHoleSizeFix
             // 
@@ -830,6 +925,7 @@
             this.tableLayoutPanel3.PerformLayout();
             this.tableLayoutPanel4.ResumeLayout(false);
             this.tableLayoutPanel4.PerformLayout();
+            this.panel1.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -880,6 +976,9 @@
         private System.Windows.Forms.Label lbDefectType;
         private System.Windows.Forms.Label lbPosition;
         private System.Windows.Forms.Label lbArray;
+        private UICustom.ButtonCustom btnSaveAll;
+        private System.Windows.Forms.Panel panel1;
+        private UICustom.ButtonCustom btnCancel;
     }
 }
 

@@ -1539,7 +1539,31 @@ namespace AKC.VMS.FormView
 
             return bm;
         }
-
+        private bool UpdateTableHoleNGToDB(DataTable tbUpdate)
+        {
+            bool saveSucess;
+            if (useGetTbFromDb)
+            {
+                saveSucess = DbMethod.UpdateDefectCodeAll(tbUpdate, curParam);
+            }
+            else
+            {
+                //lưu vào file .result
+                string fileName = CommonMethod.GetPathClassificationFile(curParam);
+                saveSucess = FileHelper.WriteResultClassification(tbHoleNG, fileName);
+            }
+            return saveSucess;
+        }
+        private DataTable GetUpdateTable()
+        {
+            var tbUpdate = tbHoleNG.Copy();
+            foreach (DataRow row in tbHoleRemoved.Rows)
+            {
+                tbUpdate.Rows.Add(row.ItemArray);
+            }
+            tbUpdate.Columns.Remove(colTbHoles.Selected);
+            return tbUpdate;
+        }
         private bool Save(bool refreshPage = true)
         {
             //if (!changeFlag)
@@ -1551,22 +1575,8 @@ namespace AKC.VMS.FormView
             SplashWaitForm.Show();
 
             bool saveSucess;
-            var tbUpdate = tbHoleNG.Copy();
-            foreach (DataRow row in tbHoleRemoved.Rows)
-            {
-                tbUpdate.Rows.Add(row.ItemArray);
-            }
-            tbUpdate.Columns.Remove(colTbHoles.Selected);
-            if (useGetTbFromDb)
-            {
-                saveSucess = DbMethod.UpdateDefectCodeAll(tbUpdate, curParam);
-            }
-            else
-            {
-                //lưu vào file .result
-                string fileName = CommonMethod.GetPathClassificationFile(curParam);
-                saveSucess = FileHelper.WriteResultClassification(tbHoleNG, fileName);
-            }
+            var tbUpdate = GetUpdateTable();
+            saveSucess = UpdateTableHoleNGToDB(tbUpdate);
             if (saveSucess) saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
             if (saveSucess)
             {
@@ -2205,11 +2215,13 @@ namespace AKC.VMS.FormView
         {
             //0개도 저장 20241008
             //if (tbHoleNG.IsNullOrEmpty()) return;
-            ClearAllClassifyByAiHoleFlags();
+            
             frmSelectNotDefect f = new frmSelectNotDefect();
             var result = f.ShowDialog();
             if (result == DialogResult.OK)
             {
+                ClearAllClassifyByAiHoleFlags();
+
                 if (f.NotDefectCodeSelected != "") //trường hợp chọn not defect
                 {
                     bool updateDbSucess = true;
@@ -2431,7 +2443,15 @@ namespace AKC.VMS.FormView
         private void btnHoleSizeFix_Click(object sender, EventArgs e)
         {
             frmHoleSizeFix frmHoleSizeFix = new frmHoleSizeFix(areaPanel, holesPanel, tbHoleNG, curParam);
-            frmHoleSizeFix.ShowDialog();
+            if (frmHoleSizeFix.ShowDialog() == DialogResult.OK)
+            {
+                var tbUpdate = GetUpdateTable();
+                if (UpdateTableHoleNGToDB(tbUpdate))
+                {
+                    MessageBox.Show("Save success!");
+                    RefreshViewPage();
+                }
+            }
         }
     }
 }
