@@ -183,6 +183,19 @@ namespace AKC.VMS.Common
             string pathFolder = GetPathInspFolder(param);
             return Path.Combine(pathFolder, param.Time + "_Classification.result");
         }
+        public static string GetPathClassificationTGVFile(this ParamsValue param,
+                                                            string stripX, string stripY,
+                                                            string unitX, string unitY)
+        {
+            string pathFolder = GetPathInspFolder(param);
+            return Path.Combine(pathFolder, param.Time + "_" + stripX + "_" + stripY + "_" + unitX + "_" + unitY + ".csv");
+        }
+        public static string GetPathMergeTGVFile(this ParamsValue param)
+        {
+            string pathInspecLayer = GetPathInspecLayer(param);
+            string pathPanel = Directory.GetParent(pathInspecLayer).FullName;
+            return Path.Combine(pathPanel, param.LotID + param.PanelNo + "_Datas" + ".xlsx");
+        }
         public static string GetPathCSVDrillDataFile(this ParamsValue param)
         {
             var layer = CommonData.IsTopLayer ? param.TopLayer : param.BottomLayer;

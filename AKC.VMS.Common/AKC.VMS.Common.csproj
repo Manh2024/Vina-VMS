@@ -62,6 +62,7 @@
   <ItemGroup>
     <Compile Include="DataBase\DbMethod.cs" />
     <Compile Include="DataBase\DbQuery.cs" />
+    <Compile Include="Tool\DataTableHelper.cs" />
     <Compile Include="Tool\FileHelper.cs" />
     <Compile Include="TranslateHelper.cs" />
     <Compile Include="CommonObj.cs" />

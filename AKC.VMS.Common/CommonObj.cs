@@ -83,6 +83,113 @@ namespace AKC.VMS.Common
         public string HotKey { get; set; }
         public bool DefectUse { get; set; }
     }
+    public class HoleInspection
+    {
+        public int ID { get; set; }
+        public string Code { get; set; }
+        public int Line { get; set; }
+        public int Row { get; set; }
+        public string DX { get; set; }
+        public string DY { get; set; }
+        public string SX { get; set; }
+        public string SY { get; set; }
+        public string RX { get; set; }
+        public string RY { get; set; }
+        public string DevX { get; set; }
+        public string DevY { get; set; }
+        public string TopSize { get; set; }
+        public string Ratio { get; set; }
+        public string BottomSize { get; set; }
+        public string Area { get; set; }
+        public string TopSizeR { get; set; }
+        public string RatioR { get; set; }
+        public string BottomSizeR { get; set; }
+        public string AreaR { get; set; }
+        public string Result { get; set; }
+        public int StripX { get; set; }
+        public int StripY { get; set; }
+        public int UnitX { get; set; }
+        public int UnitY { get; set; }
+        public string HoleSize { get; set; }
+        public string JobID { get; set; }
+        public string Roundness { get; set; }
+        public string ShiftR { get; set; }
+        public string FixedHole { get; set; }
+        public string ClassificationName { get; set; }
+
+        public HoleInspection(string[] splLine)
+        {
+            ID = splLine[0].ToInt();
+            Code = splLine[1];
+            Line = splLine[2].ToInt();
+            Row = splLine[3].ToInt();
+            DX = splLine[4];
+            DY = splLine[5];
+            SX = splLine[6];
+            SY = splLine[7];
+            RX = splLine[8];
+            RY = splLine[9];
+            DevX = splLine[10];
+            DevY = splLine[11];
+            TopSize = splLine[12];
+            Ratio = splLine[13];
+            BottomSize = splLine[14];
+            Area = splLine[15];
+            TopSizeR = splLine[16];
+            RatioR = splLine[17];
+            BottomSizeR = splLine[18];
+            AreaR = splLine[19];
+            Result = splLine[20];
+            StripX = splLine[21].ToInt();
+            StripY = splLine[22].ToInt();
+            UnitX = splLine[23].ToInt();
+            UnitY = splLine[24].ToInt();
+            HoleSize = splLine[25];
+            JobID = splLine[26];
+            Roundness = splLine[27];
+            ShiftR = splLine[28];
+
+            if (splLine.Count() > 29)
+            { 
+                FixedHole = splLine[29];
+            }
+            if (splLine.Count() > 30)
+            {
+                ClassificationName = splLine[30];
+            }
+        }
+    }
+    public class HoleMergeTGV
+    {
+        public string ID { get; set; }
+        public string LotNo { get; set; }
+        public string Line { get; set; }
+        public string Row { get; set; }
+        public string X { get; set; }
+        public string Y { get; set; }
+        public string TopSize { get; set; }
+        public string WaistSize { get; set; }
+        public string BottomSize { get; set; }
+        public string TopRoundness { get; set; }
+        public string WaistRoundness { get; set; }
+        public string BottomRoundness { get; set; }
+        public string Result { get; set; }
+        public string SX { get; set; }
+        public string SY { get; set; }
+        public string DevX { get; set; }
+        public string DevY { get; set; }
+        public string Top2 { get; set; }
+        public string TNormal { get; set; }
+        public string Waist2 { get; set; }
+        public string WNormal { get; set; }
+        public string Bottom2 { get; set; }
+        public string BNormal { get; set; }
+        public string DrillX { get; set; }
+        public string DrillY { get; set; }
+        public string TopClassification { get; set; }
+        public string WaistClassification { get; set; }
+        public string BottomClassification { get; set; }
+    }
     public class ColumnsTableName
     {
         public ColumnsNameSettingProg TbSettingParam { get; } = new ColumnsNameSettingProg();

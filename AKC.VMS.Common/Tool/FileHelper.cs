@@ -225,7 +225,7 @@ namespace AKC.VMS.Common.Tool
                 MessageBox.Show("Write report file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
-        public static bool WriteResultClassification(DataTable dataTable, string fileName)
+        public static bool WriteResultClassification(DataTable dataTable, string fileName, string split_character = ";")
         {
             bool saveSucess = false;
             try
@@ -238,7 +238,7 @@ namespace AKC.VMS.Common.Tool
                         sw.Write(dataTable.Columns[i]);
                         if (i < dataTable.Columns.Count - 1)
                         {
-                            sw.Write(";");
+                            sw.Write(split_character);
                         }
                     }
                     sw.Write(sw.NewLine);
@@ -251,7 +251,7 @@ namespace AKC.VMS.Common.Tool
                             sw.Write(row[i].ToString());
                             if (i < dataTable.Columns.Count - 1)
                             {
-                                sw.Write(";");
+                                sw.Write(split_character);
                             }
                         }
                         sw.Write(sw.NewLine);
@@ -318,7 +318,91 @@ namespace AKC.VMS.Common.Tool
             }
             return dt;
         }
+        public static List<HoleInspection> ReadInspFileToTable(ParamsValue param)
+        {
+            var pathInsp = CommonMethod.GetPathInspFiles(param);
 
+            List<HoleInspection>[] ArrayList_HoleInsps = new List<HoleInspection>[pathInsp.Length];
+
+            //index of column in file insp
+            byte Result = 20;
+
+            Parallel.For(0, pathInsp.Length, (i) =>
+            {
+                string pathFile = pathInsp[i];
+                ArrayList_HoleInsps[i] = new List<HoleInspection>();
+                if (File.Exists(pathFile))
+                {
+                    try
+                    {
+                        bool isLockFile = IsFileLocked(pathFile);
+                        if (isLockFile)
+                        {
+                            var pathTemp = Path.GetTempFileName();
+                            File.Copy(pathFile, pathTemp, true);
+                            pathFile = pathTemp;
+                        }
+
+                        var lines = ReadAllLines(pathFile, true);
+                        for (int j = 1; j < lines.Length; j++)
+                        {
+                            var line = lines[j];
+                            var splLine = line.Split(',');
+                            if (splLine.Length < Result) { continue; }
+                            HoleInspection tmp = new HoleInspection(splLine);
+
+                            ArrayList_HoleInsps[i].Add(tmp);
+                        }
+                        if (isLockFile)
+                        {
+                            File.Delete(pathFile);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Read file insp err!");
+                    }
+                }
+            });
+
+            List<HoleInspection> holes = new List<HoleInspection>();
+            foreach (var holeinsp in ArrayList_HoleInsps)
+            {
+                holes.AddRange(holeinsp);
+                //holeinsp.Clear();
+            }
+
+            var sorted = holes.OrderBy(row => row.StripX)
+                            .ThenBy(row => row.StripY)
+                            .ThenBy(row => row.UnitX)
+                            .ThenBy(row => row.UnitY)
+                            .ThenBy(row => row.ID).ToList();
+ 
+            return sorted;
+        }
+        public static List<HoleInspection> ReadInspFileToTableTGV(string pathFile)
+        {
+            try
+            {
+                var holeInsp = new List<HoleInspection>();
+
+                var lines = File.ReadAllLines(pathFile);
+                if (lines.Length > 0)
+                {
+                    for (int i = 1; i < lines.Length; i++)
+                    {
+                        string[] rowData = lines[i].Split(',');
+                        holeInsp.Add(new HoleInspection(rowData));
+                    }
+                }
+                return holeInsp;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Read file insp err!");
+                return null;
+            }
+        }
         private static DataTable ReadInspFileToTable(ParamsValue param, string pathResult)
         {
             var pathInsp = CommonMethod.GetPathInspFiles(param);

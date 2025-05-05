@@ -1577,6 +1577,14 @@ namespace AKC.VMS.FormView
             bool saveSucess;
             var tbUpdate = GetUpdateTable();
             saveSucess = UpdateTableHoleNGToDB(tbUpdate);
+
+            if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+            {
+                // Save File CSV Unit for TGV
+                var ret = SaveUnitFileTGV();
+                if (!ret) MessageBox.Show("Save Unit File TGV Failure");
+            }
+
             if (saveSucess) saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
             if (saveSucess)
             {
@@ -1639,6 +1647,65 @@ namespace AKC.VMS.FormView
             }
             return saveSucess;
         }
+
+        private bool SaveUnitFileTGV()
+        {
+            bool saveSucess = true;
+            List<HoleInspection> holeInspections = FileHelper.ReadInspFileToTable(curParam);
+
+            // Fill Classification Name from tbHoleNG to TbHoleTGV
+            var idToNameMap = tbHoleNG.AsEnumerable()
+             .Where(r => !r.IsNull("HoleID") && !r.IsNull("DefectCode"))
+             .ToDictionary(
+                 r => r["HoleID"].ToString(),
+                 r => r["DefectCode"].ToString()
+             );
+
+            // Group By Unit
+            var UnitGrouped = holeInspections.GroupBy(row => new
+            {
+                StripX = row.StripX,
+                StripY = row.StripY,
+                UnitX = row.UnitX,
+                UnitY = row.UnitY
+            });
+
+            int unit_number = UnitGrouped.Count();
+            bool[] isSuccesses = new bool[unit_number];
+
+            Parallel.For(0, unit_number, (i) =>
+            {
+                var group = UnitGrouped.ElementAt(i);
+                int stripX = group.Key.StripX;
+                int stripY = group.Key.StripY;
+                int unitX = group.Key.UnitX;
+                int unitY = group.Key.UnitY;
+
+                var holeInsps = group.ToList();
+
+                foreach (var row in holeInsps)
+                {
+                    var id = row.ID.ToString();
+
+                    if (row.Result == "NG")
+                    {
+                        string DefectName = CommonMethod.GetDefectName(idToNameMap[id]);
+                        row.ClassificationName = DefectName;
+                    }
+                    else
+                    {
+                        row.ClassificationName = "OK";
+                    }
+                }
+
+                string CSVfileName = CommonMethod.GetPathClassificationTGVFile(curParam,
+                                                stripX.ToString(), stripY.ToString(), unitX.ToString(), unitY.ToString());
+                isSuccesses[i] = FileHelper.WriteResultClassification(DataTableHelper.ToDataTable(holeInsps), CSVfileName, ",");
+            });
+            saveSucess = isSuccesses.All(x => x);
+            return saveSucess;
+        }
+
         private void InitWhenChangeModel()
         {
             foreach (Control item in flPanelDefectView.Controls)
