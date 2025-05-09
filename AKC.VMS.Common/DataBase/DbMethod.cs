@@ -80,7 +80,7 @@ namespace AKC.VMS.Common.DataBase
         public static bool IsAllSampleType(ParamsValue param)
         {
             var layer = CommonData.IsTopLayer ? param.TopLayer : param.BottomLayer;
-            string query = $"select 1 from McsLotInfo where Date = '{param.Date}' and Time = '{param.Time}' and LotNo = '{param.LotID}' and LayerName = '{layer}' and IsAll = 1";
+            string query = $"select 1 from McsLotInfo where JobId = '{param.JobID}' and RecipeId = '{param.RecipeID}' and LotNo = '{param.LotID}' and LayerName = '{layer}' and IsAll = 1";
             var aaa = DbExecute.ExecuteScalar(query);
             return aaa != null;
         }
