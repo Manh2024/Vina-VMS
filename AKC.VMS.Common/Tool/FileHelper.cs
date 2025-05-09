@@ -113,7 +113,7 @@ namespace AKC.VMS.Common.Tool
                 }
                 else
                 {
-                    nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + "(ALL).csv";
+                    nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + "-ALL.csv";
                     smsFilePath = Path.Combine(savePathITS + "(ALL)", nameFileSave);
                 }
                 try
