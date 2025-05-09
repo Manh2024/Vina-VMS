@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AKC.VMS.Common.DataBase;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
@@ -102,15 +103,30 @@ namespace AKC.VMS.Common.Tool
                                      $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param).Replace("\\", "/").Replace("//", "/")},{row[colName.ImagePath].NullString()}");
                     }
                 }
-                string nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + ".csv";
-                string destinationFilePath = Path.Combine(savePathITS, nameFileSave);
+                bool isAll = DbMethod.IsAllSampleType(param);
+                string nameFileSave;
+                string smsFilePath;
+                if (!isAll)
+                {
+                    nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + ".csv";
+                    smsFilePath = Path.Combine(savePathITS, nameFileSave);
+                }
+                else
+                {
+                    nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + "(ALL).csv";
+                    smsFilePath = Path.Combine(savePathITS + "(ALL)", nameFileSave);
+                }
                 try
                 {
-                    File.Copy(ITS_pathfile, destinationFilePath, true);
+                    if (!Directory.Exists(Path.GetDirectoryName(smsFilePath)))
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(smsFilePath));
+                    }
+                    File.Copy(ITS_pathfile, smsFilePath, true);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-
+                    MessageBox.Show("SMS Data Save Error: \r\n" + ex.StackTrace, "Error!");
                 }
                 #region modify ITS
                 //modify ITS as Samsung request 2024.Dec.04

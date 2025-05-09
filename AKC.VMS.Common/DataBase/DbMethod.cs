@@ -77,6 +77,13 @@ namespace AKC.VMS.Common.DataBase
 
             return aaa != null;
         }
+        public static bool IsAllSampleType(ParamsValue param)
+        {
+            var layer = CommonData.IsTopLayer ? param.TopLayer : param.BottomLayer;
+            string query = $"select 1 from McsLotInfo where Date = '{param.Date}' and Time = '{param.Time}' and LotNo = '{param.LotID}' and LayerName = '{layer}'";
+            var aaa = DbExecute.ExecuteScalar(query);
+            return aaa != null;
+        }
         public static bool UpdateProgSetting(string paramName, string value)
         {
             string query = $"update vms_set set {paramName} = '{value}'";
