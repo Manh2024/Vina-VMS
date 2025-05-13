@@ -304,6 +304,10 @@ namespace AKC.VMS
                     fd.Reload_AI_Models();
                     fd.Focus();
                 }
+                else if(currentChildForm is frmExportITSData fe)
+                {
+                    fe.UpdateSettingChange();
+                }
             }
         }
 

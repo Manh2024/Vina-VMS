@@ -30,5 +30,25 @@ namespace AKC.VMS.Common.Tool
 
             return dataTable;
         }
+        public static List<T> DataTableToList<T>(DataTable table) where T : new()
+        {
+            List<T> list = new List<T>();
+
+            foreach (DataRow row in table.Rows)
+            {
+                T obj = new T();
+                foreach (DataColumn column in table.Columns)
+                {
+                    PropertyInfo prop = typeof(T).GetProperty(column.ColumnName);
+                    if (prop != null && row[column] != DBNull.Value)
+                    {
+                        prop.SetValue(obj, Convert.ChangeType(row[column], prop.PropertyType), null);
+                    }
+                }
+                list.Add(obj);
+            }
+
+            return list;
+        }
     }
 }

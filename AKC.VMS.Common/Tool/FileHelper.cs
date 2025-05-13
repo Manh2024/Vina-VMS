@@ -385,7 +385,6 @@ namespace AKC.VMS.Common.Tool
             foreach (var holeinsp in ArrayList_HoleInsps)
             {
                 holes.AddRange(holeinsp);
-                //holeinsp.Clear();
             }
 
             var sorted = holes.OrderBy(row => row.StripX)
@@ -396,26 +395,33 @@ namespace AKC.VMS.Common.Tool
  
             return sorted;
         }
-        public static List<HoleInspection> ReadInspFileToTableTGV(string pathFile)
+        public static DataTable ReadCSVFileToTable(string pathFile)
         {
+            DataTable dataTable = new DataTable();
             try
             {
-                var holeInsp = new List<HoleInspection>();
-
-                var lines = File.ReadAllLines(pathFile);
-                if (lines.Length > 0)
+                using (StreamReader sr = new StreamReader(pathFile))
                 {
-                    for (int i = 1; i < lines.Length; i++)
+                    string[] headers = sr.ReadLine().Split(',');
+
+                    // Create Column in DataTable from Header
+                    foreach (string header in headers)
                     {
-                        string[] rowData = lines[i].Split(',');
-                        holeInsp.Add(new HoleInspection(rowData));
+                        dataTable.Columns.Add(header);
                     }
+
+                    // Read line CSV, Add DataTable
+                    while (!sr.EndOfStream)
+                    {
+                        string[] rows = sr.ReadLine().Split(',');
+                        dataTable.Rows.Add(rows);
+                    }  
                 }
-                return holeInsp;
+                return dataTable;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Read file insp err!");
+                MessageBox.Show(ex.Message + "\r\n" + ex.StackTrace, "Read CSV drill data err!");
                 return null;
             }
         }

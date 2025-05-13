@@ -116,7 +116,7 @@ namespace AKC.VMS.Common
         public string ShiftR { get; set; }
         public string FixedHole { get; set; }
         public string ClassificationName { get; set; }
-
+        public HoleInspection() { }
         public HoleInspection(string[] splLine)
         {
             ID = splLine[0].ToInt();
@@ -159,37 +159,134 @@ namespace AKC.VMS.Common
             }
         }
     }
-    public class HoleMergeTGV
+    public class LotData
     {
-        public string ID { get; set; }
-        public string LotNo { get; set; }
-        public string Line { get; set; }
-        public string Row { get; set; }
-        public string X { get; set; }
-        public string Y { get; set; }
-        public string TopSize { get; set; }
-        public string WaistSize { get; set; }
-        public string BottomSize { get; set; }
-        public string TopRoundness { get; set; }
-        public string WaistRoundness { get; set; }
-        public string BottomRoundness { get; set; }
-        public string Result { get; set; }
-        public string SX { get; set; }
-        public string SY { get; set; }
-        public string DevX { get; set; }
-        public string DevY { get; set; }
-        public string Top2 { get; set; }
-        public string TNormal { get; set; }
-        public string Waist2 { get; set; }
-        public string WNormal { get; set; }
-        public string Bottom2 { get; set; }
-        public string BNormal { get; set; }
-        public string DrillX { get; set; }
-        public string DrillY { get; set; }
-        public string TopClassification { get; set; }
-        public string WaistClassification { get; set; }
-        public string BottomClassification { get; set; }
+        public List<string> Line = new List<string>();
+        public List<string> Row = new List<string>();
+
+        public List<string> Result = new List<string>();
+        public List<string> ResultType = new List<string>();
+
+        public List<double> RX = new List<double>();
+        public List<double> RY = new List<double>();
+
+        public List<double> SX = new List<double>();
+        public List<double> SY = new List<double>();
+
+        public string Model = "";
+        public string FileName = "";
+        public List<string> ID = new List<string>();
+        public bool IsNGPnl = false;
+
+        public List<string> UnitNum = new List<string>();
+
+        public string CouponID = "";
+        public String LotNo = "";
+        public String PnlNo = "";
+
+        public double TopNG = 0.0;
+        public double WaistNG = 0.0;
+        public double BottomNG = 0.0;
+
+        public List<double> TopRoundness = new List<double>();
+        public List<double> WaistRoundness = new List<double>();
+        public List<double> BottomRoundness = new List<double>();
+
+        public List<double> TopRoundness2 = new List<double>();
+        public List<double> WaistRoundness2 = new List<double>();
+        public List<double> BottomRoundness2 = new List<double>();
+
+
+        public List<double> PositionAccuracyX = new List<double>();
+        public List<double> PositionAccuracyY = new List<double>();
+
+        public List<double> TopDiameters = new List<double>();
+        public List<double> WaistDiameters = new List<double>();
+        public List<double> BottomDiameters = new List<double>();
+
+        public List<double> WaistDevX = new List<double>();
+        public List<double> WaistDevY = new List<double>();
+
+        public List<double> TopDevX = new List<double>();
+        public List<double> TopDevY = new List<double>();
+
+        public List<KeyValuePair<double, double>> TopNormal = new List<KeyValuePair<double, double>>();
+        public List<KeyValuePair<double, double>> WaistNormal = new List<KeyValuePair<double, double>>();
+        public List<KeyValuePair<double, double>> BottomNormal = new List<KeyValuePair<double, double>>();
+
+        public double TopStdev = 0;
+        public double WaistStdev = 0;
+        public double BottomStdev = 0;
+
+        public List<string> TopClassification = new List<string>();
+        public List<string> WaistClassification = new List<string>();
+        public List<string> BottomClassification = new List<string>();
+
+        public double MakeNormal(double x, double mean, double stdDev)
+        {
+            //double exponent = Math.Exp(-0.5 * Math.Pow((x - mean) / stdDev, 2));
+            //return  (1 / (stdDev * Math.Sqrt(2 * Math.PI))) * exponent;
+
+            double exponent = Math.Exp(-0.5 * Math.Pow((x - mean) / stdDev, 2));
+            double coefficient = 1 / (stdDev * Math.Sqrt(2 * Math.PI));
+            return coefficient * exponent;
+        }
     }
+
+    public class ReportData
+    {
+        public double t_roundness = 0;
+        public double w_roundness = 0;
+        public double b_roundness = 0;
+        public double t_max = 0;
+        public double w_max = 0;
+        public double b_max = 0;
+        public double t_min = 999;
+        public double w_min = 999;
+        public double b_min = 999;
+        public double t_ave = 0;
+        public double w_ave = 0;
+        public double b_ave = 0;
+        public double temp_t_stdDev = 0;
+        public double temp_w_stdDev = 0;
+        public double temp_b_stdDev = 0;
+        public double t_stdev = 0;
+        public double w_stdev = 0;
+        public double b_stdev = 0;
+        public double t_cp = 0;
+        public double w_cp = 0;
+        public double b_cp = 0;
+        public double t_cpk = 0;
+        public double w_cpk = 0;
+        public double b_cpk = 0;
+        public double out_dev = 0;
+        public double in_dev = 0;
+
+        public int cnt_total = 0;
+        public int cnt_zero = 0;
+        public int cnt_ng = 0;
+        public int topstandard = 0;
+        public int waiststandard = 0;
+        public int bottomstandard = 0;
+        public int total_cnt = 0;
+
+        public string measure_time = "";
+        public string input_ip = "";
+        public string model = "";
+        public string lotnum = "";
+        public string okng = "";
+        public string result = "";
+
+        public int TopMaxNG = 0;
+        public int TopMinNG = 0;
+        public int WaistMaxNG = 0;
+        public int WaistMinNG = 0;
+        public int BottomMaxNG = 0;
+        public int BottomMinNG = 0;
+        public Dictionary<(int, int), int> Tfrequency = new Dictionary<(int, int), int>();
+        public Dictionary<(int, int), int> Wfrequency = new Dictionary<(int, int), int>();
+    }
+
     public class ColumnsTableName
     {
         public ColumnsNameSettingProg TbSettingParam { get; } = new ColumnsNameSettingProg();

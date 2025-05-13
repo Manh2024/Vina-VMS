@@ -43,4 +43,10 @@ namespace AKC.VMS.Common
     {
         KCC_P2
     }
+    public enum SubLayer
+    {
+        T,
+        W,
+        B
+    }
 }

@@ -10,6 +10,13 @@ using System.IO;
 using AKC.VMS.UICustom;
 using AKC.VMS.FormDialog;
 using System.Diagnostics;
+using AKC.VMS.Common.Tool;
+using System.Reflection;
+using System.Web.UI.WebControls;
+using System.Threading.Tasks;
+using Aspose.Cells;
+using Aspose.Cells.Drawing;
+using Aspose.Cells.Charts;
 
 namespace AKC.VMS.FormView
 {
@@ -132,6 +139,7 @@ namespace AKC.VMS.FormView
         public frmExportITSData()
         {
             InitializeComponent();
+            btnMergeFileTGV.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
         }
 
         private void label2_Click(object sender, EventArgs e)
@@ -150,7 +158,7 @@ namespace AKC.VMS.FormView
             btnTopReport.Enabled = false;
             btnBottomReport.Enabled = false;
             btnExportTopIts.Enabled = false;
-            btnExportBottomIts.Enabled = false;        
+            btnExportBottomIts.Enabled = false;
             topITStable.Clear();
             botITStable.Clear();
             classtableTop.Clear();
@@ -164,6 +172,7 @@ namespace AKC.VMS.FormView
             //search thông tin dữ liệu mà đã được Phân loại
             btnITSReport.Enabled = false;
             btnClassifiicateReport.Enabled = false;
+            btnMergeFileTGV.Enabled = false;
             btnResult.Enabled = false;
             btnTopDetail.Enabled = false;
             btnBotDetail.Enabled = false;
@@ -240,7 +249,7 @@ namespace AKC.VMS.FormView
             dgv.Dock = DockStyle.Fill;
             dgv.DataSource = dataTable;
             dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            dgv.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 10, FontStyle.Bold);
         }
 
         private void LoadCsvToDataTable(string filePath, DataTable dataTable, bool NotReport,bool addHeader)
@@ -564,6 +573,7 @@ namespace AKC.VMS.FormView
             if (e.RowIndex < 0) return;
             btnITSReport.Enabled = true;
             btnClassifiicateReport.Enabled = true;
+            btnMergeFileTGV.Enabled = true;
             btnBotDetail.Enabled = true;
             btnTopDetail.Enabled = true;
             btnResult.Enabled = true;
@@ -1392,7 +1402,7 @@ namespace AKC.VMS.FormView
                 }
 
             }
-        }                 
+        }
         private void buttonCustom2_Click(object sender, EventArgs e)
         {
             if (frmdetailDefect == null || frmdetailDefect.IsDisposed)
@@ -1409,6 +1419,1004 @@ namespace AKC.VMS.FormView
             frmdetailDefect.LoadData(top_tbDefectDetail.DTable);
             frmdetailDefect.ShowDialog();
             frmdetailDefect.Focus();
+        }
+
+        ParamsValue curParam;
+        private int GetUnitNumber()
+        {
+            //curParam.SubLayer = "T";
+            var unitTgvFiles = Directory.GetFiles(CommonMethod.GetPathInspFolder(curParam),
+                                                "*.csv", SearchOption.TopDirectoryOnly);
+            var groupedFiles = unitTgvFiles
+                                .Select(file => new
+                                {
+                                    FullPath = file,
+                                    FileName = Path.GetFileNameWithoutExtension(file),
+                                    Parts = Path.GetFileNameWithoutExtension(file).Split('_')
+                                })
+                                .GroupBy(x => x.Parts[0]);
+
+            var sortedUnitGroup = groupedFiles.LastOrDefault()
+                                .Where(x => x.Parts.Length > 4) // Avoid IndexOutOfRange
+                                .OrderBy(x => TryParseSafe(x.Parts[1]))
+                                .ThenBy(x => TryParseSafe(x.Parts[2]))
+                                .ThenBy(x => TryParseSafe(x.Parts[3]))
+                                .ThenBy(x => TryParseSafe(x.Parts[4]))
+                                .ToList();
+
+            return sortedUnitGroup.Count();
+        }
+        int TryParseSafe(string input) => int.TryParse(input, out var num) ? num : int.MinValue;
+        public void UpdateSettingChange()
+        {
+            btnMergeFileTGV.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
+        }
+        private void btnMergeFileTGV_Click(object sender, EventArgs e)
+        {
+            SplashWaitForm.Show();
+
+            List<string> slPanle = new List<string>();
+            for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
+            {
+                if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
+                {
+                    slPanle.Add(gdvworkPanelInfor.Rows[i].Cells["PanelNo"].Value.ToString());
+                }
+            }
+            if (slPanle.Count <= 0)
+            {
+                MessageBox.Show("Please select the data to generate the report!");
+                return;
+            }
+
+            if (curParam == null) curParam = new ParamsValue();
+
+            foreach (var element in listDataInfor)
+            {
+                if (slPanle.Contains(element.PanelNo))
+                {
+                    var date = element.Date;
+                    var tool = txtModel.Text;
+                    var lotID = txt_LotID.Text;
+                    var panelNo = element.PanelNo;
+                    var topLayer = element.Layer_Top;
+                    var bottomLayer = element.Layer_Bottom;
+
+
+                    if (curParam.Date == date ||
+                        curParam.LotID != lotID ||
+                        curParam.Tool != tool ||
+                        curParam.TopLayer != topLayer ||
+                        curParam.BottomLayer != bottomLayer)
+                    {
+                        curParam.Date = date;
+                        curParam.LotID = lotID;
+                        curParam.Tool = tool;
+                        curParam.PanelNo = panelNo;
+                        curParam.TopLayer = topLayer;
+                        curParam.BottomLayer = bottomLayer;
+                    }
+                }
+            }
+
+            //curParam.T_W_B_Layer = "";
+            var pathMergeTGVFile = CommonMethod.GetPathMergeTGVFile(curParam);
+            int unit_num = GetUnitNumber();
+
+            //****************************************************************************************//
+            LotData[] lotDatas = new LotData[unit_num];
+            int subLayerNum = Enum.GetNames(typeof(SubLayer)).Length;
+
+            Parallel.For(0, unit_num, (i) =>
+            {
+                List<HoleInspection>[] HoleTGVs = new List<HoleInspection>[subLayerNum];
+
+                for (int j = 0; j < subLayerNum; j++)
+                {
+                    //curParam.SubLayer = ... ;
+                    var unitTgvFiles = Directory.GetFiles(CommonMethod.GetPathInspFolder(curParam),
+                                                        "*.csv", SearchOption.TopDirectoryOnly);
+
+                    var groupedFiles = unitTgvFiles
+                        .Select(file => new
+                        {
+                            FullPath = file,
+                            FileName = Path.GetFileNameWithoutExtension(file),
+                            Parts = Path.GetFileNameWithoutExtension(file).Split('_')
+                        })
+                        .GroupBy(x => x.Parts[0]);
+
+                    var sortedUnitGroup = groupedFiles.LastOrDefault()
+                                .Where(x => x.Parts.Length > 4) // Avoid IndexOutOfRange
+                                .OrderBy(x => TryParseSafe(x.Parts[1]))
+                                .ThenBy(x => TryParseSafe(x.Parts[2]))
+                                .ThenBy(x => TryParseSafe(x.Parts[3]))
+                                .ThenBy(x => TryParseSafe(x.Parts[4]))
+                                .ToList();
+
+                    var dataTables = FileHelper.ReadCSVFileToTable(sortedUnitGroup[i].FullPath);
+                    HoleTGVs[j] = DataTableHelper.DataTableToList<HoleInspection>(dataTables);
+                }
+
+                int row_num = HoleTGVs[0].Count;
+
+                LotData lotData = new LotData();
+
+                lotData.PnlNo = curParam.PanelNo;
+                lotData.LotNo = curParam.LotID;
+                lotData.Model = curParam.Tool;
+                lotData.CouponID = (i + 1).ToString();
+
+                for (int r = 0; r < row_num; r++)
+                {
+                    var TopHoleTGVs = HoleTGVs[(int)SubLayer.T];
+                    var WaistHoleTGVs = HoleTGVs[(int)SubLayer.W];
+                    var BottomHoleTGVs = HoleTGVs[(int)SubLayer.B];
+
+                    #region Common Information
+                    lotData.Line.Add(TopHoleTGVs[r].Line.ToString());
+                    lotData.Row.Add(TopHoleTGVs[r].Row.ToString());
+                    lotData.SX.Add(double.TryParse(TopHoleTGVs[r].SX, out double SX) ? SX : 0);
+                    lotData.SY.Add(double.TryParse(TopHoleTGVs[r].SY, out double SY) ? SY : 0);
+                    lotData.RX.Add(double.TryParse(TopHoleTGVs[r].RX, out double RX) ? RX : 0);
+                    lotData.RY.Add(double.TryParse(TopHoleTGVs[r].RY, out double RY) ? RY : 0);
+
+                    lotData.PositionAccuracyX.Add(lotData.SX[r] - lotData.RX[r]);
+                    lotData.PositionAccuracyY.Add(lotData.SY[r] - lotData.RY[r]);
+                    lotData.Result.Add(TopHoleTGVs[r].Result);
+                    lotData.UnitNum.Add(TopHoleTGVs[r].UnitX.ToString());
+                    lotData.ResultType.Add("");
+
+                    lotData.ID.Add(TopHoleTGVs[r].ID.ToString());
+                    #endregion
+
+                    #region Top Information
+                    //****************************** TOP ******************************//
+                    lotData.TopDiameters.Add(Convert.ToDouble(TopHoleTGVs[r].BottomSize));
+                    lotData.TopRoundness.Add(double.TryParse(TopHoleTGVs[r].Roundness, out double roundnessT) ? roundnessT : 0);
+                    lotData.TopRoundness2.Add(double.TryParse(TopHoleTGVs[r].FixedHole, out double fixedHoleT) ? fixedHoleT : 0);
+                    lotData.TopDevX.Add(Convert.ToDouble(TopHoleTGVs[r].DevX));
+                    lotData.TopDevY.Add(Convert.ToDouble(TopHoleTGVs[r].DevY));
+                    lotData.TopClassification.Add(TopHoleTGVs[r].ClassificationName);
+
+                    if (TopHoleTGVs[r].Result == "NG")
+                    {
+                        lotData.Result[lotData.TopDiameters.Count - 1] = "NG";
+                        lotData.TopNG += 1.0;
+                        lotData.IsNGPnl = true;
+
+                        if (TopHoleTGVs[r].BottomSizeR == "NG")
+                        {
+                            lotData.ResultType[lotData.TopDiameters.Count - 1] = "TSize";
+                        }
+                    }
+                    #endregion
+
+                    #region Waist Information
+                    //****************************** WAIST ******************************//
+                    lotData.WaistDiameters.Add(Convert.ToDouble(WaistHoleTGVs[r].BottomSize));
+                    lotData.WaistRoundness.Add(double.TryParse(WaistHoleTGVs[r].Roundness, out double roundnessW) ? roundnessW : 0);
+                    lotData.WaistRoundness2.Add(double.TryParse(WaistHoleTGVs[r].FixedHole, out double fixedHoleW) ? fixedHoleW : 0);
+                    lotData.WaistDevX.Add(Convert.ToDouble(WaistHoleTGVs[r].DevX));
+                    lotData.WaistDevY.Add(Convert.ToDouble(WaistHoleTGVs[r].DevY));
+                    lotData.WaistClassification.Add(WaistHoleTGVs[r].ClassificationName);
+
+                    if (WaistHoleTGVs[r].Result == "NG")
+                    {
+                        lotData.Result[lotData.WaistDiameters.Count - 1] = "NG";
+                        lotData.WaistNG += 1.0;
+                        lotData.IsNGPnl = true;
+
+                        if (WaistHoleTGVs[r].BottomSizeR == "NG")
+                        {
+                            lotData.ResultType[lotData.WaistDiameters.Count - 1] = "WSize";
+                        }
+                    }
+                    #endregion
+
+                    #region Bottom Information
+                    //****************************** BOTTOM ******************************//
+                    lotData.BottomDiameters.Add(Convert.ToDouble(BottomHoleTGVs[r].BottomSize));
+                    lotData.BottomRoundness.Add(double.TryParse(BottomHoleTGVs[r].Roundness, out double roundnessB) ? roundnessB : 0);
+                    lotData.BottomRoundness2.Add(double.TryParse(BottomHoleTGVs[r].FixedHole, out double fixedHoleB) ? fixedHoleB : 0);
+                    lotData.BottomClassification.Add(BottomHoleTGVs[r].ClassificationName);
+
+
+                    if (BottomHoleTGVs[r].Result == "NG")
+                    {
+                        lotData.Result[lotData.BottomDiameters.Count - 1] = "NG";
+                        lotData.BottomNG += 1.0;
+                        lotData.IsNGPnl = true;
+
+                        if (BottomHoleTGVs[r].BottomSizeR == "NG")
+                        {
+                            lotData.ResultType[lotData.BottomDiameters.Count - 1] = "BSize";
+                        }
+                    }
+                    #endregion
+
+                    lotDatas[i] = lotData;
+                }
+            });
+
+            var ListLotDatas = lotDatas.ToList();   // List of Merge Data
+            var DrillDataTable = ReadDrillInfo();   // DataTable of Drill Data
+            var ret = MakeExcel(pathMergeTGVFile, ListLotDatas, DrillDataTable);
+
+            SplashWaitForm.Close();
+
+            if (ret) MessageBox.Show(lotDatas[0].LotNo + " Saved Success \n");
+            else MessageBox.Show(lotDatas[0].LotNo + " Save Failure! \n");
+        }
+
+        public bool MakeExcel(string fileExcelPath, List<LotData> lotdatas, DataTable drillDataTable)
+        {
+            var pathResources = Path.Combine(Directory.GetCurrentDirectory(), "Resources");
+            string filePath = Path.Combine(pathResources, "TGV_Base.xlsx"); // Path Base File - Chart Template 
+
+            Workbook workbook = new Workbook(filePath);
+
+            var colDrillName = CommonData.ColsNameTable.TbHoleCSV;
+
+            #region Update (Remove/Create) Sheet Base
+            if (lotdatas.Count() <= 25)
+            { 
+                for (int i = 0; i < 25 - lotdatas.Count(); i++)
+                {
+                    workbook.Worksheets.RemoveAt(lotdatas.Count);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < lotdatas.Count() - 25; i++)
+                {
+                    var copiedSheet = workbook.Worksheets.Insert(25 + i, SheetType.Worksheet);
+                    copiedSheet.Copy(workbook.Worksheets[24]);
+                }
+            }
+            #endregion
+
+            #region Chart Sheet
+            Worksheet worksheet = workbook.Worksheets[lotdatas.Count()];
+
+            ReportData rd = MakeReportData(lotdatas);
+
+            //Model
+            Cell cell = worksheet.Cells[3, 2];
+            cell.PutValue(rd.model);
+
+            //LotNo
+            cell = worksheet.Cells[3, 6];
+            cell.PutValue(rd.lotnum);
+
+            //Max T W B
+            cell = worksheet.Cells[8, 2];
+            cell.PutValue(rd.t_max);
+
+            cell = worksheet.Cells[8, 3];
+            cell.PutValue(rd.w_max);
+
+            cell = worksheet.Cells[8, 4];
+            cell.PutValue(rd.b_max);
+
+            //Avg
+            cell = worksheet.Cells[9, 2];
+            cell.PutValue(rd.t_ave);
+
+            cell = worksheet.Cells[9, 3];
+            cell.PutValue(rd.w_ave);
+
+            cell = worksheet.Cells[9, 4];
+            cell.PutValue(rd.b_ave);
+
+            //Min
+            cell = worksheet.Cells[10, 2];
+            cell.PutValue(rd.t_min);
+
+            cell = worksheet.Cells[10, 3];
+            cell.PutValue(rd.w_min);
+
+            cell = worksheet.Cells[10, 4];
+            cell.PutValue(rd.b_min);
+
+            //Range
+            cell = worksheet.Cells[11, 2];
+            cell.PutValue(rd.t_max - rd.t_min);
+
+            cell = worksheet.Cells[11, 3];
+            cell.PutValue(rd.w_max - rd.w_min);
+
+            cell = worksheet.Cells[11, 4];
+            cell.PutValue(rd.b_max - rd.b_min);
+
+            //Cp
+            cell = worksheet.Cells[12, 2];
+            cell.PutValue(rd.t_cp);
+
+            cell = worksheet.Cells[12, 3];
+            cell.PutValue(rd.w_cp);
+
+            cell = worksheet.Cells[12, 4];
+            cell.PutValue(rd.b_cp);
+
+            //Cpk
+            cell = worksheet.Cells[13, 2];
+            cell.PutValue(rd.t_cpk);
+
+            cell = worksheet.Cells[13, 3];
+            cell.PutValue(rd.w_cpk);
+
+            cell = worksheet.Cells[13, 4];
+            cell.PutValue(rd.b_cpk);
+
+            //TW
+            cell = worksheet.Cells[14, 2];
+            cell.PutValue(rd.t_ave - rd.w_ave);
+
+            cell = worksheet.Cells[14, 4];
+            cell.PutValue(rd.b_ave - rd.w_ave);
+
+            //TB
+            cell = worksheet.Cells[15, 2];
+            cell.PutValue(rd.t_ave - rd.b_ave);
+
+            //Roundness
+            cell = worksheet.Cells[16, 2];
+            cell.PutValue(rd.t_roundness);
+
+            cell = worksheet.Cells[16, 3];
+            cell.PutValue(rd.w_roundness);
+
+            cell = worksheet.Cells[16, 4];
+            cell.PutValue(rd.b_roundness);
+
+            //Thickness
+            //TA
+
+            // Total Quantity
+            cell = worksheet.Cells[38, 1];
+            cell.PutValue(rd.cnt_total);
+
+            // OK Quantity
+            cell = worksheet.Cells[38, 2];
+            cell.PutValue(rd.cnt_total - rd.cnt_ng);
+
+            // NG Quantity
+            cell = worksheet.Cells[38, 3];
+            cell.PutValue(rd.cnt_ng);
+
+            // % OK
+            cell = worksheet.Cells[39, 2];
+            cell.PutValue(Convert.ToDouble(rd.cnt_total - rd.cnt_ng) / Convert.ToDouble(rd.cnt_total));
+
+            // % NG
+            cell = worksheet.Cells[39, 3];
+            cell.PutValue(Convert.ToDouble(rd.cnt_ng) / Convert.ToDouble(rd.cnt_total));
+
+            //DefectMap
+            cell = worksheet.Cells[47, 7];
+            cell.PutValue("Top Max Over");
+
+            cell = worksheet.Cells[47, 8];
+            cell.PutValue(rd.TopMaxNG);
+
+            cell = worksheet.Cells[48, 7];
+            cell.PutValue("Top Min Over");
+
+            cell = worksheet.Cells[48, 8];
+            cell.PutValue(rd.TopMinNG);
+
+            cell = worksheet.Cells[49, 7];
+            cell.PutValue("Waist Max Over");
+
+            cell = worksheet.Cells[49, 8];
+            cell.PutValue(rd.WaistMaxNG);
+
+            cell = worksheet.Cells[50, 7];
+            cell.PutValue("Waist Min Over");
+
+            cell = worksheet.Cells[50, 8];
+            cell.PutValue(rd.WaistMinNG);
+
+            cell = worksheet.Cells[51, 7];
+            cell.PutValue("Bottom Max Over");
+
+            cell = worksheet.Cells[51, 8];
+            cell.PutValue(rd.BottomMaxNG);
+
+            cell = worksheet.Cells[52, 7];
+            cell.PutValue("Bottom Min Over");
+
+            cell = worksheet.Cells[52, 8];
+            cell.PutValue(rd.BottomMinNG);
+
+            // Image
+            //int Image = worksheet.Pictures.Add(47, 0, rootpath + "/Chart.png");
+            // Change Size of Chart.png
+            //Picture picture = worksheet.Pictures[Image];
+            //picture.Width = 480;
+            //picture.Height = 350;
+
+            //Accuracy 
+            //X MAX Min NG
+            double DevXMax = 0;
+            double DevXMin = 999;
+            double DevXNG = 0;
+            double DevYMax = 0;
+            double DevYMin = 999;
+            double DevYNG = 0;
+
+            foreach (var d in lotdatas)
+            {
+                if (DevXMax < d.TopDevX.Max())
+                    DevXMax = d.TopDevX.Max();
+
+                if (DevXMin > d.TopDevX.Min())
+                    DevXMin = d.TopDevX.Min();
+
+                foreach (var n in d.TopDevX)
+                {
+                    if (n < -10 || n > 10)
+                        DevXNG++;
+                }
+
+                if (DevYMax < d.TopDevY.Max())
+                    DevYMax = d.TopDevY.Max();
+
+                if (DevYMin > d.TopDevY.Min())
+                    DevYMin = d.TopDevY.Min();
+
+                foreach (var n in d.TopDevY)
+                {
+                    if (n < -10 || n > 10)
+                        DevYNG++;
+                }
+
+            }
+
+            cell = worksheet.Cells[8, 12];
+            cell.PutValue(DevXMax);
+
+            cell = worksheet.Cells[8, 13];
+            cell.PutValue(DevXMin);
+
+            cell = worksheet.Cells[8, 14];
+            cell.PutValue(DevXNG);
+
+            cell = worksheet.Cells[10, 12];
+            cell.PutValue(DevYMax);
+
+            cell = worksheet.Cells[10, 13];
+            cell.PutValue(DevYMin);
+
+            cell = worksheet.Cells[10, 14];
+            cell.PutValue(DevYNG);
+
+            //Distributon
+            //Top 
+            cell = worksheet.Cells[34, 11];
+            cell.PutValue(rd.t_ave);
+
+            cell = worksheet.Cells[34, 12];
+            cell.PutValue(rd.t_max);
+
+            cell = worksheet.Cells[34, 13];
+            cell.PutValue(rd.t_min);
+
+            //Waist
+            cell = worksheet.Cells[44, 11];
+            cell.PutValue(rd.w_ave);
+
+            cell = worksheet.Cells[44, 12];
+            cell.PutValue(rd.w_max);
+
+            cell = worksheet.Cells[44, 13];
+            cell.PutValue(rd.w_min);
+
+            //Bottom
+            cell = worksheet.Cells[54, 11];
+            cell.PutValue(rd.b_ave);
+
+            cell = worksheet.Cells[54, 12];
+            cell.PutValue(rd.b_max);
+
+            cell = worksheet.Cells[54, 13];
+            cell.PutValue(rd.b_min);
+
+            int tmp = 0;
+            // Top Frequency
+            foreach (var tf in rd.Tfrequency)
+            {
+
+                cell = worksheet.Cells[3 + tmp, 18];
+                cell.PutValue(tf.Key.Item2);
+
+                cell = worksheet.Cells[3 + tmp, 19];
+                cell.PutValue(tf.Value);
+
+                tmp++;
+
+            }
+
+            tmp = 0;
+            // Waist Frequency
+            foreach (var tf in rd.Wfrequency)
+            {
+
+                cell = worksheet.Cells[3 + tmp, 20];
+                cell.PutValue(tf.Value);
+
+                tmp++;
+            }
+            #endregion
+
+            #region Data Sheet
+            for (int i = 0; i < lotdatas.Count(); i++)
+            {
+                worksheet = workbook.Worksheets[i];
+                worksheet.Cells.SetColumnWidth(1, 14);
+                worksheet.Cells.SetColumnWidth(4, 12);
+                worksheet.Cells.SetColumnWidth(14, 12);
+                worksheet.Cells.SetColumnWidth(15, 12);
+
+                worksheet.Name = lotdatas[i].CouponID;
+
+                cell = worksheet.Cells[0, 0];
+                cell.PutValue("ID");
+
+                cell = worksheet.Cells[0, 1];
+                cell.PutValue("Lot No");
+
+                cell = worksheet.Cells[0, 2];
+                cell.PutValue("Line");
+
+                cell = worksheet.Cells[0, 3];
+                cell.PutValue("Row");
+
+                cell = worksheet.Cells[0, 4];
+                cell.PutValue("X");
+
+                cell = worksheet.Cells[0, 5];
+                cell.PutValue("Y");
+
+                cell = worksheet.Cells[0, 6];
+                cell.PutValue("Top");
+
+                cell = worksheet.Cells[0, 7];
+                cell.PutValue("Waist");
+
+                cell = worksheet.Cells[0, 8];
+                cell.PutValue("Bottom");
+
+                cell = worksheet.Cells[0, 9];
+                cell.PutValue("T-R");
+
+                cell = worksheet.Cells[0, 10];
+                cell.PutValue("W-R");
+
+                cell = worksheet.Cells[0, 11];
+                cell.PutValue("B-R");
+
+                cell = worksheet.Cells[0, 12];
+                cell.PutValue("Result");
+
+                cell = worksheet.Cells[0, 13];
+                cell.PutValue("");
+
+                cell = worksheet.Cells[0, 14];
+                cell.PutValue("SX");
+
+                cell = worksheet.Cells[0, 15];
+                cell.PutValue("SY");
+
+                cell = worksheet.Cells[0, 16];
+                cell.PutValue("DevX");
+
+                cell = worksheet.Cells[0, 17];
+                cell.PutValue("DevY");
+
+                cell = worksheet.Cells[0, 20];
+                cell.PutValue("Top");
+
+                cell = worksheet.Cells[0, 21];
+                cell.PutValue("TNormal");
+
+                cell = worksheet.Cells[0, 22];
+                cell.PutValue("Waist");
+
+                cell = worksheet.Cells[0, 23];
+                cell.PutValue("WNormal");
+
+                cell = worksheet.Cells[0, 24];
+                cell.PutValue("Bottom");
+
+                cell = worksheet.Cells[0, 25];
+                cell.PutValue("BNormal");
+
+                cell = worksheet.Cells[0, 27];
+                cell.PutValue("DrillX");
+
+                cell = worksheet.Cells[0, 28];
+                cell.PutValue("DrillY");
+
+                cell = worksheet.Cells[0, 30];
+                cell.PutValue("Top Classification");
+
+                cell = worksheet.Cells[0, 31];
+                cell.PutValue("Waist Classification");
+
+                cell = worksheet.Cells[0, 32];
+                cell.PutValue("Bottom Classification");
+
+                for (int j = 0; j < lotdatas[i].Result.Count; j++)
+                {
+                    cell = worksheet.Cells[1 + j, 0];
+                    cell.PutValue(lotdatas[i].ID[j]);
+
+                    cell = worksheet.Cells[1 + j, 1];
+                    cell.PutValue(lotdatas[i].LotNo);
+
+                    cell = worksheet.Cells[1 + j, 2];
+                    cell.PutValue(lotdatas[i].Line[j]);
+
+                    cell = worksheet.Cells[1 + j, 3];
+                    cell.PutValue(lotdatas[i].Row[j]);
+
+                    cell = worksheet.Cells[1 + j, 4];
+                    cell.PutValue(lotdatas[i].RX[j]);
+
+                    cell = worksheet.Cells[1 + j, 5];
+                    cell.PutValue(lotdatas[i].RY[j]);
+
+                    cell = worksheet.Cells[1 + j, 6];
+                    if (lotdatas[i].TopDiameters.Count == 0)
+                    {
+                        cell.PutValue("0");
+
+                    }
+                    else
+                    {
+                        cell.PutValue(lotdatas[i].TopDiameters[j]);
+                    }
+
+                    cell = worksheet.Cells[1 + j, 7];
+                    if (lotdatas[i].WaistDiameters.Count == 0)
+                    {
+                        cell.PutValue(0);
+                    }
+                    else
+                    {
+                        cell.PutValue(lotdatas[i].WaistDiameters[j]);
+                    }
+
+                    cell = worksheet.Cells[1 + j, 8];
+                    if (lotdatas[i].BottomDiameters.Count == 0)
+                    {
+                        cell.PutValue("0");
+                    }
+                    else
+                    {
+                        cell.PutValue(lotdatas[i].BottomDiameters[j]);
+                    }
+
+                    cell = worksheet.Cells[1 + j, 9];
+                    if (lotdatas[i].TopRoundness.Count == 0)
+                    {
+                        cell.PutValue("0");
+                    }
+                    else
+                    {
+                        cell.PutValue(lotdatas[i].TopRoundness[j]);
+                    }
+                    cell = worksheet.Cells[1 + j, 10];
+                    if (lotdatas[i].WaistRoundness.Count == 0)
+                    {
+                        cell.PutValue(0);
+                    }
+                    else
+                    {
+                        cell.PutValue(lotdatas[i].WaistRoundness[j]);
+                    }
+
+                    cell = worksheet.Cells[1 + j, 11];
+                    if (lotdatas[i].BottomRoundness.Count == 0)
+                    {
+                        cell.PutValue("0");
+                    }
+                    else
+                    {
+                        cell.PutValue(lotdatas[i].BottomRoundness[j]);
+                    }
+
+                    cell = worksheet.Cells[1 + j, 12];
+                    cell.PutValue(lotdatas[i].Result[j]);
+
+                    cell = worksheet.Cells[1 + j, 13];
+                    cell.PutValue("");
+
+                    cell = worksheet.Cells[1 + j, 14];
+                    cell.PutValue(lotdatas[i].SX[j]);
+
+                    cell = worksheet.Cells[1 + j, 15];
+                    cell.PutValue(lotdatas[i].SY[j]);
+
+                    cell = worksheet.Cells[1 + j, 16];
+                    cell.PutValue(lotdatas[i].TopDevX[j]);
+
+                    cell = worksheet.Cells[1 + j, 17];
+                    cell.PutValue(lotdatas[i].TopDevY[j]);
+
+                    //normal
+                    cell = worksheet.Cells[1 + j, 20];
+                    cell.PutValue(lotdatas[i].TopNormal[j].Key);
+
+                    cell = worksheet.Cells[1 + j, 21];
+                    cell.PutValue(lotdatas[i].TopNormal[j].Value);
+
+                    cell = worksheet.Cells[1 + j, 22];
+                    cell.PutValue(lotdatas[i].WaistNormal[j].Key);
+
+                    cell = worksheet.Cells[1 + j, 23];
+                    cell.PutValue(lotdatas[i].WaistNormal[j].Value);
+
+                    cell = worksheet.Cells[1 + j, 24];
+                    cell.PutValue(lotdatas[i].BottomNormal[j].Key);
+
+                    cell = worksheet.Cells[1 + j, 25];
+                    cell.PutValue(lotdatas[i].BottomNormal[j].Value);
+
+                    // Drill (X, Y)
+                    cell = worksheet.Cells[1 + j, 27];
+                    cell.PutValue(drillDataTable.Rows[lotdatas[i].ID[j].ToInt()][colDrillName.X]);
+
+                    cell = worksheet.Cells[1 + j, 28];
+                    cell.PutValue(drillDataTable.Rows[lotdatas[i].ID[j].ToInt()][colDrillName.Y]);
+
+                    // Classification Name
+                    cell = worksheet.Cells[1 + j, 30];
+                    cell.PutValue(lotdatas[i].TopClassification[j]);
+
+                    cell = worksheet.Cells[1 + j, 31];
+                    cell.PutValue(lotdatas[i].WaistClassification[j]);
+
+                    cell = worksheet.Cells[1 + j, 32];
+                    cell.PutValue(lotdatas[i].BottomClassification[j]);
+
+                }
+            }
+            #endregion
+
+            try
+            {
+                workbook.Save(fileExcelPath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
+        private ReportData MakeReportData(List<LotData> lotdatas)
+        {
+            ReportData rd = new ReportData();
+            foreach (var lotdata in lotdatas)
+            {
+
+                rd.model = lotdata.Model;
+                rd.lotnum = lotdata.LotNo;
+                rd.t_roundness += lotdata.TopRoundness.Average();
+                rd.w_roundness += lotdata.WaistRoundness.Average();
+                rd.b_roundness += lotdata.BottomRoundness.Average();
+
+                if (rd.t_max < lotdata.TopDiameters.Max())
+                    rd.t_max = lotdata.TopDiameters.Max();
+                if (rd.w_max < lotdata.WaistDiameters.Max())
+                    rd.w_max = lotdata.WaistDiameters.Max();
+                if (rd.b_max < lotdata.BottomDiameters.Max())
+                    rd.b_max = lotdata.BottomDiameters.Max();
+
+                //if (rd.t_min > lotdata.TopDiameters.Where(x => x != 0).Min())
+                //    rd.t_min = lotdata.TopDiameters.Where(x => x != 0).Min();
+                //if (rd.w_min > lotdata.WaistDiameters.Where(x => x != 0).Min())
+                //    rd.w_min = lotdata.WaistDiameters.Where(x => x != 0).Min();
+                //if (rd.b_min > lotdata.BottomDiameters.Where(x => x != 0).Min())
+                //    rd.b_min = lotdata.BottomDiameters.Where(x => x != 0).Min();
+                if (rd.t_min > lotdata.TopDiameters.Min())
+                    rd.t_min = lotdata.TopDiameters.Min();
+                if (rd.w_min > lotdata.WaistDiameters.Min())
+                    rd.w_min = lotdata.WaistDiameters.Min();
+                if (rd.b_min > lotdata.BottomDiameters.Min())
+                    rd.b_min = lotdata.BottomDiameters.Min();
+
+                rd.t_ave += lotdata.TopDiameters.Average();
+                rd.w_ave += lotdata.WaistDiameters.Average();
+                rd.b_ave += lotdata.BottomDiameters.Average();
+
+                double tmpavg = lotdata.TopDiameters.Average();
+                foreach (var td in lotdata.TopDiameters)
+                    rd.temp_t_stdDev += (tmpavg - td) * (tmpavg - td);
+
+                rd.t_stdev += Math.Sqrt((rd.temp_t_stdDev / lotdata.TopDiameters.Count()));
+                rd.temp_t_stdDev = 0;
+
+                tmpavg = lotdata.WaistDiameters.Average();
+                foreach (var td in lotdata.WaistDiameters)
+                    rd.temp_w_stdDev += (tmpavg - td) * (tmpavg - td);
+
+                rd.w_stdev += Math.Sqrt((rd.temp_w_stdDev / lotdata.WaistDiameters.Count()));
+                rd.temp_w_stdDev = 0;
+
+                tmpavg = lotdata.BottomDiameters.Average();
+                foreach (var td in lotdata.BottomDiameters)
+                    rd.temp_b_stdDev += (tmpavg - td) * (tmpavg - td);
+
+                rd.b_stdev += Math.Sqrt((rd.temp_b_stdDev / lotdata.BottomDiameters.Count()));
+                rd.temp_b_stdDev = 0;
+
+                rd.cnt_zero += lotdata.TopDiameters.Count(n => n == 0);
+                rd.cnt_zero += lotdata.WaistDiameters.Count(n => n == 0);
+                rd.cnt_zero += lotdata.BottomDiameters.Count(n => n == 0);
+
+                rd.cnt_ng += lotdata.Result.Count(s => s == "NG");
+                rd.cnt_total += lotdata.TopDiameters.Count();
+            }
+
+            rd.t_roundness = rd.t_roundness / lotdatas.Count;
+            rd.w_roundness = rd.w_roundness / lotdatas.Count;
+            rd.b_roundness = rd.b_roundness / lotdatas.Count;
+            rd.t_ave = rd.t_ave / lotdatas.Count;
+            rd.w_ave = rd.w_ave / lotdatas.Count;
+            rd.b_ave = rd.b_ave / lotdatas.Count;
+            rd.t_stdev = rd.t_stdev / lotdatas.Count;
+            rd.w_stdev = rd.w_stdev / lotdatas.Count;
+            rd.b_stdev = rd.b_stdev / lotdatas.Count;
+
+            int TCount = 0, WCount = 0; ;
+            rd.topstandard = (int)Math.Round(rd.t_ave / 5.0) * 5;
+            rd.waiststandard = (int)Math.Round(rd.w_ave / 5.0) * 5;
+            rd.bottomstandard = (int)Math.Round(rd.b_ave / 5.0) * 5;
+            foreach (var lotdata in lotdatas)
+            {
+                for (int i = 0; i < lotdata.TopDiameters.Count; i++)
+                {
+                    rd.out_dev += Convert.ToDouble(rd.topstandard) - Convert.ToDouble(lotdata.TopDiameters[i]);
+                    rd.in_dev += Convert.ToDouble(rd.waiststandard) - Convert.ToDouble(lotdata.WaistDiameters[i]);
+
+                }
+                TCount += lotdata.TopDiameters.Count;
+                WCount += lotdata.WaistDiameters.Count;
+            }
+
+            rd.out_dev = rd.out_dev / TCount;
+            rd.in_dev = rd.in_dev / WCount;
+
+            double tusl = rd.topstandard + 10;
+            double tlsl = rd.topstandard - 10;
+            rd.t_cp = (tusl - tlsl) / (6 * rd.t_stdev);
+
+            double tcpu = (tusl - rd.t_ave) / (3 * rd.t_stdev);
+            double tcpl = (rd.t_ave - tlsl) / (3 * rd.t_stdev);
+            rd.t_cpk = Math.Min(tcpu, tcpl);
+
+            double wusl = rd.waiststandard + 10;
+            double wlsl = rd.waiststandard - 10;
+            rd.w_cp = (wusl - wlsl) / (6 * rd.w_stdev);
+
+            double wcpu = (wusl - rd.w_ave) / (3 * rd.w_stdev);
+            double wcpl = (rd.w_ave - wlsl) / (3 * rd.w_stdev);
+            rd.w_cpk = Math.Min(wcpu, wcpl);
+
+            double busl = rd.bottomstandard + 10;
+            double blsl = rd.bottomstandard - 10;
+            rd.b_cp = (busl - blsl) / (6 * rd.b_stdev);
+
+            double bcpu = (busl - rd.b_ave) / (3 * rd.b_stdev);
+            double bcpl = (rd.b_ave - blsl) / (3 * rd.b_stdev);
+            rd.b_cpk = Math.Min(bcpu, bcpl);
+
+            if (rd.cnt_ng == 0)
+            {
+                rd.okng = "OK";
+                rd.result = "OK";
+            }
+            else
+            {
+                rd.okng = "NG";
+                rd.result = "NG";
+            }
+
+
+            foreach (var lotdata in lotdatas)
+            {
+                double tavg = lotdata.TopDiameters.Average();
+                double sum = 0;
+                foreach (var td in lotdata.TopDiameters)
+                {
+                    sum += (td - tavg) * (td - tavg);
+
+                }
+                lotdata.TopStdev = Math.Sqrt((sum / lotdata.TopDiameters.Count()));
+
+                sum = 0;
+                double wavg = lotdata.WaistDiameters.Average();
+                foreach (var wd in lotdata.WaistDiameters)
+                {
+                    sum += (wd - wavg) * (wd - wavg);
+
+                }
+                lotdata.WaistStdev = Math.Sqrt((sum / lotdata.WaistDiameters.Count()));
+
+                sum = 0;
+                double bavg = lotdata.BottomDiameters.Average();
+                foreach (var bd in lotdata.BottomDiameters)
+                {
+                    sum += (bd - bavg) * (bd - bavg);
+
+                }
+                lotdata.BottomStdev = Math.Sqrt((sum / lotdata.BottomDiameters.Count()));
+
+                for (int i = 0; i < lotdata.Line.Count(); i++)
+                {
+
+                    //d.TopNormal.Add(new KeyValuePair<double, double>(d.TopDiameters[i], d.MakeNormal(d.TopDiameters[i], tavg, d.TopStdev)));
+                    //d.WaistNormal.Add(new KeyValuePair<double, double>(d.WaistDiameters[i], d.MakeNormal(d.WaistDiameters[i], wavg, d.WaistStdev)));
+                    //d.BottomNormal.Add(new KeyValuePair<double, double>(d.BottomDiameters[i], d.MakeNormal(d.BottomDiameters[i], bavg, d.BottomStdev)));
+                    lotdata.TopNormal.Add(new KeyValuePair<double, double>(lotdata.TopDiameters[i], lotdata.MakeNormal(lotdata.TopDiameters[i], rd.t_ave, rd.t_stdev)));
+                    lotdata.WaistNormal.Add(new KeyValuePair<double, double>(lotdata.WaistDiameters[i], lotdata.MakeNormal(lotdata.WaistDiameters[i], rd.w_ave, rd.w_stdev)));
+                    lotdata.BottomNormal.Add(new KeyValuePair<double, double>(lotdata.BottomDiameters[i], lotdata.MakeNormal(lotdata.BottomDiameters[i], rd.b_ave, rd.b_stdev)));
+
+                }
+
+                lotdata.TopNormal.Sort((a, b) => a.Key.CompareTo(b.Key));
+                lotdata.WaistNormal.Sort((a, b) => a.Key.CompareTo(b.Key));
+                lotdata.BottomNormal.Sort((a, b) => a.Key.CompareTo(b.Key));
+
+                foreach (var td in lotdata.TopDiameters)
+                {
+                    for (int i = 10; i < 90; i += 2)
+                    {
+
+                        if (!rd.Tfrequency.ContainsKey((i, i + 1)))
+                        {
+                            rd.Tfrequency.Add((i, i + 1), 0);
+                        }
+
+
+                        if (td >= i && td <= i + 1)
+                        {
+
+                            rd.Tfrequency[(i, i + 1)]++;
+                            break;
+                        }
+                    }
+                }
+
+                foreach (var wd in lotdata.WaistDiameters)
+                {
+                    for (int j = 10; j < 90; j += 2)
+                    {
+                        if (!rd.Wfrequency.ContainsKey((j, j + 1)))
+                        {
+                            rd.Wfrequency.Add((j, j + 1), 0);
+                        }
+
+                        if (wd >= j && wd <= j + 1)
+                        {
+
+                            rd.Wfrequency[(j, j + 1)]++;
+                            break;
+                        }
+                    }
+                }
+            }
+            return rd;
+        }
+
+        private DataTable ReadDrillInfo()
+        {
+            var pathcsv = CommonMethod.GetPathCSVDrillDataFile(curParam);
+            return FileHelper.ReadCSVFileToTable(pathcsv);
         }
     }
 }

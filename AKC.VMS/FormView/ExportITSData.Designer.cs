@@ -203,6 +203,7 @@
             this.Date = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.dataGridViewCustom1 = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel12 = new System.Windows.Forms.Panel();
+            this.btnMergeFileTGV = new AKC.VMS.UICustom.ButtonCustom();
             this.btnClassifiicateReport = new AKC.VMS.UICustom.ButtonCustom();
             this.btnResult = new AKC.VMS.UICustom.ButtonCustom();
             this.btnITSReport = new AKC.VMS.UICustom.ButtonCustom();
@@ -2407,6 +2408,7 @@
             // 
             // panel12
             // 
+            this.panel12.Controls.Add(this.btnMergeFileTGV);
             this.panel12.Controls.Add(this.btnClassifiicateReport);
             this.panel12.Controls.Add(this.btnResult);
             this.panel12.Controls.Add(this.btnITSReport);
@@ -2417,9 +2419,42 @@
             this.panel12.Size = new System.Drawing.Size(1052, 32);
             this.panel12.TabIndex = 4;
             // 
+            // btnMergeFileTGV
+            // 
+            this.btnMergeFileTGV.AutoIconColor = false;
+            this.btnMergeFileTGV.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnMergeFileTGV.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.btnMergeFileTGV.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.btnMergeFileTGV.BorderRadius = 5;
+            this.btnMergeFileTGV.BorderSize = 1;
+            this.btnMergeFileTGV.Checked = false;
+            this.btnMergeFileTGV.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnMergeFileTGV.Enabled = false;
+            this.btnMergeFileTGV.FlatAppearance.BorderSize = 0;
+            this.btnMergeFileTGV.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
+            this.btnMergeFileTGV.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
+            this.btnMergeFileTGV.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMergeFileTGV.Font = new System.Drawing.Font("Segoe UI", 10.75F, System.Drawing.FontStyle.Bold);
+            this.btnMergeFileTGV.ForeColor = System.Drawing.Color.GhostWhite;
+            this.btnMergeFileTGV.HideText = false;
+            this.btnMergeFileTGV.IconChar = FontAwesome.Sharp.IconChar.Merge;
+            this.btnMergeFileTGV.IconColor = System.Drawing.Color.Turquoise;
+            this.btnMergeFileTGV.IconFont = FontAwesome.Sharp.IconFont.Solid;
+            this.btnMergeFileTGV.IconSize = 25;
+            this.btnMergeFileTGV.IsUseThemeColor = false;
+            this.btnMergeFileTGV.Location = new System.Drawing.Point(478, 0);
+            this.btnMergeFileTGV.Name = "btnMergeFileTGV";
+            this.btnMergeFileTGV.Size = new System.Drawing.Size(160, 32);
+            this.btnMergeFileTGV.TabIndex = 10;
+            this.btnMergeFileTGV.Text = "Merge TGV";
+            this.btnMergeFileTGV.TextColor = System.Drawing.Color.GhostWhite;
+            this.btnMergeFileTGV.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btnMergeFileTGV.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.btnMergeFileTGV.UseVisualStyleBackColor = false;
+            this.btnMergeFileTGV.Click += new System.EventHandler(this.btnMergeFileTGV_Click);
+            // 
             // btnClassifiicateReport
             // 
-            this.btnClassifiicateReport.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnClassifiicateReport.AutoIconColor = false;
             this.btnClassifiicateReport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.btnClassifiicateReport.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
@@ -2427,6 +2462,7 @@
             this.btnClassifiicateReport.BorderRadius = 5;
             this.btnClassifiicateReport.BorderSize = 1;
             this.btnClassifiicateReport.Checked = false;
+            this.btnClassifiicateReport.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnClassifiicateReport.Enabled = false;
             this.btnClassifiicateReport.FlatAppearance.BorderSize = 0;
             this.btnClassifiicateReport.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
@@ -2440,9 +2476,9 @@
             this.btnClassifiicateReport.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnClassifiicateReport.IconSize = 25;
             this.btnClassifiicateReport.IsUseThemeColor = false;
-            this.btnClassifiicateReport.Location = new System.Drawing.Point(737, 4);
+            this.btnClassifiicateReport.Location = new System.Drawing.Point(638, 0);
             this.btnClassifiicateReport.Name = "btnClassifiicateReport";
-            this.btnClassifiicateReport.Size = new System.Drawing.Size(160, 25);
+            this.btnClassifiicateReport.Size = new System.Drawing.Size(160, 32);
             this.btnClassifiicateReport.TabIndex = 9;
             this.btnClassifiicateReport.Text = "Classificate Report";
             this.btnClassifiicateReport.TextColor = System.Drawing.Color.GhostWhite;
@@ -2453,7 +2489,6 @@
             // 
             // btnResult
             // 
-            this.btnResult.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnResult.AutoIconColor = false;
             this.btnResult.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.btnResult.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
@@ -2461,6 +2496,7 @@
             this.btnResult.BorderRadius = 5;
             this.btnResult.BorderSize = 1;
             this.btnResult.Checked = false;
+            this.btnResult.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnResult.Enabled = false;
             this.btnResult.FlatAppearance.BorderSize = 0;
             this.btnResult.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
@@ -2474,9 +2510,9 @@
             this.btnResult.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnResult.IconSize = 25;
             this.btnResult.IsUseThemeColor = false;
-            this.btnResult.Location = new System.Drawing.Point(924, 4);
+            this.btnResult.Location = new System.Drawing.Point(798, 0);
             this.btnResult.Name = "btnResult";
-            this.btnResult.Size = new System.Drawing.Size(127, 25);
+            this.btnResult.Size = new System.Drawing.Size(127, 32);
             this.btnResult.TabIndex = 9;
             this.btnResult.Text = "Result Report";
             this.btnResult.TextColor = System.Drawing.Color.GhostWhite;
@@ -2487,7 +2523,6 @@
             // 
             // btnITSReport
             // 
-            this.btnITSReport.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnITSReport.AutoIconColor = false;
             this.btnITSReport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
             this.btnITSReport.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
@@ -2495,6 +2530,7 @@
             this.btnITSReport.BorderRadius = 5;
             this.btnITSReport.BorderSize = 1;
             this.btnITSReport.Checked = false;
+            this.btnITSReport.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnITSReport.Enabled = false;
             this.btnITSReport.FlatAppearance.BorderSize = 0;
             this.btnITSReport.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
@@ -2508,9 +2544,9 @@
             this.btnITSReport.IconFont = FontAwesome.Sharp.IconFont.Solid;
             this.btnITSReport.IconSize = 25;
             this.btnITSReport.IsUseThemeColor = false;
-            this.btnITSReport.Location = new System.Drawing.Point(592, 4);
+            this.btnITSReport.Location = new System.Drawing.Point(925, 0);
             this.btnITSReport.Name = "btnITSReport";
-            this.btnITSReport.Size = new System.Drawing.Size(127, 25);
+            this.btnITSReport.Size = new System.Drawing.Size(127, 32);
             this.btnITSReport.TabIndex = 9;
             this.btnITSReport.Text = "ITS Report";
             this.btnITSReport.TextColor = System.Drawing.Color.GhostWhite;
@@ -2896,5 +2932,6 @@
         private UICustom.ButtonCustom btnTopDetail;
         private UICustom.ButtonCustom btnBotDetail;
         private System.Windows.Forms.CheckBox chkAddHeader;
+        private UICustom.ButtonCustom btnMergeFileTGV;
     }
 }
