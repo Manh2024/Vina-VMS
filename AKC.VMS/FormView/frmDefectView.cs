@@ -1689,7 +1689,8 @@ namespace AKC.VMS.FormView
 
                     if (row.Result == "NG")
                     {
-                        string DefectName = CommonMethod.GetDefectName(idToNameMap[id]);
+                        var defectCode = idToNameMap.ContainsKey(id) ? idToNameMap[id] : "";
+                        string DefectName = CommonMethod.GetDefectName(defectCode);
                         row.ClassificationName = DefectName;
                     }
                     else
