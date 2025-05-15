@@ -83,11 +83,7 @@ namespace AKC.VMS.Common.Tool
                 var groupedByStripDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetStripKey(r));
                 var groupedByUnitDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetUnitKey(r));
 
-                var savePathITS = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panelNo.Replace("-", ""), layerName);
-                if (!Directory.Exists(savePathITS))
-                {
-                    Directory.CreateDirectory(savePathITS);
-                }
+
                 DateTime worktime = DateTime.Now;
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
                 {
@@ -103,19 +99,21 @@ namespace AKC.VMS.Common.Tool
                                      $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param).Replace("\\", "/").Replace("//", "/")},{row[colName.ImagePath].NullString()}");
                     }
                 }
+
                 bool isAll = DbMethod.IsAllSampleType(param);
+                string smsFolder;
                 string nameFileSave;
-                string smsFilePath;
                 if (!isAll)
                 {
+                    smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panelNo.Replace("-", ""), layerName);
                     nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + ".csv";
-                    smsFilePath = Path.Combine(savePathITS, nameFileSave);
                 }
                 else
                 {
+                    smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload + "(ALL)", tool, panelNo.Replace("-", ""), layerName);
                     nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + "-ALL.csv";
-                    smsFilePath = Path.Combine(savePathITS + "(ALL)", nameFileSave);
                 }
+                var smsFilePath = Path.Combine(smsFolder, nameFileSave);
                 try
                 {
                     if (!Directory.Exists(Path.GetDirectoryName(smsFilePath)))
