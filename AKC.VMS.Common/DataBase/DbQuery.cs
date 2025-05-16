@@ -489,7 +489,7 @@ namespace AKC.VMS.Common.DataBase
                 query =
                 $"INSERT INTO VMS_DEFECT_CODE_NAME \r\n" +
                 $"			(ClassNo, ClassName, ClassID, ClassKey, ClassUse, ClassType) \r\n" +
-                $"	 VALUES ((SELECT CONVERT(NVARCHAR,ISNULL(MAX(CONVERT(INT,ClassNo)+1),1)) FROM VMS_DEFECT_CODE_NAME), '{defectName}','{defectID}','{hotKey}','{use}', '{defectType}')";
+                $"	 VALUES ((SELECT CONVERT(NVARCHAR,ISNULL(MAX(CONVERT(INT,ClassNo)+1),1)) FROM VMS_DEFECT_CODE_NAME), N'{defectName}',N'{defectID}','{hotKey}','{use}', '{defectType}')";
             }
             else
             {
