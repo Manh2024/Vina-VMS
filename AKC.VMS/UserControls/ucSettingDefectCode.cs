@@ -203,6 +203,30 @@ namespace AKC.VMS.UserControls
                         MessageBox.Show("Failed to save data to database!");
                         return bSave;
                     }
+                    if (use == "False")
+                    {
+                        var DefectClassesMapping = CommonData.dicDefectClassCode
+                                    .Where(x => x.Value == cells[ColCode.Index].Value.NullString())
+                                    .Select(x => x.Key)
+                                    .ToList();
+                        bool bSaveMappingDefectClassCode = true;
+                        foreach (var DefectClass in DefectClassesMapping)
+                        {
+                            var isSave = DbMethod.UpdateMappingDefectClassCode(DefectClass, "0");
+                            bSaveMappingDefectClassCode &= isSave;
+                        }
+
+                        if (!bSaveMappingDefectClassCode)
+                            MessageBox.Show("Save MappingDefectClassCode to database Fail!");
+                        else
+                        {
+                            var isLoad = CommonData.LoadMappingDefectClassCode();
+                            if (!isLoad)
+                            {
+                                MessageBox.Show("Load MappingDefectClassCode to database Fail!");
+                            }
+                        }
+                    }
                 }
             }
             bSave = CommonData.LoadDefectCode();

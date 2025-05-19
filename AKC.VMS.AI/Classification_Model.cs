@@ -78,7 +78,7 @@ namespace AKC.VMS.AI
                 bool bResult;
                 foreach (var item in addMapping)
                 {
-                    bResult = DbMethod.InsertMappingDefectClassCode(item, null);
+                    bResult = DbMethod.InsertMappingDefectClassCode(item, "0");
                     if (!bResult)
                     {
                         MessageBox.Show("Insert MappingDefectClassCode to database Fail!");

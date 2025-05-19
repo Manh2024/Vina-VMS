@@ -17,25 +17,8 @@ namespace AKC.VMS.UserControls
         {
             chkbUseAiSR.Checked = CommonData.ProgSetting.UseAIForSR;
 
-            dgvMapDefectCodeList.Visible = chkbUseAiClassif.Checked;
-
             chkbUseAiClassif.Checked = CommonData.ProgSetting.UseAIForClassification;
 
-            dgvMapDefectCodeList.Rows.Clear();
-            dgvMapDefectCodeList.Refresh();
-            ColDefectCode.Items.Clear();
-
-            foreach (var item in CommonData.DefectCodes)
-            {
-                if (item.DefectUse)
-                {
-                    if (CommonMethod.GetDefectType(item.Code) == DefectType.Defect ||
-                        CommonMethod.GetDefectType(item.Code) == DefectType.NotDefect)
-                    {
-                        ColDefectCode.Items.Add(item.Code);
-                    }
-                }
-            }
             Refresh_DefectName_DataGridView();
             dgvMapDefectCodeList.Select();
         }
@@ -44,15 +27,12 @@ namespace AKC.VMS.UserControls
             bool bSave;
             if (chkbUseAiClassif.Checked)
             {
-                if (!isValid())
-                {
-                    return false;
-                }
                 foreach (DataGridViewRow row in dgvMapDefectCodeList.Rows)
                 {
                     var cells = row.Cells;
                     string defectClass = cells[ColDefectClass.Index].Value.NullString(); 
                     string defectCode = cells[ColDefectCode.Index].Value.NullString();
+                    if (!CommonMethod.GetDefectCodeFromCode(defectCode).DefectUse) defectCode = "0";
                     bSave = DbMethod.UpdateMappingDefectClassCode(defectClass, defectCode);
                     if (!bSave)
                     {
@@ -83,35 +63,6 @@ namespace AKC.VMS.UserControls
             CommonData.ProgSetting = curSettingPath;
             return bSave;
         }
-        private bool isValid()
-        {
-            bool isValidCode = true;
-            bool isValidNull = true;
-
-            foreach (DataGridViewRow row in dgvMapDefectCodeList.Rows)
-            {
-                if (!string.IsNullOrEmpty((string)row.Cells[ColDefectCode.Index].Value))
-                    foreach (DataGridViewRow r2 in dgvMapDefectCodeList.Rows)
-                    {
-                        if (row.Index != r2.Index && (string)row.Cells[ColDefectCode.Index].Value == (string)r2.Cells[ColDefectCode.Index].Value)
-                        {
-                            isValidCode = false;
-                            break;
-                        }
-                    }
-                else
-                {
-                    isValidNull = false;
-                    break;
-                }
-            }
-
-            if (!isValidCode) MessageBox.Show("Defect Code cannot be Duplicated!");
-            if (!isValidNull) MessageBox.Show("Defect Code cannot be Null!");
-
-            return isValidNull && isValidCode;
-        }
-
         private void dgvMapDefectCodeList_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
             if (dgvMapDefectCodeList.CurrentCell is DataGridViewComboBoxCell && dgvMapDefectCodeList.IsCurrentCellDirty)
@@ -134,13 +85,27 @@ namespace AKC.VMS.UserControls
             {
                 // Update Table MappingDefectClassCode with catalog into classification model
                 var tmp = new Classification_Model();
-                dgvMapDefectCodeList.Rows.Clear();
                 Refresh_DefectName_DataGridView();
                 dgvMapDefectCodeList.Select();
             }
         }
         private void Refresh_DefectName_DataGridView()
         {
+            dgvMapDefectCodeList.Rows.Clear();
+            ColDefectCode.Items.Clear();
+
+            foreach (var item in CommonData.DefectCodes)
+            {
+                if (item.DefectUse)
+                {
+                    if (CommonMethod.GetDefectType(item.Code) == DefectType.Defect ||
+                        CommonMethod.GetDefectType(item.Code) == DefectType.NotDefect)
+                    {
+                        ColDefectCode.Items.Add(item.Code);
+                    }
+                }
+            }
+
             string[] defectClassArray = CommonData.dicDefectClassCode.Keys.ToArray();
             string[] defectCodeArray = CommonData.dicDefectClassCode.Values.ToArray();
 
@@ -149,9 +114,13 @@ namespace AKC.VMS.UserControls
                 dgvMapDefectCodeList.Rows.Add();
                 var cells = dgvMapDefectCodeList.Rows[i].Cells;
                 cells[ColDefectClass.Index].Value = defectClassArray[i];
-                cells[ColDefectCode.Index].Value = defectCodeArray[i];
-                cells[ColDefectName.Index].Value = CommonMethod.GetDefectName(defectCodeArray[i]);
-                cells[ColDefectType.Index].Value = CommonMethod.GetDefectType(defectCodeArray[i]);
+                var defectCode = defectCodeArray[i];
+                if (ColDefectCode.Items.Contains(defectCode))
+                {
+                    cells[ColDefectCode.Index].Value = defectCode;
+                    cells[ColDefectName.Index].Value = CommonMethod.GetDefectName(defectCode);
+                    cells[ColDefectType.Index].Value = CommonMethod.GetDefectType(defectCode);
+                }
             }
         }
 

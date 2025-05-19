@@ -909,7 +909,7 @@ namespace AKC.VMS.FormView
         }
         private void AutoClassification_Click(object sender, EventArgs e)
         {
-            if (CommonData.dicDefectClassCode.Values.Any(item => item == ""))
+            if (CommonData.dicDefectClassCode.Values.Any(item => item == "0"))
                 MessageBox.Show("Mapping Defect Class - Defect Code Null \nPlease setting mapping at AI Models", "Warning");
             else
             {
@@ -2126,7 +2126,7 @@ namespace AKC.VMS.FormView
                 curParam.BottomLayer = BottomLayer;
                 curParam.OkOnly = chkbOkOnly.Checked;
                 curParam.Distinct = chkbDistinct.Checked;
-
+ 
                 InitWhenChangeModel();
 
                 SetTextWorkInfo(curParam);
