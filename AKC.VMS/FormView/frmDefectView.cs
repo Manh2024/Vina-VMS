@@ -2126,7 +2126,8 @@ namespace AKC.VMS.FormView
                 curParam.BottomLayer = BottomLayer;
                 curParam.OkOnly = chkbOkOnly.Checked;
                 curParam.Distinct = chkbDistinct.Checked;
- 
+                curParam.IsRemoveMinusPanelNo = chkbRemoveMinusPanelNo.Checked;
+
                 InitWhenChangeModel();
 
                 SetTextWorkInfo(curParam);
