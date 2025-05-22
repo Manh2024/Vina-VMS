@@ -1672,12 +1672,12 @@ namespace AKC.VMS.FormView
             else MessageBox.Show(lotDatas[0].LotNo + " Save Failure! \n");
         }
 
-        Bitmap imgUnit;
+        SKBitmap imgUnit;
         const int idxXMin = 0;
         const int idxXMax = 1;
         const int idxYMin = 2;
         const int idxYMax = 3;
-        float radiusHoleUnit = 1.5f;
+        float radiusHoleUnit = 1f;
         float radiusHolePanel = 4f;
         const int sizeImgUnitExport = 1550;
         const int sizeImgPanelExport = 15050;
@@ -1692,8 +1692,6 @@ namespace AKC.VMS.FormView
                 var pathcsv = CommonMethod.GetPathCSVDrillDataFile(param);
                 try
                 {
-                    imgUnit = null;
-
                     tbHolesCSV = await FileHelper.ConvertCsvToDataTable(pathcsv, new CancellationToken());
 
                     string unitSample = string.Empty;
@@ -1759,14 +1757,20 @@ namespace AKC.VMS.FormView
         }
         private void GetImgUnitSample(string stripName, string unitName)
         {
-            imgUnit = new Bitmap(sizeImgUnitExport, sizeImgUnitExport);
+            imgUnit = new SKBitmap(sizeImgUnitExport, sizeImgUnitExport);
             if (holesPanel != null && holesPanel.TryGetValue(stripName, out Dictionary<string, List<DataRow>> strip)
                 && strip.TryGetValue(unitName, out List<DataRow> listHoleUnit))
             {
                 var cols = CommonData.ColsNameTable.TbHoleCSV;
-                using (var g = Graphics.FromImage(imgUnit))
+                using (var canvas = new SKCanvas(imgUnit))
+                using (var paint = new SKPaint())
                 {
-                    g.Clear(Color.White);
+                    canvas.Clear(SKColors.White);
+                    paint.IsAntialias = true;
+                    paint.StrokeCap = SKStrokeCap.Round;
+                    paint.StrokeJoin = SKStrokeJoin.Round;
+                    paint.Color = SKColors.Black;
+
                     var fValues = areaPanel[stripName][unitName];
                     float xMin = fValues[idxXMin];
                     float xMax = fValues[idxXMax];
@@ -1782,7 +1786,8 @@ namespace AKC.VMS.FormView
                     {
                         var x = CommonMethod.GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
                         var y = CommonMethod.GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
-                        CommonMethod.DrawCircle(g, x, y, radiusHoleUnit, Color.Black);
+
+                        canvas.DrawCircle(x, y, radiusHoleUnit, paint);
                     }
                 }
             }
@@ -1848,8 +1853,8 @@ namespace AKC.VMS.FormView
 
                         string pathImgUnitSave = CommonMethod.GetPathTGVUnitImage(param, lotData.CouponID);
 
-                        using (Bitmap bmUnit = new Bitmap(imgUnit))
-                        using (var gUnit = Graphics.FromImage(bmUnit))
+                        using (var bmUnit = imgUnit.Copy())
+                        using (var canvasUnit = new SKCanvas(bmUnit))
                         {
                             for (int i = 0; i < lotData.Result.Count; i++)
                             {
@@ -1916,19 +1921,21 @@ namespace AKC.VMS.FormView
                                 {
                                     var xUnit = CommonMethod.GetXCoordinate(dx, xMinUnit, xMaxUnit, ratioUnit, offsetXUnit);
                                     var yUnit = CommonMethod.GetYCoordinate(dy, yMinUnit, yMaxUnit, ratioUnit, offsetYUnit);
-                                    CommonMethod.DrawCircle(gUnit, xUnit, yUnit, radiusHoleUnit * 3f, Color.Red);
+                                    paint.Color = SKColors.Red;
+                                    canvasUnit.DrawCircle(xUnit, yUnit, radiusHoleUnit * 3f, paint);
                                 }
                             }
                             //save unit image
-                            bmUnit.Save(pathImgUnitSave, ImageFormat.Png);
+                            using (var image = SKImage.FromBitmap(bmUnit))
+                            {
+                                SaveSKImageToFile(image, pathImgUnitSave);
+                            }
                         }
                     }
                     //save panel image
                     using (var image = bmPanel.Snapshot())
-                    using (var data = image.Encode(SKEncodedImageFormat.Png, 100))
-                    using (var stream = File.OpenWrite(pathImgPanelSave))
                     {
-                        data.SaveTo(stream);
+                        SaveSKImageToFile(image, pathImgPanelSave);
                     }
                 }
                 result = true;
@@ -1940,7 +1947,14 @@ namespace AKC.VMS.FormView
             }
             return result;
         }
-
+        private void SaveSKImageToFile(SKImage image, string path)
+        {
+            using (var data = image.Encode(SKEncodedImageFormat.Png, 100))
+            using (var stream = File.OpenWrite(path))
+            {
+                data.SaveTo(stream);
+            }
+        }
 
 
 

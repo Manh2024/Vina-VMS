@@ -240,7 +240,7 @@ namespace AKC.VMS.Common
         {
             return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
         }
-        public static float GetRatioMarginByPixel(float width, float height, float xMax, float xMin, float yMax, float yMin, float marginPixel = 25f)
+        public static float GetRatioMarginByPixel(float width, float height, float xMax, float xMin, float yMax, float yMin, float marginPixel = 50f)
         {
             return Math.Min(width / ((xMax - xMin) + marginPixel), height / ((yMax - yMin) + marginPixel));
         }
