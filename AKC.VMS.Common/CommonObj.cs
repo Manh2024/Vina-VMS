@@ -167,11 +167,17 @@ namespace AKC.VMS.Common
         public List<string> Result = new List<string>();
         public List<string> ResultType = new List<string>();
 
+        public List<float> DX = new List<float>();
+        public List<float> DY = new List<float>();
+
         public List<double> RX = new List<double>();
         public List<double> RY = new List<double>();
 
         public List<double> SX = new List<double>();
         public List<double> SY = new List<double>();
+
+        public string StripKey = "";
+        public string UnitKey = "";
 
         public string Model = "";
         public string FileName = "";

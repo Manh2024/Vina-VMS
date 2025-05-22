@@ -201,6 +201,11 @@ namespace AKC.VMS.Common
             string pathPanel = param.GetPathMergeTGVDataFolder();
             return Path.Combine(pathPanel, "Chart.png");
         }
+        public static string GetPathTGVUnitImage(this ParamsValue param, string number)
+        {
+            string pathPanel = param.GetPathMergeTGVDataFolder();
+            return Path.Combine(pathPanel, number + ".png");
+        }
         public static string GetPathMergeTGVFile(this ParamsValue param)
         {
             string pathPanel = param.GetPathMergeTGVDataFolder();
@@ -234,6 +239,10 @@ namespace AKC.VMS.Common
         public static float GetRatio(float width, float height, float xMax, float xMin, float yMax, float yMin, float margin = 1.05f)
         {
             return Math.Min(width / ((xMax - xMin) * margin), height / ((yMax - yMin) * margin));
+        }
+        public static float GetRatioMarginByPixel(float width, float height, float xMax, float xMin, float yMax, float yMin, float marginPixel = 25f)
+        {
+            return Math.Min(width / ((xMax - xMin) + marginPixel), height / ((yMax - yMin) + marginPixel));
         }
         public static float GetOffset(float size, float maxValue, float minValue, float ratio)
         {
@@ -327,7 +336,7 @@ namespace AKC.VMS.Common
             var y = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_Y];
             var unitKey = GetStripUnitKey(x, y);
 
-            return $"{stripKey}.{unitKey}";
+            return GetUnitKey(stripKey, unitKey);
         }
         public static string GetUnitKeyDrillFile(DataRow rowTbHoleNG)
         {
@@ -336,7 +345,17 @@ namespace AKC.VMS.Common
             var y = rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.UnitArray_Y_ID];
             var unitKey = GetStripUnitKey(x, y);
 
+            return GetUnitKey(stripKey, unitKey);
+        }
+        private static string GetUnitKey(string stripKey, string unitKey)
+        {
             return $"{stripKey}.{unitKey}";
+        }
+        public static string GetUnitKey(object stripX, object stripY, object unitX, object unitY)
+        {
+            var stripKey = GetStripUnitKey(stripX, stripY);
+            var unitKey = GetStripUnitKey(unitX, unitY);
+            return GetUnitKey(stripKey, unitKey);
         }
         public static string GetDefectNo(string classID)
         {
