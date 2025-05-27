@@ -1239,7 +1239,7 @@ namespace AKC.VMS.FormView
             this.btnShowWorkInfoBottom.Size = new System.Drawing.Size(125, 32);
             this.btnShowWorkInfoBottom.TabIndex = 1;
             this.btnShowWorkInfoBottom.Tag = "B";
-            this.btnShowWorkInfoBottom.Text = "Bottom";
+            this.btnShowWorkInfoBottom.Text = "Back";
             this.btnShowWorkInfoBottom.TextColor = System.Drawing.Color.Gainsboro;
             this.btnShowWorkInfoBottom.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnShowWorkInfoBottom.Theme = AKC.VMS.UICustom.Theme.Dark;
@@ -1276,7 +1276,7 @@ namespace AKC.VMS.FormView
             this.btnShowWorkInfoTop.Size = new System.Drawing.Size(125, 32);
             this.btnShowWorkInfoTop.TabIndex = 0;
             this.btnShowWorkInfoTop.Tag = "T";
-            this.btnShowWorkInfoTop.Text = "Top";
+            this.btnShowWorkInfoTop.Text = "Front";
             this.btnShowWorkInfoTop.TextColor = System.Drawing.Color.Gainsboro;
             this.btnShowWorkInfoTop.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnShowWorkInfoTop.Theme = AKC.VMS.UICustom.Theme.Dark;

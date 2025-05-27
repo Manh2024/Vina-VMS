@@ -1680,7 +1680,7 @@ namespace AKC.VMS.FormView
         float radiusHoleUnit = 1f;
         float radiusHolePanel = 4f;
         const int sizeImgUnitExport = 1550;
-        const int sizeImgPanelExport = 15050;
+        const int sizeImgPanelExport = 15500;
         Task<DataTable> taskReadCSVFile;
         Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel = new Dictionary<string, Dictionary<string, List<DataRow>>>();
         Dictionary<string, Dictionary<string, float[]>> areaPanel = new Dictionary<string, Dictionary<string, float[]>>();
@@ -1826,7 +1826,7 @@ namespace AKC.VMS.FormView
                     float xMaxPanel = areaPanel.Max(s => s.Value.Max(u => u.Value[idxXMax]));
                     float yMinPanel = areaPanel.Min(s => s.Value.Min(u => u.Value[idxYMin]));
                     float yMaxPanel = areaPanel.Max(s => s.Value.Max(u => u.Value[idxYMax]));
-                    float ratioPanel = CommonMethod.GetRatioMarginByPixel(sizeImgPanelExport, sizeImgPanelExport, xMaxPanel, xMinPanel, yMaxPanel, yMinPanel);
+                    float ratioPanel = CommonMethod.GetRatioMarginByPixel(sizeImgPanelExport, sizeImgPanelExport, xMaxPanel, xMinPanel, yMaxPanel, yMinPanel, 100f);
                     float offsetXPanel = CommonMethod.GetOffset(sizeImgPanelExport, xMaxPanel, xMinPanel, ratioPanel);
                     float offsetYPanel = CommonMethod.GetOffset(sizeImgPanelExport, yMaxPanel, yMinPanel, ratioPanel);
 
@@ -1847,7 +1847,7 @@ namespace AKC.VMS.FormView
                         float xMaxUnit = fValues[idxXMax];
                         float yMinUnit = fValues[idxYMin];
                         float yMaxUnit = fValues[idxYMax];
-                        float ratioUnit = CommonMethod.GetRatioMarginByPixel(sizeImgUnitExport, sizeImgUnitExport, xMaxUnit, xMinUnit, yMaxUnit, yMinUnit);
+                        float ratioUnit = CommonMethod.GetRatioMarginByPixel(sizeImgUnitExport, sizeImgUnitExport, xMaxUnit, xMinUnit, yMaxUnit, yMinUnit, 50f);
                         float offsetXUnit = CommonMethod.GetOffset(sizeImgUnitExport, xMaxUnit, xMinUnit, ratioUnit);
                         float offsetYUnit = CommonMethod.GetOffset(sizeImgUnitExport, yMaxUnit, yMinUnit, ratioUnit);
 
