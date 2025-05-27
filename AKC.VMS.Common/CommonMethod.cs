@@ -137,8 +137,9 @@ namespace AKC.VMS.Common
                 string tool = param.Tool;
                 string lotID = param.LotID;
                 string panelNo = param.IsRemoveMinusPanelNo? param.PanelNo.Replace("-", "") : param.PanelNo;
+                string subLayer = param.SubLayer;
 
-                var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer);
+                var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer, subLayer);
                 return path;
             }
             catch

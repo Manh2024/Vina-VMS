@@ -544,6 +544,7 @@ namespace AKC.VMS.Common
         public string Time { get; set; } = "";
         public string PanelNo { get; set; } = "";
         public bool IsRemoveMinusPanelNo { get; set; } = false;
+        public string SubLayer { get; set; } = "";
 
         public ParamsValue Copy()
         {
@@ -561,7 +562,8 @@ namespace AKC.VMS.Common
                 Distinct = Distinct,
                 Date = Date,
                 Time = Time,
-                PanelNo = PanelNo
+                PanelNo = PanelNo,
+                SubLayer = SubLayer
             };
         }
         public struct Shape
