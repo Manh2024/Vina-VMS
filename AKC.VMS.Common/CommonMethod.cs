@@ -136,8 +136,11 @@ namespace AKC.VMS.Common
                 string d = param.Date.Substring(6, 2);
                 string tool = param.Tool;
                 string lotID = param.LotID;
-                string panelNo = param.IsRemoveMinusPanelNo? param.PanelNo.Replace("-", "") : param.PanelNo;
-                string subLayer = param.SubLayer;
+                string panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
+
+                string subLayer = string.Empty;
+                if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+                    subLayer = param.SubLayer.ToString();
 
                 var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer, subLayer);
                 return path;
@@ -173,7 +176,7 @@ namespace AKC.VMS.Common
         {
             string[] pathFiles = new string[3];
             string pathFolder = GetPathInspFolder(param);
-            for (int i = 1; i <=3; i++)
+            for (int i = 1; i <= 3; i++)
             {
                 pathFiles[i - 1] = Path.Combine(pathFolder, param.Time + "_" + i + ".insp");
             }
@@ -283,7 +286,7 @@ namespace AKC.VMS.Common
         {
             DefectCode dc = GetDefectCodeFromCode(code);
             return dc.ClassificationID;
-        }     
+        }
         public static string GetDefectName(DataRow rowTbHoleNG)
         {
             return GetDefectName(rowTbHoleNG[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString());
@@ -295,7 +298,7 @@ namespace AKC.VMS.Common
         public static DefectCode GetDefectCodeFromCode(string code)
         {
             return CommonData.DefectCodes.FirstOrDefault(d => d.Code == code) ?? dcNew;
-        }     
+        }
         private static DefectCode dcNew = new DefectCode();
         public static string GetStripUnitKey(object x, object y)
         {
@@ -311,8 +314,8 @@ namespace AKC.VMS.Common
             var splitKey = unitKey.Split('.');
             if (splitKey.Length == 4)
             {
-                stripX = splitKey[1].ToInt() == 0? splitKey[0] : splitKey[1];
-                stripY = splitKey[1].ToInt() == 0? splitKey[1] : splitKey[0];
+                stripX = splitKey[1].ToInt() == 0 ? splitKey[0] : splitKey[1];
+                stripY = splitKey[1].ToInt() == 0 ? splitKey[1] : splitKey[0];
                 unitX = splitKey[3].ToInt() == 0 ? splitKey[2] : splitKey[3];
                 unitY = splitKey[3].ToInt() == 0 ? splitKey[3] : splitKey[2];
             }

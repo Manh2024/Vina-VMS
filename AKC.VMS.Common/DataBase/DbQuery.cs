@@ -157,27 +157,27 @@ namespace AKC.VMS.Common.DataBase
             var paramsName = CommonData.ColsNameTable.TbSettingParam;
             StringBuilder sql = new StringBuilder();
 
-            sql.AppendLine($"UPDATE [dbo].[VMS_SET]");                             
-            sql.AppendLine($"   SET {paramsName.UseAI}             = '{setting.UseAI}'");                            
-            sql.AppendLine($"      ,{paramsName.delayTime}         = '{setting.DelayTime}'");                        
-            sql.AppendLine($"      ,{paramsName.pathDrillData}     = '{setting.PathDrillData}'");                    
-            sql.AppendLine($"      ,{paramsName.pathImage}         = '{setting.PathImage}'");                        
-            sql.AppendLine($"      ,{paramsName.pathTraining}      = '{setting.PathTraining}'");                     
-            sql.AppendLine($"      ,{paramsName.pathModelFile}     = '{setting.PathModelFile}'");                    
-            sql.AppendLine($"      ,{paramsName.pathImageDownload} = '{setting.PathImageDownload}'");                
-            sql.AppendLine($"      ,{paramsName.pathExcelDownload} = '{setting.PathExcelDownload}'");                
-            sql.AppendLine($"      ,{paramsName.pathItsDownload}   = '{setting.PathItsDownload}'");                  
-            sql.AppendLine($"      ,{paramsName.nomalColor}        = '{setting.NormalColor.Name}'");                 
-            sql.AppendLine($"      ,{paramsName.defectColor}       = '{setting.DefectColor.Name}'");                 
-            sql.AppendLine($"      ,{paramsName.notDefectColor}    = '{setting.NotDefectColor.Name}'");              
-            sql.AppendLine($"      ,{paramsName.manualKillColor}   = '{setting.ManualKillColor.Name}'");             
-            sql.AppendLine($"      ,{paramsName.selectColor}       = '{setting.SelectColor.Name}'");                 
-            sql.AppendLine($"      ,{paramsName.defectUnitPass}    = '{(setting.DefectUnitPass ? 1 : 0)}'");           
-            sql.AppendLine($"      ,{paramsName.pathSkipData}      = '{setting.PathSkipData}'");                     
-            sql.AppendLine($"      ,{paramsName.SkipDataColor}     = '{setting.SkipDataColor.Name}'");               
-            sql.AppendLine($"      ,{paramsName.OtherSideColor}    = '{setting.OtherSideColor.Name}'");              
-            sql.AppendLine($"      ,{paramsName.Unit1Defect1}      = '{(setting.Unit1Defect1 ? 1 : 0)}'");             
-            sql.AppendLine($"      ,{paramsName.SkipDataType}      = '{setting.SkipDataType}'");                     
+            sql.AppendLine($"UPDATE [dbo].[VMS_SET]");
+            sql.AppendLine($"   SET {paramsName.UseAI}             = '{setting.UseAI}'");
+            sql.AppendLine($"      ,{paramsName.delayTime}         = '{setting.DelayTime}'");
+            sql.AppendLine($"      ,{paramsName.pathDrillData}     = '{setting.PathDrillData}'");
+            sql.AppendLine($"      ,{paramsName.pathImage}         = '{setting.PathImage}'");
+            sql.AppendLine($"      ,{paramsName.pathTraining}      = '{setting.PathTraining}'");
+            sql.AppendLine($"      ,{paramsName.pathModelFile}     = '{setting.PathModelFile}'");
+            sql.AppendLine($"      ,{paramsName.pathImageDownload} = '{setting.PathImageDownload}'");
+            sql.AppendLine($"      ,{paramsName.pathExcelDownload} = '{setting.PathExcelDownload}'");
+            sql.AppendLine($"      ,{paramsName.pathItsDownload}   = '{setting.PathItsDownload}'");
+            sql.AppendLine($"      ,{paramsName.nomalColor}        = '{setting.NormalColor.Name}'");
+            sql.AppendLine($"      ,{paramsName.defectColor}       = '{setting.DefectColor.Name}'");
+            sql.AppendLine($"      ,{paramsName.notDefectColor}    = '{setting.NotDefectColor.Name}'");
+            sql.AppendLine($"      ,{paramsName.manualKillColor}   = '{setting.ManualKillColor.Name}'");
+            sql.AppendLine($"      ,{paramsName.selectColor}       = '{setting.SelectColor.Name}'");
+            sql.AppendLine($"      ,{paramsName.defectUnitPass}    = '{(setting.DefectUnitPass ? 1 : 0)}'");
+            sql.AppendLine($"      ,{paramsName.pathSkipData}      = '{setting.PathSkipData}'");
+            sql.AppendLine($"      ,{paramsName.SkipDataColor}     = '{setting.SkipDataColor.Name}'");
+            sql.AppendLine($"      ,{paramsName.OtherSideColor}    = '{setting.OtherSideColor.Name}'");
+            sql.AppendLine($"      ,{paramsName.Unit1Defect1}      = '{(setting.Unit1Defect1 ? 1 : 0)}'");
+            sql.AppendLine($"      ,{paramsName.SkipDataType}      = '{setting.SkipDataType}'");
             sql.AppendLine($"      ,{paramsName.Language}          = '{setting.Language}'");
             sql.AppendLine($"      ,{paramsName.UseAIForSR}        = '{setting.UseAIForSR}'");
             sql.AppendLine($"      ,{paramsName.UseAIForClassification}          = '{setting.UseAIForClassification}'");
@@ -242,7 +242,7 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
-        
+
         public static string GetClassificatedSearchLotID(ParamsValue param)
         {
             var colsName = CommonData.ColsNameTable.TbClassificatedWorkInfo;//sử dụng cột dữ liệu khai báo cho bảng Classificated
@@ -253,7 +253,7 @@ namespace AKC.VMS.Common.DataBase
             //sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");           
             sql.AppendLine($"     a.LotNo          as '{colsName.LotID}'");
             sql.AppendLine($"    , a.Tool           as '{colsName.Tool}'");
-            sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");          
+            sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
             sql.AppendLine($"    , b.RecipeId       as '{colsName.RecipeID}'");
             sql.AppendLine($" FROM");
             sql.AppendLine($"    ClassificationResult a");
@@ -284,7 +284,7 @@ namespace AKC.VMS.Common.DataBase
             }
             sql.AppendLine(" GROUP BY");
             sql.AppendLine("     a.Tool , a.LotNo , a.JobId , b.RecipeId ");
-           // sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
+            // sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
 
             return sql.ToString();
         }
@@ -346,6 +346,17 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"           AND Tool = N'{param.Tool}'  ");
             sql.AppendLine($"           AND JobId = N'{param.JobID}'  ");
             sql.AppendLine($"           AND Layer = N'{layer}'  ");
+
+            if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+            {
+                if (param.SubLayer == SubLayer.T)
+                    sql.AppendLine($"           AND OSize is not null AND OSize != 'NA'  ");
+                else if (param.SubLayer == SubLayer.B)
+                    sql.AppendLine($"           AND ISize is not null AND OSize != 'NA'  ");
+                else if (param.SubLayer == SubLayer.W)
+                    sql.AppendLine($"           AND WSize is not null AND OSize != 'NA'  ");
+            }
+
             sql.AppendLine("        GROUP BY  ");
             sql.AppendLine("                Tool , LotNo , JobId  , Layer  , PanelNo  , HDate  , HTime  ");
             sql.AppendLine("    ) b ON      a.LotNo = b.LotNo  ");
@@ -472,6 +483,17 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"   AND {cols.PanelNo} = '{param.PanelNo}'  ");
             sql.AppendLine($"   AND {cols.HDate} = '{param.Date}'  ");
             sql.AppendLine($"   AND {cols.HTime} = '{param.Time}'  ");
+
+            if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+            {
+                if (param.SubLayer == SubLayer.T)
+                    sql.AppendLine($"           AND OSize is not null AND OSize != 'NA'  ");
+                else if (param.SubLayer == SubLayer.B)
+                    sql.AppendLine($"           AND ISize is not null AND OSize != 'NA'  ");
+                else if (param.SubLayer == SubLayer.W)
+                    sql.AppendLine($"           AND WSize is not null AND OSize != 'NA'  ");
+            }
+
             sql.AppendLine($" ORDER BY");
             sql.AppendLine($"    CONVERT(int,{cols.StripArray_X})");
             sql.AppendLine($"   ,CONVERT(int,{cols.StripArray_Y})");
@@ -504,11 +526,11 @@ namespace AKC.VMS.Common.DataBase
         public static string InsertIntoClassification_Result(ParamsValue param)
         {
             StringBuilder sql = new StringBuilder();
-           
+
             sql.AppendLine(" INSERT INTO");
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     ( ");
-            sql.AppendLine("       HDate ");           
+            sql.AppendLine("       HDate ");
             sql.AppendLine("     , Tool ");
             sql.AppendLine("     , Layer_Bottom ");
             sql.AppendLine("     , Layer_Top ");
@@ -516,32 +538,32 @@ namespace AKC.VMS.Common.DataBase
             {
                 sql.AppendLine("     , End_Top ");
             }
-            else 
+            else
             {
-                sql.AppendLine("     , End_Bottom "); 
+                sql.AppendLine("     , End_Bottom ");
             }
             sql.AppendLine("     , PanelNo ");
-            sql.AppendLine("     , LotNo ");                          
+            sql.AppendLine("     , LotNo ");
             sql.AppendLine("     , JobID");
             sql.AppendLine("     ) ");
-            sql.AppendLine("  VALUES ");          
+            sql.AppendLine("  VALUES ");
             StringBuilder insert = new StringBuilder();
             insert.AppendLine("     ( ");
-            insert.AppendLine("       '" + param.Date+"'");                
+            insert.AppendLine("       '" + param.Date + "'");
             insert.AppendLine("       ,'" + param.Tool + "'");
             insert.AppendLine("       ,'" + param.BottomLayer + "'");
-            insert.AppendLine("       ,'" + param.TopLayer + "'");              
-            insert.AppendLine("       ,'End'");               
+            insert.AppendLine("       ,'" + param.TopLayer + "'");
+            insert.AppendLine("       ,'End'");
             insert.AppendLine("       ,'" + param.PanelNo + "'");
-            insert.AppendLine("       ,'" + param.LotID + "'");          
+            insert.AppendLine("       ,'" + param.LotID + "'");
             insert.AppendLine("       ,'" + param.JobID + "'");
-            insert.AppendLine("     ) ");                          
+            insert.AppendLine("     ) ");
             sql.Append(insert.ToString());
             //}
             sql.AppendLine(" ;");
             return sql.ToString();
         }
-        public static string UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer,string JobID)
+        public static string UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer, string JobID)
         {
             StringBuilder sql = new StringBuilder();
             if (TopLayer.ToUpper() != BottomLayer.ToUpper())
@@ -620,7 +642,7 @@ namespace AKC.VMS.Common.DataBase
 
                 }
             }
-         
+
             return sql.ToString();
         }
 
@@ -630,7 +652,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(" DELETE FROM");
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     WHERE ");
-            sql.AppendLine("       HDate= '" + param.Date + "'");           
+            sql.AppendLine("       HDate= '" + param.Date + "'");
             sql.AppendLine("     AND Tool= '" + param.Tool + "'");
             sql.AppendLine("     AND PanelNO= '" + param.PanelNo + "'");
             sql.AppendLine("     AND LotNO= '" + param.LotID + "'");
@@ -660,7 +682,7 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
-        public static string GetPanelClassByLotNo(string LotNo,string Tool, string Date)
+        public static string GetPanelClassByLotNo(string LotNo, string Tool, string Date)
         {//select * from ClassificationResult where LotNo='00000000' AND Tool='W09-033-AC' and HDate='20240516' 
             StringBuilder sql = new StringBuilder();
             sql.AppendLine(" Select * FROM");
@@ -671,19 +693,19 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(";");
             return sql.ToString();
         }
-        public static string GetPanelByLotNoClassificated(string LotNo, string Tool,string JobID)
+        public static string GetPanelByLotNoClassificated(string LotNo, string Tool, string JobID)
         {//select * from ClassificationResult where LotNo='00000000' AND Tool='W09-033-AC' and HDate='20240516' 
             StringBuilder sql = new StringBuilder();
-            sql.AppendLine(" Select * FROM");            
+            sql.AppendLine(" Select * FROM");
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
-            sql.AppendLine("     AND Tool= '" + Tool + "'");           
+            sql.AppendLine("     AND Tool= '" + Tool + "'");
             sql.AppendLine("     AND JobId= '" + JobID + "'");
             sql.AppendLine(";");
             return sql.ToString();
         }
-        public static string CheckClassificatedByLotNo(string LotNo, string Tool,string PanelNo, string Date,string LayerTop, string LayerBottom,string JobID,bool ckBotTopEnd)
-        { 
+        public static string CheckClassificatedByLotNo(string LotNo, string Tool, string PanelNo, string Date, string LayerTop, string LayerBottom, string JobID, bool ckBotTopEnd)
+        {
             StringBuilder sql = new StringBuilder();
             sql.AppendLine(" Select 1 FROM");
             sql.AppendLine("     ClassificationResult ");
@@ -697,8 +719,8 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     AND JobId= '" + JobID + "'");
             if (ckBotTopEnd)
             {
-            sql.AppendLine("     AND End_Top='End'");
-            sql.AppendLine("     AND End_Bottom='End'");
+                sql.AppendLine("     AND End_Top='End'");
+                sql.AppendLine("     AND End_Bottom='End'");
             }
             return sql.ToString();
         }
@@ -707,13 +729,13 @@ namespace AKC.VMS.Common.DataBase
             StringBuilder sql = new StringBuilder();
             sql.AppendLine("    SELECT VMS_DEFECT_CODE_NAME.ClassNo as DefectNo, VmsMappingDefectClassCode.DefectClass as DefectMapping,VMS_DEFECT_CODE_NAME.ClassID as DefectID,VMS_DEFECT_CODE_NAME.ClassName as DefectName");
             sql.AppendLine("    FROM VmsMappingDefectClassCode");
-            sql.AppendLine("     JOIN VMS_DEFECT_CODE_NAME ON VmsMappingDefectClassCode.DefectCode = VMS_DEFECT_CODE_NAME.ClassNo;");           
+            sql.AppendLine("     JOIN VMS_DEFECT_CODE_NAME ON VmsMappingDefectClassCode.DefectCode = VMS_DEFECT_CODE_NAME.ClassNo;");
             return sql.ToString();
         }
         public static string ClearClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer, string JobID, int TopBotEnd)
         {
             StringBuilder sql = new StringBuilder();
-            if (TopBotEnd>0 && BottomLayer!=TopLayer)
+            if (TopBotEnd > 0 && BottomLayer != TopLayer)
             {
                 if (CommonData.IsTopLayer)
                 {
@@ -762,7 +784,7 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine("     AND JobId= '" + JobID + "'");
                 sql.AppendLine(" ;");
             }
-            
+
             return sql.ToString();
         }
     }

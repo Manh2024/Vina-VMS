@@ -544,7 +544,7 @@ namespace AKC.VMS.Common
         public string Time { get; set; } = "";
         public string PanelNo { get; set; } = "";
         public bool IsRemoveMinusPanelNo { get; set; } = false;
-        public string SubLayer { get; set; } = "";
+        public SubLayer SubLayer { get; set; } = SubLayer.T;
 
         public ParamsValue Copy()
         {

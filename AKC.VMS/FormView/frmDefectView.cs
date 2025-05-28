@@ -125,6 +125,10 @@ namespace AKC.VMS.FormView
             btnManualKill.Enabled = false;
             btnHoleSizeFix.Enabled = false;
             isReadCSVCompleted = false;
+
+            rbTop.Tag = SubLayer.T;
+            rbBottom.Tag = SubLayer.B;
+            rbWaist.Tag = SubLayer.W;
         }
 
 
@@ -2520,6 +2524,18 @@ namespace AKC.VMS.FormView
                     MessageBox.Show("Save success!");
                     RefreshViewPage();
                 }
+            }
+        }
+
+        private void rbChooseSubLayer_CheckedChanged(object sender, EventArgs e)
+        {
+            if (sender is RadioButton rb && rb.Checked)
+            {
+                curParam.SubLayer = (SubLayer)rb.Tag;
+
+                if (!CheckAndSaveChangePanelData()) return;
+                InitWhenChangeModel();
+                SetListWorkDetail(curParam);
             }
         }
     }
