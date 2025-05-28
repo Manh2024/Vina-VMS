@@ -91,6 +91,7 @@ namespace AKC.VMS.FormView
             panelDefectView.Dock = DockStyle.Fill;
             panelSearch.Dock = DockStyle.Fill;
             btnHoleSizeFix.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
+            panelSubLayer.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
 
             btnShowSearchWork_Click(btnShowSearchWork, null);
             btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
@@ -421,6 +422,7 @@ namespace AKC.VMS.FormView
             LoadHotKeyTable();
             UpdateClfCount();
             btnHoleSizeFix.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
+            panelSubLayer.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
         }
         public bool CheckAndSaveChangePanelData()
         {
