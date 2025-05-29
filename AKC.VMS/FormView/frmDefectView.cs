@@ -1582,6 +1582,10 @@ namespace AKC.VMS.FormView
 
             bool saveSucess;
             var tbUpdate = GetUpdateTable();
+
+            if (tbUpdate.IsNullOrEmpty())
+                return true;
+
             saveSucess = UpdateTableHoleNGToDB(tbUpdate);
 
             if (CommonData.ProgSetting.Version == VmsVersion.TGV)
