@@ -197,7 +197,7 @@ namespace AKC.VMS.Common
         public static string GetPathMergeTGVDataFolder(this ParamsValue param)
         {
             string pathInspecLayer = GetPathInspecLayer(param);
-            string pathPanel = Directory.GetParent(pathInspecLayer).FullName;
+            string pathPanel = Directory.GetParent(pathInspecLayer).Parent.FullName;
             return pathPanel;
         }
         public static string GetPathMergeTGVChartImage(this ParamsValue param)
@@ -463,6 +463,18 @@ namespace AKC.VMS.Common
             var imgFileName = GetImageFileName(rowTbHoleNG);
             var pathFolderImgs = CommonMethod.GetPathImagesFolder(param);
             return Path.Combine(pathFolderImgs, imgFileName);
+        }
+        public static string AddUniqueCharToString(string input, char c)
+        {
+            if (!input.Contains(c))
+            {
+                input += c;
+            }
+            return input;
+        }
+        public static string RemoveCharFromString(string input, char c)
+        {
+            return input.Replace(c.ToString(), "");
         }
         #endregion
     }

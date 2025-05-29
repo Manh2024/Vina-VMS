@@ -344,9 +344,7 @@
     <None Include="Resources\Loading01.gif" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\TGV_Base.xlsx">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <None Include="Resources\TGV_Base.xlsx" />
     <None Include="Resources\vms.ico" />
   </ItemGroup>
   <ItemGroup>

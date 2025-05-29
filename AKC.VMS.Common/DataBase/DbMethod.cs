@@ -110,14 +110,14 @@ namespace AKC.VMS.Common.DataBase
             return DbExecute.ExcuteQueryTable(query);
         }
        
-        public static DataTable LoadTableClassificatedSearchLotID(ParamsValue param)
+        public static DataTable LoadTableClassificatedSearchLotID(ParamsValue param, string Version)
         {
-            string query = DbQuery.GetClassificatedSearchLotID(param);
+            string query = DbQuery.GetClassificatedSearchLotID(param, Version);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable InsertIntoClassification_Result(ParamsValue param)
+        public static DataTable InsertIntoClassification_Result(ParamsValue param, string Version, string SubLayers)
         {
-            string query = DbQuery.InsertIntoClassification_Result(param);
+            string query = DbQuery.InsertIntoClassification_Result(param, Version, SubLayers);
             return DbExecute.ExcuteQueryTable(query);
         }
       
@@ -285,19 +285,23 @@ namespace AKC.VMS.Common.DataBase
 
             return DbExecute.ExecuteNonQuery(queryInsert) >= 0;
         }
-        public static DataTable GetPanelByLotClassificated(string LotNo, string Tool,string JobID)
+        public static DataTable GetPanelByLotClassificated(string LotNo, string Tool, string JobID, string Version)
         {
-            string query = DbQuery.GetPanelByLotNoClassificated( LotNo, Tool,JobID);
+            string query = DbQuery.GetPanelByLotNoClassificated(LotNo, Tool, JobID, Version);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable CheckClassificatedExist(string LotNo, string Tool, string PanelNo, string Date, string LayerTop, string LayerBottom,string JobID,bool ckTopBotEnd)
+        public static DataTable CheckClassificatedExist(string LotNo, string Tool, string PanelNo,
+                                                        string Date, string LayerTop, string LayerBottom,
+                                                        string JobID, bool ckTopBotEnd, string Version)
         {
-            string query = DbQuery.CheckClassificatedByLotNo(LotNo,Tool,PanelNo,Date,LayerTop,LayerBottom,JobID,ckTopBotEnd);
+            string query = DbQuery.CheckClassificatedByLotNo(LotNo, Tool, PanelNo, Date, LayerTop, LayerBottom, JobID, ckTopBotEnd, Version);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer,string JobID)
+        public static DataTable UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo,
+                                                                string Date, string BottomLayer, string TopLayer,
+                                                                string JobID, string Version, string SubLayers)
         {
-            string query = DbQuery.UpdateIntoClassification_Result(LotID,Tool,PanelNo,Date,BottomLayer,TopLayer,JobID);
+            string query = DbQuery.UpdateIntoClassification_Result(LotID, Tool, PanelNo, Date, BottomLayer, TopLayer, JobID, Version, SubLayers);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable JoinMapingDefectCode()
@@ -305,9 +309,11 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.JoinMappingDefect();
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable ClearClassificationResult(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer, string JobID,int listTopBotEnd)
+        public static DataTable ClearClassificationResult(string LotID, string Tool, string PanelNo,
+                                                          string Date, string BottomLayer, string TopLayer,
+                                                          string JobID, int listTopBotEnd, string Version)
         {
-            string query = DbQuery.ClearClassification_Result(LotID, Tool, PanelNo, Date, BottomLayer, TopLayer, JobID,listTopBotEnd);
+            string query = DbQuery.ClearClassification_Result(LotID, Tool, PanelNo, Date, BottomLayer, TopLayer, JobID, listTopBotEnd, Version);
             return DbExecute.ExcuteQueryTable(query);
         }
     }

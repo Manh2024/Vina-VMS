@@ -72,6 +72,7 @@
             this.panel9 = new System.Windows.Forms.Panel();
             this.panel7 = new System.Windows.Forms.Panel();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.chkbRemoveMinusPanelNo = new System.Windows.Forms.CheckBox();
             this.chkAddHeader = new System.Windows.Forms.CheckBox();
             this.txtRecipeID = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
@@ -203,7 +204,9 @@
             this.Date = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.dataGridViewCustom1 = new AKC.VMS.UICustom.DataGridViewCustom();
             this.panel12 = new System.Windows.Forms.Panel();
-            this.btnMergeFileTGV = new AKC.VMS.UICustom.ButtonCustom();
+            this.pnlSubLayer = new System.Windows.Forms.Panel();
+            this.cbSubLayerTGV = new AKC.VMS.UICustom.ComboBoxCustom();
+            this.lbSubLayer = new System.Windows.Forms.Label();
             this.btnClassifiicateReport = new AKC.VMS.UICustom.ButtonCustom();
             this.btnResult = new AKC.VMS.UICustom.ButtonCustom();
             this.btnITSReport = new AKC.VMS.UICustom.ButtonCustom();
@@ -289,6 +292,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.gdvworkPanelInfor)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewCustom1)).BeginInit();
             this.panel12.SuspendLayout();
+            this.pnlSubLayer.SuspendLayout();
             this.panel6.SuspendLayout();
             this.groupBox5.SuspendLayout();
             this.SuspendLayout();
@@ -461,6 +465,7 @@
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.chkbRemoveMinusPanelNo);
             this.groupBox1.Controls.Add(this.chkAddHeader);
             this.groupBox1.Controls.Add(this.txtRecipeID);
             this.groupBox1.Controls.Add(this.label6);
@@ -485,13 +490,26 @@
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Classificated Info To Search";
             // 
+            // chkbRemoveMinusPanelNo
+            // 
+            this.chkbRemoveMinusPanelNo.AutoSize = true;
+            this.chkbRemoveMinusPanelNo.Checked = true;
+            this.chkbRemoveMinusPanelNo.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkbRemoveMinusPanelNo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.chkbRemoveMinusPanelNo.Location = new System.Drawing.Point(399, 68);
+            this.chkbRemoveMinusPanelNo.Name = "chkbRemoveMinusPanelNo";
+            this.chkbRemoveMinusPanelNo.Size = new System.Drawing.Size(156, 21);
+            this.chkbRemoveMinusPanelNo.TabIndex = 36;
+            this.chkbRemoveMinusPanelNo.Text = "Remove \'-\' In PanelNo";
+            this.chkbRemoveMinusPanelNo.UseVisualStyleBackColor = true;
+            // 
             // chkAddHeader
             // 
             this.chkAddHeader.AutoSize = true;
             this.chkAddHeader.Checked = true;
             this.chkAddHeader.CheckState = System.Windows.Forms.CheckState.Checked;
             this.chkAddHeader.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.chkAddHeader.Location = new System.Drawing.Point(387, 60);
+            this.chkAddHeader.Location = new System.Drawing.Point(399, 41);
             this.chkAddHeader.Name = "chkAddHeader";
             this.chkAddHeader.Size = new System.Drawing.Size(160, 21);
             this.chkAddHeader.TabIndex = 35;
@@ -2408,7 +2426,7 @@
             // 
             // panel12
             // 
-            this.panel12.Controls.Add(this.btnMergeFileTGV);
+            this.panel12.Controls.Add(this.pnlSubLayer);
             this.panel12.Controls.Add(this.btnClassifiicateReport);
             this.panel12.Controls.Add(this.btnResult);
             this.panel12.Controls.Add(this.btnITSReport);
@@ -2419,39 +2437,51 @@
             this.panel12.Size = new System.Drawing.Size(1052, 32);
             this.panel12.TabIndex = 4;
             // 
-            // btnMergeFileTGV
+            // pnlSubLayer
             // 
-            this.btnMergeFileTGV.AutoIconColor = false;
-            this.btnMergeFileTGV.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.btnMergeFileTGV.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.btnMergeFileTGV.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
-            this.btnMergeFileTGV.BorderRadius = 5;
-            this.btnMergeFileTGV.BorderSize = 1;
-            this.btnMergeFileTGV.Checked = false;
-            this.btnMergeFileTGV.Dock = System.Windows.Forms.DockStyle.Right;
-            this.btnMergeFileTGV.Enabled = false;
-            this.btnMergeFileTGV.FlatAppearance.BorderSize = 0;
-            this.btnMergeFileTGV.FlatAppearance.MouseDownBackColor = System.Drawing.Color.MediumSlateBlue;
-            this.btnMergeFileTGV.FlatAppearance.MouseOverBackColor = System.Drawing.Color.SlateBlue;
-            this.btnMergeFileTGV.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMergeFileTGV.Font = new System.Drawing.Font("Segoe UI", 10.75F, System.Drawing.FontStyle.Bold);
-            this.btnMergeFileTGV.ForeColor = System.Drawing.Color.GhostWhite;
-            this.btnMergeFileTGV.HideText = false;
-            this.btnMergeFileTGV.IconChar = FontAwesome.Sharp.IconChar.Merge;
-            this.btnMergeFileTGV.IconColor = System.Drawing.Color.Turquoise;
-            this.btnMergeFileTGV.IconFont = FontAwesome.Sharp.IconFont.Solid;
-            this.btnMergeFileTGV.IconSize = 25;
-            this.btnMergeFileTGV.IsUseThemeColor = false;
-            this.btnMergeFileTGV.Location = new System.Drawing.Point(478, 0);
-            this.btnMergeFileTGV.Name = "btnMergeFileTGV";
-            this.btnMergeFileTGV.Size = new System.Drawing.Size(160, 32);
-            this.btnMergeFileTGV.TabIndex = 10;
-            this.btnMergeFileTGV.Text = "Merge TGV";
-            this.btnMergeFileTGV.TextColor = System.Drawing.Color.GhostWhite;
-            this.btnMergeFileTGV.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnMergeFileTGV.Theme = AKC.VMS.UICustom.Theme.Dark;
-            this.btnMergeFileTGV.UseVisualStyleBackColor = false;
-            this.btnMergeFileTGV.Click += new System.EventHandler(this.btnMergeFileTGV_Click);
+            this.pnlSubLayer.Controls.Add(this.cbSubLayerTGV);
+            this.pnlSubLayer.Controls.Add(this.lbSubLayer);
+            this.pnlSubLayer.Dock = System.Windows.Forms.DockStyle.Right;
+            this.pnlSubLayer.Location = new System.Drawing.Point(439, 0);
+            this.pnlSubLayer.Name = "pnlSubLayer";
+            this.pnlSubLayer.Size = new System.Drawing.Size(199, 32);
+            this.pnlSubLayer.TabIndex = 11;
+            this.pnlSubLayer.Visible = false;
+            // 
+            // cbSubLayerTGV
+            // 
+            this.cbSubLayerTGV.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbSubLayerTGV.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(83)))), ((int)(((byte)(61)))), ((int)(((byte)(158)))));
+            this.cbSubLayerTGV.BorderSize = 1;
+            this.cbSubLayerTGV.Cursor = System.Windows.Forms.Cursors.Default;
+            this.cbSubLayerTGV.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cbSubLayerTGV.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.cbSubLayerTGV.ForeColor = System.Drawing.Color.Gainsboro;
+            this.cbSubLayerTGV.IconColor = System.Drawing.Color.FromArgb(((int)(((byte)(118)))), ((int)(((byte)(176)))), ((int)(((byte)(231)))));
+            this.cbSubLayerTGV.IsColorTextbox = false;
+            this.cbSubLayerTGV.Items.AddRange(new object[] {
+            "Top",
+            "Waist",
+            "Bottom"});
+            this.cbSubLayerTGV.ListBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.cbSubLayerTGV.ListTextColor = System.Drawing.Color.Gainsboro;
+            this.cbSubLayerTGV.Location = new System.Drawing.Point(82, 0);
+            this.cbSubLayerTGV.MinimumSize = new System.Drawing.Size(50, 27);
+            this.cbSubLayerTGV.Name = "cbSubLayerTGV";
+            this.cbSubLayerTGV.Padding = new System.Windows.Forms.Padding(1);
+            this.cbSubLayerTGV.Size = new System.Drawing.Size(117, 32);
+            this.cbSubLayerTGV.TabIndex = 10;
+            this.cbSubLayerTGV.OnSelectedIndexChanged += new System.EventHandler(this.cbSubLayerTGV_OnSelectedIndexChanged);
+            // 
+            // lbSubLayer
+            // 
+            this.lbSubLayer.AutoSize = true;
+            this.lbSubLayer.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lbSubLayer.Location = new System.Drawing.Point(0, 0);
+            this.lbSubLayer.Name = "lbSubLayer";
+            this.lbSubLayer.Size = new System.Drawing.Size(82, 21);
+            this.lbSubLayer.TabIndex = 0;
+            this.lbSubLayer.Text = "SubLayer:";
             // 
             // btnClassifiicateReport
             // 
@@ -2767,6 +2797,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.gdvworkPanelInfor)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewCustom1)).EndInit();
             this.panel12.ResumeLayout(false);
+            this.pnlSubLayer.ResumeLayout(false);
+            this.pnlSubLayer.PerformLayout();
             this.panel6.ResumeLayout(false);
             this.groupBox5.ResumeLayout(false);
             this.groupBox5.PerformLayout();
@@ -2932,6 +2964,9 @@
         private UICustom.ButtonCustom btnTopDetail;
         private UICustom.ButtonCustom btnBotDetail;
         private System.Windows.Forms.CheckBox chkAddHeader;
-        private UICustom.ButtonCustom btnMergeFileTGV;
+        private UICustom.ComboBoxCustom cbSubLayerTGV;
+        private System.Windows.Forms.Label lbSubLayer;
+        private System.Windows.Forms.CheckBox chkbRemoveMinusPanelNo;
+        private System.Windows.Forms.Panel pnlSubLayer;
     }
 }

@@ -393,11 +393,13 @@ namespace AKC.VMS.Common
 
             public string BottomSize { get; } = "ISize";
             public string TopSize { get; } = "OSize";
+            public string WaistSize { get; } = "WSize";
             public string AreaHole { get; } = "Area";
             public string RatioCircle { get; } = "Ratio";
 
             public string BottomSizeResult { get; } = "ISizeR";
             public string TopSizeResult { get; } = "OSizeR";
+            public string WaistSizeResult { get; } = "WSizeR";
             public string AreaResult { get; } = "AreaR";
             public string RatioResult { get; } = "RatioR";
             public string ShiftResult { get; } = "ShiftR";

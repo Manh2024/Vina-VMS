@@ -1588,13 +1588,6 @@ namespace AKC.VMS.FormView
 
             saveSucess = UpdateTableHoleNGToDB(tbUpdate);
 
-            if (CommonData.ProgSetting.Version == VmsVersion.TGV)
-            {
-                // Save File CSV Unit for TGV
-                var ret = SaveUnitFileTGV();
-                if (!ret) MessageBox.Show("Save Unit File TGV Failure");
-            }
-
             if (saveSucess) saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
             if (saveSucess)
             {
@@ -1608,7 +1601,10 @@ namespace AKC.VMS.FormView
                         break;
                     }
                 }
-                var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, false);
+                var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo,
+                                                         curParam.Date, curParam.BottomLayer, curParam.TopLayer,
+                                                         curParam.JobID, false, CommonData.ProgSetting.Version.ToString());
+
                 if (isFinish)
                 {
                     if (!isReadCSVCompleted)
@@ -1620,23 +1616,49 @@ namespace AKC.VMS.FormView
                     }
                     else
                     {
+                        var EndSubLayers = "";
+                        // Save File CSV Unit for TGV
+                        if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+                        {
+                            EndSubLayers = (x.Rows.Count > 0) ? x.Rows[0]["End_SubLayer"].ToString() : "";
+                            EndSubLayers = CommonMethod.AddUniqueCharToString(EndSubLayers, curParam.SubLayer.ToString()[0]);
+                            // Save File CSV Unit for TGV
+                            var ret = SaveUnitFileTGV();
+                            if (!ret) MessageBox.Show("Save Unit File TGV Failure");
+                        }
+                        
                         if (x.Rows.Count > 0)
                         {
-                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID);
+                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo,
+                                                                        curParam.Date, curParam.BottomLayer, curParam.TopLayer,
+                                                                        curParam.JobID, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
                         }
                         else
                         {
-                            DbMethod.InsertIntoClassification_Result(curParam);
+                            DbMethod.InsertIntoClassification_Result(curParam, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
                         }
                         ClassifitionResultSaveToFile(tbUpdate);
                     }
                 }
                 else//phân loại chưa xong
                 {
-                    var layerClass = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, true);
+                    var layerClass = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo,
+                                                                      curParam.Date, curParam.BottomLayer, curParam.TopLayer,
+                                                                      curParam.JobID, true, CommonData.ProgSetting.Version.ToString());
                     if (x.Rows.Count > 0)
                     {
-                        DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo, curParam.Date, curParam.BottomLayer, curParam.TopLayer, curParam.JobID, layerClass.Rows.Count);
+                        var EndSubLayers = x.Rows[0]["End_SubLayer"].ToString();
+                        EndSubLayers = CommonMethod.RemoveCharFromString(EndSubLayers, curParam.SubLayer.ToString()[0]);
+                        if (CommonData.ProgSetting.Version == VmsVersion.TGV && EndSubLayers.Length > 0)
+                        {
+                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo,
+                                                                        curParam.Date, curParam.BottomLayer, curParam.TopLayer,
+                                                                        curParam.JobID, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
+                        }
+                        else
+                            DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo,
+                                                           curParam.Date, curParam.BottomLayer, curParam.TopLayer,
+                                                           curParam.JobID, layerClass.Rows.Count, CommonData.ProgSetting.Version.ToString());
                     }
                 }
                 SplashWaitForm.Close();
@@ -1663,14 +1685,38 @@ namespace AKC.VMS.FormView
             bool saveSucess = true;
             List<HoleInspection> holeInspections = FileHelper.ReadInspFileToTable(curParam);
 
-            // Fill Classification Name from tbHoleNG to TbHoleTGV
+            // Fill Classification Name / TopSize / WaistSize / BottomSize from tbHoleNG to TbHoleTGV
             var idToNameMap = tbHoleNG.AsEnumerable()
-             .Where(r => !r.IsNull("HoleID") && !r.IsNull("DefectCode"))
+             .Where(r => !r.IsNull(colTbHoles.HoleID) && !r.IsNull(colTbHoles.DefectCode))
              .ToDictionary(
-                 r => r["HoleID"].ToString(),
-                 r => r["DefectCode"].ToString()
+                 r => r[colTbHoles.HoleID].ToString(),
+                 r => r[colTbHoles.DefectCode].ToString()
              );
-
+            string columnName = null;
+            switch (curParam.SubLayer)
+            {
+                case SubLayer.T:
+                    columnName = colTbHoles.TopSize;
+                    break;
+                case SubLayer.W:
+                    columnName = colTbHoles.WaistSize;
+                    break;
+                case SubLayer.B:
+                    columnName = colTbHoles.BottomSize;
+                    break;
+                default:
+                    break;
+            }
+            Dictionary<string, string> idToHoleSize = null;
+            if (columnName != null)
+            {
+                idToHoleSize = tbHoleNG.AsEnumerable()
+                    .Where(r => !r.IsNull(colTbHoles.HoleID) && !r.IsNull(columnName))
+                    .ToDictionary(
+                        r => r[colTbHoles.HoleID].ToString(),
+                        r => r[columnName].ToString()
+                    );
+            }
             // Group By Unit
             var UnitGrouped = holeInspections.GroupBy(row => new
             {
@@ -1696,7 +1742,6 @@ namespace AKC.VMS.FormView
                 foreach (var row in holeInsps)
                 {
                     var id = row.ID.ToString();
-
                     if (row.Result == "NG")
                     {
                         var defectCode = idToNameMap.ContainsKey(id) ? idToNameMap[id] : "";
@@ -1707,6 +1752,7 @@ namespace AKC.VMS.FormView
                     {
                         row.ClassificationName = "OK";
                     }
+                    row.BottomSize = idToHoleSize.ContainsKey(id) ? idToHoleSize[id] : "0";
                 }
 
                 string CSVfileName = CommonMethod.GetPathClassificationTGVFile(curParam,

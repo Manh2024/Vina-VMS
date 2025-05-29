@@ -242,15 +242,15 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
-
-        public static string GetClassificatedSearchLotID(ParamsValue param)
+        
+        public static string GetClassificatedSearchLotID(ParamsValue param, string Version)
         {
             var colsName = CommonData.ColsNameTable.TbClassificatedWorkInfo;//sử dụng cột dữ liệu khai báo cho bảng Classificated
             StringBuilder sql = new StringBuilder();
 
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     TOP 1000");
-            //sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");           
+            //sql.AppendLine($"      FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
             sql.AppendLine($"     a.LotNo          as '{colsName.LotID}'");
             sql.AppendLine($"    , a.Tool           as '{colsName.Tool}'");
             sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
@@ -282,6 +282,8 @@ namespace AKC.VMS.Common.DataBase
             {
                 sql.AppendLine($"    AND a.HDate BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
             }
+            sql.AppendLine($"    AND a.Version = '{Version}'");
+            sql.AppendLine($"    AND LEN(a.End_SubLayer) = '{Enum.GetValues(typeof(SubLayer)).Length}'");
             sql.AppendLine(" GROUP BY");
             sql.AppendLine("     a.Tool , a.LotNo , a.JobId , b.RecipeId ");
             // sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
@@ -523,7 +525,7 @@ namespace AKC.VMS.Common.DataBase
             }
             return query;
         }
-        public static string InsertIntoClassification_Result(ParamsValue param)
+        public static string InsertIntoClassification_Result(ParamsValue param, string Version, string SubLayers)
         {
             StringBuilder sql = new StringBuilder();
 
@@ -545,6 +547,8 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     , PanelNo ");
             sql.AppendLine("     , LotNo ");
             sql.AppendLine("     , JobID");
+            sql.AppendLine("     , Version");
+            sql.AppendLine("     , End_SubLayer");
             sql.AppendLine("     ) ");
             sql.AppendLine("  VALUES ");
             StringBuilder insert = new StringBuilder();
@@ -557,13 +561,17 @@ namespace AKC.VMS.Common.DataBase
             insert.AppendLine("       ,'" + param.PanelNo + "'");
             insert.AppendLine("       ,'" + param.LotID + "'");
             insert.AppendLine("       ,'" + param.JobID + "'");
+            insert.AppendLine("       ,'" + Version + "'");
+            insert.AppendLine("       ,'" + SubLayers + "'");
             insert.AppendLine("     ) ");
             sql.Append(insert.ToString());
             //}
             sql.AppendLine(" ;");
             return sql.ToString();
         }
-        public static string UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer, string JobID)
+        public static string UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo,
+                                                             string Date, string BottomLayer, string TopLayer,
+                                                             string JobID, string Version, string SubLayers)
         {
             StringBuilder sql = new StringBuilder();
             if (TopLayer.ToUpper() != BottomLayer.ToUpper())
@@ -573,7 +581,8 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine(" UPDATE ClassificationResult");
                     sql.AppendLine("     SET ");
                     sql.AppendLine("       End_Top= ");
-                    sql.AppendLine("       'End'");
+                    sql.AppendLine("       'End',");
+                    sql.AppendLine("       End_SubLayer= '" + SubLayers + "'");
                     sql.AppendLine("     WHERE ");
                     sql.AppendLine("       HDate= '" + Date + "'");
                     sql.AppendLine("     AND Tool= '" + Tool + "'");
@@ -582,6 +591,7 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                     sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                     sql.AppendLine("     AND JobId= '" + JobID + "'");
+                    sql.AppendLine("     AND Version= '" + Version + "'");
                     sql.AppendLine(" ;");
                 }
                 else
@@ -589,7 +599,8 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine(" UPDATE ClassificationResult");
                     sql.AppendLine("     SET ");
                     sql.AppendLine("       End_Bottom= ");
-                    sql.AppendLine("       'End'");
+                    sql.AppendLine("       'End',");
+                    sql.AppendLine("       End_SubLayer= '" + SubLayers + "'");
                     sql.AppendLine("     WHERE ");
                     sql.AppendLine("       HDate= '" + Date + "'");
                     sql.AppendLine("     AND Tool= '" + Tool + "'");
@@ -598,6 +609,7 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                     sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                     sql.AppendLine("     AND JobId= '" + JobID + "'");
+                    sql.AppendLine("     AND Version= '" + Version + "'");
                     sql.AppendLine(" ;");
 
                 }
@@ -611,7 +623,8 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("       End_Top= ");
                     sql.AppendLine("       'End',");
                     sql.AppendLine("       End_Bottom= ");
-                    sql.AppendLine("       NULL");
+                    sql.AppendLine("       NULL,");
+                    sql.AppendLine("       End_SubLayer= '" + SubLayers + "'");
                     sql.AppendLine("     WHERE ");
                     sql.AppendLine("       HDate= '" + Date + "'");
                     sql.AppendLine("     AND Tool= '" + Tool + "'");
@@ -620,6 +633,7 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                     sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                     sql.AppendLine("     AND JobId= '" + JobID + "'");
+                    sql.AppendLine("     AND Version= '" + Version + "'");
                     sql.AppendLine(" ;");
                 }
                 else
@@ -629,7 +643,8 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("       End_Bottom= ");
                     sql.AppendLine("       'End',");
                     sql.AppendLine("       End_Top= ");
-                    sql.AppendLine("       NULL");
+                    sql.AppendLine("       NULL,");
+                    sql.AppendLine("       End_SubLayer= '" + SubLayers + "'");
                     sql.AppendLine("     WHERE ");
                     sql.AppendLine("       HDate= '" + Date + "'");
                     sql.AppendLine("     AND Tool= '" + Tool + "'");
@@ -638,6 +653,7 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                     sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                     sql.AppendLine("     AND JobId= '" + JobID + "'");
+                    sql.AppendLine("     AND Version= '" + Version + "'");
                     sql.AppendLine(" ;");
 
                 }
@@ -693,7 +709,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine(";");
             return sql.ToString();
         }
-        public static string GetPanelByLotNoClassificated(string LotNo, string Tool, string JobID)
+        public static string GetPanelByLotNoClassificated(string LotNo, string Tool, string JobID, string Version)
         {//select * from ClassificationResult where LotNo='00000000' AND Tool='W09-033-AC' and HDate='20240516' 
             StringBuilder sql = new StringBuilder();
             sql.AppendLine(" Select * FROM");
@@ -701,13 +717,16 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
             sql.AppendLine("     AND Tool= '" + Tool + "'");
             sql.AppendLine("     AND JobId= '" + JobID + "'");
+            sql.AppendLine("     AND Version= '" + Version + "'");
             sql.AppendLine(";");
             return sql.ToString();
         }
-        public static string CheckClassificatedByLotNo(string LotNo, string Tool, string PanelNo, string Date, string LayerTop, string LayerBottom, string JobID, bool ckBotTopEnd)
-        {
+        public static string CheckClassificatedByLotNo(string LotNo, string Tool,string PanelNo,
+                                                        string Date,string LayerTop, string LayerBottom,
+                                                        string JobID, bool ckBotTopEnd, string Version)
+        { 
             StringBuilder sql = new StringBuilder();
-            sql.AppendLine(" Select 1 FROM");
+            sql.AppendLine(" Select * FROM");
             sql.AppendLine("     ClassificationResult ");
             sql.AppendLine("     WHERE LotNo= '" + LotNo + "'");
             sql.AppendLine("     AND Tool= '" + Tool + "'");
@@ -717,6 +736,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     AND Layer_Top= '" + LayerBottom + "'");
             sql.AppendLine("     AND HDate= '" + Date + "'");
             sql.AppendLine("     AND JobId= '" + JobID + "'");
+            sql.AppendLine("     AND Version= '" + Version + "'");
             if (ckBotTopEnd)
             {
                 sql.AppendLine("     AND End_Top='End'");
@@ -732,7 +752,9 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     JOIN VMS_DEFECT_CODE_NAME ON VmsMappingDefectClassCode.DefectCode = VMS_DEFECT_CODE_NAME.ClassNo;");
             return sql.ToString();
         }
-        public static string ClearClassification_Result(string LotID, string Tool, string PanelNo, string Date, string BottomLayer, string TopLayer, string JobID, int TopBotEnd)
+        public static string ClearClassification_Result(string LotID, string Tool, string PanelNo,
+                                                        string Date, string BottomLayer, string TopLayer,
+                                                        string JobID, int TopBotEnd, string Version)
         {
             StringBuilder sql = new StringBuilder();
             if (TopBotEnd > 0 && BottomLayer != TopLayer)
@@ -751,6 +773,7 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                     sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                     sql.AppendLine("     AND JobId= '" + JobID + "'");
+                    sql.AppendLine("     AND Version= '" + Version + "'");
                     sql.AppendLine(" ;");
                 }
                 else
@@ -767,6 +790,7 @@ namespace AKC.VMS.Common.DataBase
                     sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                     sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                     sql.AppendLine("     AND JobId= '" + JobID + "'");
+                    sql.AppendLine("     AND Version= '" + Version + "'");
                     sql.AppendLine(" ;");
                 }
             }
@@ -782,6 +806,7 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine("     AND Layer_Bottom= '" + BottomLayer + "'");
                 sql.AppendLine("     AND Layer_Top= '" + TopLayer + "'");
                 sql.AppendLine("     AND JobId= '" + JobID + "'");
+                sql.AppendLine("     AND Version= '" + Version + "'");
                 sql.AppendLine(" ;");
             }
 
