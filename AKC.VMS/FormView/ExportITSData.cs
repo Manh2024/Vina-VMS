@@ -2752,9 +2752,9 @@ namespace AKC.VMS.FormView
         private void cbSubLayerTGV_OnSelectedIndexChanged(object sender, EventArgs e)
         {
             int index_selected = cbSubLayerTGV.SelectedIndex;
-            SubLayer subLayer = (SubLayer)index_selected;
+            currentSubLayer = (SubLayer)index_selected;
             btnInit();
-            ChangelistDataInforSublayer(subLayer);
+            ChangelistDataInforSublayer(currentSubLayer);
         }
     }
 }

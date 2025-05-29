@@ -283,7 +283,8 @@ namespace AKC.VMS.Common.DataBase
                 sql.AppendLine($"    AND a.HDate BETWEEN '{param.StartDate}' AND '{param.EndDate}'");
             }
             sql.AppendLine($"    AND a.Version = '{Version}'");
-            sql.AppendLine($"    AND LEN(a.End_SubLayer) = '{Enum.GetValues(typeof(SubLayer)).Length}'");
+            if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+                sql.AppendLine($"    AND LEN(a.End_SubLayer) = '{Enum.GetValues(typeof(SubLayer)).Length}'");
             sql.AppendLine(" GROUP BY");
             sql.AppendLine("     a.Tool , a.LotNo , a.JobId , b.RecipeId ");
             // sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.HDate) as date), 'yyyy-MM-dd') desc");
