@@ -373,14 +373,14 @@ namespace AKC.VMS.Common
             public string UseAIForClassification { get; } = "UseAIForClassification";
             public string Version { get; } = "Version";
         }
-        public class ColumnsNameHoleHistory: ColumnsNameManualKill
+        public class ColumnsNameHoleHistory
         {
             public string HDate { get; } = "HDate";
             public string HTime { get; } = "HTime";
-            //public string Tool { get; } = "Tool";
+            public string Tool { get; } = "Tool";
             public string Layer { get; } = "Layer";
-            //public string PanelNo { get; } = "PanelNo";
-            //public string LotNo { get; } = "LotNo";
+            public string PanelNo { get; } = "PanelNo";
+            public string LotNo { get; } = "LotNo";
             public string Line { get; } = "Line";
             public string HRows { get; } = "HRows";
 
@@ -408,19 +408,20 @@ namespace AKC.VMS.Common
             public string DefectCode { get; } = "DefectCode";
 
             public string HoleID { get; } = "HoleID";
-            //public string StripArray_X { get; } = "StripArray_X";
-            //public string StripArray_Y { get; } = "StripArray_Y";
-            //public string UnitArray_X { get; } = "UnitArray_X";
-            //public string UnitArray_Y { get; } = "UnitArray_Y";
+            public string StripArray_X { get; } = "StripArray_X";
+            public string StripArray_Y { get; } = "StripArray_Y";
+            public string UnitArray_X { get; } = "UnitArray_X";
+            public string UnitArray_Y { get; } = "UnitArray_Y";
 
-            //public string JobId { get; } = "JobId";
+            public string JobId { get; } = "JobId";
             public string HoleRoundness { get; } = "HoleRoundness";
-
-            public string Selected { get; } = "Selected";
 
             //chỉ số thực theo file drill
             public string UnitArray_X_ID { get; } = "UnitArray_X_ID";
             public string UnitArray_Y_ID { get; } = "UnitArray_Y_ID";
+            public string WaistSize { get; } = "WSize";
+            public string WaistSizeResult { get; } = "WSizeR";
+            public string Selected { get; } = "Selected";
         }
         public class ColumnsNameManualKill
         {

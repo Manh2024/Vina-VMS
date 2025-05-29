@@ -14,10 +14,25 @@ namespace AKC.VMS.Common.DataBase
         public static bool UpdateDefectCodeAll(DataTable tbHoleHistory, ParamsValue param)
         {
             //delete first
-            string holeIDsUpdate = string.Join(",", tbHoleHistory.AsEnumerable().Select(r => r[CommonData.ColsNameTable.TbHoleNG.HoleID].NullString()));
+            //string holeIDsUpdate = string.Join(",", tbHoleHistory.AsEnumerable().Select(r => "'" + r[CommonData.ColsNameTable.TbHoleNG.HoleID].NullString() + "'"));
 
-            string queryDelete = $"DELETE HOLE_IMAGE_HISTORY WHERE HDate = '{param.Date}' AND HTime = '{param.Time}'";
-                //+ $" AND HoleID in ({holeIDsUpdate})";
+            //string queryDelete = $"DELETE HOLE_IMAGE_HISTORY WHERE HDate = '{param.Date}'\r\n AND HTime = '{param.Time}'\r\n AND HoleID in ({holeIDsUpdate})";
+
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine($"DELETE HOLE_IMAGE_HISTORY");
+            sql.AppendLine($"   WHERE HDate = '{param.Date}'");
+            sql.AppendLine($"     AND HTime = '{param.Time}'");
+            if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+            {
+                if (param.SubLayer == SubLayer.T)
+                    sql.AppendLine($"           AND OSize is not null AND OSize != 'NA' AND OSize != ''  ");
+                else if (param.SubLayer == SubLayer.B)
+                    sql.AppendLine($"           AND ISize is not null AND ISize != 'NA' AND ISize != '' ");
+                else if (param.SubLayer == SubLayer.W)
+                    sql.AppendLine($"           AND WSize is not null AND WSize != 'NA' AND WSize != '' ");
+            }
+            string queryDelete = sql.ToString();
+
             var count = DbExecute.ExecuteNonQuery(queryDelete);
             var result = count >= 0;
 
@@ -315,6 +330,10 @@ namespace AKC.VMS.Common.DataBase
         {
             string query = DbQuery.ClearClassification_Result(LotID, Tool, PanelNo, Date, BottomLayer, TopLayer, JobID, listTopBotEnd, Version);
             return DbExecute.ExcuteQueryTable(query);
+        }
+        public static bool BulkCopy(DataTable src, string desTableName)
+        {
+            return DbExecute.BulkCopy(src, desTableName);
         }
     }
 }

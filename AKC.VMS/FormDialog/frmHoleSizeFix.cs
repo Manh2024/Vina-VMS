@@ -95,7 +95,17 @@ namespace AKC.VMS.FormDialog
             lbArray.Text = CommonMethod.GetUnitKey(rowIndex);
             lbPosition.Text = $"X: {pointSelected.X}    Y: {pointSelected.Y}";
             lbDefectType.Text = CommonMethod.GetNgType(rowIndex);
-            lbDefectSize.Text = rowIndex[colTbHoles.BottomSizeResult].NullString().ToUpper() == "NA" ? rowIndex[colTbHoles.TopSize].NullString() : rowIndex[colTbHoles.BottomSize].NullString();
+
+            string col = colTbHoles.TopSize;
+            if (curParam.SubLayer == SubLayer.W)
+            {
+                col = colTbHoles.WaistSize;
+            }
+            else if (curParam.SubLayer == SubLayer.B)
+            {
+                col = colTbHoles.BottomSize;
+            }
+            lbDefectSize.Text = rowIndex[col].NullString();
 
             lbIndexInfo.Text = $"{index + 1} / {tbHoleNG.Rows.Count}";
 
@@ -537,14 +547,16 @@ namespace AKC.VMS.FormDialog
             lbDefectSize.Text = fixedRadius.ToString("F3");
             var colTbHoles = CommonData.ColsNameTable.TbHoleNG;
             var rowIndex = tbHoleNG.Rows[curSelectedIndex];
-            if (rowIndex[colTbHoles.BottomSizeResult].NullString().ToUpper() == "NA")
+            string col = colTbHoles.TopSize;
+            if (curParam.SubLayer == SubLayer.W)
             {
-                rowIndex[colTbHoles.TopSize] = fixedRadius.ToString("F3");
+                col = colTbHoles.WaistSize;
             }
-            else
+            else if (curParam.SubLayer == SubLayer.B)
             {
-                rowIndex[colTbHoles.BottomSize] = fixedRadius.ToString("F3");
+                col = colTbHoles.BottomSize;
             }
+            rowIndex[col] = fixedRadius.ToString("F3");
         }
         private void btnSaveAll_Click(object sender, EventArgs e)
         {

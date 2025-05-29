@@ -352,11 +352,11 @@ namespace AKC.VMS.Common.DataBase
             if (CommonData.ProgSetting.Version == VmsVersion.TGV)
             {
                 if (param.SubLayer == SubLayer.T)
-                    sql.AppendLine($"           AND OSize is not null AND OSize != 'NA'  ");
+                    sql.AppendLine($"           AND OSize is not null AND OSize != 'NA' AND OSize != ''  ");
                 else if (param.SubLayer == SubLayer.B)
-                    sql.AppendLine($"           AND ISize is not null AND OSize != 'NA'  ");
+                    sql.AppendLine($"           AND ISize is not null AND ISize != 'NA' AND ISize != '' ");
                 else if (param.SubLayer == SubLayer.W)
-                    sql.AppendLine($"           AND WSize is not null AND OSize != 'NA'  ");
+                    sql.AppendLine($"           AND WSize is not null AND WSize != 'NA' AND WSize != '' ");
             }
 
             sql.AppendLine("        GROUP BY  ");
@@ -489,11 +489,11 @@ namespace AKC.VMS.Common.DataBase
             if (CommonData.ProgSetting.Version == VmsVersion.TGV)
             {
                 if (param.SubLayer == SubLayer.T)
-                    sql.AppendLine($"           AND OSize is not null AND OSize != 'NA'  ");
+                    sql.AppendLine($"           AND OSize is not null AND OSize != 'NA' AND OSize != ''  ");
                 else if (param.SubLayer == SubLayer.B)
-                    sql.AppendLine($"           AND ISize is not null AND OSize != 'NA'  ");
+                    sql.AppendLine($"           AND ISize is not null AND ISize != 'NA' AND ISize != '' ");
                 else if (param.SubLayer == SubLayer.W)
-                    sql.AppendLine($"           AND WSize is not null AND OSize != 'NA'  ");
+                    sql.AppendLine($"           AND WSize is not null AND WSize != 'NA' AND WSize != '' ");
             }
 
             sql.AppendLine($" ORDER BY");

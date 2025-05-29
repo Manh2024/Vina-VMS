@@ -797,6 +797,37 @@ namespace AKC.VMS.FormView
                 else//tb from 3 file .insp
                 {
                     tbHoleNG = FileHelper.ReadResultClassification(param);
+                    //test
+                    var cols = CommonData.ColsNameTable.TbHoleNG;
+                    foreach (DataRow r in tbHoleNG.Rows)
+                    {
+                        r[cols.HDate] = param.Date;
+                        r[cols.HTime] = param.Time;
+                        r[cols.Layer] = CommonData.IsTopLayer? param.TopLayer : param.BottomLayer;
+                        r[cols.Line] = "1";
+                        r[cols.HRows] = "1";
+                        r[cols.UnitArray_X_ID] = r[cols.UnitArray_X].NullString();
+                        r[cols.UnitArray_Y_ID] = r[cols.UnitArray_Y].NullString();
+                        r[cols.LotNo] = param.LotID;
+                        r[cols.PanelNo] = param.PanelNo;
+                        r[cols.Tool] = param.Tool;
+                        r[cols.JobId] = param.JobID;
+                        r[cols.ImagePath] = GetImageFileName(r);
+                        if (param.SubLayer == SubLayer.T)
+                        {
+                            r[cols.TopSize] = r[cols.BottomSize].NullString();
+                            r[cols.TopSizeResult] = r[cols.BottomSizeResult].NullString();
+                            r[cols.BottomSize] = "NA";
+                            r[cols.BottomSizeResult] = "NA";
+                        }
+                        else if (param.SubLayer == SubLayer.W)
+                        {
+                            r[cols.WaistSize] = r[cols.BottomSize].NullString();
+                            r[cols.WaistSizeResult] = r[cols.BottomSizeResult].NullString();
+                            r[cols.BottomSize] = "NA";
+                            r[cols.BottomSizeResult] = "NA";
+                        }
+                    }
                 }
 
                 if (!tbHoleNG.IsNullOrEmpty())

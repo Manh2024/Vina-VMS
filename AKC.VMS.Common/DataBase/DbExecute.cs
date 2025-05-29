@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace AKC.VMS.Common.DataBase
 {
@@ -155,8 +156,9 @@ namespace AKC.VMS.Common.DataBase
 
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                MessageBox.Show(ex.Message + "\r\n" +ex.StackTrace, "ERROR!");
                 return false;
             }
         }

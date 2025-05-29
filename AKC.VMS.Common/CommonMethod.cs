@@ -405,6 +405,10 @@ namespace AKC.VMS.Common
             {
                 ngState = "TopNG: " + row[colTbHoles.TopSize].NullString() + "µm";
             }
+            else if (row[colTbHoles.WaistSizeResult].NullString() == "NG")
+            {
+                ngState = "WaistNG: " + row[colTbHoles.WaistSize].NullString() + "µm";
+            }
             else if (row[colTbHoles.BottomSizeResult].NullString() == "NG")
             {
                 ngState = "BtmNG: " + row[colTbHoles.BottomSize].NullString() + "µm";
