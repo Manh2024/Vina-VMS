@@ -399,7 +399,6 @@ namespace AKC.VMS.Common
 
             public string BottomSizeResult { get; } = "ISizeR";
             public string TopSizeResult { get; } = "OSizeR";
-            public string WaistSizeResult { get; } = "WSizeR";
             public string AreaResult { get; } = "AreaR";
             public string RatioResult { get; } = "RatioR";
             public string ShiftResult { get; } = "ShiftR";
@@ -419,7 +418,6 @@ namespace AKC.VMS.Common
             //chỉ số thực theo file drill
             public string UnitArray_X_ID { get; } = "UnitArray_X_ID";
             public string UnitArray_Y_ID { get; } = "UnitArray_Y_ID";
-            public string WaistSize { get; } = "WSize";
             public string WaistSizeResult { get; } = "WSizeR";
             public string Selected { get; } = "Selected";
         }

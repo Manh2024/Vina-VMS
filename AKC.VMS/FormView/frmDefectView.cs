@@ -2214,7 +2214,6 @@ namespace AKC.VMS.FormView
                 curParam.OkOnly = chkbOkOnly.Checked;
                 curParam.Distinct = chkbDistinct.Checked;
                 curParam.IsRemoveMinusPanelNo = chkbRemoveMinusPanelNo.Checked;
-
                 InitWhenChangeModel();
 
                 SetTextWorkInfo(curParam);
@@ -2614,6 +2613,7 @@ namespace AKC.VMS.FormView
         {
             if (sender is RadioButton rb && rb.Checked)
             {
+                if (curParam == null) curParam = new ParamsValue();
                 curParam.SubLayer = (SubLayer)rb.Tag;
 
                 if (!CheckAndSaveChangePanelData()) return;
