@@ -1513,6 +1513,30 @@ namespace AKC.VMS.FormView
             var pathMergeTGVFile = CommonMethod.GetPathMergeTGVFile(curParam);
 
             //****************************************************************************************//
+            var ListLotDatas = PrepareLotDatas(curParam);
+
+            var DrillDataTable = await taskReadCSVFile;
+
+            ReportData rd = MakeReportData(ListLotDatas);
+
+            var resultExportImg = ExportImage(ListLotDatas, curParam, rd);
+
+            var ret = MakeExcel(pathMergeTGVFile, ListLotDatas, rd, CommonMethod.GetPathMergeTGVChartImage(curParam));
+
+            if (resultExportImg && ret)
+            {
+                MessageBox.Show(ListLotDatas[0].LotNo + " Saved Success \n");
+                return true;
+            }
+            else
+            {
+                MessageBox.Show(ListLotDatas[0].LotNo + " Save Failure! \n");
+                return false;
+            }
+        }
+
+        private List<LotData> PrepareLotDatas(ParamsValue curParam)
+        {
             var subLayerName = Enum.GetNames(typeof(SubLayer));
             int subLayerNum = subLayerName.Length;
 
@@ -1647,26 +1671,7 @@ namespace AKC.VMS.FormView
                 }
             });
 
-            var ListLotDatas = lotDatas.ToList();   // List of Merge Data
-
-            var DrillDataTable = await taskReadCSVFile;
-
-            ReportData rd = MakeReportData(ListLotDatas);
-
-            var resultExportImg = ExportImage(ListLotDatas, curParam, rd);
-
-            var ret = MakeExcel(pathMergeTGVFile, ListLotDatas, rd, CommonMethod.GetPathMergeTGVChartImage(curParam));
-
-            if (resultExportImg && ret)
-            {
-                MessageBox.Show(lotDatas[0].LotNo + " Saved Success \n");
-                return true;
-            }
-            else
-            {
-                MessageBox.Show(lotDatas[0].LotNo + " Save Failure! \n");
-                return false;
-            }
+            return lotDatas.ToList();
         }
 
         SKBitmap imgUnit;
@@ -2494,11 +2499,7 @@ namespace AKC.VMS.FormView
 
             try
             {
-                Stopwatch sw = Stopwatch.StartNew();
-                sw.Restart();
                 workbook.Save(fileExcelPath);
-                sw.Stop();
-                Console.WriteLine($"Save File Excel: {sw.Elapsed.TotalSeconds} s");
                 return true;
             }
             catch (Exception ex)
