@@ -173,6 +173,16 @@ namespace AKC.VMS.FormView
                 SelectPic(selectIndex);
                 return true;
             }
+            else if (keyData == Keys.End || keyData == (Keys.Alt | Keys.Right))
+            {
+                SelectPic(tbHoleNG.Rows.Count - 1);
+                return true;
+            }
+            else if (keyData == Keys.Home || keyData == (Keys.Alt | Keys.Left))
+            {
+                SelectPic(0);
+                return true;
+            }
             else if (keyData == Keys.Tab)
             {
                 btnSave_Click(btnSave, null);
