@@ -83,7 +83,9 @@ namespace AKC.VMS.FormView
             this.btnShowSearchWork = new AKC.VMS.UICustom.ButtonCustom();
             this.btnShowDefectView = new AKC.VMS.UICustom.ButtonCustom();
             this.panelLeft = new System.Windows.Forms.Panel();
+            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
             this.dgvWorkInfoListPanel = new AKC.VMS.UICustom.DataGridViewCustom();
+            this.pbCurHole = new System.Windows.Forms.PictureBox();
             this.panelSubLayer = new System.Windows.Forms.Panel();
             this.rbBottom = new System.Windows.Forms.RadioButton();
             this.rbWaist = new System.Windows.Forms.RadioButton();
@@ -146,7 +148,9 @@ namespace AKC.VMS.FormView
             this.panel2.SuspendLayout();
             this.panel1.SuspendLayout();
             this.panelLeft.SuspendLayout();
+            this.tableLayoutPanel3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvWorkInfoListPanel)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbCurHole)).BeginInit();
             this.panelSubLayer.SuspendLayout();
             this.panel7.SuspendLayout();
             this.panel6.SuspendLayout();
@@ -180,7 +184,7 @@ namespace AKC.VMS.FormView
             this.tableLayoutPanel1.RowCount = 1;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 587F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(1808, 588);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(1808, 872);
             this.tableLayoutPanel1.TabIndex = 0;
             // 
             // panelCenterView
@@ -191,7 +195,7 @@ namespace AKC.VMS.FormView
             this.panelCenterView.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelCenterView.Location = new System.Drawing.Point(404, 4);
             this.panelCenterView.Name = "panelCenterView";
-            this.panelCenterView.Size = new System.Drawing.Size(863, 580);
+            this.panelCenterView.Size = new System.Drawing.Size(863, 864);
             this.panelCenterView.TabIndex = 3;
             // 
             // panelSearch
@@ -1066,7 +1070,7 @@ namespace AKC.VMS.FormView
             // 
             // panelLeft
             // 
-            this.panelLeft.Controls.Add(this.dgvWorkInfoListPanel);
+            this.panelLeft.Controls.Add(this.tableLayoutPanel3);
             this.panelLeft.Controls.Add(this.panelSubLayer);
             this.panelLeft.Controls.Add(this.panel7);
             this.panelLeft.Controls.Add(this.panel6);
@@ -1075,8 +1079,24 @@ namespace AKC.VMS.FormView
             this.panelLeft.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
             this.panelLeft.Location = new System.Drawing.Point(4, 4);
             this.panelLeft.Name = "panelLeft";
-            this.panelLeft.Size = new System.Drawing.Size(393, 580);
+            this.panelLeft.Size = new System.Drawing.Size(393, 864);
             this.panelLeft.TabIndex = 4;
+            // 
+            // tableLayoutPanel3
+            // 
+            this.tableLayoutPanel3.ColumnCount = 1;
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanel3.Controls.Add(this.dgvWorkInfoListPanel, 0, 0);
+            this.tableLayoutPanel3.Controls.Add(this.pbCurHole, 0, 1);
+            this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(0, 340);
+            this.tableLayoutPanel3.Margin = new System.Windows.Forms.Padding(0);
+            this.tableLayoutPanel3.Name = "tableLayoutPanel3";
+            this.tableLayoutPanel3.RowCount = 2;
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 43F));
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 57F));
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(393, 524);
+            this.tableLayoutPanel3.TabIndex = 10;
             // 
             // dgvWorkInfoListPanel
             // 
@@ -1098,7 +1118,7 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvWorkInfoListPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvWorkInfoListPanel.EnableHeadersVisualStyles = false;
-            this.dgvWorkInfoListPanel.Location = new System.Drawing.Point(0, 340);
+            this.dgvWorkInfoListPanel.Location = new System.Drawing.Point(3, 3);
             this.dgvWorkInfoListPanel.MultiSelect = false;
             this.dgvWorkInfoListPanel.Name = "dgvWorkInfoListPanel";
             this.dgvWorkInfoListPanel.ReadOnly = true;
@@ -1112,13 +1132,25 @@ namespace AKC.VMS.FormView
             this.dgvWorkInfoListPanel.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvWorkInfoListPanel.RowTemplate.Height = 30;
             this.dgvWorkInfoListPanel.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvWorkInfoListPanel.Size = new System.Drawing.Size(393, 240);
+            this.dgvWorkInfoListPanel.Size = new System.Drawing.Size(387, 219);
             this.dgvWorkInfoListPanel.TabIndex = 9;
             this.dgvWorkInfoListPanel.TabStop = false;
             this.dgvWorkInfoListPanel.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvWorkInfoListPanel_CellDoubleClick);
             this.dgvWorkInfoListPanel.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvWorkInfoListPanel_CellFormatting);
             this.dgvWorkInfoListPanel.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
             this.dgvWorkInfoListPanel.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
+            // 
+            // pbCurHole
+            // 
+            this.pbCurHole.BackColor = System.Drawing.Color.Black;
+            this.pbCurHole.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pbCurHole.Location = new System.Drawing.Point(0, 225);
+            this.pbCurHole.Margin = new System.Windows.Forms.Padding(0);
+            this.pbCurHole.Name = "pbCurHole";
+            this.pbCurHole.Size = new System.Drawing.Size(393, 299);
+            this.pbCurHole.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pbCurHole.TabIndex = 10;
+            this.pbCurHole.TabStop = false;
             // 
             // panelSubLayer
             // 
@@ -1575,7 +1607,7 @@ namespace AKC.VMS.FormView
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 25F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 25F));
             this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel2.Size = new System.Drawing.Size(536, 586);
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(536, 870);
             this.tableLayoutPanel2.TabIndex = 5;
             // 
             // groupBox5
@@ -1587,7 +1619,7 @@ namespace AKC.VMS.FormView
             this.groupBox5.Margin = new System.Windows.Forms.Padding(1, 0, 0, 0);
             this.groupBox5.Name = "groupBox5";
             this.groupBox5.Padding = new System.Windows.Forms.Padding(3, 5, 3, 3);
-            this.groupBox5.Size = new System.Drawing.Size(267, 146);
+            this.groupBox5.Size = new System.Drawing.Size(267, 217);
             this.groupBox5.TabIndex = 7;
             this.groupBox5.TabStop = false;
             this.groupBox5.Text = "Classification Result";
@@ -1628,7 +1660,7 @@ namespace AKC.VMS.FormView
             this.dgvClfResult.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvClfResult.RowTemplate.Height = 23;
             this.dgvClfResult.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvClfResult.Size = new System.Drawing.Size(261, 120);
+            this.dgvClfResult.Size = new System.Drawing.Size(261, 191);
             this.dgvClfResult.TabIndex = 6;
             this.dgvClfResult.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
             this.dgvClfResult.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
@@ -1663,10 +1695,10 @@ namespace AKC.VMS.FormView
             this.panel10.Controls.Add(this.pbStrip);
             this.panel10.Controls.Add(this.lbStripNo);
             this.panel10.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel10.Location = new System.Drawing.Point(268, 146);
+            this.panel10.Location = new System.Drawing.Point(268, 217);
             this.panel10.Margin = new System.Windows.Forms.Padding(0);
             this.panel10.Name = "panel10";
-            this.panel10.Size = new System.Drawing.Size(268, 146);
+            this.panel10.Size = new System.Drawing.Size(268, 217);
             this.panel10.TabIndex = 5;
             // 
             // pbStrip
@@ -1676,7 +1708,7 @@ namespace AKC.VMS.FormView
             this.pbStrip.Location = new System.Drawing.Point(0, 0);
             this.pbStrip.Margin = new System.Windows.Forms.Padding(0);
             this.pbStrip.Name = "pbStrip";
-            this.pbStrip.Size = new System.Drawing.Size(266, 124);
+            this.pbStrip.Size = new System.Drawing.Size(266, 195);
             this.pbStrip.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbStrip.TabIndex = 0;
             this.pbStrip.TabStop = false;
@@ -1688,7 +1720,7 @@ namespace AKC.VMS.FormView
             this.lbStripNo.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lbStripNo.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbStripNo.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lbStripNo.Location = new System.Drawing.Point(0, 124);
+            this.lbStripNo.Location = new System.Drawing.Point(0, 195);
             this.lbStripNo.Name = "lbStripNo";
             this.lbStripNo.Size = new System.Drawing.Size(266, 20);
             this.lbStripNo.TabIndex = 0;
@@ -1701,10 +1733,10 @@ namespace AKC.VMS.FormView
             this.panel9.Controls.Add(this.pbPanel);
             this.panel9.Controls.Add(this.lbPanelNo);
             this.panel9.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel9.Location = new System.Drawing.Point(0, 146);
+            this.panel9.Location = new System.Drawing.Point(0, 217);
             this.panel9.Margin = new System.Windows.Forms.Padding(0);
             this.panel9.Name = "panel9";
-            this.panel9.Size = new System.Drawing.Size(268, 146);
+            this.panel9.Size = new System.Drawing.Size(268, 217);
             this.panel9.TabIndex = 4;
             // 
             // pbPanel
@@ -1714,7 +1746,7 @@ namespace AKC.VMS.FormView
             this.pbPanel.Location = new System.Drawing.Point(0, 0);
             this.pbPanel.Margin = new System.Windows.Forms.Padding(0);
             this.pbPanel.Name = "pbPanel";
-            this.pbPanel.Size = new System.Drawing.Size(266, 124);
+            this.pbPanel.Size = new System.Drawing.Size(266, 195);
             this.pbPanel.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbPanel.TabIndex = 0;
             this.pbPanel.TabStop = false;
@@ -1728,7 +1760,7 @@ namespace AKC.VMS.FormView
             this.lbPanelNo.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lbPanelNo.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbPanelNo.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lbPanelNo.Location = new System.Drawing.Point(0, 124);
+            this.lbPanelNo.Location = new System.Drawing.Point(0, 195);
             this.lbPanelNo.Name = "lbPanelNo";
             this.lbPanelNo.Size = new System.Drawing.Size(266, 20);
             this.lbPanelNo.TabIndex = 0;
@@ -1742,10 +1774,10 @@ namespace AKC.VMS.FormView
             this.panel8.Controls.Add(this.pbUnit);
             this.panel8.Controls.Add(this.lbUnitNo);
             this.panel8.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel8.Location = new System.Drawing.Point(0, 292);
+            this.panel8.Location = new System.Drawing.Point(0, 434);
             this.panel8.Margin = new System.Windows.Forms.Padding(0);
             this.panel8.Name = "panel8";
-            this.panel8.Size = new System.Drawing.Size(536, 294);
+            this.panel8.Size = new System.Drawing.Size(536, 436);
             this.panel8.TabIndex = 3;
             // 
             // pbUnit
@@ -1755,7 +1787,7 @@ namespace AKC.VMS.FormView
             this.pbUnit.Location = new System.Drawing.Point(0, 0);
             this.pbUnit.Margin = new System.Windows.Forms.Padding(0);
             this.pbUnit.Name = "pbUnit";
-            this.pbUnit.Size = new System.Drawing.Size(534, 272);
+            this.pbUnit.Size = new System.Drawing.Size(534, 414);
             this.pbUnit.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pbUnit.TabIndex = 0;
             this.pbUnit.TabStop = false;
@@ -1767,7 +1799,7 @@ namespace AKC.VMS.FormView
             this.lbUnitNo.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lbUnitNo.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lbUnitNo.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lbUnitNo.Location = new System.Drawing.Point(0, 272);
+            this.lbUnitNo.Location = new System.Drawing.Point(0, 414);
             this.lbUnitNo.Name = "lbUnitNo";
             this.lbUnitNo.Size = new System.Drawing.Size(534, 20);
             this.lbUnitNo.TabIndex = 0;
@@ -1782,7 +1814,7 @@ namespace AKC.VMS.FormView
             this.groupBox4.Margin = new System.Windows.Forms.Padding(0, 0, 1, 0);
             this.groupBox4.Name = "groupBox4";
             this.groupBox4.Padding = new System.Windows.Forms.Padding(3, 5, 3, 3);
-            this.groupBox4.Size = new System.Drawing.Size(267, 146);
+            this.groupBox4.Size = new System.Drawing.Size(267, 217);
             this.groupBox4.TabIndex = 6;
             this.groupBox4.TabStop = false;
             this.groupBox4.Text = "Classification Hot key";
@@ -1823,7 +1855,7 @@ namespace AKC.VMS.FormView
             this.dgvHotKey.RowTemplate.DefaultCellStyle.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.dgvHotKey.RowTemplate.Height = 23;
             this.dgvHotKey.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvHotKey.Size = new System.Drawing.Size(261, 120);
+            this.dgvHotKey.Size = new System.Drawing.Size(261, 191);
             this.dgvHotKey.TabIndex = 6;
             this.dgvHotKey.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
             this.dgvHotKey.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
@@ -1856,7 +1888,7 @@ namespace AKC.VMS.FormView
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
-            this.ClientSize = new System.Drawing.Size(1808, 588);
+            this.ClientSize = new System.Drawing.Size(1808, 872);
             this.Controls.Add(this.tableLayoutPanel1);
             this.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.ForeColor = System.Drawing.Color.Gainsboro;
@@ -1882,7 +1914,9 @@ namespace AKC.VMS.FormView
             this.panel2.ResumeLayout(false);
             this.panel1.ResumeLayout(false);
             this.panelLeft.ResumeLayout(false);
+            this.tableLayoutPanel3.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvWorkInfoListPanel)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pbCurHole)).EndInit();
             this.panelSubLayer.ResumeLayout(false);
             this.panelSubLayer.PerformLayout();
             this.panel7.ResumeLayout(false);
@@ -2005,5 +2039,7 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.RadioButton rbBottom;
         private System.Windows.Forms.RadioButton rbWaist;
         private System.Windows.Forms.RadioButton rbTop;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel3;
+        private System.Windows.Forms.PictureBox pbCurHole;
     }
 }

@@ -581,7 +581,9 @@ namespace AKC.VMS.FormView
             if (uc != null)
             {
                 uc.IsSelected = true;
+                pbCurHole.ImageLocation = uc.ImagePath;
             }
+
 
             pointSelected = new Point(rowIndex[colTbHoles.PosX].ToInt(), rowIndex[colTbHoles.PosY].ToInt());
             curStrip = GetStripKey(rowIndex);
