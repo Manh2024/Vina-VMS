@@ -348,6 +348,7 @@
     <None Include="Resources\vms.ico" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="SamSung SEB Unit Number Rule.png" />
     <Content Include="Resources\User_256.png" />
     <Content Include="version.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

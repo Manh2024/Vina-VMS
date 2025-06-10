@@ -307,7 +307,7 @@ namespace AKC.VMS.Common
             //    return $"{x}.{y}";
             //}
             //return $"{y}.{x}";
-            return $"{x}.{y}";
+            return $"{x.ToInt()}.{y.ToInt()}";
         }
         public static void GetUnitStripArrayXY(string unitKey, out string stripX, out string stripY, out string unitX, out string unitY)
         {

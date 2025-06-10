@@ -41,7 +41,8 @@ namespace AKC.VMS.Common
     }
     public enum SkipDataType
     {
-        KCC_P2
+        KCC_P2,
+        SS_SEB
     }
     public enum SubLayer
     {

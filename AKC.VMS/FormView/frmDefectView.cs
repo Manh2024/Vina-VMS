@@ -726,31 +726,64 @@ namespace AKC.VMS.FormView
                     var lines = File.ReadAllLines(pathFileSkip);
 
                     await taskReadCSVFile;
-                    int totalStripNum = areaPanel.Count;
 
-                    for (int i = 5; i < lines.Length; i++)
+                    var skipDataType = CommonData.ProgSetting.SkipDataType;
+
+                    //9661220101 0102,3,4 -> 9661220101: LotID, 01: PanelNo, 02: StripNo, 3: y, 4: x
+                    //result: 2.4.3
+                    if (skipDataType == SkipDataType.KCC_P2)
                     {
-                        string line = lines[i];
-                        var lineSplit = line.Split(',');
-                        if (lineSplit.Length >= 3)
-                        {
-                            int panelNo = lineSplit[0].Split(' ')[1].Substring(0, 2).ToInt();
-                            if (panelNo == param.PanelNo.ToInt())
-                            {
-                                int stripNo = lineSplit[0].Split(' ')[1].Substring(2, 2).ToInt();
-                                stripNo = GetSkipDataStripNo(stripNo, totalStripNum);
-                                var x = lineSplit[2];
-                                var y = lineSplit[1];
-                                string unitKey = CommonMethod.GetStripUnitKey(x, y);
-                                string key = $"{stripNo}.{unitKey}";
+                        int totalStripNum = areaPanel.Count;
 
-                                if (!result.Contains(key))
+                        for (int i = 5; i < lines.Length; i++)
+                        {
+                            string line = lines[i];
+                            var lineSplit = line.Split(',');
+                            if (lineSplit.Length >= 3 && lineSplit[0].Split(' ').Length >= 2)
+                            {
+                                int panelNo = lineSplit[0].Split(' ')[1].Substring(0, 2).ToInt();
+                                if (panelNo == param.PanelNo.ToInt())
                                 {
-                                    result.Add(key);
+                                    int stripNo = lineSplit[0].Split(' ')[1].Substring(2, 2).ToInt();
+                                    stripNo = GetSkipDataStripNo(stripNo, totalStripNum);
+                                    var x = lineSplit[2].ToInt();
+                                    var y = lineSplit[1].ToInt();
+                                    string unitKey = CommonMethod.GetStripUnitKey(x, y);
+                                    string key = $"{stripNo}.{unitKey}";
+
+                                    if (!result.Contains(key))
+                                    {
+                                        result.Add(key);
+                                    }
                                 }
                             }
                         }
                     }
+                    //F4A022033-01,03,09,4785 -> F4A022033-01: LotID-PanelNo, 03: y, 09: x, 4785: defectcode
+                    //result: 9.3
+                    else if (skipDataType == SkipDataType.SS_SEB)
+                    {
+                        for (int i = 0; i < lines.Length; i++)
+                        {
+                            string line = lines[i];
+                            var lineSplit = line.Split(',');
+                            if (lineSplit.Length >= 3 && lineSplit[0].Split('-').Length >= 2)
+                            {
+                                int panelNo = lineSplit[0].Split('-')[1].ToInt();
+                                if (panelNo == param.PanelNo.ToInt())
+                                {
+                                    var x = lineSplit[2].ToInt();
+                                    var y = lineSplit[1].ToInt();
+                                    string unitKey = CommonMethod.GetStripUnitKey(x, y);
+                                    if (!result.Contains(unitKey))
+                                    {
+                                        result.Add(unitKey);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                 }
             }
 
@@ -780,13 +813,37 @@ namespace AKC.VMS.FormView
         }
         private string GetUnitKeySkipData(string unitKey)
         {
-            //bỏ đi phần tử thứ 2 của unitKey
-            string result = string.Join(".", unitKey.Split('.').Where((x, idx) => idx != 1).ToArray());
+            string result = "";
+
+            var skipDataType = CommonData.ProgSetting.SkipDataType;
+            if (skipDataType == SkipDataType.KCC_P2)
+            {
+                //bỏ đi phần tử thứ 2 của unitKey (2.1.3.4 -> 2.3.4)
+                result = string.Join(".", unitKey.Split('.').Where((x, idx) => idx != 1).ToArray());
+            }
+            else if (skipDataType == SkipDataType.SS_SEB)
+            {
+                //bỏ đi strip key (2.1.3.4 -> 3.4)
+                var split = unitKey.Split('.');
+                result = $"{split[2]}.{split[3]}";
+            }
+            
             return result;
         }
-        private string GetUnitKeySkipData(DataRow r)
+        private string GetUnitKeySkipData(DataRow rowTbHoleNG)
         {
-            string unitKey = GetUnitKeyDrillFile(r);
+            string unitKey = ""; 
+
+            var skipDataType = CommonData.ProgSetting.SkipDataType;
+            if (skipDataType == SkipDataType.KCC_P2)
+            {
+                unitKey = GetUnitKeyDrillFile(rowTbHoleNG);
+            }
+            else if (skipDataType == SkipDataType.SS_SEB)
+            {
+                unitKey = GetUnitKeyDisplay(rowTbHoleNG);
+            }
+
             return GetUnitKeySkipData(unitKey);
         }
         private async Task LoadHolesData(ParamsValue param)
@@ -815,7 +872,7 @@ namespace AKC.VMS.FormView
                     {
                         r[cols.HDate] = param.Date;
                         r[cols.HTime] = param.Time;
-                        r[cols.Layer] = CommonData.IsTopLayer? param.TopLayer : param.BottomLayer;
+                        r[cols.Layer] = CommonData.IsTopLayer ? param.TopLayer : param.BottomLayer;
                         r[cols.Line] = "1";
                         r[cols.HRows] = "1";
                         r[cols.UnitArray_X_ID] = r[cols.UnitArray_X].NullString();
@@ -849,14 +906,17 @@ namespace AKC.VMS.FormView
                     if (chkbLoadSkipData.Checked)
                     {
                         listSkipData = await GetListSkipData(param);
-                        var rowsRemove = tbHoleNG.AsEnumerable()
-                                    .Where(r =>
-                                        listSkipData.Contains(GetUnitKeySkipData(r)))
-                                    .ToArray();
-                        foreach (DataRow r in rowsRemove)
+                        if (listSkipData.Count > 0)
                         {
-                            tbHoleRemoved.Rows.Add(r.ItemArray);
-                            tbHoleNG.Rows.Remove(r);
+                            var rowsRemove = tbHoleNG.AsEnumerable()
+                                        .Where(r =>
+                                            listSkipData.Contains(GetUnitKeySkipData(r)))
+                                        .ToArray();
+                            foreach (DataRow r in rowsRemove)
+                            {
+                                tbHoleRemoved.Rows.Add(r.ItemArray);
+                                tbHoleNG.Rows.Remove(r);
+                            }
                         }
                     }
 
@@ -2041,7 +2101,7 @@ namespace AKC.VMS.FormView
                                 g.FillRectangle(brush, x, y, w, h);
                             }
                         }
-                        if (listSkipData.Contains(GetUnitKeySkipData(unitKey)))
+                        if (listSkipData.Count > 0 && listSkipData.Contains(GetUnitKeySkipData(unitKey)))
                         {
                             Color colorFill = CommonData.ProgSetting.SkipDataColor;
                             using (var brush = new SolidBrush(colorFill))
@@ -2372,7 +2432,7 @@ namespace AKC.VMS.FormView
         {
             //0개도 저장 20241008
             //if (tbHoleNG.IsNullOrEmpty()) return;
-            
+
             frmSelectNotDefect f = new frmSelectNotDefect();
             var result = f.ShowDialog();
             if (result == DialogResult.OK)
