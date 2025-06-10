@@ -72,7 +72,6 @@ namespace AKC.VMS.FormView
                     return;
                 ParamsValue = param;
                 PanelNo = param.PanelNo;
-                var panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
                 Layer_Top = param.TopLayer;
                 Layer_Bottom = param.BottomLayer;
                 Date = param.Date;
@@ -82,8 +81,8 @@ namespace AKC.VMS.FormView
                     var inspFolderPath = CommonMethod.GetPathInspFolder(param);
                     Result_path_Top = Path.Combine(inspFolderPath, "TResult.11");
                     Classificate_path_Top = Path.Combine(inspFolderPath, "TClassificate.11");
-                    ITS_path_Top = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, panelNo, param.TopLayer,
-                                            param.RecipeID + "_" + param.LotID + "-" + panelNo + ".csv");
+                    ITS_path_Top = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, param.PanelNo, param.TopLayer,
+                                            param.RecipeID + "_" + param.LotID + "-" + param.PanelNo + ".csv");
                     Report_path_Top = Path.Combine(inspFolderPath, "TReport.11");
                     ITS_path_Top_SV = Path.Combine(inspFolderPath, "TITS.11");
                 }
@@ -93,8 +92,8 @@ namespace AKC.VMS.FormView
                     var inspFolderPath = CommonMethod.GetPathInspFolder(param);
                     Result_path_Bottom = Path.Combine(inspFolderPath, "BResult.11");
                     Classificate_path_Bottom = Path.Combine(inspFolderPath, "BClassificate.11");
-                    ITS_path_Bottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, panelNo, param.BottomLayer,
-                                            param.RecipeID + "_" + param.LotID + "-" + panelNo + ".csv");
+                    ITS_path_Bottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, param.PanelNo, param.BottomLayer,
+                                            param.RecipeID + "_" + param.LotID + "-" + param.PanelNo + ".csv");
                     Report_path_Bottom = Path.Combine(inspFolderPath, "BReport.11");
                     ITS_path_Bottom_SV = Path.Combine(inspFolderPath, "BITS.11");
                 }
@@ -162,21 +161,13 @@ namespace AKC.VMS.FormView
         }
         ProductTable top_tbDefectDetail;
         ProductTable bot_tbDefectDetail;
+        
         public frmExportITSData()
         {
             InitializeComponent();
             UpdateComboBoxSubLayer();
         }
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label15_Click(object sender, EventArgs e)
-        {
-
-        }
+        
         private void btnInit()
         {
             btnTopClassification.Enabled = false;
@@ -191,8 +182,8 @@ namespace AKC.VMS.FormView
             classtableBottom.Clear();
             reportttableTop.Clear();
             reportttableBottom.Clear();
-
         }
+       
         private void btnSearchClassificated_Click(object sender, EventArgs e)
         {
             //search thông tin dữ liệu mà đã được Phân loại
@@ -219,7 +210,6 @@ namespace AKC.VMS.FormView
             }
 
         }
-
 
         /*   private void UpdateInfor(string[] sideResult, string[] sideClassification, string[] sideITS,string[] sideReport,string Side)
            {
@@ -250,23 +240,7 @@ namespace AKC.VMS.FormView
             CreateDataTable(dgvbotITSReport, tbbotITSinfor, botITStable);
             gdvworkPanelInfor.CellPainting += gdvworkPanelInfor_CellPainting;
         }
-        private bool CheckFilesInFolder(string file1, string file2, string file3)
-        {
-            if (!File.Exists(file1))
-            {
-                return false;
-            }
-            if (!File.Exists(file2))
-            {
-                return false;
-            }
-            if (!File.Exists(file3))
-            {
-                return false;
-            }
 
-            return true;
-        }
         private void CreateDataTable(DataGridViewCustom dgv, object a, DataTable dataTable)
         {
             foreach (var prop in a.GetType().GetProperties())
@@ -434,6 +408,7 @@ namespace AKC.VMS.FormView
 
             }
         }
+        
         private void btnExportReport_Click(object sender, EventArgs e)
         {
             if (!File.Exists(ReportfileBottom))
@@ -637,7 +612,6 @@ namespace AKC.VMS.FormView
                 curParam.TopLayer = layerTop;
                 curParam.BottomLayer = layerBottom;
                 curParam.SubLayer = currentSubLayer;
-                curParam.IsRemoveMinusPanelNo = chkbRemoveMinusPanelNo.Checked;
                 var DataInfo = new DataInfor(endTop, endBottom);
                 DataInfo.ChangeConfigDataInfor(curParam);
                 listDataInfor.Add(DataInfo);
@@ -1462,6 +1436,7 @@ namespace AKC.VMS.FormView
 
             }
         }
+        
         private void buttonCustom2_Click(object sender, EventArgs e)
         {
             if (frmdetailDefect == null || frmdetailDefect.IsDisposed)
@@ -1504,6 +1479,7 @@ namespace AKC.VMS.FormView
 
             return sortedUnitFullPath;
         }
+        
         int TryParseSafe(string input) => int.TryParse(input, out var num) ? num : int.MinValue;
 
         public async Task<bool> MergeFileTGVAsync(ParamsValue curParam)

@@ -529,6 +529,7 @@ namespace AKC.VMS.Common.DataBase
         public static string InsertIntoClassification_Result(ParamsValue param, string Version, string SubLayers)
         {
             StringBuilder sql = new StringBuilder();
+            var panelNo = param.IsRemoveMinusPanelNo? param.PanelNo.Replace("-", "") : param.PanelNo;
 
             sql.AppendLine(" INSERT INTO");
             sql.AppendLine("     ClassificationResult ");
@@ -559,7 +560,7 @@ namespace AKC.VMS.Common.DataBase
             insert.AppendLine("       ,'" + param.BottomLayer + "'");
             insert.AppendLine("       ,'" + param.TopLayer + "'");
             insert.AppendLine("       ,'End'");
-            insert.AppendLine("       ,'" + param.PanelNo + "'");
+            insert.AppendLine("       ,'" + panelNo + "'");
             insert.AppendLine("       ,'" + param.LotID + "'");
             insert.AppendLine("       ,'" + param.JobID + "'");
             insert.AppendLine("       ,'" + Version + "'");
@@ -733,8 +734,8 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine("     AND Tool= '" + Tool + "'");
             sql.AppendLine("     AND HDate= '" + Date + "'");
             sql.AppendLine("     AND PanelNo= '" + PanelNo + "'");
-            sql.AppendLine("     AND Layer_Bottom= '" + LayerTop + "'");
-            sql.AppendLine("     AND Layer_Top= '" + LayerBottom + "'");
+            sql.AppendLine("     AND Layer_Bottom= '" + LayerBottom + "'");
+            sql.AppendLine("     AND Layer_Top= '" + LayerTop + "'");
             sql.AppendLine("     AND HDate= '" + Date + "'");
             sql.AppendLine("     AND JobId= '" + JobID + "'");
             sql.AppendLine("     AND Version= '" + Version + "'");
@@ -755,10 +756,10 @@ namespace AKC.VMS.Common.DataBase
         }
         public static string ClearClassification_Result(string LotID, string Tool, string PanelNo,
                                                         string Date, string BottomLayer, string TopLayer,
-                                                        string JobID, int TopBotEnd, string Version)
+                                                        string JobID, bool isTopBotEnd, string Version)
         {
             StringBuilder sql = new StringBuilder();
-            if (TopBotEnd > 0 && BottomLayer != TopLayer)
+            if (isTopBotEnd && BottomLayer != TopLayer)
             {
                 if (CommonData.IsTopLayer)
                 {

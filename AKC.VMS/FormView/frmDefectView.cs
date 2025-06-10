@@ -1644,9 +1644,7 @@ namespace AKC.VMS.FormView
                         break;
                     }
                 }
-                var x = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo,
-                                                         curParam.Date, curParam.BottomLayer, curParam.TopLayer,
-                                                         curParam.JobID, false, CommonData.ProgSetting.Version.ToString());
+                var x = DbMethod.CheckClassificatedExist(curParam, false, CommonData.ProgSetting.Version.ToString());
 
                 if (isFinish)
                 {
@@ -1663,18 +1661,16 @@ namespace AKC.VMS.FormView
                         // Save File CSV Unit for TGV
                         if (CommonData.ProgSetting.Version == VmsVersion.TGV)
                         {
-                            EndSubLayers = (x.Rows.Count > 0) ? x.Rows[0]["End_SubLayer"].ToString() : "";
+                            EndSubLayers = (!x.IsNullOrEmpty()) ? x.Rows[0]["End_SubLayer"].ToString() : "";
                             EndSubLayers = CommonMethod.AddUniqueCharToString(EndSubLayers, curParam.SubLayer.ToString()[0]);
                             // Save File CSV Unit for TGV
                             var ret = SaveUnitFileTGV();
                             if (!ret) MessageBox.Show("Save Unit File TGV Failure");
                         }
                         
-                        if (x.Rows.Count > 0)
+                        if (!x.IsNullOrEmpty())
                         {
-                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo,
-                                                                        curParam.Date, curParam.BottomLayer, curParam.TopLayer,
-                                                                        curParam.JobID, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
+                            DbMethod.UpdateIntoClassification_Result(curParam, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
                         }
                         else
                         {
@@ -1685,23 +1681,17 @@ namespace AKC.VMS.FormView
                 }
                 else//phân loại chưa xong
                 {
-                    var layerClass = DbMethod.CheckClassificatedExist(curParam.LotID, curParam.Tool, curParam.PanelNo,
-                                                                      curParam.Date, curParam.BottomLayer, curParam.TopLayer,
-                                                                      curParam.JobID, true, CommonData.ProgSetting.Version.ToString());
-                    if (x.Rows.Count > 0)
+                    var layerClass = DbMethod.CheckClassificatedExist(curParam, true, CommonData.ProgSetting.Version.ToString());
+                    if (!x.IsNullOrEmpty())
                     {
                         var EndSubLayers = x.Rows[0]["End_SubLayer"].ToString();
                         EndSubLayers = CommonMethod.RemoveCharFromString(EndSubLayers, curParam.SubLayer.ToString()[0]);
                         if (CommonData.ProgSetting.Version == VmsVersion.TGV && EndSubLayers.Length > 0)
                         {
-                            DbMethod.UpdateIntoClassification_Result(curParam.LotID, curParam.Tool, curParam.PanelNo,
-                                                                        curParam.Date, curParam.BottomLayer, curParam.TopLayer,
-                                                                        curParam.JobID, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
+                            DbMethod.UpdateIntoClassification_Result(curParam, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
                         }
                         else
-                            DbMethod.ClearClassificationResult(curParam.LotID, curParam.Tool, curParam.PanelNo,
-                                                           curParam.Date, curParam.BottomLayer, curParam.TopLayer,
-                                                           curParam.JobID, layerClass.Rows.Count, CommonData.ProgSetting.Version.ToString());
+                            DbMethod.ClearClassificationResult(curParam, !layerClass.IsNullOrEmpty(), CommonData.ProgSetting.Version.ToString());
                     }
                 }
                 SplashWaitForm.Close();

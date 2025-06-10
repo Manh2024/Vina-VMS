@@ -124,28 +124,6 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetWorkSearch(param);
             return DbExecute.ExcuteQueryTable(query);
         }
-       
-        public static DataTable LoadTableClassificatedSearchLotID(ParamsValue param, string Version)
-        {
-            string query = DbQuery.GetClassificatedSearchLotID(param, Version);
-            return DbExecute.ExcuteQueryTable(query);
-        }
-        public static DataTable InsertIntoClassification_Result(ParamsValue param, string Version, string SubLayers)
-        {
-            string query = DbQuery.InsertIntoClassification_Result(param, Version, SubLayers);
-            return DbExecute.ExcuteQueryTable(query);
-        }
-      
-        public static DataTable ClearClassificationResult(ParamsValue param)
-        {
-            string query = DbQuery.ClearClassificationResult(param);
-            return DbExecute.ExcuteQueryTable(query);
-        }
-        public static DataTable CheckExistClassificationResult(ParamsValue param)
-        {
-            string query = DbQuery.CheckExistClassificationResult(param);
-            return DbExecute.ExcuteQueryTable(query);
-        }
         public static DataSet LoadDataSetWorkInfoDetail(ParamsValue param)
         {
             string queryTop = DbQuery.GetWorkInfoDetail(param, true);
@@ -258,6 +236,8 @@ namespace AKC.VMS.Common.DataBase
             string query = DbQuery.GetPanelClassByLotNo(LotNo,Tool,Date);
             return DbExecute.ExcuteQueryTable(query);
         }
+        
+        // Mapping Defect Class Code
         public static DataTable LoadTableMappingDefectClassCode()
         {
             string query =
@@ -300,35 +280,51 @@ namespace AKC.VMS.Common.DataBase
 
             return DbExecute.ExecuteNonQuery(queryInsert) >= 0;
         }
+        
+        // Classification Result
+        public static DataTable LoadTableClassificatedSearchLotID(ParamsValue param, string Version)
+        {
+            string query = DbQuery.GetClassificatedSearchLotID(param, Version);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        public static DataTable InsertIntoClassification_Result(ParamsValue param, string Version, string SubLayers)
+        {
+            string query = DbQuery.InsertIntoClassification_Result(param, Version, SubLayers);
+            return DbExecute.ExcuteQueryTable(query);
+        }
         public static DataTable GetPanelByLotClassificated(string LotNo, string Tool, string JobID, string Version)
         {
             string query = DbQuery.GetPanelByLotNoClassificated(LotNo, Tool, JobID, Version);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable CheckClassificatedExist(string LotNo, string Tool, string PanelNo,
-                                                        string Date, string LayerTop, string LayerBottom,
-                                                        string JobID, bool ckTopBotEnd, string Version)
+        public static DataTable CheckClassificatedExist(ParamsValue param, bool ckTopBotEnd, string Version)
         {
-            string query = DbQuery.CheckClassificatedByLotNo(LotNo, Tool, PanelNo, Date, LayerTop, LayerBottom, JobID, ckTopBotEnd, Version);
+            var panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
+            string query = DbQuery.CheckClassificatedByLotNo(param.LotID, param.Tool, panelNo,
+                                                             param.Date, param.TopLayer, param.BottomLayer,
+                                                             param.JobID, ckTopBotEnd, Version);
             return DbExecute.ExcuteQueryTable(query);
         }
-        public static DataTable UpdateIntoClassification_Result(string LotID, string Tool, string PanelNo,
-                                                                string Date, string BottomLayer, string TopLayer,
-                                                                string JobID, string Version, string SubLayers)
+        public static DataTable UpdateIntoClassification_Result(ParamsValue param, string Version, string SubLayers)
         {
-            string query = DbQuery.UpdateIntoClassification_Result(LotID, Tool, PanelNo, Date, BottomLayer, TopLayer, JobID, Version, SubLayers);
+            var panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
+            string query = DbQuery.UpdateIntoClassification_Result(param.LotID, param.Tool, panelNo,
+                                                                   param.Date, param.BottomLayer, param.TopLayer,
+                                                                   param.JobID, Version, SubLayers);
             return DbExecute.ExcuteQueryTable(query);
         }
+        public static DataTable ClearClassificationResult(ParamsValue param, bool isTopBotEnd, string Version)
+        {
+            var panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
+            string query = DbQuery.ClearClassification_Result(param.LotID, param.Tool, panelNo,
+                                                              param.Date, param.BottomLayer, param.TopLayer,
+                                                              param.JobID, isTopBotEnd, Version);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+        
         public static DataTable JoinMapingDefectCode()
         {
             string query = DbQuery.JoinMappingDefect();
-            return DbExecute.ExcuteQueryTable(query);
-        }
-        public static DataTable ClearClassificationResult(string LotID, string Tool, string PanelNo,
-                                                          string Date, string BottomLayer, string TopLayer,
-                                                          string JobID, int listTopBotEnd, string Version)
-        {
-            string query = DbQuery.ClearClassification_Result(LotID, Tool, PanelNo, Date, BottomLayer, TopLayer, JobID, listTopBotEnd, Version);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static bool BulkCopy(DataTable src, string desTableName)
