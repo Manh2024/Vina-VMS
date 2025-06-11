@@ -1,7 +1,9 @@
 ﻿using AKC.VMS.Common.DataBase;
+using AKC.VMS.Common.Tool;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -52,7 +54,27 @@ namespace AKC.VMS.Common
                 ProgSetting.UseAIForClassification = (bool)(row[paramsName.UseAIForClassification] ?? false);
                 ProgSetting.Version = row[paramsName.Version].ToEnum<VmsVersion>() ?? VmsVersion.VMS;
             }
+            string section = "Config";
+            string strZoomValue = "ZoomHoleValue";
+            IniFile iniFile = new IniFile(@"Config\Config.ini");
+            int zoomValue = iniFile.GetValue(strZoomValue, section).ToInt();
+            if (zoomValue > 0)
+            {
+                ProgSetting.ZoomHoleValue = zoomValue;
+            }
+            else
+            {
+                ProgSetting.ZoomHoleValue = 50; //default value
+                iniFile.Write(strZoomValue, ProgSetting.ZoomHoleValue.ToString(), section);
+            }
             return true;
+        }
+        public static void SaveZoomValueToFile(int zoomValue)
+        {
+            string section = "Config";
+            string strZoomValue = "ZoomHoleValue";
+            IniFile iniFile = new IniFile(@"Config\Config.ini");
+            iniFile.Write(strZoomValue, zoomValue.ToString(), section);
         }
         public static bool LoadLanguage()
         {

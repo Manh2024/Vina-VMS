@@ -103,7 +103,7 @@ namespace AKC.VMS.FormView
                 checkBox1.Visible = false;
                 checkBox2.Visible = false;
             }
-
+            trackBarZoomHoleMap.Value = CommonData.ProgSetting.ZoomHoleValue;
             //tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
             //tbHoleRemoved = tbHoleNG.Clone();
             tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(CommonData.ColsNameTable.TbManualKill);
@@ -581,7 +581,7 @@ namespace AKC.VMS.FormView
             if (uc != null)
             {
                 uc.IsSelected = true;
-                pbCurHole.ImageLocation = uc.ImagePath;
+                //pbCurHole.ImageLocation = uc.ImagePath;
             }
 
 
@@ -610,6 +610,7 @@ namespace AKC.VMS.FormView
             pbUnit.Invalidate();
             pbStrip.Invalidate();
             pbPanel.Invalidate();
+            pbCurHole.Invalidate();
         }
         private void Uc_Click(object sender, EventArgs e)
         {
@@ -827,12 +828,12 @@ namespace AKC.VMS.FormView
                 var split = unitKey.Split('.');
                 result = $"{split[2]}.{split[3]}";
             }
-            
+
             return result;
         }
         private string GetUnitKeySkipData(DataRow rowTbHoleNG)
         {
-            string unitKey = ""; 
+            string unitKey = "";
 
             var skipDataType = CommonData.ProgSetting.SkipDataType;
             if (skipDataType == SkipDataType.KCC_P2)
@@ -1503,6 +1504,8 @@ namespace AKC.VMS.FormView
             using (var task1 = GetImgUnitSampleAsync(pbUnit.Size, stripSample, unitSample, token))
             using (var task2 = GetImgStripSampleAsync(pbStrip.Size, stripSample, token))
             {
+                pbCurHole.Image = null;
+
                 imgUnit = await task1;
                 pbUnit.Image = null;
                 pbPanel.Image = null;
@@ -1727,7 +1730,7 @@ namespace AKC.VMS.FormView
                             var ret = SaveUnitFileTGV();
                             if (!ret) MessageBox.Show("Save Unit File TGV Failure");
                         }
-                        
+
                         if (!x.IsNullOrEmpty())
                         {
                             DbMethod.UpdateIntoClassification_Result(curParam, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
@@ -1888,6 +1891,7 @@ namespace AKC.VMS.FormView
             pbUnit.Invalidate();
             pbStrip.Invalidate();
             pbPanel.Invalidate();
+            pbCurHole.Invalidate();
         }
 
         //paint
@@ -2297,6 +2301,7 @@ namespace AKC.VMS.FormView
                 pbUnit.Image = Properties.Resources.Loading01;
                 pbStrip.Image = Properties.Resources.Loading01;
                 pbPanel.Image = Properties.Resources.Loading01;
+                pbCurHole.Image = Properties.Resources.Loading01;
             }
             curSelectedIndex = 0;
             btnShowDefectView_Click(btnShowDefectView, null);
@@ -2681,6 +2686,70 @@ namespace AKC.VMS.FormView
                 if (!CheckAndSaveChangePanelData()) return;
                 InitWhenChangeModel();
                 SetListWorkDetail(curParam);
+            }
+        }
+
+        private void trackBarZoomHoleMap_ValueChanged(object sender, EventArgs e)
+        {
+            int value = trackBarZoomHoleMap.Value;
+            pbCurHole.Invalidate();
+            CommonData.SaveZoomValueToFile(value);
+        }
+
+        private void pbCurHole_Paint(object sender, PaintEventArgs e)
+        {
+            var pic = (sender as PictureBox);
+            if (pic.Image != null) return;
+            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && holesPanel != null
+                && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip1)
+                && strip1.TryGetValue(curUnit, out List<DataRow> listHoleUnit)
+                && areaPanel.TryGetValue(curStrip, out var strip)
+                && strip.TryGetValue(curUnit, out var fValues)
+                )
+            {
+                var zoomValue = trackBarZoomHoleMap.Value;
+                var g = e.Graphics;
+                float xMin = fValues[idxXMin];
+                float xMax = fValues[idxXMax];
+                float yMin = fValues[idxYMin];
+                float yMax = fValues[idxYMax];
+
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 100f / zoomValue;
+
+
+                var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
+
+                var xCurHole = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+                var yCurHole = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+
+                offsetX += pic.Width / 2f - xCurHole;
+                offsetY += pic.Height / 2f - yCurHole;
+
+                //draw drill hole
+                var cols = CommonData.ColsNameTable.TbHoleCSV;
+                foreach (DataRow row in listHoleUnit)
+                {
+                    var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+                    //var radius = row[cols.Size].ToFloat() * ratio;
+
+                    DrawCircle(g, x, y, Math.Min(8, Math.Max(2, radiusHoleUnit *50f/zoomValue)), Color.Gainsboro);
+                }
+
+                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
+                foreach (DataRow row in holesNGInUnit)
+                {
+                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, Math.Min(8, Math.Max(2, radiusHoleUnit * 50f / zoomValue)), Color.Red);
+                }
+                if (!pointSelected.IsEmpty)
+                {
+                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, Math.Min(8, Math.Max(2, radiusHoleUnit * 50f / zoomValue)), Color.Lime);
+                }
             }
         }
     }

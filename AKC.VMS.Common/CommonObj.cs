@@ -43,6 +43,7 @@ namespace AKC.VMS.Common
         public bool UseAIForSR { get; set; }
         public bool UseAIForClassification { get; set; }
         public VmsVersion Version { get; set; }
+        public int ZoomHoleValue { get; set; }
         public ProgramSetting()
         { }
 
@@ -72,6 +73,7 @@ namespace AKC.VMS.Common
             UseAIForSR = src.UseAIForSR;
             UseAIForClassification = src.UseAIForClassification;
             Version = src.Version;
+            ZoomHoleValue = src.ZoomHoleValue;
         }
     }
     public class DefectCode

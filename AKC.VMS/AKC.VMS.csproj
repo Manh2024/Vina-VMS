@@ -303,6 +303,7 @@
     <EmbeddedResource Include="UserControls\ucSettingPath.resx">
       <DependentUpon>ucSettingPath.cs</DependentUpon>
     </EmbeddedResource>
+    <None Include="Config\Config.ini" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

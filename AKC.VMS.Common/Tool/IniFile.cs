@@ -23,6 +23,8 @@ namespace AKC.VMS.Common.Tool
             Keys = new System.Collections.Hashtable();
             if (File.Exists(this.Path))
                 Parse();
+            else
+                File.Create(this.Path).Close();
         }
         /// <summary>
         /// Đọc giá trị của file ini với section và key
