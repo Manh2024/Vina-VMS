@@ -115,7 +115,7 @@ namespace AKC.VMS.FormView
             flPanelDefectView.FlowDirection = FlowDirection.LeftToRight;
             flPanelDefectView.Paint += FlPanelDefectView_Paint;
             flPanelDefectView.Resize += flPanelDefectView_Resize;
-            flPanelDefectView.MouseWheel += FlPanelDefectView_MouseWheel;
+            //flPanelDefectView.MouseWheel += FlPanelDefectView_MouseWheel;
 
             lbPanelNo.Text = "";
             lbStripNo.Text = "";
@@ -1135,8 +1135,9 @@ namespace AKC.VMS.FormView
             }
         }
 
-        float ratio = 1;
+        float ratio = 0.91f;
         ucPicDefect ucPicSample = new ucPicDefect();
+        float radiusHoleSizeInZoomMap = 4f;
         private void ChangeDisplayDefectView()
         {
             if (tbHoleNG == null) return;
@@ -1149,6 +1150,8 @@ namespace AKC.VMS.FormView
                 //var uc = new ucPicDefect();
                 int w = (int)(ucPicSample.Width * ratio);
                 int h = (int)(ucPicSample.Height * ratio);
+
+                radiusHoleSizeInZoomMap = w * 0.55f / 2f;
 
                 int x = parent.Width / (w + ucPicSample.Margin.Left + ucPicSample.Margin.Right);
                 int y = parent.Height / (h + ucPicSample.Margin.Top + ucPicSample.Margin.Bottom);
@@ -2593,23 +2596,23 @@ namespace AKC.VMS.FormView
 
         private void btnZoomIn_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty() || ratio > 3) return;
-            ratio *= 1.1f;
+            if (tbHoleNG.IsNullOrEmpty() || ratio == 1.331f) return;
+            ratio = 1.331f;
             ChangeDisplayDefectView();
         }
 
         private void btnZoomOut_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty() || ratio < 0.5) return;
-            ratio /= 1.1f;
+            if (tbHoleNG.IsNullOrEmpty() || ratio == 0.683f) return;
+            ratio = 0.683f;
             ChangeDisplayDefectView();
         }
 
         private void btnResetZoom_Click(object sender, EventArgs e)
         {
-            if (ratio != 1)
+            if (ratio != 0.91f)
             {
-                ratio = 1;
+                ratio = 0.91f;
                 ChangeDisplayDefectView();
             }
         }
@@ -2714,7 +2717,7 @@ namespace AKC.VMS.FormView
                 float yMin = fValues[idxYMin];
                 float yMax = fValues[idxYMax];
 
-                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 100f / zoomValue;
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 200f / zoomValue;
 
 
                 var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
@@ -2734,7 +2737,7 @@ namespace AKC.VMS.FormView
                     var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
                     //var radius = row[cols.Size].ToFloat() * ratio;
 
-                    DrawCircle(g, x, y, Math.Min(8, Math.Max(2, radiusHoleUnit *50f/zoomValue)), Color.Gainsboro);
+                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Gainsboro);
                 }
 
                 var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
@@ -2742,13 +2745,13 @@ namespace AKC.VMS.FormView
                 {
                     var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, Math.Min(8, Math.Max(2, radiusHoleUnit * 50f / zoomValue)), Color.Red);
+                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Red);
                 }
                 if (!pointSelected.IsEmpty)
                 {
                     var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
                     var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, Math.Min(8, Math.Max(2, radiusHoleUnit * 50f / zoomValue)), Color.Lime);
+                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Lime);
                 }
             }
         }
