@@ -576,4 +576,10 @@ namespace AKC.VMS.Common
         }
     }
 
+    public class TableColumnsDatabaseConfig
+    {
+        public string TableName { get; set; }
+        public string[] Columns { get; set; }
+        public string PrimaryKey { get; set; }
+    }
 }

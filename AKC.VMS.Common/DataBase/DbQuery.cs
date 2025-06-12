@@ -814,5 +814,43 @@ namespace AKC.VMS.Common.DataBase
 
             return sql.ToString();
         }
+        // Create & Check Exist Table/Column
+        public static string CheckExistTable(string tableName, string[] strArrayColumn, string strPrimaryKey = "")
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine("IF NOT EXISTS");
+            sql.AppendLine("(SELECT * FROM INFORMATION_SCHEMA.TABLES WITH(NOLOCK)");
+            sql.AppendLine("    WHERE TABLE_SCHEMA = 'dbo'");
+            sql.AppendLine("    AND TABLE_NAME = '" + tableName + "')");
+            sql.AppendLine("CREATE TABLE dbo." + tableName + "(");
+            for (int i = 0; i < strArrayColumn.Length; i++)
+            {
+                sql.AppendLine(strArrayColumn[i].Replace("$", " ") + ",");
+            }
+            if (!string.IsNullOrWhiteSpace(strPrimaryKey))
+            {
+                sql.AppendLine("    PRIMARY KEY (" + strPrimaryKey + ")");
+            }
+            else
+            {
+                sql.Remove(sql.Length - 1, 1);
+            }
+            sql.AppendLine(")");
+
+            return sql.ToString();
+        }
+        public static string CheckExistColumn(string tableName, string columnName, string dataType, string allowNulls = "", string valueDefault = "")
+        {
+            StringBuilder sql = new StringBuilder();
+
+            sql.AppendLine("IF NOT EXISTS");
+            sql.AppendLine("(SELECT * FROM INFORMATION_SCHEMA.COLUMNS");
+            sql.AppendLine("    WHERE TABLE_NAME = '" + tableName + "'");
+            sql.AppendLine("    AND COLUMN_NAME = '" + columnName + "')");
+            sql.AppendLine($"ALTER TABLE [{tableName}] ADD [{columnName}] {dataType} {allowNulls} {valueDefault};");
+
+            return sql.ToString();
+        }
     }
 }

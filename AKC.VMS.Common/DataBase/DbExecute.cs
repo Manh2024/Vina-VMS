@@ -114,6 +114,28 @@ namespace AKC.VMS.Common.DataBase
         /// Truy vấn sql bằng query text.
         /// </summary>
         /// <param name="query"></param>
+        /// <returns> Trả về true nếu thành công hoặc false nếu xảy ra lỗi</returns>
+        public static bool ExecuteNonQueryReturnIsSuccess(string query)
+        {
+            try
+            {
+                using (var connection = DbConnection.GetConnection())
+                using (var cmd = DbConnection.GetCommand(connection, query, CommandType.Text))
+                {
+                    connection.Open();
+                    cmd.ExecuteNonQuery();
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        /// <summary>
+        /// Truy vấn sql bằng query text.
+        /// </summary>
+        /// <param name="query"></param>
         /// <returns>Trả về giá trị của hàng đầu tiên và cột đầu tiên của câu lệnh truy vấn được.
         /// Null nếu không có giá trị hoặc xảy ra lỗi truy vấn.</returns>
         public static object ExecuteScalar(string query)

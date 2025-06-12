@@ -331,5 +331,38 @@ namespace AKC.VMS.Common.DataBase
         {
             return DbExecute.BulkCopy(src, desTableName);
         }
+
+        // Create & Check Exist Table/Column
+        public static bool CheckUpdateTable(string tableName, string[] strArrayColumn, string strPrimaryKeys = "")
+        {
+            string query = DbQuery.CheckExistTable(tableName, strArrayColumn, strPrimaryKeys);
+            return DbExecute.ExecuteNonQueryReturnIsSuccess(query);
+        }
+        public static bool CheckUpdateColumn(string tableName, string[] strArrayColumn)
+        {
+            try
+            {
+                bool result = true;
+                for (int i = 0; i < strArrayColumn.Length; i++)
+                {
+                    string[] strColumnInfo = strArrayColumn[i].Split('$');
+                    int LengthInfo = strColumnInfo.Length;
+                    string columnName = strColumnInfo[0];
+                    string dataType = strColumnInfo[1];
+                    string allowNull = "";
+                    string defaultValue = "";
+                    if (LengthInfo > 2) { allowNull = strColumnInfo[2]; }
+                    if (LengthInfo > 3) { defaultValue = strColumnInfo[3]; }
+
+                    string query = DbQuery.CheckExistColumn(tableName, columnName, dataType, allowNull, defaultValue);
+                    result &= DbExecute.ExecuteNonQueryReturnIsSuccess(query);
+                }
+                return result;
+            }
+            catch
+            {
+                return false;
+            }
+        }
     }
 }
