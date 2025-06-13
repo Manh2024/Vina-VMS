@@ -2596,15 +2596,43 @@ namespace AKC.VMS.FormView
 
         private void btnZoomIn_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty() || ratio == 1.331f) return;
-            ratio = 1.331f;
+            //if (tbHoleNG.IsNullOrEmpty() || ratio == 1.331f) return;
+            //ratio = 0.331f;
+            if (!tbHoleNG.IsNullOrEmpty()){
+                switch (ratio)
+                {
+                    case 0.683f:
+                        ratio = 0.91f;
+                        break;
+                    case 0.91f:
+                        ratio = 1.331f;
+                        break;
+                    case 1.331f:
+                        break;
+                }
+
+            }
             ChangeDisplayDefectView();
         }
 
         private void btnZoomOut_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty() || ratio == 0.683f) return;
-            ratio = 0.683f;
+            //if (tbHoleNG.IsNullOrEmpty() || ratio == 0.683f) return;
+            //ratio = 0.683f;
+            if (!tbHoleNG.IsNullOrEmpty())
+            {
+                switch (ratio)
+                {
+                    case 0.683f:
+                        break;
+                    case 0.91f:
+                        ratio = 0.683f;
+                        break;
+                    case 1.331f:
+                        ratio = 0.91f;
+                        break;
+                }
+            }
             ChangeDisplayDefectView();
         }
 
