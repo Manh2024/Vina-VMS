@@ -57,7 +57,8 @@ namespace AKC.VMS.Common.Tool
                 string Result_pathfile = Path.Combine(folderSave, state + "Result.11");
                 string ITS_pathfile = Path.Combine(folderSave, state + "ITS.11");
                 string Report_pathfile = Path.Combine(folderSave, state + "Report.11");
-                //WriteClassificationFile
+
+                #region Write Classification File
                 var groupedByDefectCode = from r in tbHoleNG.AsEnumerable()
                                           group r by new { Code = r[CommonData.ColsNameTable.TbHoleNG.DefectCode].NullString() } into g
                                           orderby g.Count()
@@ -76,56 +77,77 @@ namespace AKC.VMS.Common.Tool
                     }
                     sw.WriteLine($"Total,,{tbHoleNG.Rows.Count}");
                 }
+                #endregion
 
-                //WriteITSFile               
+                #region Write ITS File
                 var holesDefectOnly = tbHoleNG.AsEnumerable()
                                        .Where(r => CommonMethod.GetDefectType(r) == DefectType.Defect);
                 var groupedByStripDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetStripKey(r));
                 var groupedByUnitDefect = holesDefectOnly.GroupBy(r => CommonMethod.GetUnitKey(r));
 
-
-                DateTime worktime = DateTime.Now;
-                using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
+                var tbMcsPanelInfo = DbMethod.GetMcsPanelInfoLatest(param);
+                if (tbMcsPanelInfo.IsNullOrEmpty())
                 {
-                    var colName = CommonData.ColsNameTable.TbHoleNG;
-                    sw.WriteLine($"UserID,WorkTime,HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID,PathImage,ImageName");
-                    foreach (DataRow row in holesDefectOnly)
-                    {
-                        string Result = "NG";
-                        if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
-                        sw.WriteLine($"{CommonData.CurUser.UserID},{worktime:yyyyMMddHHmmss},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
-                                     $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
-                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()},{row[colName.AreaResult].NullString()},{Result}," +
-                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()},{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},/home/mes30eqp{CommonMethod.GetPathImagesFolder(param).Replace("\\", "/").Replace("//", "/")},{row[colName.ImagePath].NullString()}");
-                    }
-                }
-
-                bool isAll = DbMethod.IsAllSampleType(param);
-                string smsFolder;
-                string nameFileSave;
-                if (!isAll)
-                {
-                    smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panelNo.Replace("-", ""), layerName);
-                    nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + ".csv";
+                    MessageBox.Show("Unable to get data from McsPanelInfo table \n Can not Write ITS file");
                 }
                 else
                 {
-                    smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload + "(ALL)", tool, panelNo.Replace("-", ""), layerName);
-                    nameFileSave = recipeID + "_" + lotID + "-" + panelNo.Replace("-", "") + "-ALL.csv";
-                }
-                var smsFilePath = Path.Combine(smsFolder, nameFileSave);
-                try
-                {
-                    if (!Directory.Exists(Path.GetDirectoryName(smsFilePath)))
+                    var rowMcsPanelInfo = tbMcsPanelInfo.Rows[0];
+                    var side = rowMcsPanelInfo["Side"].ToString();
+                    var panelBarcode = rowMcsPanelInfo["PanelBarcode"].ToString();
+                    var userText = rowMcsPanelInfo["UserText"].ToString();
+                    if (userText == "")
                     {
-                        Directory.CreateDirectory(Path.GetDirectoryName(smsFilePath));
+                        MessageBox.Show("User Text is NULL in McsPanelInfo table");
                     }
-                    File.Copy(ITS_pathfile, smsFilePath, true);
+                    var isAll = (bool)rowMcsPanelInfo["IsAll"];
+
+                    var imagePath = rowMcsPanelInfo["ImagePath"].ToString();
+                    string newImagePath = imagePath.Replace($"{lotID}", $"{userText}");
+
+                    DateTime worktime = DateTime.Now;
+                    using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
+                    {
+                        var colName = CommonData.ColsNameTable.TbHoleNG;
+                        sw.WriteLine($"UserID,WorkTime,HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID,PathImage,ImageName");
+                        foreach (DataRow row in holesDefectOnly)
+                        {
+                            string Result = "NG";
+                            if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
+                            sw.WriteLine($"{CommonData.CurUser.UserID},{worktime:yyyyMMddHHmmss},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
+                                         $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
+                                         $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()},{row[colName.AreaResult].NullString()},{Result}," +
+                                         $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()}," +
+                                         $"{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},{newImagePath},{row[colName.ImagePath].NullString()}");
+                        }
+                    }
+
+                    string smsFolder;
+                    string nameFileSave = side + "_" + recipeID + "_" + layerName + "_" + panelBarcode + "_" + userText + ".csv";
+                    if (!isAll)
+                    {
+                        smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload, tool, panelNo, layerName);
+                    }
+                    else
+                    {
+                        smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload + "(ALL)", tool, panelNo, layerName);
+                    }
+                    var smsFilePath = Path.Combine(smsFolder, nameFileSave);
+                    try
+                    {
+                        if (!Directory.Exists(Path.GetDirectoryName(smsFilePath)))
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(smsFilePath));
+                        }
+                        File.Copy(ITS_pathfile, smsFilePath, true);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("SMS Data Save Error: \r\n" + ex.StackTrace, "Error!");
+                    }
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("SMS Data Save Error: \r\n" + ex.StackTrace, "Error!");
-                }
+                #endregion
+
                 #region modify ITS
                 //modify ITS as Samsung request 2024.Dec.04
                 /*
@@ -170,7 +192,8 @@ namespace AKC.VMS.Common.Tool
                 }
                 */
                 #endregion
-                //WriteResultFile
+
+                #region Write Result File
                 int stripDefectCount = groupedByStripDefect.Count();
                 int unitDefectCount = groupedByUnitDefect.Count();
 
@@ -192,9 +215,9 @@ namespace AKC.VMS.Common.Tool
                     sw.WriteLine($"Bottom Layer,{botLayer}");
 
                 }
+                #endregion
 
-
-                //WriteReportFile
+                #region Write Report File
                 using (StreamWriter sw = new StreamWriter(Report_pathfile, false, Encoding.UTF8))
                 {
                     sw.WriteLine(tool);
@@ -233,6 +256,7 @@ namespace AKC.VMS.Common.Tool
                         stt++;
                     }
                 }
+                #endregion
             }
             catch (Exception ex)
             {
