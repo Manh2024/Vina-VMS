@@ -123,7 +123,6 @@ namespace AKC.VMS.Common
 
         public static bool UpdateTableColumnDataBase(out List<string> TableConfigFailed)
         {
-            bool ret = true;
             TableConfigFailed = new List<string>();
             List<TableColumnsDatabaseConfig> ListTableColumnsDatabase = new List<TableColumnsDatabaseConfig>
             {
@@ -368,19 +367,38 @@ namespace AKC.VMS.Common
                 },
                 #endregion
 
+                #region McsPanelInfo
+                new TableColumnsDatabaseConfig {
+                        TableName = "McsPanelInfo",
+                        Columns = new[]
+                        {
+                            "Date$nvarchar(10)NOT NULL",
+                            "Time$nvarchar(10)NOT NULL",
+                            "Side$nvarchar(10)",
+                            "RecipeName$nvarchar(50)",
+                            "LayerName$nvarchar(20)",
+                            "PanelBarcode$nvarchar(50)",
+                            "UserText$nvarchar(50)",
+                            "IsAll$bit",
+                            "ImagePath$nvarchar(MAX)",
+                            "CSVPath$nvarchar(MAX)"
+                        },
+                        PrimaryKey = "Date, Time"
+                },
+                #endregion
+
             };
 
             foreach (var config in ListTableColumnsDatabase)
             {
-                ret &= DbMethod.CheckUpdateTable(config.TableName, config.Columns, config.PrimaryKey);
+                var ret = DbMethod.CheckUpdateTable(config.TableName, config.Columns, config.PrimaryKey);
                 ret &= DbMethod.CheckUpdateColumn(config.TableName, config.Columns);
-
                 if (ret == false)
                 {
                     TableConfigFailed.Add(config.TableName);
                 }
             }
-            return ret;
+            return (TableConfigFailed.Count == 0) ? true : false;
         }
 
         public static bool LoadCommonData(out string error)
