@@ -81,8 +81,7 @@ namespace AKC.VMS.FormView
                     var inspFolderPath = CommonMethod.GetPathInspFolder(param);
                     Result_path_Top = Path.Combine(inspFolderPath, "TResult.11");
                     Classificate_path_Top = Path.Combine(inspFolderPath, "TClassificate.11");
-                    ITS_path_Top = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, param.PanelNo, param.TopLayer,
-                                            param.RecipeID + "_" + param.LotID + "-" + param.PanelNo + ".csv");
+                    ITS_path_Top = GetSMS_FilePath(param);
                     Report_path_Top = Path.Combine(inspFolderPath, "TReport.11");
                     ITS_path_Top_SV = Path.Combine(inspFolderPath, "TITS.11");
                 }
@@ -92,11 +91,39 @@ namespace AKC.VMS.FormView
                     var inspFolderPath = CommonMethod.GetPathInspFolder(param);
                     Result_path_Bottom = Path.Combine(inspFolderPath, "BResult.11");
                     Classificate_path_Bottom = Path.Combine(inspFolderPath, "BClassificate.11");
-                    ITS_path_Bottom = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, param.PanelNo, param.BottomLayer,
-                                            param.RecipeID + "_" + param.LotID + "-" + param.PanelNo + ".csv");
+                    ITS_path_Bottom = GetSMS_FilePath(param);
                     Report_path_Bottom = Path.Combine(inspFolderPath, "BReport.11");
                     ITS_path_Bottom_SV = Path.Combine(inspFolderPath, "BITS.11");
                 }
+            }
+            public string GetSMS_FilePath(ParamsValue param)
+            {
+                string smsFolder = "";
+                string nameFileSave = "";
+                var tbMcsPanelInfo = DbMethod.GetMcsPanelInfoLatest(param);
+                if (!tbMcsPanelInfo.IsNullOrEmpty())
+                {
+                    var rowMcsPanelInfo = tbMcsPanelInfo.Rows[0];
+                    var side = rowMcsPanelInfo["Side"].ToString();
+                    var panelBarcode = rowMcsPanelInfo["PanelBarcode"].ToString();
+                    var userText = rowMcsPanelInfo["UserText"].ToString();
+                    var isAll = (bool)rowMcsPanelInfo["IsAll"];
+                    string layerName = CommonData.IsTopLayer ? Layer_Top : Layer_Bottom;
+                    nameFileSave = side + "_" + param.RecipeID + "_" + layerName + "_" + panelBarcode + "_" + userText + ".csv";
+                    if (!isAll)
+                    {
+                        smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, param.PanelNo, layerName);
+                    }
+                    else
+                    {
+                        smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload + "(ALL)", param.Tool, param.PanelNo, layerName);
+                    }
+                }
+                else
+                {
+                    MessageBox.Show("Can not find ITS file Path \nPlease check McsPanelInfo table on DataBase");
+                }
+                return Path.Combine(smsFolder, nameFileSave);
             }
             public string Result_path_Top { set; get; }
             public string Classificate_path_Top { set; get; }
@@ -455,13 +482,18 @@ namespace AKC.VMS.FormView
         {
             try
             {
+                string destFolder = Path.GetDirectoryName(ITSfileTop);
+                if (!Directory.Exists(destFolder))
+                {
+                    Directory.CreateDirectory(destFolder);
+                }
                 File.Copy(ITSFileTopOnSV, ITSfileTop, true);
+                Process.Start(Path.GetDirectoryName(ITSfileTop));
             }
             catch
             {
-
+                MessageBox.Show("Can Not Open to Top Layer ITS");
             }
-            Process.Start(Path.GetDirectoryName(ITSfileTop));
             //Modify to "open ITS File Path" 2024.Dec.05
             /*string savePath = CommonData.ProgSetting.PathItsDownload+ @"\"+txtModel.Text+ @"\"+Panel+ @"\"+LayerTop;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
             if (!Directory.Exists(savePath))
@@ -494,16 +526,20 @@ namespace AKC.VMS.FormView
 
         private void btnExportBottomIts_Click(object sender, EventArgs e)
         {
-            bool checkfile = true;
             try
             {
+                string destFolder = Path.GetDirectoryName(ITSfileBottom);
+                if (!Directory.Exists(destFolder))
+                {
+                    Directory.CreateDirectory(destFolder);
+                }
                 File.Copy(ITSFileBottomOnSV, ITSfileBottom, true);
+                Process.Start(Path.GetDirectoryName(ITSfileBottom));
             }
             catch
             {
-
+                MessageBox.Show("Can Not Open to Bottom Layer ITS");
             }
-            Process.Start(Path.GetDirectoryName(ITSfileBottom));
             //Modify to "open ITS File Path" 2024.Dec.05
             /*string savePath = CommonData.ProgSetting.PathItsDownload + @"\" + txtModel.Text + @"\" + Panel + @"\" + LayerBottom;// PathITS\ToolNo\PanelNo\Layer\LotID.csv
             if (!Directory.Exists(savePath))
@@ -734,11 +770,11 @@ namespace AKC.VMS.FormView
                 if (!layerType.Contains("HoleId,Line,"))
                 {
                     var cutlist = layerType.Split(',');
-                    if (cutlist.Length > 7) combineITS.Add(layerType);
+                    if (cutlist.Length > 19) combineITS.Add(layerType);
                 }
             }
             TotalDefect = combineITS.Count();
-            var defectType = new Dictionary<string, int>();//ClassID                             
+            var defectType = new Dictionary<string, int>();//ClassID
             foreach (var entry in combineITS)
             {
                 var parts = entry.Split(',');
