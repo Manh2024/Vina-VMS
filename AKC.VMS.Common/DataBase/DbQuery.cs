@@ -502,7 +502,7 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"   ,CONVERT(int,{cols.StripArray_Y})");
             sql.AppendLine($"   ,CONVERT(int,{cols.UnitArray_X})");
             sql.AppendLine($"   ,CONVERT(int,{cols.UnitArray_Y})");
-            sql.AppendLine($"   ,{cols.HoleID}");
+            sql.AppendLine($"   ,CONVERT(int,{cols.HoleID})");
 
             return sql.ToString();
         }
