@@ -56,7 +56,9 @@ namespace AKC.VMS.Common
             }
             string section = "Config";
             string strZoomValue = "ZoomHoleValue";
+            string strLotIDModify = "LotIDModify";
             IniFile iniFile = new IniFile(@"Config\Config.ini");
+
             int zoomValue = iniFile.GetValue(strZoomValue, section).ToInt();
             if (zoomValue > 0)
             {
@@ -67,6 +69,18 @@ namespace AKC.VMS.Common
                 ProgSetting.ZoomHoleValue = 50; //default value
                 iniFile.Write(strZoomValue, ProgSetting.ZoomHoleValue.ToString(), section);
             }
+
+            bool lotIDModify = false;
+            if (!iniFile.ContainsKey(strLotIDModify, section))
+            {
+                iniFile.Write(strLotIDModify, lotIDModify.ToString(), section);
+            }
+            else
+            {
+                lotIDModify = iniFile.GetValue(strLotIDModify, section).ToUpper() == true.ToString().ToUpper();
+            }
+            ProgSetting.LotIDModify = lotIDModify;
+
             return true;
         }
         public static void SaveZoomValueToFile(int zoomValue)

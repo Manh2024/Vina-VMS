@@ -144,7 +144,7 @@ namespace AKC.VMS.Common
 
                 //them 2 ky tu cuoi cua recipe vao lotid
                 string addStrLotno = string.Empty;
-                if (CommonData.ProgSetting.Version == VmsVersion.VMS)
+                if (CommonData.ProgSetting.Version == VmsVersion.VMS && CommonData.ProgSetting.LotIDModify)
                 {
                     string recipeName = param.RecipeID;
                     if (recipeName.Length > 1)

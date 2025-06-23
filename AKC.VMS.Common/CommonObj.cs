@@ -44,6 +44,7 @@ namespace AKC.VMS.Common
         public bool UseAIForClassification { get; set; }
         public VmsVersion Version { get; set; }
         public int ZoomHoleValue { get; set; }
+        public bool LotIDModify { get; set; }//nếu thêm 2 ký tự cuối của recipe vào lotid -> true else false
         public ProgramSetting()
         { }
 
@@ -74,6 +75,7 @@ namespace AKC.VMS.Common
             UseAIForClassification = src.UseAIForClassification;
             Version = src.Version;
             ZoomHoleValue = src.ZoomHoleValue;
+            LotIDModify = src.LotIDModify;
         }
     }
     public class DefectCode
