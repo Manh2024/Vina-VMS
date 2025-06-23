@@ -119,10 +119,6 @@ namespace AKC.VMS.FormView
                         smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload + "(ALL)", param.Tool, param.PanelNo, layerName);
                     }
                 }
-                else
-                {
-                    MessageBox.Show("Can not find ITS file Path \nPlease check McsPanelInfo table on DataBase");
-                }
                 return Path.Combine(smsFolder, nameFileSave);
             }
             public string Result_path_Top { set; get; }

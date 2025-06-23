@@ -142,7 +142,17 @@ namespace AKC.VMS.Common
                 if (CommonData.ProgSetting.Version == VmsVersion.TGV)
                     subLayer = param.SubLayer.ToString();
 
-                var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID, panelNo, layer, subLayer);
+                //them 2 ky tu cuoi cua recipe vao lotid
+                string addStrLotno = string.Empty;
+                if (CommonData.ProgSetting.Version == VmsVersion.VMS)
+                {
+                    string recipeName = param.RecipeID;
+                    if (recipeName.Length > 1)
+                    {
+                        addStrLotno = recipeName.Substring(recipeName.Length - 2);
+                    }
+                }
+                var path = Path.Combine(CommonData.ProgSetting.PathImage, y, m, d, tool, lotID + addStrLotno, panelNo, layer, subLayer);
                 return path;
             }
             catch
