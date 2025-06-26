@@ -98,26 +98,29 @@ namespace AKC.VMS.FormView
             }
             public string GetSMS_FilePath(ParamsValue param)
             {
-                string smsFolder = "";
-                string nameFileSave = "";
+                string side = "";
+                string panelBarcode = "";
+                string userText = "";
+                bool isAll = false;
                 var tbMcsPanelInfo = DbMethod.GetMcsPanelInfoLatest(param);
                 if (!tbMcsPanelInfo.IsNullOrEmpty())
                 {
                     var rowMcsPanelInfo = tbMcsPanelInfo.Rows[0];
-                    var side = rowMcsPanelInfo["Side"].ToString();
-                    var panelBarcode = rowMcsPanelInfo["PanelBarcode"].ToString();
-                    var userText = rowMcsPanelInfo["UserText"].ToString();
-                    var isAll = (bool)rowMcsPanelInfo["IsAll"];
-                    string layerName = CommonData.IsTopLayer ? Layer_Top : Layer_Bottom;
-                    nameFileSave = side + "_" + param.RecipeID + "_" + layerName + "_" + panelBarcode + "_" + userText + ".csv";
-                    if (!isAll)
-                    {
-                        smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, param.PanelNo, layerName);
-                    }
-                    else
-                    {
-                        smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload + "(ALL)", param.Tool, param.PanelNo, layerName);
-                    }
+                    side = rowMcsPanelInfo["Side"].ToString();
+                    panelBarcode = rowMcsPanelInfo["PanelBarcode"].ToString();
+                    userText = rowMcsPanelInfo["UserText"].ToString();
+                    isAll = (bool)rowMcsPanelInfo["IsAll"];
+                }
+                string layerName = CommonData.IsTopLayer ? Layer_Top : Layer_Bottom;
+                string nameFileSave = side + "_" + param.RecipeID + "_" + layerName + "_" + panelBarcode + "_" + userText + ".csv";
+                string smsFolder = "";
+                if (isAll)
+                {
+                    smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload + "(ALL)", param.Tool, param.PanelNo, layerName);
+                }
+                else
+                {
+                    smsFolder = Path.Combine(CommonData.ProgSetting.PathItsDownload, param.Tool, param.PanelNo, layerName);
                 }
                 return Path.Combine(smsFolder, nameFileSave);
             }
