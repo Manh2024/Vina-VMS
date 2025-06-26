@@ -2768,5 +2768,21 @@ namespace AKC.VMS.FormView
             btnInit();
             ChangelistDataInforSublayer(currentSubLayer);
         }
+
+        bool bShowSearchClassificated = true;
+        private void btnShowSearch_Click(object sender, EventArgs e)
+        {
+            bShowSearchClassificated = !bShowSearchClassificated;
+            if (bShowSearchClassificated)
+            {
+                pnlSearch.Visible = true;
+                btnShowSearch.IconChar = FontAwesome.Sharp.IconChar.AnglesLeft;
+            }
+            else
+            {
+                pnlSearch.Visible = false;
+                btnShowSearch.IconChar = FontAwesome.Sharp.IconChar.AnglesRight;
+            }
+        }
     }
 }
