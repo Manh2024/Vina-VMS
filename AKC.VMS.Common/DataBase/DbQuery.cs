@@ -192,7 +192,7 @@ namespace AKC.VMS.Common.DataBase
 
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     TOP 1000");
-            sql.AppendLine($"      FORMAT(cast(MIN(a.Date) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
+            sql.AppendLine($"      FORMAT(cast(MAX(a.Date) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
             sql.AppendLine($"    , a.LotNo          as '{colsName.LotID}'");
             sql.AppendLine($"    , a.Model          as '{colsName.Tool}'");
             sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
@@ -238,7 +238,7 @@ namespace AKC.VMS.Common.DataBase
             }
             sql.AppendLine(" GROUP BY");
             sql.AppendLine("    a.Model , a.LotNo , a.JobId , b.RecipeId , b.TopLayer ,b.BottomLayer , b.UnitOKCount , b.StripOKCount , b.PanelOKCount");
-            sql.AppendLine(" ORDER BY FORMAT(cast(MIN(a.Date) as date), 'yyyy-MM-dd') desc");
+            sql.AppendLine(" ORDER BY FORMAT(cast(MAX(a.Date) as date), 'yyyy-MM-dd') desc");
 
             return sql.ToString();
         }

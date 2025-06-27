@@ -2203,7 +2203,7 @@ namespace AKC.VMS.FormView
                                 g.FillRectangle(brush, x, y, w, h);
                             }
                         }
-                        if (unitKey == curUnit)
+                        if (unitKey == curUnit && tbHoleNGDisplay.Rows.Count > 0)
                         {
                             //var brush = new SolidBrush(Color.FromArgb(200, CommonData.ProgSetting.SelectColor));
                             using (var brush = new SolidBrush(Color.FromArgb(220, CommonData.ProgSetting.SelectColor)))
@@ -2542,13 +2542,14 @@ namespace AKC.VMS.FormView
                 if (cb.CheckState == CheckState.Checked)
                 {
                     tbHoleNGDisplay = tbHoleNG.Copy();
+                    RefreshViewPage();
                 }
                 else
                 {
                     cb.CheckState = CheckState.Checked;
                     ChangeDisplayDefectView();
                 }
-                RefreshViewPage();
+                UpdateClfCount();
             }
         }
         private void btnSave_Click(object sender, EventArgs e)
