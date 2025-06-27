@@ -2719,7 +2719,7 @@ namespace AKC.VMS.FormView
 
         private void btnZoomIn_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty() || ratio == 1.331f) return;
+            if (tbHoleNGDisplay.IsNullOrEmpty() || ratio == 1.331f) return;
             switch (ratio)
             {
                 case 0.683f:
@@ -2736,7 +2736,7 @@ namespace AKC.VMS.FormView
 
         private void btnZoomOut_Click(object sender, EventArgs e)
         {
-            if (tbHoleNG.IsNullOrEmpty() || ratio == 0.683f) return;
+            if (tbHoleNGDisplay.IsNullOrEmpty() || ratio == 0.683f) return;
             switch (ratio)
             {
                 case 0.683f:
@@ -2753,7 +2753,7 @@ namespace AKC.VMS.FormView
 
         private void btnResetZoom_Click(object sender, EventArgs e)
         {
-            if (ratio != 0.91f)
+            if (!tbHoleNGDisplay.IsNullOrEmpty() && ratio != 0.91f)
             {
                 ratio = 0.91f;
                 ChangeDisplayDefectView();
