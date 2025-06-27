@@ -77,7 +77,7 @@ namespace AKC.VMS.UICustom
                     currentPageNo = pageTotalCount;
                 }
 
-                double pageViewIdx = (double)startPageNo / (double)pageViewCount;
+                double pageViewIdx = currentPageNo / (double)pageViewCount;
                 int pageIdx = (int)Math.Ceiling(pageViewIdx);
 
                 {
@@ -102,7 +102,7 @@ namespace AKC.VMS.UICustom
 
                             pagingItem.Click += ToolStripButtonClick;
 
-                            if (i == startPageNo)
+                            if (i == currentPageNo)
                             {
                                 pagingItem.Checked = true;
                             }

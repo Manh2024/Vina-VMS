@@ -324,10 +324,14 @@ namespace AKC.VMS.Common
             var splitKey = unitKey.Split('.');
             if (splitKey.Length == 4)
             {
-                stripX = splitKey[1].ToInt() == 0 ? splitKey[0] : splitKey[1];
-                stripY = splitKey[1].ToInt() == 0 ? splitKey[1] : splitKey[0];
-                unitX = splitKey[3].ToInt() == 0 ? splitKey[2] : splitKey[3];
-                unitY = splitKey[3].ToInt() == 0 ? splitKey[3] : splitKey[2];
+                //stripX = splitKey[1].ToInt() == 0 ? splitKey[0] : splitKey[1];
+                //stripY = splitKey[1].ToInt() == 0 ? splitKey[1] : splitKey[0];
+                //unitX = splitKey[3].ToInt() == 0 ? splitKey[2] : splitKey[3];
+                //unitY = splitKey[3].ToInt() == 0 ? splitKey[3] : splitKey[2];
+                stripX = splitKey[0];
+                stripY = splitKey[1];
+                unitX = splitKey[2];
+                unitY = splitKey[3];
             }
             else
             {

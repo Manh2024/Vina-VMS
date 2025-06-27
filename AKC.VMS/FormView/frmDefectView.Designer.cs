@@ -119,9 +119,6 @@ namespace AKC.VMS.FormView
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
             this.dgvClfResult = new AKC.VMS.UICustom.DataGridViewCustom();
-            this.colNoResult = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colNameResult = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colCount = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.panel10 = new System.Windows.Forms.Panel();
             this.pbStrip = new System.Windows.Forms.PictureBox();
             this.lbStripNo = new System.Windows.Forms.Label();
@@ -136,6 +133,10 @@ namespace AKC.VMS.FormView
             this.colNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colKey = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNoResult = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colNameResult = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCount = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.chk = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.tableLayoutPanel1.SuspendLayout();
             this.panelCenterView.SuspendLayout();
             this.panelSearch.SuspendLayout();
@@ -1676,7 +1677,8 @@ namespace AKC.VMS.FormView
             this.dgvClfResult.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colNoResult,
             this.colNameResult,
-            this.colCount});
+            this.colCount,
+            this.chk});
             this.dgvClfResult.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvClfResult.EnableHeadersVisualStyles = false;
             this.dgvClfResult.Location = new System.Drawing.Point(3, 23);
@@ -1694,31 +1696,10 @@ namespace AKC.VMS.FormView
             this.dgvClfResult.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvClfResult.Size = new System.Drawing.Size(261, 191);
             this.dgvClfResult.TabIndex = 6;
+            this.dgvClfResult.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.dgvClfResult_CellPainting);
             this.dgvClfResult.KeyDown += new System.Windows.Forms.KeyEventHandler(this.btn_KeyDown);
+            this.dgvClfResult.CellMouseClick += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.dgvClfResult_CellMouseClick);
             this.dgvClfResult.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.btn_PreviewKeyDown);
-            // 
-            // colNoResult
-            // 
-            this.colNoResult.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
-            this.colNoResult.HeaderText = "Code";
-            this.colNoResult.Name = "colNoResult";
-            this.colNoResult.ReadOnly = true;
-            this.colNoResult.Width = 63;
-            // 
-            // colNameResult
-            // 
-            this.colNameResult.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            this.colNameResult.HeaderText = "Defect Name";
-            this.colNameResult.Name = "colNameResult";
-            this.colNameResult.ReadOnly = true;
-            // 
-            // colCount
-            // 
-            this.colCount.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
-            this.colCount.HeaderText = "Count";
-            this.colCount.Name = "colCount";
-            this.colCount.ReadOnly = true;
-            this.colCount.Width = 69;
             // 
             // panel10
             // 
@@ -1915,6 +1896,39 @@ namespace AKC.VMS.FormView
             this.colKey.ReadOnly = true;
             this.colKey.Width = 54;
             // 
+            // colNoResult
+            // 
+            this.colNoResult.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.colNoResult.HeaderText = "Code";
+            this.colNoResult.Name = "colNoResult";
+            this.colNoResult.ReadOnly = true;
+            this.colNoResult.Resizable = System.Windows.Forms.DataGridViewTriState.False;
+            this.colNoResult.Width = 63;
+            // 
+            // colNameResult
+            // 
+            this.colNameResult.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colNameResult.HeaderText = "Defect Name";
+            this.colNameResult.Name = "colNameResult";
+            this.colNameResult.ReadOnly = true;
+            // 
+            // colCount
+            // 
+            this.colCount.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.DisplayedCells;
+            this.colCount.HeaderText = "Count";
+            this.colCount.Name = "colCount";
+            this.colCount.ReadOnly = true;
+            this.colCount.Resizable = System.Windows.Forms.DataGridViewTriState.False;
+            this.colCount.Width = 69;
+            // 
+            // chk
+            // 
+            this.chk.HeaderText = "";
+            this.chk.Name = "chk";
+            this.chk.ReadOnly = true;
+            this.chk.Resizable = System.Windows.Forms.DataGridViewTriState.False;
+            this.chk.Width = 30;
+            // 
             // frmDefectView
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
@@ -2052,9 +2066,6 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.DataGridViewTextBoxColumn colNo;
         private System.Windows.Forms.DataGridViewTextBoxColumn colName;
         private System.Windows.Forms.DataGridViewTextBoxColumn colKey;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colNoResult;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colNameResult;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCount;
         private ButtonCustom btnClearText;
         private ButtonCustom btnZoomIn;
         private ButtonCustom btnZoomOut;
@@ -2077,5 +2088,9 @@ namespace AKC.VMS.FormView
         private System.Windows.Forms.PictureBox pbCurHole;
         private System.Windows.Forms.Panel panel11;
         private System.Windows.Forms.TrackBar trackBarZoomHoleMap;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNoResult;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colNameResult;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCount;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn chk;
     }
 }

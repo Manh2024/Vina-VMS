@@ -56,9 +56,10 @@ namespace AKC.VMS.FormView
         List<string> listSkipData = new List<string>(); // 1.2.3: 1->unitNo (1.2 -> 1 || 2.0 -> 2); 2.3->unitKey
         List<string> listUnitOtherSide = new List<string>();
 
-        DataTable tbHoleNG;
-        DataTable tbHoleRemoved;
-        DataTable tbUnitsManualKill;
+        DataTable tbHoleNG = new DataTable();      //các hole đang hiển thị
+        DataTable tbHoleRemoved = new DataTable(); //các hole đã bị bỏ qua (mirror, skipdata)
+        DataTable tbHoleNGDisplay = new DataTable(); //các hole đang hiển thị
+        DataTable tbUnitsManualKill = new DataTable();
 
         Dictionary<string, Bitmap> holeImages = new Dictionary<string, Bitmap>();
         frmHoleImage frmHoleImage = new frmHoleImage();
@@ -78,6 +79,11 @@ namespace AKC.VMS.FormView
         private SR_Model sr_Model;
         // ---- Classification Model
         private Classification_Model classif_Model;
+
+        CheckBox cb = new CheckBox
+        {
+            Size = new Size(15, 15),
+        };
         #endregion
         public frmDefectView()
         {
@@ -92,6 +98,10 @@ namespace AKC.VMS.FormView
             panelSearch.Dock = DockStyle.Fill;
             btnHoleSizeFix.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
             panelSubLayer.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
+
+            cb.CheckStateChanged += dgvClfResult_HeaderCheckboxChanged;
+            cb.MouseClick += Cb_MouseClick;
+            dgvClfResult.Controls.Add(cb);
 
             btnShowSearchWork_Click(btnShowSearchWork, null);
             btnShowWorkInfo_Click(btnShowWorkInfoTop, null);
@@ -175,7 +185,7 @@ namespace AKC.VMS.FormView
             }
             else if (keyData == Keys.End || keyData == (Keys.Alt | Keys.Right))
             {
-                SelectPic(tbHoleNG.Rows.Count - 1);
+                SelectPic(tbHoleNGDisplay.Rows.Count - 1);
                 return true;
             }
             else if (keyData == Keys.Home || keyData == (Keys.Alt | Keys.Left))
@@ -193,8 +203,14 @@ namespace AKC.VMS.FormView
                 string key = keyData.KeyToString();
                 if (keyData == (Keys.Control | Keys.ControlKey) || CommonData.DefectCodes.Count(d => d.HotKey == key && d.DefectUse) > 0)
                 {
-                    if (tbHoleNG.Rows.Count > 0)
+                    if (tbHoleNGDisplay.Rows.Count > 0)
                     {
+                        if (cb.CheckState != CheckState.Checked)
+                        {
+                            cb.CheckState = CheckState.Checked;
+                            ChangeDisplayDefectView();
+                        }
+
                         DataRow curRow = tbHoleNG.Rows[curSelectedIndex];
                         string selectedCode = curRow[colTbHoles.DefectCode].NullString();
                         string curUnitKey = GetUnitKeyDrillFile(curRow);
@@ -219,6 +235,7 @@ namespace AKC.VMS.FormView
                                         changeFlag = true;
                                     }
                                     row[colTbHoles.DefectCode] = "";
+                                    tbHoleNGDisplay.Rows[i][colTbHoles.DefectCode] = "";
                                     bClassifiByAiHoleFlags[i] = false;
                                 }
                             }
@@ -246,6 +263,8 @@ namespace AKC.VMS.FormView
                                 if (updateDbSucess)
                                 {
                                     curRow[colTbHoles.DefectCode] = codePressKey;
+                                    tbHoleNGDisplay.Rows[curSelectedIndex][colTbHoles.DefectCode] = codePressKey;
+
                                     bClassifiByAiHoleFlags[curSelectedIndex] = false;
                                     SetUcActiveLabelAI(curSelectedIndex);
                                     if (defectTypePressKey == DefectType.NotDefect)
@@ -317,6 +336,8 @@ namespace AKC.VMS.FormView
                                     if (updateDbSucess)
                                     {
                                         curRow[colTbHoles.DefectCode] = codePressKey;
+                                        tbHoleNGDisplay.Rows[curSelectedIndex][colTbHoles.DefectCode] = codePressKey;
+
                                         bClassifiByAiHoleFlags[curSelectedIndex] = false;
                                         SetUcActiveLabelAI(curSelectedIndex);
                                         SetUcChangeDefectCode(curSelectedIndex);
@@ -343,6 +364,8 @@ namespace AKC.VMS.FormView
                                                 if (i != curSelectedIndex && GetDefectType(tbHoleNG.Rows[i]) == null)
                                                 {
                                                     tbHoleNG.Rows[i][colTbHoles.DefectCode] = codePassDefect;
+                                                    tbHoleNGDisplay.Rows[i][colTbHoles.DefectCode] = codePassDefect;
+
                                                     bClassifiByAiHoleFlags[i] = false;
                                                     //SetUcChangeDefectCode(i);
                                                 }
@@ -498,6 +521,7 @@ namespace AKC.VMS.FormView
                 cells[colCount.Index].Style.SelectionForeColor = Color.Blue;
                 cells[colCount.Index].Style.Font = new Font(dgvClfResult.RowTemplate.DefaultCellStyle.Font.FontFamily, 9.75f);
 
+                cells[chk.Index].Value = true;
             }
 
             //DataTable dtGroup = new DataTable();
@@ -571,11 +595,11 @@ namespace AKC.VMS.FormView
         }
         private void SelectPic(int index)
         {
-            if (tbHoleNG.Rows.Count == 0) return;
+            if (tbHoleNGDisplay.IsNullOrEmpty()) return;
             if (index < 0) index = 0;
-            else if (index >= tbHoleNG.Rows.Count) index = tbHoleNG.Rows.Count - 1;
+            else if (index >= tbHoleNGDisplay.Rows.Count) index = tbHoleNGDisplay.Rows.Count - 1;
 
-            var rowIndex = tbHoleNG.Rows[index];
+            var rowIndex = tbHoleNGDisplay.Rows[index];
             rowIndex[colTbHoles.Selected] = true;
             var uc = GetUcDefect(index);
             if (uc != null)
@@ -595,8 +619,8 @@ namespace AKC.VMS.FormView
 
             if (index != curSelectedIndex)
             {
-                if (curSelectedIndex <= tbHoleNG.Rows.Count)
-                    tbHoleNG.Rows[curSelectedIndex][colTbHoles.Selected] = false;
+                if (curSelectedIndex < tbHoleNGDisplay.Rows.Count)
+                    tbHoleNGDisplay.Rows[curSelectedIndex][colTbHoles.Selected] = false;
                 var uc1 = GetUcDefect(curSelectedIndex);
                 if (uc1 != null)
                 {
@@ -863,6 +887,7 @@ namespace AKC.VMS.FormView
                     {
                         MessageBox.Show("Get list hole from database err!");
                     }
+
                 }
                 else//tb from 3 file .insp
                 {
@@ -951,6 +976,14 @@ namespace AKC.VMS.FormView
                 await task1;
                 await task2;
             }
+            if (cb.CheckState != CheckState.Checked)
+            {
+                cb.CheckState = CheckState.Checked;
+            }
+            else
+            {
+                tbHoleNGDisplay = tbHoleNG.Copy();
+            }
             UpdateClfCount();
         }
         private void UpdateUnitManualKill()
@@ -989,12 +1022,11 @@ namespace AKC.VMS.FormView
         {
             if (param == null) return;
 
-            SplashWaitForm.Show();
             if (!CheckAndSaveChangePanelData())
             {
-                SplashWaitForm.Close();
                 return;
             }
+            SplashWaitForm.Show();
 
             await LoadHolesData(param);
             if (tbHoleNG == null)
@@ -1130,9 +1162,8 @@ namespace AKC.VMS.FormView
                     tbHoleNG.Rows[indexes[i]][colTbHoles.DefectCode] = CommonData.dicDefectClassCode[predict_outputs[i]];
                     changeFlag = true;
                 }
-
-                SelectPic(indexes[0]);
             }
+            tbHoleNGDisplay = tbHoleNG.Copy();
         }
 
         float ratio = 0.91f;
@@ -1140,12 +1171,11 @@ namespace AKC.VMS.FormView
         float radiusHoleSizeInZoomMap = 4f;
         private void ChangeDisplayDefectView()
         {
-            if (tbHoleNG == null) return;
             var parent = flPanelDefectView;
-            var holeCnt = tbHoleNG.Rows.Count;
+            var holeCnt = tbHoleNGDisplay.Rows.Count;
             var curPage = 1;
             var holeCntInPage = 0;
-            if (holeCnt > 0)
+            if (!tbHoleNGDisplay.IsNullOrEmpty())
             {
                 //var uc = new ucPicDefect();
                 int w = (int)(ucPicSample.Width * ratio);
@@ -1190,12 +1220,12 @@ namespace AKC.VMS.FormView
         }
         private void PageChanged(int pageNo)
         {
-            if (holeIn1Page > 0 && pageNo > 0 && !tbHoleNG.IsNullOrEmpty())
+            if (holeIn1Page > 0 && pageNo > 0 && !tbHoleNGDisplay.IsNullOrEmpty())
             {
                 int indexStartPage = (pageNo - 1) * holeIn1Page;
                 int indexEndPage = indexStartPage + holeIn1Page;
 
-                if (indexEndPage > tbHoleNG.Rows.Count) indexEndPage = tbHoleNG.Rows.Count;
+                if (indexEndPage > tbHoleNGDisplay.Rows.Count) indexEndPage = tbHoleNGDisplay.Rows.Count;
 
                 for (int i = 0; i < flPanelDefectView.Controls.Count; i++)
                 {
@@ -1227,7 +1257,7 @@ namespace AKC.VMS.FormView
         {
             if (uc != null)
             {
-                DataRow row = tbHoleNG.Rows[rowIndex];
+                DataRow row = tbHoleNGDisplay.Rows[rowIndex];
 
                 var code = GetDefectCodeFromCode(row[colTbHoles.DefectCode].NullString());
 
@@ -1272,7 +1302,7 @@ namespace AKC.VMS.FormView
         private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
         {
             if (uc == null) return;
-            DataRow row = tbHoleNG.Rows[rowIndex];
+            DataRow row = tbHoleNGDisplay.Rows[rowIndex];
             uc.Index = rowIndex;
             uc.HoleID = row[colTbHoles.HoleID].NullString();
             bool.TryParse(row[colTbHoles.Selected].NullString(), out bool bSelected);
@@ -1917,11 +1947,68 @@ namespace AKC.VMS.FormView
                 }
             }
         }
+
+        private void pbCurHole_Paint(object sender, PaintEventArgs e)
+        {
+            var pic = (sender as PictureBox);
+            if (pic.Image != null) return;
+            if (!tbHoleNGDisplay.IsNullOrEmpty() && areaPanel != null && holesPanel != null
+                && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip1)
+                && strip1.TryGetValue(curUnit, out List<DataRow> listHoleUnit)
+                && areaPanel.TryGetValue(curStrip, out var strip)
+                && strip.TryGetValue(curUnit, out var fValues)
+                )
+            {
+                var zoomValue = trackBarZoomHoleMap.Value;
+                var g = e.Graphics;
+                float xMin = fValues[idxXMin];
+                float xMax = fValues[idxXMax];
+                float yMin = fValues[idxYMin];
+                float yMax = fValues[idxYMax];
+
+                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 600f / zoomValue; //trackbar có 200 giá trị từ 1 đến 200. giá trị là 600f tương ứng zoom max là 300 lần, min là 3 lần.
+
+
+                var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+                var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
+
+                var xCurHole = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+                var yCurHole = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+
+                offsetX += pic.Width / 2f - xCurHole;
+                offsetY += pic.Height / 2f - yCurHole;
+
+                //draw drill hole
+                var cols = CommonData.ColsNameTable.TbHoleCSV;
+                foreach (DataRow row in listHoleUnit)
+                {
+                    var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+                    //var radius = row[cols.Size].ToFloat() * ratio;
+
+                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Gainsboro);
+                }
+
+                var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
+                foreach (DataRow row in holesNGInUnit)
+                {
+                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Red);
+                }
+                if (!pointSelected.IsEmpty)
+                {
+                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Lime);
+                }
+            }
+        }
         private void pbUnit_Paint(object sender, PaintEventArgs e)
         {
             var pic = (sender as PictureBox);
             if (pic.Image != null) return;
-            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && imgUnit != null)
+            if (!tbHoleNGDisplay.IsNullOrEmpty() && areaPanel != null && imgUnit != null)
             {
                 if (!areaPanel.TryGetValue(curStrip, out var strip))
                 {
@@ -1949,7 +2036,7 @@ namespace AKC.VMS.FormView
                 }
                 g.DrawImage(imgUnit, 0, 0, pic.Width, pic.Height);
 
-                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
+                var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
                 foreach (DataRow row in holesNGInUnit)
                 {
                     var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
@@ -1968,7 +2055,7 @@ namespace AKC.VMS.FormView
         {
             var pic = (sender as PictureBox);
             if (pic.Image != null) return;
-            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && imgStrip != null)
+            if (!tbHoleNGDisplay.IsNullOrEmpty() && areaPanel != null && imgStrip != null)
             {
                 if (!areaPanel.TryGetValue(curStrip, out var strip))
                 {
@@ -1993,7 +2080,7 @@ namespace AKC.VMS.FormView
                 }
                 g.DrawImage(imgStrip, 0, 0, pic.Width, pic.Height);
 
-                var holesNGInStrip = tbHoleNG.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
+                var holesNGInStrip = tbHoleNGDisplay.AsEnumerable().Where(r => GetStripKey(r) == curStrip);
                 foreach (DataRow row in holesNGInStrip)
                 {
                     var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
@@ -2026,7 +2113,7 @@ namespace AKC.VMS.FormView
             unitMouseHover = null;
             var pic = (sender as PictureBox);
             if (pic.Image != null) return;
-            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && areaPanel.Count > 0 && curUnit != "" && imgUnit != null)
+            if (tbHoleNGDisplay != null && areaPanel != null && areaPanel.Count > 0 && curUnit != "" && imgUnit != null)
             {
                 var g = e.Graphics;
 
@@ -2046,7 +2133,7 @@ namespace AKC.VMS.FormView
 
                 Dictionary<string, DefectType?> dicUnitsType = new Dictionary<string, DefectType?>();
                 //check color tbHoleNG
-                foreach (DataRow row in tbHoleNG.Rows)
+                foreach (DataRow row in tbHoleNGDisplay.Rows)
                 {
                     string unit = GetUnitKeyDrillFile(row);
                     DefectType? type = GetDefectType(row);
@@ -2153,10 +2240,10 @@ namespace AKC.VMS.FormView
         }
         private void pbPanel_Click(object sender, EventArgs e)
         {
-            if (unitMouseHover == null || tbHoleNG.IsNullOrEmpty()) return;
-            for (int i = 0; i < tbHoleNG.Rows.Count; i++)
+            if (unitMouseHover == null || tbHoleNGDisplay.IsNullOrEmpty()) return;
+            for (int i = 0; i < tbHoleNGDisplay.Rows.Count; i++)
             {
-                if (GetUnitKeyDrillFile(tbHoleNG.Rows[i]) == unitMouseHover)
+                if (GetUnitKeyDrillFile(tbHoleNGDisplay.Rows[i]) == unitMouseHover)
                 {
                     SelectPic(i); break;
                 }
@@ -2378,6 +2465,16 @@ namespace AKC.VMS.FormView
                     if (GetDefectType(row) != DefectType.ManualKill)
                         row[colTbHoles.DefectCode] = "";
                 }
+                if (cb.CheckState == CheckState.Checked)
+                {
+                    tbHoleNGDisplay = tbHoleNG.Copy();
+                }
+                else
+                {
+                    cb.CheckState = CheckState.Checked;
+                    ChangeDisplayDefectView();
+                }
+
                 PageChanged(1);
                 changeFlag = true;
                 UpdateClfCount();
@@ -2400,6 +2497,15 @@ namespace AKC.VMS.FormView
                     if (!changeFlag) changeFlag = true;
                     row[colTbHoles.DefectCode] = "";
                 }
+            }
+            if (cb.CheckState == CheckState.Checked)
+            {
+                tbHoleNGDisplay = tbHoleNG.Copy();
+            }
+            else
+            {
+                cb.CheckState = CheckState.Checked;
+                ChangeDisplayDefectView();
             }
         }
         private void btnPassDefectCancel_Click(object sender, EventArgs e)
@@ -2433,6 +2539,15 @@ namespace AKC.VMS.FormView
                 changeFlag = true;
                 tbUnitsManualKill = f.tbUnitsManualKill;
                 UpdateUnitManualKill();
+                if (cb.CheckState == CheckState.Checked)
+                {
+                    tbHoleNGDisplay = tbHoleNG.Copy();
+                }
+                else
+                {
+                    cb.CheckState = CheckState.Checked;
+                    ChangeDisplayDefectView();
+                }
                 RefreshViewPage();
             }
         }
@@ -2470,7 +2585,14 @@ namespace AKC.VMS.FormView
                             row[colTbHoles.DefectCode] = f.NotDefectCodeSelected;
                         }
                         if (changeFlag)
+                        {
+                            if (cb.CheckState != CheckState.Checked)
+                            {
+                                cb.CheckState = CheckState.Checked;
+                                ChangeDisplayDefectView();
+                            }
                             UpdateClfCount();
+                        }
                     }
                     else
                     {
@@ -2598,7 +2720,8 @@ namespace AKC.VMS.FormView
         {
             //if (tbHoleNG.IsNullOrEmpty() || ratio == 1.331f) return;
             //ratio = 0.331f;
-            if (!tbHoleNG.IsNullOrEmpty()){
+            if (!tbHoleNG.IsNullOrEmpty())
+            {
                 switch (ratio)
                 {
                     case 0.683f:
@@ -2727,60 +2850,124 @@ namespace AKC.VMS.FormView
             CommonData.SaveZoomValueToFile(value);
         }
 
-        private void pbCurHole_Paint(object sender, PaintEventArgs e)
+        private void dgvClfResult_HeaderCheckboxChanged(object sender, EventArgs e)
         {
-            var pic = (sender as PictureBox);
-            if (pic.Image != null) return;
-            if (!tbHoleNG.IsNullOrEmpty() && areaPanel != null && holesPanel != null
-                && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip1)
-                && strip1.TryGetValue(curUnit, out List<DataRow> listHoleUnit)
-                && areaPanel.TryGetValue(curStrip, out var strip)
-                && strip.TryGetValue(curUnit, out var fValues)
-                )
+            if (cb.CheckState == CheckState.Indeterminate) return;
+            foreach (DataGridViewRow row in dgvClfResult.Rows)
             {
-                var zoomValue = trackBarZoomHoleMap.Value;
-                var g = e.Graphics;
-                float xMin = fValues[idxXMin];
-                float xMax = fValues[idxXMax];
-                float yMin = fValues[idxYMin];
-                float yMax = fValues[idxYMax];
-
-                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 200f / zoomValue;
-
-
-                var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
-                var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
-
-                var xCurHole = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                var yCurHole = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-
-                offsetX += pic.Width / 2f - xCurHole;
-                offsetY += pic.Height / 2f - yCurHole;
-
-                //draw drill hole
-                var cols = CommonData.ColsNameTable.TbHoleCSV;
-                foreach (DataRow row in listHoleUnit)
+                row.Cells[chk.Index].Value = cb.Checked;
+            }
+            if (cb.CheckState == CheckState.Checked)
+            {
+                if (!tbHoleNGDisplay.IsNullOrEmpty())
                 {
-                    var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
-                    //var radius = row[cols.Size].ToFloat() * ratio;
+                    var rowSelected = tbHoleNGDisplay.Rows[curSelectedIndex];
+                    for (int i = 0; i < tbHoleNG.Rows.Count; i++)
+                    {
+                        var row = tbHoleNG.Rows[i];
+                        if (row[colTbHoles.HoleID].NullString() == rowSelected[colTbHoles.HoleID].NullString())
+                        {
+                            curSelectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+                tbHoleNGDisplay = tbHoleNG.Copy();
+            }
+            else
+            {
+                tbHoleNGDisplay.Clear();
+            }
+        }
 
-                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Gainsboro);
+        private void dgvClfResult_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex == chk.Index && e.RowIndex == -1)
+            {
+                e.PaintBackground(e.ClipBounds, false);
+
+                Point pt = e.CellBounds.Location;
+
+                int nChkBoxWidth = 15;
+                int nChkBoxHeight = 15;
+                int offsetx = (e.CellBounds.Width - nChkBoxWidth) / 2;
+                int offsety = (e.CellBounds.Height - nChkBoxHeight) / 2;
+                pt.X += offsetx;
+                pt.Y += offsety;
+
+                cb.Location = pt;
+            }
+        }
+        private void Cb_MouseClick(object sender, MouseEventArgs e)
+        {
+            ChangeDisplayDefectView();
+        }
+
+        private void dgvClfResult_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left && e.ColumnIndex == chk.Index)
+            {
+                if (e.RowIndex < 0) //header checkbox
+                {
+                    cb.Checked = !cb.Checked;
+                    ChangeDisplayDefectView();
+                }
+                else
+                {
+                    DataGridViewCheckBoxCell chkCell = dgvClfResult.Rows[e.RowIndex].Cells[chk.Index] as DataGridViewCheckBoxCell;
+                    if (chkCell != null)
+                    {
+                        chkCell.Value = !(chkCell.Value != null && (bool)chkCell.Value);
+                        //dgvClfResult.InvalidateCell(chkCell);
+                    }
+
+                    List<string> listDefectCodeSelected = new List<string>();
+                    foreach (DataGridViewRow row in dgvClfResult.Rows)
+                    {
+                        bool isSelect = row.Cells[chk.Index].Value == null ? false : (bool)row.Cells[chk.Index].Value;
+                        if (isSelect)
+                        {
+                            listDefectCodeSelected.Add(row.Cells[colNoResult.Index].Value.NullString());
+                        }
+                    }
+                    int countChecked = listDefectCodeSelected.Count;
+                    CheckState state;
+                    if (countChecked == 0)
+                    {
+                        state = CheckState.Unchecked;
+                    }
+                    else if (countChecked != dgvClfResult.Rows.Count)
+                    {
+                        state = CheckState.Indeterminate;
+                    }
+                    else
+                    {
+                        state = CheckState.Checked;
+                    }
+                    cb.CheckState = state;
+
+                    if (state == CheckState.Indeterminate)
+                    {
+                        var holeIDSelected = "";
+                        if (!tbHoleNGDisplay.IsNullOrEmpty())
+                        {
+                            holeIDSelected = tbHoleNGDisplay.Rows[curSelectedIndex][colTbHoles.HoleID].NullString();
+                        }
+                        tbHoleNGDisplay = tbHoleNG.AsEnumerable()
+                            .Where(r => listDefectCodeSelected.Contains(r[colTbHoles.DefectCode].NullString()))
+                            .CopyToDataTable();
+                        for (int i = 0; i < tbHoleNGDisplay.Rows.Count; i++)
+                        {
+                            if (tbHoleNGDisplay.Rows[i][colTbHoles.HoleID].NullString() == holeIDSelected)
+                            {
+                                curSelectedIndex = i;
+                                break;
+                            }
+                        }
+                    }
+                    ChangeDisplayDefectView();
                 }
 
-                var holesNGInUnit = tbHoleNG.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
-                foreach (DataRow row in holesNGInUnit)
-                {
-                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Red);
-                }
-                if (!pointSelected.IsEmpty)
-                {
-                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Lime);
-                }
             }
         }
     }
