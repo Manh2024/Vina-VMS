@@ -2592,6 +2592,10 @@ namespace AKC.VMS.FormView
                                 cb.CheckState = CheckState.Checked;
                                 ChangeDisplayDefectView();
                             }
+                            else
+                            {
+                                tbHoleNGDisplay = tbHoleNG.Copy();
+                            }
                             UpdateClfCount();
                         }
                     }
