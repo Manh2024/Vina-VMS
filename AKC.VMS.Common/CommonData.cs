@@ -53,6 +53,7 @@ namespace AKC.VMS.Common
                 ProgSetting.UseAIForSR = (bool)(row[paramsName.UseAIForSR] ?? false);
                 ProgSetting.UseAIForClassification = (bool)(row[paramsName.UseAIForClassification] ?? false);
                 ProgSetting.Version = row[paramsName.Version].ToEnum<VmsVersion>() ?? VmsVersion.VMS;
+                ProgSetting.PathLogDefectChange = row[paramsName.pathLogDefectChange].NullString() == ""? ProgSetting.PathLogDefectChange : row[paramsName.pathLogDefectChange].NullString();
             }
             string section = "Config";
             string strZoomValue = "ZoomHoleValue";
@@ -183,7 +184,8 @@ namespace AKC.VMS.Common
                             "Language$nvarchar(20)",
                             "USEAIForSR$bit",
                             "UseAIForClassification$bit",
-                            "Version$nvarchar(20)"
+                            "Version$nvarchar(20)",
+                            "pathLogDefectChange$nvarchar(500)",
                         },
                         PrimaryKey = ""
                 },

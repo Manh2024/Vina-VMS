@@ -59,6 +59,9 @@ namespace AKC.VMS.UserControls
             this.buttonCustom3 = new AKC.VMS.UICustom.ButtonCustom();
             this.buttonCustom2 = new AKC.VMS.UICustom.ButtonCustom();
             this.buttonCustom1 = new AKC.VMS.UICustom.ButtonCustom();
+            this.buttonCustom9 = new AKC.VMS.UICustom.ButtonCustom();
+            this.label7 = new System.Windows.Forms.Label();
+            this.txtLogDefectChangePath = new System.Windows.Forms.TextBox();
             this.SuspendLayout();
             // 
             // label1
@@ -215,7 +218,7 @@ namespace AKC.VMS.UserControls
             // 
             this.label9.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label9.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label9.Location = new System.Drawing.Point(25, 358);
+            this.label9.Location = new System.Drawing.Point(25, 338);
             this.label9.Name = "label9";
             this.label9.Size = new System.Drawing.Size(232, 21);
             this.label9.TabIndex = 36;
@@ -229,7 +232,7 @@ namespace AKC.VMS.UserControls
             this.txtITSDownloadPath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtITSDownloadPath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.txtITSDownloadPath.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.txtITSDownloadPath.Location = new System.Drawing.Point(260, 357);
+            this.txtITSDownloadPath.Location = new System.Drawing.Point(260, 337);
             this.txtITSDownloadPath.Margin = new System.Windows.Forms.Padding(4);
             this.txtITSDownloadPath.Name = "txtITSDownloadPath";
             this.txtITSDownloadPath.Size = new System.Drawing.Size(421, 25);
@@ -239,7 +242,7 @@ namespace AKC.VMS.UserControls
             // 
             this.label10.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label10.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label10.Location = new System.Drawing.Point(25, 325);
+            this.label10.Location = new System.Drawing.Point(25, 305);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(232, 21);
             this.label10.TabIndex = 33;
@@ -253,7 +256,7 @@ namespace AKC.VMS.UserControls
             this.txtExcelDownloadPath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtExcelDownloadPath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.txtExcelDownloadPath.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.txtExcelDownloadPath.Location = new System.Drawing.Point(260, 324);
+            this.txtExcelDownloadPath.Location = new System.Drawing.Point(260, 304);
             this.txtExcelDownloadPath.Margin = new System.Windows.Forms.Padding(4);
             this.txtExcelDownloadPath.Name = "txtExcelDownloadPath";
             this.txtExcelDownloadPath.Size = new System.Drawing.Size(421, 25);
@@ -263,7 +266,7 @@ namespace AKC.VMS.UserControls
             // 
             this.label11.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.label11.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label11.Location = new System.Drawing.Point(25, 292);
+            this.label11.Location = new System.Drawing.Point(25, 272);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(232, 21);
             this.label11.TabIndex = 30;
@@ -277,7 +280,7 @@ namespace AKC.VMS.UserControls
             this.txtImageDownLoadPath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtImageDownLoadPath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.txtImageDownLoadPath.ForeColor = System.Drawing.Color.WhiteSmoke;
-            this.txtImageDownLoadPath.Location = new System.Drawing.Point(260, 291);
+            this.txtImageDownLoadPath.Location = new System.Drawing.Point(260, 271);
             this.txtImageDownLoadPath.Margin = new System.Windows.Forms.Padding(4);
             this.txtImageDownLoadPath.Name = "txtImageDownLoadPath";
             this.txtImageDownLoadPath.Size = new System.Drawing.Size(421, 25);
@@ -289,7 +292,7 @@ namespace AKC.VMS.UserControls
             this.label12.AutoSize = true;
             this.label12.Font = new System.Drawing.Font("Segoe UI Semibold", 15.75F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Underline))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label12.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.label12.Location = new System.Drawing.Point(92, 246);
+            this.label12.Location = new System.Drawing.Point(92, 226);
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(172, 30);
             this.label12.TabIndex = 28;
@@ -317,7 +320,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom6.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.buttonCustom6.IconSize = 25;
             this.buttonCustom6.IsUseThemeColor = false;
-            this.buttonCustom6.Location = new System.Drawing.Point(688, 357);
+            this.buttonCustom6.Location = new System.Drawing.Point(688, 337);
             this.buttonCustom6.Name = "buttonCustom6";
             this.buttonCustom6.Size = new System.Drawing.Size(39, 25);
             this.buttonCustom6.TabIndex = 37;
@@ -349,7 +352,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom7.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.buttonCustom7.IconSize = 25;
             this.buttonCustom7.IsUseThemeColor = false;
-            this.buttonCustom7.Location = new System.Drawing.Point(688, 324);
+            this.buttonCustom7.Location = new System.Drawing.Point(688, 304);
             this.buttonCustom7.Name = "buttonCustom7";
             this.buttonCustom7.Size = new System.Drawing.Size(39, 25);
             this.buttonCustom7.TabIndex = 34;
@@ -381,7 +384,7 @@ namespace AKC.VMS.UserControls
             this.buttonCustom8.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.buttonCustom8.IconSize = 25;
             this.buttonCustom8.IsUseThemeColor = false;
-            this.buttonCustom8.Location = new System.Drawing.Point(688, 291);
+            this.buttonCustom8.Location = new System.Drawing.Point(688, 271);
             this.buttonCustom8.Name = "buttonCustom8";
             this.buttonCustom8.Size = new System.Drawing.Size(39, 25);
             this.buttonCustom8.TabIndex = 31;
@@ -554,11 +557,70 @@ namespace AKC.VMS.UserControls
             this.buttonCustom1.UseVisualStyleBackColor = false;
             this.buttonCustom1.Click += new System.EventHandler(this.btnSelect_Click);
             // 
+            // buttonCustom9
+            // 
+            this.buttonCustom9.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.buttonCustom9.AutoIconColor = false;
+            this.buttonCustom9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.buttonCustom9.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.buttonCustom9.BorderColor = System.Drawing.Color.DimGray;
+            this.buttonCustom9.BorderRadius = 0;
+            this.buttonCustom9.BorderSize = 1;
+            this.buttonCustom9.Checked = false;
+            this.buttonCustom9.FlatAppearance.BorderSize = 0;
+            this.buttonCustom9.FlatAppearance.MouseDownBackColor = System.Drawing.Color.SlateBlue;
+            this.buttonCustom9.FlatAppearance.MouseOverBackColor = System.Drawing.Color.DarkSlateBlue;
+            this.buttonCustom9.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.buttonCustom9.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.buttonCustom9.ForeColor = System.Drawing.Color.Gainsboro;
+            this.buttonCustom9.HideText = false;
+            this.buttonCustom9.IconChar = FontAwesome.Sharp.IconChar.None;
+            this.buttonCustom9.IconColor = System.Drawing.Color.Black;
+            this.buttonCustom9.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.buttonCustom9.IconSize = 25;
+            this.buttonCustom9.IsUseThemeColor = false;
+            this.buttonCustom9.Location = new System.Drawing.Point(688, 370);
+            this.buttonCustom9.Name = "buttonCustom9";
+            this.buttonCustom9.Size = new System.Drawing.Size(39, 25);
+            this.buttonCustom9.TabIndex = 40;
+            this.buttonCustom9.Text = ". . .";
+            this.buttonCustom9.TextColor = System.Drawing.Color.Gainsboro;
+            this.buttonCustom9.Theme = AKC.VMS.UICustom.Theme.Dark;
+            this.buttonCustom9.UseVisualStyleBackColor = false;
+            this.buttonCustom9.Click += new System.EventHandler(this.btnSelect_Click);
+            // 
+            // label7
+            // 
+            this.label7.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.label7.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label7.Location = new System.Drawing.Point(25, 371);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(232, 21);
+            this.label7.TabIndex = 39;
+            this.label7.Text = "Log Defect Change Path:";
+            this.label7.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // txtLogDefectChangePath
+            // 
+            this.txtLogDefectChangePath.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.txtLogDefectChangePath.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(45)))), ((int)(((byte)(70)))));
+            this.txtLogDefectChangePath.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtLogDefectChangePath.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.txtLogDefectChangePath.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.txtLogDefectChangePath.Location = new System.Drawing.Point(260, 370);
+            this.txtLogDefectChangePath.Margin = new System.Windows.Forms.Padding(4);
+            this.txtLogDefectChangePath.Name = "txtLogDefectChangePath";
+            this.txtLogDefectChangePath.Size = new System.Drawing.Size(421, 25);
+            this.txtLogDefectChangePath.TabIndex = 38;
+            // 
             // ucSettingPath
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(40)))), ((int)(((byte)(60)))));
+            this.Controls.Add(this.buttonCustom9);
+            this.Controls.Add(this.label7);
+            this.Controls.Add(this.txtLogDefectChangePath);
             this.Controls.Add(this.buttonCustom6);
             this.Controls.Add(this.label9);
             this.Controls.Add(this.txtITSDownloadPath);
@@ -626,5 +688,8 @@ namespace AKC.VMS.UserControls
         private System.Windows.Forms.TextBox txtImageDownLoadPath;
         private System.Windows.Forms.Label label12;
         private System.Windows.Forms.ToolTip toolTip1;
+        private UICustom.ButtonCustom buttonCustom9;
+        private System.Windows.Forms.Label label7;
+        private System.Windows.Forms.TextBox txtLogDefectChangePath;
     }
 }

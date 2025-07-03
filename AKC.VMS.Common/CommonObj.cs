@@ -45,6 +45,7 @@ namespace AKC.VMS.Common
         public VmsVersion Version { get; set; }
         public int ZoomHoleValue { get; set; }
         public bool LotIDModify { get; set; }//nếu thêm 2 ký tự cuối của recipe vào lotid -> true else false
+        public string PathLogDefectChange { get; set; } = @"C:\LogDefectChange";
         public ProgramSetting()
         { }
 
@@ -76,6 +77,7 @@ namespace AKC.VMS.Common
             Version = src.Version;
             ZoomHoleValue = src.ZoomHoleValue;
             LotIDModify = src.LotIDModify;
+            PathLogDefectChange = src.PathLogDefectChange;
         }
     }
     public class DefectCode
@@ -304,6 +306,7 @@ namespace AKC.VMS.Common
         public ColumnsNameWorkInfo TbWorkInfo { get; } = new ColumnsNameWorkInfo();
         public ColumnsNameHoleHistory TbHoleNG { get; } = new ColumnsNameHoleHistory();
         public ColumnsNameManualKill TbManualKill { get; } = new ColumnsNameManualKill();
+        public ColumnsNameLogDefectChange TbLogDefectChange { get; } = new ColumnsNameLogDefectChange();
         public ColumnsNameTbHoleCSV TbHoleCSV { get; } = new ColumnsNameTbHoleCSV();
         public ColumnNameClassificatedWorkInfo TbClassificatedWorkInfo { get; set; } = new ColumnNameClassificatedWorkInfo();
         public KccReportInfo tbKCCReport { get; set; } = new KccReportInfo();
@@ -376,6 +379,7 @@ namespace AKC.VMS.Common
             public string UseAIForSR { get; } = "UseAIForSR";
             public string UseAIForClassification { get; } = "UseAIForClassification";
             public string Version { get; } = "Version";
+            public string pathLogDefectChange { get; } = "pathLogDefectChange";
         }
         public class ColumnsNameHoleHistory
         {
@@ -435,6 +439,17 @@ namespace AKC.VMS.Common
             public string StripArray_Y { get; } = "StripArray_Y";
             public string UnitArray_X { get; } = "UnitArray_X";
             public string UnitArray_Y { get; } = "UnitArray_Y";
+        }
+        public class ColumnsNameLogDefectChange
+        {
+            public string DateTime { get; } = "DateTime";
+            public string LotNo { get; } = "LotNo";
+            public string PanelNo { get; } = "PanelNo";
+            public string Tool { get; } = "Tool";
+            public string Layer { get; } = "Layer";
+            public string HoleID { get; } = "HoleID";
+            public string Change { get; } = "Change";
+            public string UserName { get; } = "UserName";
         }
         public class ColumnNameClassificatedWorkInfo
         {

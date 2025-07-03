@@ -37,6 +37,7 @@ namespace AKC.VMS.UserControls
             buttonCustom8.Tag = txtImageDownLoadPath;
             buttonCustom7.Tag = txtExcelDownloadPath;
             buttonCustom6.Tag = txtITSDownloadPath;
+            buttonCustom9.Tag = txtLogDefectChangePath;
 
             strSelectFolder = "Select Folder".Translate();
             strSelectFile = "Select File".Translate();
@@ -48,6 +49,7 @@ namespace AKC.VMS.UserControls
             toolTip1.SetToolTip(this.buttonCustom6, strSelectFolder);
             toolTip1.SetToolTip(this.buttonCustom7, strSelectFolder);
             toolTip1.SetToolTip(this.buttonCustom8, strSelectFolder);
+            toolTip1.SetToolTip(this.buttonCustom9, strSelectFolder);
         }
 
         private void UcSettingPath_Load(object sender, EventArgs e)
@@ -60,6 +62,7 @@ namespace AKC.VMS.UserControls
             txtImageDownLoadPath.Text = CommonData.ProgSetting.PathImageDownload;
             txtExcelDownloadPath.Text = CommonData.ProgSetting.PathExcelDownload;
             txtITSDownloadPath.Text = CommonData.ProgSetting.PathItsDownload;
+            txtLogDefectChangePath.Text = CommonData.ProgSetting.PathLogDefectChange;
         }
 
         public bool Save()
@@ -73,7 +76,8 @@ namespace AKC.VMS.UserControls
                 PathModelFile = txtModelFilePath.Text,
                 PathImageDownload = txtImageDownLoadPath.Text,
                 PathExcelDownload = txtExcelDownloadPath.Text,
-                PathItsDownload = txtITSDownloadPath.Text
+                PathItsDownload = txtITSDownloadPath.Text,
+                PathLogDefectChange = txtLogDefectChangePath.Text
             };
             var result = DbMethod.UpdateProgSetting(curSettingPath);
             if (result)

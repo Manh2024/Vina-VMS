@@ -56,7 +56,8 @@ namespace AKC.VMS.FormView
         List<string> listSkipData = new List<string>(); // 1.2.3: 1->unitNo (1.2 -> 1 || 2.0 -> 2); 2.3->unitKey
         List<string> listUnitOtherSide = new List<string>();
 
-        DataTable tbHoleNG = new DataTable();      //các hole đang hiển thị
+        DataTable tbHoleNGOrigin = new DataTable(); //các hole trước khi thay đổi
+        DataTable tbHoleNG = new DataTable();      //các hole đã thay đổi
         DataTable tbHoleRemoved = new DataTable(); //các hole đã bị bỏ qua (mirror, skipdata)
         DataTable tbHoleNGDisplay = new DataTable(); //các hole đang hiển thị
         DataTable tbUnitsManualKill = new DataTable();
@@ -976,6 +977,7 @@ namespace AKC.VMS.FormView
                 await task1;
                 await task2;
             }
+            tbHoleNGOrigin = tbHoleNG.Copy();
             if (cb.CheckState != CheckState.Checked)
             {
                 cb.CheckState = CheckState.Checked;
@@ -1695,7 +1697,7 @@ namespace AKC.VMS.FormView
             {
                 //lưu vào file .result
                 string fileName = CommonMethod.GetPathClassificationFile(curParam);
-                saveSucess = FileHelper.WriteResultClassification(tbHoleNG, fileName);
+                saveSucess = FileHelper.WriteDataTableToFile(tbHoleNG, fileName);
             }
             return saveSucess;
         }
@@ -1708,6 +1710,52 @@ namespace AKC.VMS.FormView
             }
             tbUpdate.Columns.Remove(colTbHoles.Selected);
             return tbUpdate;
+        }
+        private void SaveLogChangeDefect()
+        {
+            if (!changeFlag || tbHoleNGOrigin.IsNullOrEmpty())
+            {
+                return;
+            }
+            var colsTbLogChange = CommonData.ColsNameTable.TbLogDefectChange;
+            DataTable tbLogChange = CommonMethod.GetTableFromColumnNameClass(colsTbLogChange);
+            for (int i = 0; i < tbHoleNGOrigin.Rows.Count; i++)
+            {
+                var orgRow = tbHoleNGOrigin.Rows[i];
+                string orgDefectCode = orgRow[colTbHoles.DefectCode].NullString();
+                if (orgDefectCode != "")
+                {
+                    string newDefectCode = tbHoleNG.Rows[i][colTbHoles.DefectCode].NullString();
+                    if (orgDefectCode != newDefectCode)
+                    {
+                        DataRow rowLog = tbLogChange.NewRow();
+
+                        rowLog[colsTbLogChange.DateTime] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                        rowLog[colsTbLogChange.LotNo] = orgRow[colTbHoles.LotNo];
+                        rowLog[colsTbLogChange.PanelNo] = orgRow[colTbHoles.PanelNo];
+                        rowLog[colsTbLogChange.Tool] = orgRow[colTbHoles.Tool];
+                        rowLog[colsTbLogChange.Layer] = orgRow[colTbHoles.Layer];
+                        rowLog[colsTbLogChange.HoleID] = orgRow[colTbHoles.HoleID];
+                        rowLog[colsTbLogChange.Change] = $"{GetDefectName(orgDefectCode)} -> {GetDefectName(newDefectCode)}";
+                        rowLog[colsTbLogChange.UserName] = CommonData.CurUser.UserName;
+
+                        tbLogChange.Rows.Add(rowLog);
+                    }
+                }
+            }
+            if (!tbLogChange.IsNullOrEmpty())
+            {
+                var folderSave = CommonData.ProgSetting.PathLogDefectChange;
+                if (!Directory.Exists(folderSave))
+                {
+                    Directory.CreateDirectory(folderSave);
+                }
+                var pathLogSave = Path.Combine(folderSave, $"{DateTime.Now:yyyyMMdd}.csv");
+
+                FileHelper.WriteDataTableToFile(tbLogChange, pathLogSave, ",", true);
+            }
+
+            tbHoleNGOrigin = tbHoleNG.Copy();
         }
         private bool Save(bool refreshPage = true)
         {
@@ -1727,7 +1775,11 @@ namespace AKC.VMS.FormView
 
             saveSucess = UpdateTableHoleNGToDB(tbUpdate);
 
-            if (saveSucess) saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
+            if (saveSucess)
+            {
+                SaveLogChangeDefect();
+                saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
+            }
             if (saveSucess)
             {
                 //kiểm tra xem đã phân loại xong chưa
@@ -1886,7 +1938,7 @@ namespace AKC.VMS.FormView
 
                 string CSVfileName = CommonMethod.GetPathClassificationTGVFile(curParam,
                                                 stripX.ToString(), stripY.ToString(), unitX.ToString(), unitY.ToString());
-                isSuccesses[i] = FileHelper.WriteResultClassification(DataTableHelper.ToDataTable(holeInsps), CSVfileName, ",");
+                isSuccesses[i] = FileHelper.WriteDataTableToFile(DataTableHelper.ToDataTable(holeInsps), CSVfileName, ",");
             });
             saveSucess = isSuccesses.All(x => x);
             return saveSucess;
@@ -2823,6 +2875,7 @@ namespace AKC.VMS.FormView
                     MessageBox.Show("Save success!");
                     RefreshViewPage();
                 }
+                ClearTable(tbUpdate);
             }
         }
 

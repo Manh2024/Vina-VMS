@@ -259,23 +259,27 @@ namespace AKC.VMS.Common.Tool
                 MessageBox.Show("Write report file err: " + ex.Message + "\r\n" + ex.StackTrace);
             }
         }
-        public static bool WriteResultClassification(DataTable dataTable, string fileName, string split_character = ";")
+        public static bool WriteDataTableToFile(DataTable dataTable, string fileName, string split_character = ";", bool append = false)
         {
             bool saveSucess = false;
             try
             {
-                using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
+                bool isWriteHeader = !append || !File.Exists(fileName);
+                using (StreamWriter sw = new StreamWriter(fileName, append, Encoding.UTF8))
                 {
                     // Ghi tiêu đề các cột vào file CSV
-                    for (int i = 0; i < dataTable.Columns.Count; i++)
+                    if (isWriteHeader)
                     {
-                        sw.Write(dataTable.Columns[i]);
-                        if (i < dataTable.Columns.Count - 1)
+                        for (int i = 0; i < dataTable.Columns.Count; i++)
                         {
-                            sw.Write(split_character);
+                            sw.Write(dataTable.Columns[i]);
+                            if (i < dataTable.Columns.Count - 1)
+                            {
+                                sw.Write(split_character);
+                            }
                         }
+                        sw.Write(sw.NewLine);
                     }
-                    sw.Write(sw.NewLine);
 
                     // Ghi dữ liệu từng hàng vào file CSV
                     foreach (DataRow row in dataTable.Rows)
@@ -541,7 +545,7 @@ namespace AKC.VMS.Common.Tool
             dv.Sort = $"{colsName.StripArray_X},{colsName.StripArray_Y},{colsName.UnitArray_X},{colsName.UnitArray_Y},{colsName.HoleID}";
             dt = dv.ToTable();
 
-            WriteResultClassification(dt, pathResult);
+            WriteDataTableToFile(dt, pathResult);
             return dt;
         }
         public static Dictionary<string, Bitmap> GetHoleImages(string[] pathFiles)
