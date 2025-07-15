@@ -95,6 +95,8 @@ namespace AKC.VMS.FormView
         }
         private void Init()
         {
+            ratio = zoomStep2;
+
             panelDefectView.Dock = DockStyle.Fill;
             panelSearch.Dock = DockStyle.Fill;
             btnHoleSizeFix.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
@@ -1168,7 +1170,7 @@ namespace AKC.VMS.FormView
             tbHoleNGDisplay = tbHoleNG.Copy();
         }
 
-        float ratio = 0.91f;
+        float ratio;
         ucPicDefect ucPicSample = new ucPicDefect();
         float radiusHoleSizeInZoomMap = 4f;
         private void ChangeDisplayDefectView()
@@ -2018,7 +2020,7 @@ namespace AKC.VMS.FormView
                 float yMin = fValues[idxYMin];
                 float yMax = fValues[idxYMax];
 
-                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 600f / zoomValue; //trackbar có 200 giá trị từ 1 đến 200. giá trị là 600f tương ứng zoom max là 300 lần, min là 3 lần.
+                float ratio = this.ratio * CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 600f / zoomValue; //trackbar có 200 giá trị từ 1 đến 200. giá trị là 600f tương ứng zoom max là 300 lần, min là 3 lần.
 
 
                 var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
@@ -2772,46 +2774,48 @@ namespace AKC.VMS.FormView
             txtTopLayer.Text = "";
             txtBottomLayer.Text = "";
         }
-
+        const float zoomStep1 = 0.683f;
+        const float zoomStep2 = 0.91f;
+        const float zoomStep3 = 1.331f;
         private void btnZoomIn_Click(object sender, EventArgs e)
         {
-            if (tbHoleNGDisplay.IsNullOrEmpty() || ratio == 1.331f) return;
+            if (tbHoleNGDisplay.IsNullOrEmpty()) return;
             switch (ratio)
             {
-                case 0.683f:
-                    ratio = 0.91f;
+                case zoomStep1:
+                    ratio = zoomStep2;
                     break;
-                case 0.91f:
-                    ratio = 1.331f;
+                case zoomStep2:
+                    ratio = zoomStep3;
                     break;
-                case 1.331f:
-                    break;
+                case zoomStep3:
+                    return;
             }
             ChangeDisplayDefectView();
         }
 
         private void btnZoomOut_Click(object sender, EventArgs e)
         {
-            if (tbHoleNGDisplay.IsNullOrEmpty() || ratio == 0.683f) return;
+            if (tbHoleNGDisplay.IsNullOrEmpty()) return;
             switch (ratio)
             {
-                case 0.683f:
+                case zoomStep3:
+                    ratio = zoomStep2;
                     break;
-                case 0.91f:
-                    ratio = 0.683f;
+                case zoomStep2:
+                    ratio = zoomStep1;
                     break;
-                case 1.331f:
-                    ratio = 0.91f;
-                    break;
+                case zoomStep1:
+                    return;
             }
             ChangeDisplayDefectView();
         }
 
         private void btnResetZoom_Click(object sender, EventArgs e)
         {
-            if (!tbHoleNGDisplay.IsNullOrEmpty() && ratio != 0.91f)
+            if (!tbHoleNGDisplay.IsNullOrEmpty() && ratio != zoomStep2)
             {
-                ratio = 0.91f;
+                ratio = zoomStep2;
                 ChangeDisplayDefectView();
             }
         }
