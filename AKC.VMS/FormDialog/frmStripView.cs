@@ -22,8 +22,8 @@ namespace AKC.VMS.FormDialog
         Dictionary<string, Dictionary<string, float[]>> areaPanel;
         Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel;
         DataTable tbHoleNG;
-        PointF pointSelected;
-        public frmStripView(Dictionary<string, Dictionary<string, float[]>> areaPanel, Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel, string stripName, string unitName, DataTable tbHoleNG, PointF pointSelected)
+        DataRow rowSelected;
+        public frmStripView(Dictionary<string, Dictionary<string, float[]>> areaPanel, Dictionary<string, Dictionary<string, List<DataRow>>> holesPanel, string stripName, string unitName, DataTable tbHoleNG, DataRow rowSelected)
         {
             InitializeComponent();
 
@@ -34,7 +34,7 @@ namespace AKC.VMS.FormDialog
             this.unitName = unitName;
             this.stripName = stripName;
             this.tbHoleNG = tbHoleNG;
-            this.pointSelected = pointSelected;
+            this.rowSelected = rowSelected;
 
             this.Resize += frm_SizeChanged;
 
@@ -122,10 +122,10 @@ namespace AKC.VMS.FormDialog
                         g.DrawRectangle(pen, xu, yu, wu + radiusHoleStrip, hu + radiusHoleStrip);
                     }
                 }
-                if (!pointSelected.IsEmpty)
+                if (rowSelected != null)
                 {
-                    var x = CommonMethod.GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = CommonMethod.GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                    var x = CommonMethod.GetXCoordinate(rowSelected[colTbHoleNG.PosX].ToFloat(), xMin, xMax, ratio, offsetX);
+                    var y = CommonMethod.GetYCoordinate(rowSelected[colTbHoleNG.PosY].ToFloat(), yMin, yMax, ratio, offsetY);
                     CommonMethod.DrawCircle(g, x, y, radiusHoleStrip * 3, Color.Lime);
                 }
             }

@@ -38,7 +38,7 @@ namespace AKC.VMS.FormView
         #endregion
 
         #region Field
-        PointF pointSelected;
+        DataRow rowSelected;
         string curStrip = "";
         string curUnit = "";
         ParamsValue curParam;
@@ -116,9 +116,9 @@ namespace AKC.VMS.FormView
                 checkBox1.Visible = false;
                 checkBox2.Visible = false;
             }
-            trackBarZoomHoleMap.Value = CommonData.ProgSetting.ZoomHoleValue;
-            //tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
-            //tbHoleRemoved = tbHoleNG.Clone();
+            //trackBarZoomHoleMap.Value = CommonData.ProgSetting.ZoomHoleValue;
+            trackBarZoomHoleMap.Visible = false;
+
             tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(CommonData.ColsNameTable.TbManualKill);
 
             // Init AI Models
@@ -612,7 +612,7 @@ namespace AKC.VMS.FormView
             }
 
 
-            pointSelected = new Point(rowIndex[colTbHoles.PosX].ToInt(), rowIndex[colTbHoles.PosY].ToInt());
+            rowSelected = rowIndex;
             curStrip = GetStripKey(rowIndex);
             curUnit = GetUnitKeyDrillFile(rowIndex);
 
@@ -877,7 +877,7 @@ namespace AKC.VMS.FormView
         private async Task LoadHolesData(ParamsValue param)
         {
             ClearTable(tbHoleNG);
-            pointSelected = Point.Empty;
+            rowSelected = null;
             listUnitOtherSide.Clear();
             listSkipData.Clear();
 
@@ -2002,6 +2002,62 @@ namespace AKC.VMS.FormView
             }
         }
 
+        //private void pbCurHole_Paint(object sender, PaintEventArgs e)
+        //{
+        //    var pic = (sender as PictureBox);
+        //    if (pic.Image != null) return;
+        //    if (!tbHoleNGDisplay.IsNullOrEmpty() && areaPanel != null && holesPanel != null
+        //        && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip1)
+        //        && strip1.TryGetValue(curUnit, out List<DataRow> listHoleUnit)
+        //        && areaPanel.TryGetValue(curStrip, out var strip)
+        //        && strip.TryGetValue(curUnit, out var fValues)
+        //        )
+        //    {
+        //        var zoomValue = trackBarZoomHoleMap.Value;
+        //        var g = e.Graphics;
+        //        float xMin = fValues[idxXMin];
+        //        float xMax = fValues[idxXMax];
+        //        float yMin = fValues[idxYMin];
+        //        float yMax = fValues[idxYMax];
+
+        //        float ratio = this.ratio * CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 600f / zoomValue; //trackbar có 200 giá trị từ 1 đến 200. giá trị là 600f tương ứng zoom max là 300 lần, min là 3 lần.
+
+
+        //        var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+        //        var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
+
+        //        var xCurHole = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+        //        var yCurHole = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+
+        //        offsetX += pic.Width / 2f - xCurHole;
+        //        offsetY += pic.Height / 2f - yCurHole;
+
+        //        //draw drill hole
+        //        var cols = CommonData.ColsNameTable.TbHoleCSV;
+        //        foreach (DataRow row in listHoleUnit)
+        //        {
+        //            var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+        //            var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+        //            //var radius = row[cols.Size].ToFloat() * ratio;
+
+        //            DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Gainsboro);
+        //        }
+
+        //        var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
+        //        foreach (DataRow row in holesNGInUnit)
+        //        {
+        //            var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
+        //            var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
+        //            DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Red);
+        //        }
+        //        if (!pointSelected.IsEmpty)
+        //        {
+        //            var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+        //            var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+        //            DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Lime);
+        //        }
+        //    }
+        //}
         private void pbCurHole_Paint(object sender, PaintEventArgs e)
         {
             var pic = (sender as PictureBox);
@@ -2013,47 +2069,58 @@ namespace AKC.VMS.FormView
                 && strip.TryGetValue(curUnit, out var fValues)
                 )
             {
-                var zoomValue = trackBarZoomHoleMap.Value;
+                var colsTbDrill = CommonData.ColsNameTable.TbHoleCSV;
+
+                var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
+                var joinedHolesNGInUnit = holesNGInUnit.Join(listHoleUnit, r => r[colTbHoles.HoleID], r => r[colsTbDrill.ID], 
+                    (r1, r2) => new 
+                    {
+                        HoleID = r2[colsTbDrill.ID].ToString(),
+                        X = r2[colsTbDrill.X].ToFloat(),
+                        Y = r2[colsTbDrill.Y].ToFloat(),
+                        Radius = r2[colsTbDrill.Size].ToFloat() / 2f,
+                    });
+
                 var g = e.Graphics;
                 float xMin = fValues[idxXMin];
                 float xMax = fValues[idxXMax];
                 float yMin = fValues[idxYMin];
                 float yMax = fValues[idxYMax];
 
-                float ratio = this.ratio * CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 600f / zoomValue; //trackbar có 200 giá trị từ 1 đến 200. giá trị là 600f tương ứng zoom max là 300 lần, min là 3 lần.
+                var holeSelected = joinedHolesNGInUnit.FirstOrDefault(r => r.HoleID == rowSelected[colTbHoles.HoleID].ToString());
 
+                float ratio = radiusHoleSizeInZoomMap / holeSelected.Radius;
 
                 var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
                 var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
-                var xCurHole = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                var yCurHole = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                var xCurHole = GetXCoordinate(holeSelected.X, xMin, xMax, ratio, offsetX);
+                var yCurHole = GetYCoordinate(holeSelected.Y, yMin, yMax, ratio, offsetY);
 
                 offsetX += pic.Width / 2f - xCurHole;
                 offsetY += pic.Height / 2f - yCurHole;
 
                 //draw drill hole
-                var cols = CommonData.ColsNameTable.TbHoleCSV;
                 foreach (DataRow row in listHoleUnit)
                 {
-                    var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+                    var x = GetXCoordinate(row[colsTbDrill.X].ToFloat(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[colsTbDrill.Y].ToFloat(), yMin, yMax, ratio, offsetY);
                     //var radius = row[cols.Size].ToFloat() * ratio;
 
-                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Gainsboro);
+                    DrawCircle(g, x, y, row[colsTbDrill.Size].ToFloat() / 2f * ratio, Color.Gainsboro);
                 }
 
-                var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
-                foreach (DataRow row in holesNGInUnit)
+                
+                foreach (var holeNG in joinedHolesNGInUnit)
                 {
-                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Red);
+                    var x = GetXCoordinate(holeNG.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(holeNG.Y, yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, holeNG.Radius * ratio, Color.Red);
                 }
-                if (!pointSelected.IsEmpty)
+                if (true)
                 {
-                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                    var x = GetXCoordinate(holeSelected.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(holeSelected.Y, yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Lime);
                 }
             }
@@ -2097,10 +2164,10 @@ namespace AKC.VMS.FormView
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Red);
                 }
-                if (!pointSelected.IsEmpty)
+                if (rowSelected != null)
                 {
-                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                    var x = GetXCoordinate(rowSelected[colTbHoles.PosX].ToFloat(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(rowSelected[colTbHoles.PosY].ToFloat(), yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Lime);
                 }
             }
@@ -2154,11 +2221,11 @@ namespace AKC.VMS.FormView
                         g.DrawRectangle(pen, xu, yu, wu + radiusHoleStrip, hu + radiusHoleStrip);
                     }
                 }
-                if (!pointSelected.IsEmpty)
+                if (rowSelected != null)
                 {
-                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleStrip * 3, Color.Lime);
+                    var x = GetXCoordinate(rowSelected[colTbHoles.PosX].ToFloat(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(rowSelected[colTbHoles.PosY].ToFloat(), yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Lime);
                 }
             }
         }
@@ -2858,13 +2925,13 @@ namespace AKC.VMS.FormView
 
         private void pbUnit_DoubleClick(object sender, EventArgs e)
         {
-            frmUnitView frmUnitView = new frmUnitView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, pointSelected);
+            frmUnitView frmUnitView = new frmUnitView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, rowSelected);
             frmUnitView.ShowDialog();
         }
 
         private void pbStrip_DoubleClick(object sender, EventArgs e)
         {
-            frmStripView frmStripView = new frmStripView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, pointSelected);
+            frmStripView frmStripView = new frmStripView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, rowSelected);
             frmStripView.ShowDialog();
         }
 
