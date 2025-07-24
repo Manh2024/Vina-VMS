@@ -428,7 +428,16 @@ namespace AKC.VMS.Common
             public string UnitArray_Y_ID { get; } = "UnitArray_Y_ID";
             public string WaistSizeResult { get; } = "WSizeR";
             public string Selected { get; } = "Selected";
+        
+            public string DefectCode1 { get; } = "DefectCode1";
+            public string DefectProb1 { get; } = "DefectProb1";
+            public string DefectCode2 { get; } = "DefectCode2";
+            public string DefectProb2 { get; } = "DefectProb2";
+            public string DefectCode3 { get; } = "DefectCode3";
+            public string DefectProb3 { get; } = "DefectProb3";
+
         }
+
         public class ColumnsNameManualKill
         {
             public string LotNo { get; } = "LotNo";

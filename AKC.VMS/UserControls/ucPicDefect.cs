@@ -53,7 +53,15 @@ namespace AKC.VMS.UserControls
         public Color ForeColorSelected { get => foreColorSelected; set => foreColorSelected = value; }
         public int Index { get; set; }
         public string HoleID { get; set; }
-        
+        public string Defect { get; set; }
+        public string Defect1 { get; set; }
+        public string DefectProb1 { get; set; }
+        public string Defect2 { get; set; }
+        public string DefectProb2 { get; set; }
+        public string Defect3 { get; set; }
+        public string DefectProb3 { get; set; }
+
+
         public bool IsSelected
         {
             get => isSelected;
@@ -117,12 +125,35 @@ namespace AKC.VMS.UserControls
         
         private void pictureBox1_Paint(object sender, PaintEventArgs e)
         {
-            var fontDrawHoleID = new Font("Courier New", this.Font.Size);
+            var fontDrawHoleID = new Font("Courier New", 7);
             var text = $"ID:{HoleID}";
             var sizeText = e.Graphics.MeasureString(text, fontDrawHoleID);
-            var locationTextY = pictureBox1.Height - sizeText.Height - 1;
+            //var locationTextY = pictureBox1.Height - sizeText.Height - 1;
+            var locationTextY = 0.0f;
             e.Graphics.FillRectangle(Brushes.Black, 0, locationTextY, sizeText.Width, sizeText.Height);
             e.Graphics.DrawString(text, fontDrawHoleID, Brushes.White, 0, locationTextY);
+
+        
+            text = $"{Defect3+ " : " +DefectProb3}%";
+            var sizeText2 = e.Graphics.MeasureString(text, fontDrawHoleID);
+            var locationTextY2 = pictureBox1.Height - sizeText2.Height - 1;
+            e.Graphics.FillRectangle(Brushes.Black, 0, locationTextY2, sizeText2.Width, sizeText2.Height);
+            e.Graphics.DrawString(text, fontDrawHoleID, Brushes.White, 0, locationTextY2);
+            
+
+            text = $"{Defect2 + " : " + DefectProb2}% ";
+            var sizeText3 = e.Graphics.MeasureString(text, fontDrawHoleID);
+            var locationTextY3 = pictureBox1.Height - sizeText2.Height - 1 - sizeText3.Height;
+            e.Graphics.FillRectangle(Brushes.Black, 0, locationTextY3, sizeText3.Width, sizeText3.Height);
+            e.Graphics.DrawString(text, fontDrawHoleID, Brushes.White, 0, locationTextY3);
+
+            text = $"{Defect1 + " : " + DefectProb1}% ";
+            var sizeText4 = e.Graphics.MeasureString(text, fontDrawHoleID);
+            var locationTextY4 = pictureBox1.Height - sizeText2.Height - 1 - sizeText3.Height - sizeText4.Height;
+            e.Graphics.FillRectangle(Brushes.Black, 0, locationTextY4, sizeText4.Width, sizeText4.Height);
+            e.Graphics.DrawString(text, fontDrawHoleID, Brushes.White, 0, locationTextY4);
+
         }
     }
 }
+

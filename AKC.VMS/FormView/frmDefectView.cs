@@ -1268,7 +1268,34 @@ namespace AKC.VMS.FormView
                 var defectName = code.DefectName.NullString();
                 var type = code.DefectType;
                 Color color;
-                uc.DefectName = defectName;
+
+                if(defectName == "")
+                {
+                    var codetemp = GetDefectCodeFromCode(row[colTbHoles.DefectCode1].NullString());
+                    var defectNametemp = codetemp.DefectName.NullString();
+                    uc.DefectName = defectNametemp;
+                    type = codetemp.DefectType;                  
+                }
+                else
+                {
+                    uc.DefectName = defectName;
+                    type = code.DefectType;
+                }
+                
+                var code1 = GetDefectCodeFromCode(row[colTbHoles.DefectCode1].NullString());
+                var defectName1 = code1.DefectName.NullString();
+                uc.Defect1 = defectName1;
+
+
+                var code2 = GetDefectCodeFromCode(row[colTbHoles.DefectCode2].NullString());
+                var defectName2 = code2.DefectName.NullString();
+                uc.Defect2 = defectName2;
+
+                var code3 = GetDefectCodeFromCode(row[colTbHoles.DefectCode3].NullString());
+                var defectName3 = code3.DefectName.NullString();
+                uc.Defect3 = defectName3;
+
+
                 if (listUnitOtherSide.Contains(GetUnitKeyDrillFile(row)))
                 {
                     color = CommonData.ProgSetting.OtherSideColor;
@@ -1303,12 +1330,34 @@ namespace AKC.VMS.FormView
         {
             return CommonMethod.GetImageFullPath(rowTbHoleNG, curParam);
         }
+
         private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
         {
             if (uc == null) return;
             DataRow row = tbHoleNGDisplay.Rows[rowIndex];
             uc.Index = rowIndex;
             uc.HoleID = row[colTbHoles.HoleID].NullString();
+            uc.Defect = row[colTbHoles.DefectCode].NullString();
+           
+            uc.Defect1 = row[colTbHoles.DefectCode1].NullString();
+            if (row[colTbHoles.DefectProb1].NullString() == "")
+                uc.DefectProb1 = "0";
+            else 
+                uc.DefectProb1 = (Convert.ToDouble(row[colTbHoles.DefectProb1]) * 100).NullString();
+
+            uc.Defect2 = row[colTbHoles.DefectCode2].NullString();
+            if (row[colTbHoles.DefectProb2].NullString() == "")
+                uc.DefectProb2 = "0";
+            else
+                uc.DefectProb2 = (Convert.ToDouble(row[colTbHoles.DefectProb2]) * 100).NullString();
+            
+            uc.Defect3 = row[colTbHoles.DefectCode3].NullString();
+            if (row[colTbHoles.DefectProb3].NullString() == "")
+                uc.DefectProb3 = "0";
+            else
+                uc.DefectProb3 = (Convert.ToDouble(row[colTbHoles.DefectProb3]) * 100).NullString();
+
+
             bool.TryParse(row[colTbHoles.Selected].NullString(), out bool bSelected);
             uc.IsSelected = bSelected;
             uc.NgState = GetNgState(row);
@@ -1397,6 +1446,7 @@ namespace AKC.VMS.FormView
                 && r1[colUnitX].Equals(r2[colUnitX])
                 && r1[colUnitY].Equals(r2[colUnitY]);
         }
+
         private bool IsDefectType(DataRow row, DefectType defectType)
         {
             string col = colTbHoles.DefectCode;
@@ -1404,6 +1454,7 @@ namespace AKC.VMS.FormView
             return type == defectType;
         }
         Task taskReadCSVFile;
+
         private void ChangeTopBotLayer(bool isTop)
         {
             if (isTop != CommonData.IsTopLayer)
@@ -1417,7 +1468,9 @@ namespace AKC.VMS.FormView
             btnShowWorkInfoTop.Checked = isTop;
             btnShowWorkInfoBottom.Checked = !isTop;
         }
+
         bool isReadCSVCompleted = false;
+
         private async Task ReadCSVDrillData()
         {
             if (curParam != null)

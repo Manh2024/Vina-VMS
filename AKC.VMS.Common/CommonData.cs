@@ -245,7 +245,13 @@ namespace AKC.VMS.Common
                             "UnitArray_X_ID$nvarchar(50)",
                             "UnitArray_Y_ID$nvarchar(50)",
                             "WSize$nvarchar(50)",
-                            "WSizeR$nvarchar(50)"
+                            "DefectCode1$nvarchar(50)",
+                            "DefectProb1$nvarchar(50)",
+                            "DefectCode2$nvarchar(50)",
+                            "DefectProb2$nvarchar(50)",
+                            "DefectCode3$nvarchar(50)",
+                            "DefectProb3$nvarchar(50)",
+
                         },
                         PrimaryKey = "HDate, HTime, HoleID"
                 },
