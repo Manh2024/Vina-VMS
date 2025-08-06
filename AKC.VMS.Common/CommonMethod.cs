@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static System.Windows.Forms.AxHost;
 
 namespace AKC.VMS.Common
 {
@@ -411,29 +412,29 @@ namespace AKC.VMS.Common
                 }
             }
         }
-        public static string GetNgState(DataRow row)
+        public static string GetNgState(DataRow rowTbHoleNG)
         {
             var colTbHoles = CommonData.ColsNameTable.TbHoleNG;
             string ngState;
-            if (row[colTbHoles.TopSizeResult].NullString() == "NG")
+            if (rowTbHoleNG[colTbHoles.AreaResult].NullString() == "NG")
             {
-                ngState = "TopNG: " + row[colTbHoles.TopSize].NullString() + "µm";
+                ngState = "AreaNG: " + rowTbHoleNG[colTbHoles.AreaHole].NullString() + "%";
             }
-            else if (row[colTbHoles.WaistSizeResult].NullString() == "NG")
+            else if (rowTbHoleNG[colTbHoles.TopSizeResult].NullString() == "NG")
             {
-                ngState = "WaistNG: " + row[colTbHoles.WaistSize].NullString() + "µm";
+                ngState = "TopNG: " + rowTbHoleNG[colTbHoles.TopSize].NullString() + "µm";
             }
-            else if (row[colTbHoles.BottomSizeResult].NullString() == "NG")
+            else if (rowTbHoleNG[colTbHoles.WaistSizeResult].NullString() == "NG")
             {
-                ngState = "BtmNG: " + row[colTbHoles.BottomSize].NullString() + "µm";
+                ngState = "WaistNG: " + rowTbHoleNG[colTbHoles.WaistSize].NullString() + "µm";
             }
-            else if (row[colTbHoles.AreaResult].NullString() == "NG")
+            else if (rowTbHoleNG[colTbHoles.BottomSizeResult].NullString() == "NG")
             {
-                ngState = "AreaNG: " + row[colTbHoles.AreaHole].NullString() + "%";
+                ngState = "BtmNG: " + rowTbHoleNG[colTbHoles.BottomSize].NullString() + "µm";
             }
-            else if (row[colTbHoles.RatioResult].NullString() == "NG")
+            else if (rowTbHoleNG[colTbHoles.RatioResult].NullString() == "NG")
             {
-                ngState = "RatioNG: " + row[colTbHoles.RatioCircle].NullString();
+                ngState = "RatioNG: " + rowTbHoleNG[colTbHoles.RatioCircle].NullString();
             }
             else
             {
@@ -446,6 +447,9 @@ namespace AKC.VMS.Common
             var colTbHoles = CommonData.ColsNameTable.TbHoleNG;
             string ngType = "SizeNG";
             if (rowTbHoleNG[colTbHoles.TopSizeResult].NullString() == "NG")
+            {
+            }
+            else if (rowTbHoleNG[colTbHoles.WaistSizeResult].NullString() == "NG")
             {
             }
             else if (rowTbHoleNG[colTbHoles.BottomSizeResult].NullString() == "NG")
