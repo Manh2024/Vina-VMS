@@ -53,6 +53,7 @@ namespace AKC.VMS.Common
                 ProgSetting.UseAIForSR = (bool)(row[paramsName.UseAIForSR] ?? false);
                 ProgSetting.UseAIForClassification = (bool)(row[paramsName.UseAIForClassification] ?? false);
                 ProgSetting.Version = row[paramsName.Version].ToEnum<VmsVersion>() ?? VmsVersion.VMS;
+                ProgSetting.PathLogDefectChange = row[paramsName.pathLogDefectChange].NullString() == ""? ProgSetting.PathLogDefectChange : row[paramsName.pathLogDefectChange].NullString();
             }
             string section = "Config";
             string strZoomValue = "ZoomHoleValue";
@@ -183,7 +184,8 @@ namespace AKC.VMS.Common
                             "Language$nvarchar(20)",
                             "USEAIForSR$bit",
                             "UseAIForClassification$bit",
-                            "Version$nvarchar(20)"
+                            "Version$nvarchar(20)",
+                            "pathLogDefectChange$nvarchar(500)",
                         },
                         PrimaryKey = ""
                 },
@@ -243,7 +245,13 @@ namespace AKC.VMS.Common
                             "UnitArray_X_ID$nvarchar(50)",
                             "UnitArray_Y_ID$nvarchar(50)",
                             "WSize$nvarchar(50)",
-                            "WSizeR$nvarchar(50)"
+                            "DefectCode1$nvarchar(50)",
+                            "DefectProb1$nvarchar(50)",
+                            "DefectCode2$nvarchar(50)",
+                            "DefectProb2$nvarchar(50)",
+                            "DefectCode3$nvarchar(50)",
+                            "DefectProb3$nvarchar(50)",
+
                         },
                         PrimaryKey = "HDate, HTime, HoleID"
                 },

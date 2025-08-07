@@ -38,7 +38,7 @@ namespace AKC.VMS.FormView
         #endregion
 
         #region Field
-        PointF pointSelected;
+        DataRow rowSelected;
         string curStrip = "";
         string curUnit = "";
         ParamsValue curParam;
@@ -56,7 +56,8 @@ namespace AKC.VMS.FormView
         List<string> listSkipData = new List<string>(); // 1.2.3: 1->unitNo (1.2 -> 1 || 2.0 -> 2); 2.3->unitKey
         List<string> listUnitOtherSide = new List<string>();
 
-        DataTable tbHoleNG = new DataTable();      //các hole đang hiển thị
+        DataTable tbHoleNGOrigin = new DataTable(); //các hole trước khi thay đổi
+        DataTable tbHoleNG = new DataTable();      //các hole đã thay đổi
         DataTable tbHoleRemoved = new DataTable(); //các hole đã bị bỏ qua (mirror, skipdata)
         DataTable tbHoleNGDisplay = new DataTable(); //các hole đang hiển thị
         DataTable tbUnitsManualKill = new DataTable();
@@ -94,6 +95,8 @@ namespace AKC.VMS.FormView
         }
         private void Init()
         {
+            ratio = zoomStep2;
+
             panelDefectView.Dock = DockStyle.Fill;
             panelSearch.Dock = DockStyle.Fill;
             btnHoleSizeFix.Visible = CommonData.ProgSetting.Version == VmsVersion.TGV;
@@ -113,9 +116,9 @@ namespace AKC.VMS.FormView
                 checkBox1.Visible = false;
                 checkBox2.Visible = false;
             }
-            trackBarZoomHoleMap.Value = CommonData.ProgSetting.ZoomHoleValue;
-            //tbHoleNG = CommonMethod.GetTableFromColumnNameClass(colTbHoles);
-            //tbHoleRemoved = tbHoleNG.Clone();
+            //trackBarZoomHoleMap.Value = CommonData.ProgSetting.ZoomHoleValue;
+            trackBarZoomHoleMap.Visible = false;
+
             tbUnitsManualKill = CommonMethod.GetTableFromColumnNameClass(CommonData.ColsNameTable.TbManualKill);
 
             // Init AI Models
@@ -609,7 +612,7 @@ namespace AKC.VMS.FormView
             }
 
 
-            pointSelected = new Point(rowIndex[colTbHoles.PosX].ToInt(), rowIndex[colTbHoles.PosY].ToInt());
+            rowSelected = rowIndex;
             curStrip = GetStripKey(rowIndex);
             curUnit = GetUnitKeyDrillFile(rowIndex);
 
@@ -874,7 +877,7 @@ namespace AKC.VMS.FormView
         private async Task LoadHolesData(ParamsValue param)
         {
             ClearTable(tbHoleNG);
-            pointSelected = Point.Empty;
+            rowSelected = null;
             listUnitOtherSide.Clear();
             listSkipData.Clear();
 
@@ -976,6 +979,7 @@ namespace AKC.VMS.FormView
                 await task1;
                 await task2;
             }
+            tbHoleNGOrigin = tbHoleNG.Copy();
             if (cb.CheckState != CheckState.Checked)
             {
                 cb.CheckState = CheckState.Checked;
@@ -1166,7 +1170,7 @@ namespace AKC.VMS.FormView
             tbHoleNGDisplay = tbHoleNG.Copy();
         }
 
-        float ratio = 0.91f;
+        float ratio;
         ucPicDefect ucPicSample = new ucPicDefect();
         float radiusHoleSizeInZoomMap = 4f;
         private void ChangeDisplayDefectView()
@@ -1264,7 +1268,34 @@ namespace AKC.VMS.FormView
                 var defectName = code.DefectName.NullString();
                 var type = code.DefectType;
                 Color color;
-                uc.DefectName = defectName;
+
+                if(defectName == "")
+                {
+                    var codetemp = GetDefectCodeFromCode(row[colTbHoles.DefectCode1].NullString());
+                    var defectNametemp = codetemp.DefectName.NullString();
+                    uc.DefectName = defectNametemp;
+                    type = codetemp.DefectType;                  
+                }
+                else
+                {
+                    uc.DefectName = defectName;
+                    type = code.DefectType;
+                }
+                
+                var code1 = GetDefectCodeFromCode(row[colTbHoles.DefectCode1].NullString());
+                var defectName1 = code1.DefectName.NullString();
+                uc.Defect1 = defectName1;
+
+
+                var code2 = GetDefectCodeFromCode(row[colTbHoles.DefectCode2].NullString());
+                var defectName2 = code2.DefectName.NullString();
+                uc.Defect2 = defectName2;
+
+                var code3 = GetDefectCodeFromCode(row[colTbHoles.DefectCode3].NullString());
+                var defectName3 = code3.DefectName.NullString();
+                uc.Defect3 = defectName3;
+
+
                 if (listUnitOtherSide.Contains(GetUnitKeyDrillFile(row)))
                 {
                     color = CommonData.ProgSetting.OtherSideColor;
@@ -1299,12 +1330,34 @@ namespace AKC.VMS.FormView
         {
             return CommonMethod.GetImageFullPath(rowTbHoleNG, curParam);
         }
+
         private void SetUcDefectParam(ucPicDefect uc, int rowIndex)
         {
             if (uc == null) return;
             DataRow row = tbHoleNGDisplay.Rows[rowIndex];
             uc.Index = rowIndex;
             uc.HoleID = row[colTbHoles.HoleID].NullString();
+            uc.Defect = row[colTbHoles.DefectCode].NullString();
+           
+            uc.Defect1 = row[colTbHoles.DefectCode1].NullString();
+            if (row[colTbHoles.DefectProb1].NullString() == "")
+                uc.DefectProb1 = "0";
+            else 
+                uc.DefectProb1 = (Convert.ToDouble(row[colTbHoles.DefectProb1]) * 100).NullString();
+
+            uc.Defect2 = row[colTbHoles.DefectCode2].NullString();
+            if (row[colTbHoles.DefectProb2].NullString() == "")
+                uc.DefectProb2 = "0";
+            else
+                uc.DefectProb2 = (Convert.ToDouble(row[colTbHoles.DefectProb2]) * 100).NullString();
+            
+            uc.Defect3 = row[colTbHoles.DefectCode3].NullString();
+            if (row[colTbHoles.DefectProb3].NullString() == "")
+                uc.DefectProb3 = "0";
+            else
+                uc.DefectProb3 = (Convert.ToDouble(row[colTbHoles.DefectProb3]) * 100).NullString();
+
+
             bool.TryParse(row[colTbHoles.Selected].NullString(), out bool bSelected);
             uc.IsSelected = bSelected;
             uc.NgState = GetNgState(row);
@@ -1393,6 +1446,7 @@ namespace AKC.VMS.FormView
                 && r1[colUnitX].Equals(r2[colUnitX])
                 && r1[colUnitY].Equals(r2[colUnitY]);
         }
+
         private bool IsDefectType(DataRow row, DefectType defectType)
         {
             string col = colTbHoles.DefectCode;
@@ -1400,6 +1454,7 @@ namespace AKC.VMS.FormView
             return type == defectType;
         }
         Task taskReadCSVFile;
+
         private void ChangeTopBotLayer(bool isTop)
         {
             if (isTop != CommonData.IsTopLayer)
@@ -1413,7 +1468,9 @@ namespace AKC.VMS.FormView
             btnShowWorkInfoTop.Checked = isTop;
             btnShowWorkInfoBottom.Checked = !isTop;
         }
+
         bool isReadCSVCompleted = false;
+
         private async Task ReadCSVDrillData()
         {
             if (curParam != null)
@@ -1695,7 +1752,7 @@ namespace AKC.VMS.FormView
             {
                 //lưu vào file .result
                 string fileName = CommonMethod.GetPathClassificationFile(curParam);
-                saveSucess = FileHelper.WriteResultClassification(tbHoleNG, fileName);
+                saveSucess = FileHelper.WriteDataTableToFile(tbHoleNG, fileName);
             }
             return saveSucess;
         }
@@ -1708,6 +1765,52 @@ namespace AKC.VMS.FormView
             }
             tbUpdate.Columns.Remove(colTbHoles.Selected);
             return tbUpdate;
+        }
+        private void SaveLogChangeDefect()
+        {
+            if (!changeFlag || tbHoleNGOrigin.IsNullOrEmpty())
+            {
+                return;
+            }
+            var colsTbLogChange = CommonData.ColsNameTable.TbLogDefectChange;
+            DataTable tbLogChange = CommonMethod.GetTableFromColumnNameClass(colsTbLogChange);
+            for (int i = 0; i < tbHoleNGOrigin.Rows.Count; i++)
+            {
+                var orgRow = tbHoleNGOrigin.Rows[i];
+                string orgDefectCode = orgRow[colTbHoles.DefectCode].NullString();
+                if (orgDefectCode != "")
+                {
+                    string newDefectCode = tbHoleNG.Rows[i][colTbHoles.DefectCode].NullString();
+                    if (orgDefectCode != newDefectCode)
+                    {
+                        DataRow rowLog = tbLogChange.NewRow();
+
+                        rowLog[colsTbLogChange.DateTime] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                        rowLog[colsTbLogChange.LotNo] = orgRow[colTbHoles.LotNo];
+                        rowLog[colsTbLogChange.PanelNo] = orgRow[colTbHoles.PanelNo];
+                        rowLog[colsTbLogChange.Tool] = orgRow[colTbHoles.Tool];
+                        rowLog[colsTbLogChange.Layer] = orgRow[colTbHoles.Layer];
+                        rowLog[colsTbLogChange.HoleID] = orgRow[colTbHoles.HoleID];
+                        rowLog[colsTbLogChange.Change] = $"{GetDefectName(orgDefectCode)} -> {GetDefectName(newDefectCode)}";
+                        rowLog[colsTbLogChange.UserName] = CommonData.CurUser.UserName;
+
+                        tbLogChange.Rows.Add(rowLog);
+                    }
+                }
+            }
+            if (!tbLogChange.IsNullOrEmpty())
+            {
+                var folderSave = CommonData.ProgSetting.PathLogDefectChange;
+                if (!Directory.Exists(folderSave))
+                {
+                    Directory.CreateDirectory(folderSave);
+                }
+                var pathLogSave = Path.Combine(folderSave, $"{DateTime.Now:yyyyMMdd}.csv");
+
+                FileHelper.WriteDataTableToFile(tbLogChange, pathLogSave, ",", true);
+            }
+
+            tbHoleNGOrigin = tbHoleNG.Copy();
         }
         private bool Save(bool refreshPage = true)
         {
@@ -1727,7 +1830,11 @@ namespace AKC.VMS.FormView
 
             saveSucess = UpdateTableHoleNGToDB(tbUpdate);
 
-            if (saveSucess) saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
+            if (saveSucess)
+            {
+                SaveLogChangeDefect();
+                saveSucess = DbMethod.UpdateUnitsManualKill(curParam, tbUnitsManualKill);
+            }
             if (saveSucess)
             {
                 //kiểm tra xem đã phân loại xong chưa
@@ -1886,7 +1993,7 @@ namespace AKC.VMS.FormView
 
                 string CSVfileName = CommonMethod.GetPathClassificationTGVFile(curParam,
                                                 stripX.ToString(), stripY.ToString(), unitX.ToString(), unitY.ToString());
-                isSuccesses[i] = FileHelper.WriteResultClassification(DataTableHelper.ToDataTable(holeInsps), CSVfileName, ",");
+                isSuccesses[i] = FileHelper.WriteDataTableToFile(DataTableHelper.ToDataTable(holeInsps), CSVfileName, ",");
             });
             saveSucess = isSuccesses.All(x => x);
             return saveSucess;
@@ -1948,6 +2055,62 @@ namespace AKC.VMS.FormView
             }
         }
 
+        //private void pbCurHole_Paint(object sender, PaintEventArgs e)
+        //{
+        //    var pic = (sender as PictureBox);
+        //    if (pic.Image != null) return;
+        //    if (!tbHoleNGDisplay.IsNullOrEmpty() && areaPanel != null && holesPanel != null
+        //        && holesPanel.TryGetValue(curStrip, out Dictionary<string, List<DataRow>> strip1)
+        //        && strip1.TryGetValue(curUnit, out List<DataRow> listHoleUnit)
+        //        && areaPanel.TryGetValue(curStrip, out var strip)
+        //        && strip.TryGetValue(curUnit, out var fValues)
+        //        )
+        //    {
+        //        var zoomValue = trackBarZoomHoleMap.Value;
+        //        var g = e.Graphics;
+        //        float xMin = fValues[idxXMin];
+        //        float xMax = fValues[idxXMax];
+        //        float yMin = fValues[idxYMin];
+        //        float yMax = fValues[idxYMax];
+
+        //        float ratio = this.ratio * CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 600f / zoomValue; //trackbar có 200 giá trị từ 1 đến 200. giá trị là 600f tương ứng zoom max là 300 lần, min là 3 lần.
+
+
+        //        var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
+        //        var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
+
+        //        var xCurHole = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+        //        var yCurHole = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+
+        //        offsetX += pic.Width / 2f - xCurHole;
+        //        offsetY += pic.Height / 2f - yCurHole;
+
+        //        //draw drill hole
+        //        var cols = CommonData.ColsNameTable.TbHoleCSV;
+        //        foreach (DataRow row in listHoleUnit)
+        //        {
+        //            var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
+        //            var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+        //            //var radius = row[cols.Size].ToFloat() * ratio;
+
+        //            DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Gainsboro);
+        //        }
+
+        //        var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
+        //        foreach (DataRow row in holesNGInUnit)
+        //        {
+        //            var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
+        //            var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
+        //            DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Red);
+        //        }
+        //        if (!pointSelected.IsEmpty)
+        //        {
+        //            var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
+        //            var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+        //            DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Lime);
+        //        }
+        //    }
+        //}
         private void pbCurHole_Paint(object sender, PaintEventArgs e)
         {
             var pic = (sender as PictureBox);
@@ -1959,47 +2122,58 @@ namespace AKC.VMS.FormView
                 && strip.TryGetValue(curUnit, out var fValues)
                 )
             {
-                var zoomValue = trackBarZoomHoleMap.Value;
+                var colsTbDrill = CommonData.ColsNameTable.TbHoleCSV;
+
+                var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
+                var joinedHolesNGInUnit = holesNGInUnit.Join(listHoleUnit, r => r[colTbHoles.HoleID], r => r[colsTbDrill.ID], 
+                    (r1, r2) => new 
+                    {
+                        HoleID = r2[colsTbDrill.ID].ToString(),
+                        X = r2[colsTbDrill.X].ToFloat(),
+                        Y = r2[colsTbDrill.Y].ToFloat(),
+                        Radius = r2[colsTbDrill.Size].ToFloat() / 2f,
+                    });
+
                 var g = e.Graphics;
                 float xMin = fValues[idxXMin];
                 float xMax = fValues[idxXMax];
                 float yMin = fValues[idxYMin];
                 float yMax = fValues[idxYMax];
 
-                float ratio = CommonMethod.GetRatio(pic.Width, pic.Height, xMax, xMin, yMax, yMin) * 600f / zoomValue; //trackbar có 200 giá trị từ 1 đến 200. giá trị là 600f tương ứng zoom max là 300 lần, min là 3 lần.
+                var holeSelected = joinedHolesNGInUnit.FirstOrDefault(r => r.HoleID == rowSelected[colTbHoles.HoleID].ToString());
 
+                float ratio = radiusHoleSizeInZoomMap / holeSelected.Radius;
 
                 var offsetX = CommonMethod.GetOffset(pic.Width, xMax, xMin, ratio);
                 var offsetY = CommonMethod.GetOffset(pic.Height, yMax, yMin, ratio);
 
-                var xCurHole = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                var yCurHole = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                var xCurHole = GetXCoordinate(holeSelected.X, xMin, xMax, ratio, offsetX);
+                var yCurHole = GetYCoordinate(holeSelected.Y, yMin, yMax, ratio, offsetY);
 
                 offsetX += pic.Width / 2f - xCurHole;
                 offsetY += pic.Height / 2f - yCurHole;
 
                 //draw drill hole
-                var cols = CommonData.ColsNameTable.TbHoleCSV;
                 foreach (DataRow row in listHoleUnit)
                 {
-                    var x = GetXCoordinate(row[cols.X].ToInt(), xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(row[cols.Y].ToInt(), yMin, yMax, ratio, offsetY);
+                    var x = GetXCoordinate(row[colsTbDrill.X].ToFloat(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(row[colsTbDrill.Y].ToFloat(), yMin, yMax, ratio, offsetY);
                     //var radius = row[cols.Size].ToFloat() * ratio;
 
-                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Gainsboro);
+                    DrawCircle(g, x, y, row[colsTbDrill.Size].ToFloat() / 2f * ratio, Color.Gainsboro);
                 }
 
-                var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
-                foreach (DataRow row in holesNGInUnit)
+                
+                foreach (var holeNG in joinedHolesNGInUnit)
                 {
-                    var x = GetXCoordinate(row[colTbHoles.PosX].ToInt(), xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Red);
+                    var x = GetXCoordinate(holeNG.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(holeNG.Y, yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, holeNG.Radius * ratio, Color.Red);
                 }
-                if (!pointSelected.IsEmpty)
+                if (true)
                 {
-                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                    var x = GetXCoordinate(holeSelected.X, xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(holeSelected.Y, yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleSizeInZoomMap, Color.Lime);
                 }
             }
@@ -2043,10 +2217,10 @@ namespace AKC.VMS.FormView
                     var y = GetYCoordinate(row[colTbHoles.PosY].ToInt(), yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Red);
                 }
-                if (!pointSelected.IsEmpty)
+                if (rowSelected != null)
                 {
-                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
+                    var x = GetXCoordinate(rowSelected[colTbHoles.PosX].ToFloat(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(rowSelected[colTbHoles.PosY].ToFloat(), yMin, yMax, ratio, offsetY);
                     DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Lime);
                 }
             }
@@ -2100,11 +2274,11 @@ namespace AKC.VMS.FormView
                         g.DrawRectangle(pen, xu, yu, wu + radiusHoleStrip, hu + radiusHoleStrip);
                     }
                 }
-                if (!pointSelected.IsEmpty)
+                if (rowSelected != null)
                 {
-                    var x = GetXCoordinate(pointSelected.X, xMin, xMax, ratio, offsetX);
-                    var y = GetYCoordinate(pointSelected.Y, yMin, yMax, ratio, offsetY);
-                    DrawCircle(g, x, y, radiusHoleStrip * 3, Color.Lime);
+                    var x = GetXCoordinate(rowSelected[colTbHoles.PosX].ToFloat(), xMin, xMax, ratio, offsetX);
+                    var y = GetYCoordinate(rowSelected[colTbHoles.PosY].ToFloat(), yMin, yMax, ratio, offsetY);
+                    DrawCircle(g, x, y, radiusHoleUnit * 2, Color.Lime);
                 }
             }
         }
@@ -2720,46 +2894,48 @@ namespace AKC.VMS.FormView
             txtTopLayer.Text = "";
             txtBottomLayer.Text = "";
         }
-
+        const float zoomStep1 = 0.683f;
+        const float zoomStep2 = 0.91f;
+        const float zoomStep3 = 1.331f;
         private void btnZoomIn_Click(object sender, EventArgs e)
         {
-            if (tbHoleNGDisplay.IsNullOrEmpty() || ratio == 1.331f) return;
+            if (tbHoleNGDisplay.IsNullOrEmpty()) return;
             switch (ratio)
             {
-                case 0.683f:
-                    ratio = 0.91f;
+                case zoomStep1:
+                    ratio = zoomStep2;
                     break;
-                case 0.91f:
-                    ratio = 1.331f;
+                case zoomStep2:
+                    ratio = zoomStep3;
                     break;
-                case 1.331f:
-                    break;
+                case zoomStep3:
+                    return;
             }
             ChangeDisplayDefectView();
         }
 
         private void btnZoomOut_Click(object sender, EventArgs e)
         {
-            if (tbHoleNGDisplay.IsNullOrEmpty() || ratio == 0.683f) return;
+            if (tbHoleNGDisplay.IsNullOrEmpty()) return;
             switch (ratio)
             {
-                case 0.683f:
+                case zoomStep3:
+                    ratio = zoomStep2;
                     break;
-                case 0.91f:
-                    ratio = 0.683f;
+                case zoomStep2:
+                    ratio = zoomStep1;
                     break;
-                case 1.331f:
-                    ratio = 0.91f;
-                    break;
+                case zoomStep1:
+                    return;
             }
             ChangeDisplayDefectView();
         }
 
         private void btnResetZoom_Click(object sender, EventArgs e)
         {
-            if (!tbHoleNGDisplay.IsNullOrEmpty() && ratio != 0.91f)
+            if (!tbHoleNGDisplay.IsNullOrEmpty() && ratio != zoomStep2)
             {
-                ratio = 0.91f;
+                ratio = zoomStep2;
                 ChangeDisplayDefectView();
             }
         }
@@ -2802,13 +2978,13 @@ namespace AKC.VMS.FormView
 
         private void pbUnit_DoubleClick(object sender, EventArgs e)
         {
-            frmUnitView frmUnitView = new frmUnitView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, pointSelected);
+            frmUnitView frmUnitView = new frmUnitView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, rowSelected);
             frmUnitView.ShowDialog();
         }
 
         private void pbStrip_DoubleClick(object sender, EventArgs e)
         {
-            frmStripView frmStripView = new frmStripView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, pointSelected);
+            frmStripView frmStripView = new frmStripView(areaPanel, holesPanel, curStrip, curUnit, tbHoleNG, rowSelected);
             frmStripView.ShowDialog();
         }
 
@@ -2823,6 +2999,7 @@ namespace AKC.VMS.FormView
                     MessageBox.Show("Save success!");
                     RefreshViewPage();
                 }
+                ClearTable(tbUpdate);
             }
         }
 
