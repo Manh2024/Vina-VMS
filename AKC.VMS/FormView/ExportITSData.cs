@@ -54,6 +54,9 @@ namespace AKC.VMS.FormView
         private bool gridChklag = false;
         string ITSFileTopOnSV;
         string ITSFileBottomOnSV;
+        List<string> fileCSVs = new List<string>(); // Lưu trữ d/s file ITS
+        //string[] fileCSVs = new string[] { }; // Lưu trữ d/s file ITS
+
         public class DataInfor
         {
             public DataInfor(string endTop, string endBottom)
@@ -481,11 +484,35 @@ namespace AKC.VMS.FormView
         {
             try
             {
+                ITSfileTop = listDataInfor[gdvworkPanelInfor.CurrentRow.Index].ITS_path_Top;
+                ITSFileTopOnSV = listDataInfor[gdvworkPanelInfor.CurrentRow.Index].ITS_path_Top_SV;
+                fileCSVs.Clear();
                 string destFolder = Path.GetDirectoryName(ITSfileTop);
                 if (!Directory.Exists(destFolder))
                 {
                     Directory.CreateDirectory(destFolder);
                 }
+
+                // Check xem có bao nhiêu panel được chọn để lấy danh sách file ITS tương ứng *************
+                if (gdvworkPanelInfor.Rows.Count > 0)
+                {
+                    for(int i=0;i< gdvworkPanelInfor.Rows.Count; i++)
+                    {
+                        if(Boolean.Parse(gdvworkPanelInfor.Rows[i].Cells[0].Value.ToString()))
+                        {
+                            ITSfileTop = listDataInfor[i].ITS_path_Top;
+                            fileCSVs.Add(ITSfileTop);
+                        }
+                    }
+                }
+                if ((CommonData.ProgSetting.PathItsDownload != null) && (fileCSVs.Count>1))
+                {
+                    CommonMethod.CombineCSV(fileCSVs, CommonData.ProgSetting.PathItsDownload + "\\ITS_Combine.csv");
+                    MessageBox.Show("ITS files combined! -->" + CommonData.ProgSetting.PathItsDownload);
+                }
+
+                // ****************************************************************************************
+
                 File.Copy(ITSFileTopOnSV, ITSfileTop, true);
                 Process.Start(Path.GetDirectoryName(ITSfileTop));
             }
@@ -1056,8 +1083,9 @@ namespace AKC.VMS.FormView
             {
                 DataGridViewCell cell = gdvworkPanelInfor.Rows[e.RowIndex].Cells[e.ColumnIndex];
                 bool currentValue = cell.Value != null && (bool)cell.Value;
-                cell.Value = !currentValue;
+                cell.Value = !currentValue;   
             }
+            btnExportTopIts.Enabled = true; // Hiển thị button để cho phép combine ITS files
         }
 
         private void btITSReport_Click(object sender, EventArgs e)

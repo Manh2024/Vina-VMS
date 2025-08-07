@@ -501,20 +501,21 @@ namespace AKC.VMS.Common
 
         /// <summary>
         // Combine each csv file into one file
-        public static void CombineCSV(string[] fileSCVs, string csv_output_file)
+        public static void CombineCSV(List<string> fileCSVs, string csv_output_file)
         {
             var outputBuilder = new StringBuilder();
-            foreach (var file in fileSCVs)
+            foreach (var file in fileCSVs)
             {
                 var lines = File.ReadAllLines(file);
                 if (lines.Length == 0) continue;
                 for (int i = 0; i < lines.Length; i++)
                 {
-                    outputBuilder.Append(lines[i]);
+                    outputBuilder.Append(lines[i] + "\n");
                 }
             }
             // Ghi ra file kết quả output_csv_file
             File.WriteAllText(csv_output_file, outputBuilder.ToString());
+            outputBuilder.Clear();
         }
         /// </summary>
         #endregion
