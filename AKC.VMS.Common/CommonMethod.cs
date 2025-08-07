@@ -494,6 +494,25 @@ namespace AKC.VMS.Common
         {
             return input.Replace(c.ToString(), "");
         }
+
+        /// <summary>
+        // Combine each csv file into one file
+        public static void CombineCSV(string[] fileSCVs, string csv_output_file)
+        {
+            var outputBuilder = new StringBuilder();
+            foreach (var file in fileSCVs)
+            {
+                var lines = File.ReadAllLines(file);
+                if (lines.Length == 0) continue;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    outputBuilder.Append(lines[i]);
+                }
+            }
+            // Ghi ra file kết quả output_csv_file
+            File.WriteAllText(csv_output_file, outputBuilder.ToString());
+        }
+        /// </summary>
         #endregion
     }
 }
