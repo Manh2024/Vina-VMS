@@ -30,18 +30,33 @@ namespace AKC.VMS.AI
                     break;
                 case PixelFormat.Format16bppRgb555:
                 case PixelFormat.Format16bppRgb565:
-                case PixelFormat.Format16bppArgb1555:
                 case PixelFormat.Format24bppRgb:
                 case PixelFormat.Format32bppRgb:
+                case PixelFormat.Format48bppRgb:
+                    channel = 3;
+                    break;
+                case PixelFormat.Format16bppArgb1555:
                 case PixelFormat.Format32bppArgb:
                 case PixelFormat.Format32bppPArgb:
-                case PixelFormat.Format48bppRgb:
                 case PixelFormat.Format64bppArgb:
                 case PixelFormat.Format64bppPArgb:
-                    channel = 3;
+                    channel = 4;
                     break;
             }
             return channel;
+        }
+        public static Bitmap ConvertPixelFormat(this Bitmap src, PixelFormat format, Size? size = null)
+        {
+            Size targetSize = size ?? src.Size;
+
+            Bitmap newBitmap = new Bitmap(targetSize.Width, targetSize.Height, format);
+
+            using (Graphics g = Graphics.FromImage(newBitmap))
+            {
+                g.DrawImage(src, new Rectangle(0, 0, newBitmap.Width, newBitmap.Height));
+            }
+
+            return newBitmap;
         }
     }
     public class TensorProcessor

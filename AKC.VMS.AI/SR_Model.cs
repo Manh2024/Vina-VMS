@@ -6,6 +6,7 @@ using Microsoft.ML.OnnxRuntime.Tensors;
 using System.Drawing;
 using Newtonsoft.Json;
 using System.Windows.Forms;
+using System.Drawing.Imaging;
 
 namespace AKC.VMS.AI
 {
@@ -68,7 +69,11 @@ namespace AKC.VMS.AI
                 int lr_height = lr_bmp.Height;
                 int lr_width = lr_bmp.Width;
 
-                DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(lr_bmp);
+                var bmp_cvt = lr_bmp.ConvertPixelFormat(PixelFormat.Format24bppRgb);
+
+                DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(bmp_cvt);
+                bmp_cvt.Dispose();
+
                 long[] dimensions = { 1, lr_width, lr_height, channel };    // and the dimensions of the input is stored here
 
                 // Pin tensor buffer and create a OrtValue with native tensor that makes use of
@@ -92,6 +97,8 @@ namespace AKC.VMS.AI
                 DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { 1, lr_height * scale, lr_width * scale, channel });
 
                 List<Bitmap> srBmpList = tensorProcessor.TensorToImage(OutputTensor);
+
+
                 return srBmpList[0];
             }
             catch (Exception ex)
@@ -107,7 +114,14 @@ namespace AKC.VMS.AI
                 int lr_height = lrBmpList[0].Height;
                 int lr_width = lrBmpList[0].Width;
 
-                DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(lrBmpList);
+                List<Bitmap> cvtBmpList = new List<Bitmap>();
+                foreach (var bmp in lrBmpList)
+                {
+                    cvtBmpList.Add(bmp.ConvertPixelFormat(PixelFormat.Format24bppRgb));
+                }
+
+                DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(cvtBmpList);
+
                 long[] dimensions = { lrBmpList.Count, lr_width, lr_height, channel };    // and the dimensions of the input is stored here
 
                 // Pin tensor buffer and create a OrtValue with native tensor that makes use of
@@ -131,6 +145,12 @@ namespace AKC.VMS.AI
                 DenseTensor<float> OutputTensor = new DenseTensor<float>(memory, new[] { lrBmpList.Count, lr_height * scale, lr_width * scale, channel });
 
                 List<Bitmap> srBmpList = tensorProcessor.TensorToImage(OutputTensor);
+
+                // Dispose Bitmap and free memory 
+                foreach (var bmp in cvtBmpList)
+                    bmp.Dispose();
+                cvtBmpList.Clear();
+
                 return srBmpList;
             }
             catch (Exception ex)

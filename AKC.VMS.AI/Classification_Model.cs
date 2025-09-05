@@ -124,7 +124,7 @@ namespace AKC.VMS.AI
             {
                 var classes_num = catalog.Count;
                 // Resize Image
-                Bitmap bmpResize = new Bitmap(lr_bmp, input_size);
+                Bitmap bmpResize = lr_bmp.ConvertPixelFormat(System.Drawing.Imaging.PixelFormat.Format24bppRgb, input_size);
 
                 DenseTensor<float> ImageTensor = tensorProcessor.ImageToTensor(bmpResize);
                 bmpResize.Dispose();
