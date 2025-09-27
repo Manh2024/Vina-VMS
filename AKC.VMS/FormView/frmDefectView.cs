@@ -1847,7 +1847,7 @@ namespace AKC.VMS.FormView
                         break;
                     }
                 }
-                var x = DbMethod.CheckClassificatedExist(curParam, false, CommonData.ProgSetting.Version.ToString());
+                var x = DbMethod.CheckClassificatedExist(curParam, false);
 
                 if (isFinish)
                 {
@@ -1873,28 +1873,28 @@ namespace AKC.VMS.FormView
 
                         if (!x.IsNullOrEmpty())
                         {
-                            DbMethod.UpdateIntoClassification_Result(curParam, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
+                            DbMethod.UpdateIntoClassification_Result(curParam, EndSubLayers);
                         }
                         else
                         {
-                            DbMethod.InsertIntoClassification_Result(curParam, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
+                            DbMethod.InsertIntoClassification_Result(curParam, EndSubLayers);
                         }
                         ClassifitionResultSaveToFile(tbUpdate);
                     }
                 }
                 else//phân loại chưa xong
                 {
-                    var layerClass = DbMethod.CheckClassificatedExist(curParam, true, CommonData.ProgSetting.Version.ToString());
+                    var layerClass = DbMethod.CheckClassificatedExist(curParam, true);
                     if (!x.IsNullOrEmpty())
                     {
                         var EndSubLayers = x.Rows[0]["End_SubLayer"].ToString();
                         EndSubLayers = CommonMethod.RemoveCharFromString(EndSubLayers, curParam.SubLayer.ToString()[0]);
                         if (CommonData.ProgSetting.Version == VmsVersion.TGV && EndSubLayers.Length > 0)
                         {
-                            DbMethod.UpdateIntoClassification_Result(curParam, CommonData.ProgSetting.Version.ToString(), EndSubLayers);
+                            DbMethod.UpdateIntoClassification_Result(curParam, EndSubLayers);
                         }
                         else
-                            DbMethod.ClearClassificationResult(curParam, !layerClass.IsNullOrEmpty(), CommonData.ProgSetting.Version.ToString());
+                            DbMethod.ClearClassificationResult(curParam, !layerClass.IsNullOrEmpty());
                     }
                 }
                 SplashWaitForm.Close();

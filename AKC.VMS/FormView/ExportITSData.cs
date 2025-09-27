@@ -233,8 +233,7 @@ namespace AKC.VMS.FormView
             btnInit();
             using (var tb = DbMethod.LoadTableClassificatedSearchLotID(new ParamsValue(txtLotID.Text, txtTool.Text, txtRecipeID.Text,
                                                                        txtJobID.Text, "", "",
-                                                                       dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd")), 
-                                                                       CommonData.ProgSetting.Version.ToString()))
+                                                                       dtpStart.Value.ToString("yyyyMMdd"), dtpEnd.Value.ToString("yyyyMMdd"))))
             {
                 dgvClassificatedSearchInfo.DataSource = tb;
             }
@@ -653,7 +652,7 @@ namespace AKC.VMS.FormView
             string recipeID = row.Cells[colsNameClassificated.RecipeID].Value.NullString();
             string jobID = row.Cells[colsNameClassificated.JobID].Value.NullString();
 
-            var ResultbyPanel = DbMethod.GetPanelByLotClassificated(lotID, tool, jobID, CommonData.ProgSetting.Version.ToString());
+            var ResultbyPanel = DbMethod.GetPanelByLotClassificated(lotID, tool, jobID);
             listDataInfor = new List<DataInfor>();
             listDataInforSelected = new List<DataInfor>();
             for (int i = 0; i < ResultbyPanel.Rows.Count; i++)
