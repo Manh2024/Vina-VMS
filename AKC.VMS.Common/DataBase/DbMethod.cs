@@ -107,11 +107,9 @@ namespace AKC.VMS.Common.DataBase
 
             return isAll;
         }
-        public  static DataTable GetMcsPanelInfoLatest(ParamsValue param)
+        public static DataTable GetMcsPanelInfo(ParamsValue param)
         {
-            var side = CommonData.IsTopLayer ? "T" : "B";
-            var layer = CommonData.IsTopLayer ? param.TopLayer : param.BottomLayer;
-            string query = $"select top 1 * from McsPanelInfo where Side = '{side}' and RecipeName = '{param.RecipeID}' and LayerName = '{layer}' order by Date desc, Time desc";
+            string query = $"select top 1 * from McsPanelInfo where Date = '{param.Date}' and Time = '{param.Time}'";
             return DbExecute.ExcuteQueryTable(query);
         }
         public static bool UpdateProgSetting(string paramName, string value)

@@ -92,7 +92,7 @@ namespace AKC.VMS.Common.Tool
                 string smsFolder = "";
                 string imagePath = "";
 
-                var tbMcsPanelInfo = DbMethod.GetMcsPanelInfoLatest(param);
+                var tbMcsPanelInfo = DbMethod.GetMcsPanelInfo(param);
                 if (!tbMcsPanelInfo.IsNullOrEmpty())
                 {
                     var rowMcsPanelInfo = tbMcsPanelInfo.Rows[0];

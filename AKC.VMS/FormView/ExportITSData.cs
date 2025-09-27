@@ -105,7 +105,7 @@ namespace AKC.VMS.FormView
                 string panelBarcode = "";
                 string userText = "";
                 bool isAll = false;
-                var tbMcsPanelInfo = DbMethod.GetMcsPanelInfoLatest(param);
+                var tbMcsPanelInfo = DbMethod.GetMcsPanelInfo(param);
                 if (!tbMcsPanelInfo.IsNullOrEmpty())
                 {
                     var rowMcsPanelInfo = tbMcsPanelInfo.Rows[0];
