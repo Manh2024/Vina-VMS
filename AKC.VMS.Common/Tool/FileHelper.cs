@@ -53,10 +53,10 @@ namespace AKC.VMS.Common.Tool
                 string state;
                 state = CommonData.IsTopLayer ? "T" : "B";
                 //path file để lưu dữ liệu           
-                string classification_pathfile = Path.Combine(folderSave, state + "Classificate.11");
-                string Result_pathfile = Path.Combine(folderSave, state + "Result.11");
-                string ITS_pathfile = Path.Combine(folderSave, state + "ITS.11");
-                string Report_pathfile = Path.Combine(folderSave, state + "Report.11");
+                string classification_pathfile = Path.Combine(folderSave, state + $"Classificate_{param.Time}.11");
+                string Result_pathfile = Path.Combine(folderSave, state + $"Result_{param.Time}.11");
+                string ITS_pathfile = Path.Combine(folderSave, state + $"ITS_{param.Time}.11");
+                string Report_pathfile = Path.Combine(folderSave, state + $"Report_{param.Time}.11");
 
                 #region Write Classification File
                 var groupedByDefectCode = from r in tbHoleNG.AsEnumerable()

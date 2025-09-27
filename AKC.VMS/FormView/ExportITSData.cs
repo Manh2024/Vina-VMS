@@ -20,6 +20,7 @@ using Aspose.Cells.Charts;
 using System.Threading;
 using System.Drawing.Imaging;
 using SkiaSharp;
+using System.Collections;
 
 namespace AKC.VMS.FormView
 {
@@ -34,17 +35,12 @@ namespace AKC.VMS.FormView
         DataTable classtableBottom = new DataTable();
         DataTable reportttableTop = new DataTable();
         DataTable reportttableBottom = new DataTable();
-        string TopInspectionEnd = "NO";
+
         string TopClassificationEnd = "NO";
-        string BottomInspectionEnd = "NO";
         string BottomClassificationEnd = "NO";
-        string sidetop;
-        string sidebottom;
-        string resultfileTop;
         string ClassfileTop;
         string ITSfileTop;
         string ReportfileTop;
-        string resultfileBottom;
         string ClassfileBottom;
         string ITSfileBottom;
         string ReportfileBottom;
@@ -54,8 +50,9 @@ namespace AKC.VMS.FormView
         private bool gridChklag = false;
         string ITSFileTopOnSV;
         string ITSFileBottomOnSV;
+
+        bool isCombineFileITS = false;
         List<string> fileCSVs = new List<string>(); // Lưu trữ d/s file ITS
-        //string[] fileCSVs = new string[] { }; // Lưu trữ d/s file ITS
 
         public class DataInfor
         {
@@ -78,25 +75,26 @@ namespace AKC.VMS.FormView
                 Layer_Top = param.TopLayer;
                 Layer_Bottom = param.BottomLayer;
                 Date = param.Date;
+                Time = param.Time;
                 if (End_Top == "End")
                 {
                     CommonData.IsTopLayer = true;
                     var inspFolderPath = CommonMethod.GetPathInspFolder(param);
-                    Result_path_Top = Path.Combine(inspFolderPath, "TResult.11");
-                    Classificate_path_Top = Path.Combine(inspFolderPath, "TClassificate.11");
+                    Result_path_Top = Path.Combine(inspFolderPath, $"TResult_{Time}.11");
+                    Classificate_path_Top = Path.Combine(inspFolderPath, $"TClassificate_{Time}.11");
                     ITS_path_Top = GetSMS_FilePath(param);
-                    Report_path_Top = Path.Combine(inspFolderPath, "TReport.11");
-                    ITS_path_Top_SV = Path.Combine(inspFolderPath, "TITS.11");
+                    Report_path_Top = Path.Combine(inspFolderPath, $"TReport_{Time}.11");
+                    ITS_path_Top_SV = Path.Combine(inspFolderPath, $"TITS_{Time}.11");
                 }
                 if (End_Bottom == "End")
                 {
                     CommonData.IsTopLayer = false;
                     var inspFolderPath = CommonMethod.GetPathInspFolder(param);
-                    Result_path_Bottom = Path.Combine(inspFolderPath, "BResult.11");
-                    Classificate_path_Bottom = Path.Combine(inspFolderPath, "BClassificate.11");
+                    Result_path_Bottom = Path.Combine(inspFolderPath, $"BResult_{Time}.11");
+                    Classificate_path_Bottom = Path.Combine(inspFolderPath, $"BClassificate_{Time}.11");
                     ITS_path_Bottom = GetSMS_FilePath(param);
-                    Report_path_Bottom = Path.Combine(inspFolderPath, "BReport.11");
-                    ITS_path_Bottom_SV = Path.Combine(inspFolderPath, "BITS.11");
+                    Report_path_Bottom = Path.Combine(inspFolderPath, $"BReport_{Time}.11");
+                    ITS_path_Bottom_SV = Path.Combine(inspFolderPath, $"BITS_{Time}.11");
                 }
             }
             public string GetSMS_FilePath(ParamsValue param)
@@ -137,6 +135,7 @@ namespace AKC.VMS.FormView
             public string ITS_path_Bottom { set; get; }
             public string End_Top { set; get; }
             public string End_Bottom { set; get; }
+            public string Time { set; get; }
             public string Layer_Top { set; get; }
             public string Layer_Bottom { set; get; }
             public string PanelNo { set; get; }
@@ -145,6 +144,7 @@ namespace AKC.VMS.FormView
             public string ITS_path_Bottom_SV { set; get; }
         }
         List<DataInfor> listDataInfor;
+        List<DataInfor> listDataInforSelected;
         public class LayerOverAll
         {
             public LayerOverAll(int TotalUnit = 0, int TotalUnitDefect = 0, double YeildTotalUnit = 0, int TotalStrip = 0, int TotalStripDefect = 0, double YeildTotalStrip = 0, int TotalPanelDefect = 0, int TotalDefect = 0, Dictionary<string, int> DefectbyCode = null)
@@ -205,6 +205,7 @@ namespace AKC.VMS.FormView
             btnBottomReport.Enabled = false;
             btnExportTopIts.Enabled = false;
             btnExportBottomIts.Enabled = false;
+            //cbHeader.Checked = false;
             topITStable.Clear();
             botITStable.Clear();
             classtableTop.Clear();
@@ -267,7 +268,6 @@ namespace AKC.VMS.FormView
             CreateDataTable(dgvBottomClass, tbClassStatusInfor, classtableBottom);
             CreateDataTable(dgvTopITSReport, tbtopITSinfor, topITStable);
             CreateDataTable(dgvbotITSReport, tbbotITSinfor, botITStable);
-            gdvworkPanelInfor.CellPainting += gdvworkPanelInfor_CellPainting;
         }
 
         private void CreateDataTable(DataGridViewCustom dgv, object a, DataTable dataTable)
@@ -484,34 +484,34 @@ namespace AKC.VMS.FormView
         {
             try
             {
-                ITSfileTop = listDataInfor[gdvworkPanelInfor.CurrentRow.Index].ITS_path_Top;
-                ITSFileTopOnSV = listDataInfor[gdvworkPanelInfor.CurrentRow.Index].ITS_path_Top_SV;
-                fileCSVs.Clear();
                 string destFolder = Path.GetDirectoryName(ITSfileTop);
                 if (!Directory.Exists(destFolder))
                 {
                     Directory.CreateDirectory(destFolder);
                 }
 
-                // Check xem có bao nhiêu panel được chọn để lấy danh sách file ITS tương ứng *************
-                if (gdvworkPanelInfor.Rows.Count > 0)
+                if (isCombineFileITS)
                 {
-                    for(int i=0;i< gdvworkPanelInfor.Rows.Count; i++)
+                    fileCSVs.Clear();
+                    // Check xem có bao nhiêu panel được chọn để lấy danh sách file ITS tương ứng *************
+                    if (gdvworkPanelInfor.Rows.Count > 0)
                     {
-                        if(Boolean.Parse(gdvworkPanelInfor.Rows[i].Cells[0].Value.ToString()))
+                        for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
                         {
-                            ITSfileTop = listDataInfor[i].ITS_path_Top;
-                            fileCSVs.Add(ITSfileTop);
+                            if (Boolean.Parse(gdvworkPanelInfor.Rows[i].Cells[0].Value.ToString()))
+                            {
+                                ITSfileTop = listDataInfor[i].ITS_path_Top;
+                                fileCSVs.Add(ITSfileTop);
+                            }
                         }
                     }
+                    if ((CommonData.ProgSetting.PathItsDownload != null) && (fileCSVs.Count > 1))
+                    {
+                        CommonMethod.CombineCSV(fileCSVs, CommonData.ProgSetting.PathItsDownload + "\\ITS_Combine.csv");
+                        MessageBox.Show("ITS files combined! -->" + CommonData.ProgSetting.PathItsDownload);
+                    }
+                    // ****************************************************************************************
                 }
-                if ((CommonData.ProgSetting.PathItsDownload != null) && (fileCSVs.Count>1))
-                {
-                    CommonMethod.CombineCSV(fileCSVs, CommonData.ProgSetting.PathItsDownload + "\\ITS_Combine.csv");
-                    MessageBox.Show("ITS files combined! -->" + CommonData.ProgSetting.PathItsDownload);
-                }
-
-                // ****************************************************************************************
 
                 File.Copy(ITSFileTopOnSV, ITSfileTop, true);
                 Process.Start(Path.GetDirectoryName(ITSfileTop));
@@ -631,9 +631,9 @@ namespace AKC.VMS.FormView
 
         }
 
-        SubLayer currentSubLayer = SubLayer.T;
-
         //xây dựng kiểu dữ liệu listData
+        // Xong giai đoạn load
+        bool isLoadDgvWorkPanelInfor = false;
         private void dgvClassificatedSearchInfo_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)/////////////////////////
         {
             dataTable.Clear();
@@ -655,6 +655,7 @@ namespace AKC.VMS.FormView
 
             var ResultbyPanel = DbMethod.GetPanelByLotClassificated(lotID, tool, jobID, CommonData.ProgSetting.Version.ToString());
             listDataInfor = new List<DataInfor>();
+            listDataInforSelected = new List<DataInfor>();
             for (int i = 0; i < ResultbyPanel.Rows.Count; i++)
             {
                 string date = ResultbyPanel.Rows[i]["HDate"].ToString();
@@ -663,9 +664,18 @@ namespace AKC.VMS.FormView
                 var panel = ResultbyPanel.Rows[i]["PanelNo"].ToString();
                 var endTop = ResultbyPanel.Rows[i]["End_Top"].ToString();
                 var endBottom = ResultbyPanel.Rows[i]["End_Bottom"].ToString();
+                var time = ResultbyPanel.Rows[i]["HTime"].ToString();
+                if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+                {
+                    var endSubLayer = ResultbyPanel.Rows[i]["End_SubLayer"].ToString();
+                    if (endSubLayer == "T") currentSubLayer = SubLayer.T;
+                    else if (endSubLayer == "W") currentSubLayer = SubLayer.W;
+                    else if (endSubLayer == "B") currentSubLayer= SubLayer.B;
+                }
 
                 ParamsValue curParam = new ParamsValue();
                 curParam.Date = date;
+                curParam.Time = time;
                 curParam.Tool = tool;
                 curParam.RecipeID = recipeID;
                 curParam.JobID = jobID;
@@ -683,20 +693,8 @@ namespace AKC.VMS.FormView
             txt_RecipeID.Text = recipeID;
             txt_LotID.Text = lotID;
             LoadFileToGridview(gdvworkPanelInfor, listDataInfor);
+            UpdateDataGridView_TotalTopBottom(gdvworkPanelInfor);
             SplashWaitForm.Close();
-        }
-        private void ChangelistDataInforSublayer(SubLayer subLayer)
-        {
-            if (listDataInfor == null || listDataInfor.Count == 0)
-                return;
-
-            for (int i = 0; i < listDataInfor.Count; i++)
-            {
-                var param = listDataInfor[i].GetConfigDataInfo();
-                param.SubLayer = subLayer;
-                listDataInfor[i].ChangeConfigDataInfor(param);
-            }
-            LoadFileToGridview(gdvworkPanelInfor, listDataInfor);
         }
         private List<string> CombineItsTopBottom(List<string> itsTop, List<string> itsBottom)//combine Top and Bottom
         {
@@ -829,84 +827,204 @@ namespace AKC.VMS.FormView
         }
         private void LoadFileToGridview(DataGridViewCustom gdvInfor, List<DataInfor> listDataInfor)
         {
+            isLoadDgvWorkPanelInfor = false;
+            gdvInfor.Rows.Clear();
+
+            int k = 0;
+            // Group by Panel
+            var grouped = listDataInfor
+                .GroupBy(d => d.PanelNo)
+                .Select(g => g.First())
+                .ToList();
+
+            foreach (var panelItem in grouped)
+            {
+                List<string> dates = new List<string>();
+                // Date
+                if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+                {
+                    int index_selected = cbSubLayerTGV.SelectedIndex;
+                    currentSubLayer = (SubLayer)index_selected;
+                    dates = listDataInfor.Where(x => x.PanelNo == panelItem.PanelNo &&
+                                                     x.GetConfigDataInfo().SubLayer == currentSubLayer)
+                                         .Select(x => DateTime.ParseExact(x.Date, "yyyyMMdd", null)
+                                                              .ToString("yyyy-MM-dd"))
+                                         .Distinct()
+                                         .ToList();
+                }
+                else
+                    dates = listDataInfor.Where(x => x.PanelNo == panelItem.PanelNo)
+                                         .Select(x => DateTime.ParseExact(x.Date, "yyyyMMdd", null)
+                                                              .ToString("yyyy-MM-dd"))
+                                         .Distinct()
+                                         .ToList();
+
+                if (dates.Count == 0) continue;
+
+                gdvInfor.Rows.Add();
+
+                // Panel No
+                gdvInfor.Rows[k].Cells[PanelNo.Index].Value = panelItem.PanelNo;
+
+
+                ((DataGridViewComboBoxCell)gdvInfor.Rows[k].Cells[Date.Index]).DataSource = dates;
+                gdvInfor.Rows[k].Cells[Date.Index].Value = dates.FirstOrDefault();
+
+                var date = DateTime.ParseExact(dates.FirstOrDefault(), "yyyy-MM-dd", null)
+                                                  .ToString("yyyyMMdd");
+                // Time
+                var times = listDataInfor
+                    .Where(x => x.PanelNo == panelItem.PanelNo &&
+                                x.Date == date)
+                    .Select(x => DateTime.ParseExact(x.Time, "HHmmss", null)
+                                .ToString("HH:mm:ss"))
+                    .ToList();
+
+                ((DataGridViewComboBoxCell)gdvInfor.Rows[k].Cells[Time.Index]).DataSource = times;
+                gdvInfor.Rows[k].Cells[Time.Index].Value = times.FirstOrDefault();
+
+                var time = DateTime.ParseExact(times.FirstOrDefault(), "HH:mm:ss", null)
+                                  .ToString("HHmmss");
+                var data = listDataInfor
+                    .Where(x => x.PanelNo == panelItem.PanelNo &&
+                                x.Date == date &&
+                                x.Time == time)
+                    .FirstOrDefault();
+
+                UpdateRowDgvWorkPanelInfor(gdvInfor.Rows[k++], data);
+            }
+            
+            if (k == 0)
+                MessageBox.Show("Data not found! Please check the ITS path setting or check the connection to the server.");
+            else
+                isLoadDgvWorkPanelInfor = true;
+        }
+        private void UpdateRowDgvWorkPanelInfor(DataGridViewRow row, DataInfor data)
+        {
+            if (File.Exists(data.ITS_path_Bottom_SV) || File.Exists(data.ITS_path_Top_SV))
+            {
+                List<string> sideResultTop = new List<string>();
+                List<string> sideResultBottom = new List<string>();
+                List<string> itsTop = new List<string>();
+                List<string> itsBottom = new List<string>();
+                if (data.End_Top == "End")
+                {
+                    TopClassificationEnd = "End";
+                    try
+                    {
+                        var linesTop = File.ReadAllLines(data.Result_path_Top);
+                        var linesITSTop = File.ReadAllLines(data.ITS_path_Top_SV);
+                        sideResultTop = new List<string>(linesTop);
+                        itsTop = new List<string>(linesITSTop);
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+                }
+                else
+                {
+                    TopClassificationEnd = "No";
+                }
+                if (data.End_Bottom == "End")
+                {
+                    BottomClassificationEnd = "End";
+                    try
+                    {
+                        var linesBottom = File.ReadAllLines(data.Result_path_Bottom);
+                        var linesITSBottom = File.ReadAllLines(data.ITS_path_Bottom_SV);
+                        sideResultBottom = new List<string>(linesBottom);
+                        itsBottom = new List<string>(linesITSBottom);
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+                }
+                else
+                {
+                    BottomClassificationEnd = "No";
+                }
+
+                // gộp 2 file ở đây
+                var sideResult = CombineTopBottomResult(sideResultTop, sideResultBottom, itsTop, itsBottom);
+                //gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0].Split(',').Last();
+                row.Cells[Top_Classification_End.Index].Value = TopClassificationEnd;
+                row.Cells[BTM_Classification_End.Index].Value = BottomClassificationEnd;
+                row.Cells[Total_Unit.Index].Value = sideResult[1].Split(',').Last();
+                row.Cells[Defect_Unit.Index].Value = sideResult[2].Split(',').Last();
+                row.Cells[Yeild_Unit.Index].Value = sideResult[3].Split(',').Last();
+                row.Cells[Total_Strip.Index].Value = sideResult[4].Split(',').Last();
+                row.Cells[Defect_Strip.Index].Value = sideResult[5].Split(',').Last();
+                row.Cells[Yeild_Strip.Index].Value = sideResult[6].Split(',').Last();
+                row.Cells[Defect_Panel.Index].Value = sideResult[7].Split(',').Last();
+                row.Cells[chk.Index].Value = false;
+
+                DataGridViewCellStyle style = new DataGridViewCellStyle();
+                style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                foreach (DataGridViewCell cell in row.Cells)
+                {
+                    cell.Style = style;
+                }
+            }
+            else
+            {
+                MessageBox.Show("ITS File Path not Exist! Please classificate again!");
+            }
+        }
+        private void UpdateDataGridView_TotalTopBottom(DataGridView dgvWorkPanelInfor)
+        {
             int topDefectStrip = 0;
             int topDefectUnit = 0;
             int botDefectStrip = 0;
             int botDefectUnit = 0;
             int countTop = 0;
             int countBot = 0;
-            TotalUnit = 0;
-            TotalStrip = 0;
+            //TotalUnit = 0;
+            //TotalStrip = 0;
             TopLayer = new List<string>();
             BottomLayer = new List<string>();
             TopLayerOverAll = new LayerOverAll();
             BottomLayerOverAll = new LayerOverAll();
-            gdvInfor.Rows.Clear();
             dgvtotalInfor.Rows.Clear();
             dgvbotInfor.Rows.Clear();
-            string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + @"\Template\";
-            if (!Directory.Exists(documentsPath))
+
+            for (int i = 0; i < dgvWorkPanelInfor.Rows.Count; i++)
             {
-                Directory.CreateDirectory(documentsPath);
-            }
-            int k = 0;
-            foreach (var data in listDataInfor)
-            {
+                var data = ConvertRowDgvWorkPanelInfo2DataInfo(dgvWorkPanelInfor.Rows[i]);
                 if (File.Exists(data.ITS_path_Bottom_SV) || File.Exists(data.ITS_path_Top_SV))
                 {
-
-
                     List<string> sideResultTop = new List<string>();
                     List<string> sideResultBottom = new List<string>();
                     List<string> itsTop = new List<string>();
                     List<string> itsBottom = new List<string>();
                     if (data.End_Top == "End")
                     {
-                        TopInspectionEnd = "End";
-                        TopClassificationEnd = "End";
                         countTop = countTop + 1;
-                        string tempFile = Path.Combine(documentsPath, @"tempT.csv");
                         try
                         {
                             var linesTop = File.ReadAllLines(data.Result_path_Top);
-                            File.Copy(data.ITS_path_Top_SV, tempFile, true);
-                            var linesITSTop = File.ReadAllLines(tempFile);
-                            sideResultTop = new List<string>(linesTop);
-                            itsTop = new List<string>(linesITSTop);
+                            var linesITSTop = File.ReadAllLines(data.ITS_path_Top_SV);
+                            //sideResultTop = new List<string>(linesTop);
+                            //itsTop = new List<string>(linesITSTop);
                             TopLayer = TopLayer.Concat(linesITSTop).ToList();
                             topDefectStrip = topDefectStrip + int.Parse(linesTop[5].Split(',').Last());
                             topDefectUnit = topDefectUnit + int.Parse(linesTop[2].Split(',').Last());
                         }
                         catch (Exception ex)
                         {
-                        }
-                        finally
-                        {
-                            if (File.Exists(tempFile))
-                            {
-                                File.Delete(tempFile);
-                            }
-                        }
 
-                    }
-                    else
-                    {
-                        TopInspectionEnd = "No";
-                        TopClassificationEnd = "No";
+                        }
                     }
                     if (data.End_Bottom == "End")
                     {
-                        BottomInspectionEnd = "End";
-                        BottomClassificationEnd = "End";
                         countBot = countBot + 1;
-                        string tempFile = Path.Combine(documentsPath, @"tempB.csv");
                         try
                         {
                             var linesBottom = File.ReadAllLines(data.Result_path_Bottom);
-                            File.Copy(data.ITS_path_Bottom_SV, tempFile, true);
-                            var linesITSBottom = File.ReadAllLines(tempFile);
-                            sideResultBottom = new List<string>(linesBottom);
-                            itsBottom = new List<string>(linesITSBottom);
+                            var linesITSBottom = File.ReadAllLines(data.ITS_path_Bottom_SV);
+                            //sideResultBottom = new List<string>(linesBottom);
+                            //itsBottom = new List<string>(linesITSBottom);
                             BottomLayer = BottomLayer.Concat(linesITSBottom).ToList();
                             botDefectStrip = botDefectStrip + int.Parse(linesBottom[5].Split(',').Last());
                             botDefectUnit = botDefectUnit + int.Parse(linesBottom[2].Split(',').Last());
@@ -915,56 +1033,11 @@ namespace AKC.VMS.FormView
                         {
 
                         }
-                        finally
-                        {
-                            if (File.Exists(tempFile))
-                            {
-                                File.Delete(tempFile);
-                            }
-                        }
                     }
-                    else
-                    {
-                        BottomInspectionEnd = "No";
-                        BottomClassificationEnd = "No";
-                    }
-
-                    gdvInfor.Rows.Add();
-
-                    // gộp 2 file ở đây
-                    var sideResult = CombineTopBottomResult(sideResultTop, sideResultBottom, itsTop, itsBottom);
-                    gdvInfor.Rows[k].Cells["PanelNo"].Value = sideResult[0].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["Top_Classification_End"].Value = TopClassificationEnd;
-                    gdvInfor.Rows[k].Cells["Top_Inspection_End"].Value = TopInspectionEnd;
-                    gdvInfor.Rows[k].Cells["BTM_Classification_End"].Value = BottomClassificationEnd;
-                    gdvInfor.Rows[k].Cells["BTM_Inspection_End"].Value = BottomInspectionEnd;
-                    gdvInfor.Rows[k].Cells["Total_Unit"].Value = sideResult[1].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["Defect_Unit"].Value = sideResult[2].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["Yeild_Unit"].Value = sideResult[3].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["Total_Strip"].Value = sideResult[4].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["Defect_Strip"].Value = sideResult[5].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["Yeild_Strip"].Value = sideResult[6].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["Defect_Panel"].Value = sideResult[7].Split(',').Last();
-                    gdvInfor.Rows[k].Cells["chk"].Value = false;
-                    gdvInfor.Rows[k].Cells["Date"].Value = data.Date;
-
-                    DataGridViewCellStyle style = new DataGridViewCellStyle();
-                    style.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                    foreach (DataGridViewCell cell in gdvInfor.Rows[k].Cells)
-                    {
-                        cell.Style = style;
-                    }
-                    k = k + 1;
+                    //CombineTopBottomResult(sideResultTop, sideResultBottom, itsTop, itsBottom);
                 }
-                /*else
-                {
-                    MessageBox.Show("ITS File Path not Exist! Please classificate again!");
-                }*/
             }
-            if (k == 0)
-            {
-                MessageBox.Show("Data not found! Please check the ITS path setting or check the connection to the server.");
-            }
+
             top_tbDefectDetail = new ProductTable();
             bot_tbDefectDetail = new ProductTable();
 
@@ -972,7 +1045,6 @@ namespace AKC.VMS.FormView
             BottomLayerOverAll = TopBotLayerOverAll(BottomLayer, bot_tbDefectDetail, botDefectStrip, botDefectUnit, countBot);
             UpdateItemOverAllTopBot(TopLayerOverAll, "", dgvtotalInfor);
             UpdateItemOverAllTopBot(BottomLayerOverAll, "B_", dgvbotInfor);
-
         }
         private void UpdateItemOverAllTopBot(LayerOverAll layeroverall, string TopBot, DataGridViewCustom dgv)
         {
@@ -992,49 +1064,50 @@ namespace AKC.VMS.FormView
         private void gdvworkPanelInfor_CellClick(object sender, DataGridViewCellEventArgs e)//click dòng dữ liệu
         {
             if (e.RowIndex < 0) return;
+            if (e.ColumnIndex == chk.Index) return;
+            if (!isCombineFileITS)
+            {
+                for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
+                {
+                    gdvworkPanelInfor.Rows[i].Cells[chk.Index].Value = false;
+                }
+            }
             btnTopReport.Enabled = true;
             btnTopClassification.Enabled = true;
             var row = gdvworkPanelInfor.Rows[e.RowIndex];
             btnInit();
             SplashWaitForm.Show();
-            for (int i = 0; i < listDataInfor.Count; i++)
+
+            var Current_DataInfor = ConvertRowDgvWorkPanelInfo2DataInfo(row);
+            ClassfileTop = Current_DataInfor.Classificate_path_Top;
+            ClassfileBottom = Current_DataInfor.Classificate_path_Bottom;
+            ITSfileTop = Current_DataInfor.ITS_path_Top;
+            ITSfileBottom = Current_DataInfor.ITS_path_Bottom;
+            ITSFileBottomOnSV = Current_DataInfor.ITS_path_Bottom_SV;
+            ITSFileTopOnSV = Current_DataInfor.ITS_path_Top_SV;
+            ReportfileTop = Current_DataInfor.Report_path_Top;
+            ReportfileBottom = Current_DataInfor.Report_path_Bottom;
+            LayerTop = Current_DataInfor.Layer_Top;
+            LayerBottom = Current_DataInfor.Layer_Bottom;
+            Panel = Current_DataInfor.PanelNo;
+            if (Current_DataInfor.End_Top == "End")
             {
-                if (listDataInfor[i].PanelNo == row.Cells["PanelNo"].Value.NullString() && listDataInfor[i].Date == row.Cells["Date"].Value.NullString())
-                {
-                    ClassfileTop = listDataInfor[i].Classificate_path_Top;
-                    ClassfileBottom = listDataInfor[i].Classificate_path_Bottom;
-                    ITSfileTop = listDataInfor[i].ITS_path_Top;
-                    ITSfileBottom = listDataInfor[i].ITS_path_Bottom;
-                    ITSFileBottomOnSV = listDataInfor[i].ITS_path_Bottom_SV;
-                    ITSFileTopOnSV = listDataInfor[i].ITS_path_Top_SV;
-                    ReportfileTop = listDataInfor[i].Report_path_Top;
-                    ReportfileBottom = listDataInfor[i].Report_path_Bottom;
-                    sidetop = listDataInfor[i].End_Top;
-                    sidebottom = listDataInfor[i].End_Bottom;
-                    LayerTop = listDataInfor[i].Layer_Top;
-                    LayerBottom = listDataInfor[i].Layer_Bottom;
-                    Panel = listDataInfor[i].PanelNo;
-                    if (listDataInfor[i].End_Top == "End")
-                    {
-                        btnExportTopIts.Enabled = true;
-                        btnTopReport.Enabled = true;
-                        btnTopClassification.Enabled = true;
-                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Top_SV, topITStable, true, chkAddHeader.Checked);
-                        LoadCsvToDataTable(listDataInfor[i].Report_path_Top, reportttableTop, false, chkAddHeader.Checked);
-                        LoadCsvToDataTable(listDataInfor[i].Classificate_path_Top, classtableTop, true, chkAddHeader.Checked);
+                btnExportTopIts.Enabled = true;
+                btnTopReport.Enabled = true;
+                btnTopClassification.Enabled = true;
+                LoadCsvToDataTable(Current_DataInfor.ITS_path_Top_SV, topITStable, true, chkAddHeader.Checked);
+                LoadCsvToDataTable(Current_DataInfor.Report_path_Top, reportttableTop, false, chkAddHeader.Checked);
+                LoadCsvToDataTable(Current_DataInfor.Classificate_path_Top, classtableTop, true, chkAddHeader.Checked);
 
-                    }
-                    if (listDataInfor[i].End_Bottom == "End")
-                    {
-                        btnExportBottomIts.Enabled = true;
-                        btnBottomReport.Enabled = true;
-                        btnBottomClassification.Enabled = true;
-                        LoadCsvToDataTable(listDataInfor[i].ITS_path_Bottom_SV, botITStable, true, chkAddHeader.Checked);
-                        LoadCsvToDataTable(listDataInfor[i].Report_path_Bottom, reportttableBottom, false, chkAddHeader.Checked);
-                        LoadCsvToDataTable(listDataInfor[i].Classificate_path_Bottom, classtableBottom, true, chkAddHeader.Checked);
-                    }
-                }
-
+            }
+            if (Current_DataInfor.End_Bottom == "End")
+            {
+                btnExportBottomIts.Enabled = true;
+                btnBottomReport.Enabled = true;
+                btnBottomClassification.Enabled = true;
+                LoadCsvToDataTable(Current_DataInfor.ITS_path_Bottom_SV, botITStable, true, chkAddHeader.Checked);
+                LoadCsvToDataTable(Current_DataInfor.Report_path_Bottom, reportttableBottom, false, chkAddHeader.Checked);
+                LoadCsvToDataTable(Current_DataInfor.Classificate_path_Bottom, classtableBottom, true, chkAddHeader.Checked);
             }
             SplashWaitForm.Close();
 
@@ -1055,37 +1128,50 @@ namespace AKC.VMS.FormView
                 pt.X += offsetx;
                 pt.Y += offsety;
 
-                System.Windows.Forms.CheckBox cb = new System.Windows.Forms.CheckBox();
-                cb.Size = new Size(nChkBoxWidth, nChkBoxHeight);
-                cb.Location = pt;
-                cb.CheckedChanged += new EventHandler(gridtPanelResultList_HeaderCheckedChanged);
+                cbHeader.Size = new Size(nChkBoxWidth, nChkBoxHeight);
+                cbHeader.Location = pt;
+                cbHeader.CheckedChanged += new EventHandler(gridtPanelResultList_HeaderCheckedChanged);
 
-                ((DataGridView)sender).Controls.Add(cb);
                 gridChklag = true;
                 e.Handled = true;
             }
         }
         private void gridtPanelResultList_HeaderCheckedChanged(object sender, EventArgs e)//chekc vào dòng muốn lấy dữ liệu
         {
+            if (listDataInforSelected != null) listDataInforSelected.Clear();
             foreach (DataGridViewRow row in gdvworkPanelInfor.Rows)
             {
-                row.Cells["chk"].Value = ((System.Windows.Forms.CheckBox)sender).Checked;
+                var check = ((System.Windows.Forms.CheckBox)sender).Checked;
+                row.Cells[chk.Index].Value = check;
+                var data = ConvertRowDgvWorkPanelInfo2DataInfo(row);
+                if (check) listDataInforSelected.Add(data);
+                else listDataInforSelected.Remove(data);
             }
         }
         private void gdvworkPanelInfor_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
-        {
+        {   
             if (e.RowIndex < 0)
             {
                 return;
             }
 
-            if (e.ColumnIndex == 0)
+            if (e.ColumnIndex == chk.Index)
             {
                 DataGridViewCell cell = gdvworkPanelInfor.Rows[e.RowIndex].Cells[e.ColumnIndex];
                 bool currentValue = cell.Value != null && (bool)cell.Value;
-                cell.Value = !currentValue;   
+                cell.Value = !currentValue;
+                var data = ConvertRowDgvWorkPanelInfo2DataInfo(gdvworkPanelInfor.Rows[e.RowIndex]);
+                btnInit();
+                if ((bool)cell.Value) listDataInforSelected.Add(data);
+                else listDataInforSelected.Remove(data);
+
+                bool[] checkboxValues = gdvworkPanelInfor.Rows.Cast<DataGridViewRow>()
+                                                              .Where(row => !row.IsNewRow)
+                                                              .Select(row => Convert.ToBoolean(row.Cells[chk.Index].Value))
+                                                              .ToArray();
+                cbHeader.Checked = checkboxValues.All(x => x);
             }
-            btnExportTopIts.Enabled = true; // Hiển thị button để cho phép combine ITS files
+            //btnExportTopIts.Enabled = true; // Hiển thị button để cho phép combine ITS files
         }
 
         private void btITSReport_Click(object sender, EventArgs e)
@@ -1124,7 +1210,7 @@ namespace AKC.VMS.FormView
                     return;
                 }
             }
-            //_HoleClassificationStatus         
+            //_HoleClassificationStatus
             bool hasError = false;
             string path = Path.Combine(CommonData.ProgSetting.PathItsDownload, txt_LotID.Text);
             Directory.CreateDirectory(path);
@@ -1226,15 +1312,7 @@ namespace AKC.VMS.FormView
 
         private async void btClassifiicateReport_Click(object sender, EventArgs e)
         {
-            List<string> slPanle = new List<string>();
-            for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
-            {
-                if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
-                {
-                    slPanle.Add(gdvworkPanelInfor.Rows[i].Cells["PanelNo"].Value.ToString());
-                }
-            }
-            if (slPanle.Count <= 0)
+            if (listDataInforSelected.Count == 0)
             {
                 MessageBox.Show("Please select the data to generate the report!");
                 return;
@@ -1248,90 +1326,104 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)
             {
                 path = folderPicker.ResultPath;
-                foreach (var element in listDataInfor)
+                foreach (var element in listDataInforSelected)
                 {
-                    if (slPanle.Contains(element.PanelNo))
+                    // Export File ...HoleClassificationStatus.csv
+                    foreach (var side in new[] {"Top", "Bottom"})
                     {
-                        // Export File ...HoleClassificationStatus.csv
-                        foreach (var side in new[] {"Top", "Bottom"})
+                        var isEnd = side == "Bottom" ? element.End_Bottom == "End" : element.End_Top == "End";
+                        if (!isEnd) continue;
+
+                        string layer = side == "Bottom" ? element.Layer_Bottom : element.Layer_Top;
+                        string classifyPath = side == "Bottom" ? element.Classificate_path_Bottom : element.Classificate_path_Top;
+                        string fileSuffix = side == "Bottom" ? "BHoleClassificationStatus.csv" : "THoleClassificationStatus.csv";
+
+                        string nameFileSave = $"{txtModel.Text}_{txt_LotID.Text}_{element.PanelNo}_{layer}_{element.Date}_{fileSuffix}";
+                        var path_des = Path.Combine(path, nameFileSave);
+
+                        try
                         {
-                            var isEnd = side == "Bottom" ? element.End_Bottom == "End" : element.End_Top == "End";
-                            if (!isEnd) continue;
-
-                            string layer = side == "Bottom" ? element.Layer_Bottom : element.Layer_Top;
-                            string classifyPath = side == "Bottom" ? element.Classificate_path_Bottom : element.Classificate_path_Top;
-                            string fileSuffix = side == "Bottom" ? "BHoleClassificationStatus.csv" : "THoleClassificationStatus.csv";
-
-                            string nameFileSave = $"{txtModel.Text}_{txt_LotID.Text}_{element.PanelNo}_{layer}_{element.Date}_{fileSuffix}";
-                            var path_des = Path.Combine(path, nameFileSave);
-
-                            try
+                            if (chkAddHeader.Checked)
                             {
-                                if (chkAddHeader.Checked)
-                                {
-                                    File.Copy(classifyPath, path_des, true);
-                                }
-                                else
-                                {
-                                    savetoFile(classifyPath, path_des, "Defect Name", "Defect ID");
-                                }
+                                File.Copy(classifyPath, path_des, true);
                             }
-                            catch (Exception ex)
+                            else
                             {
-                                hasError = true;
-                                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                                savetoFile(classifyPath, path_des, "Defect Name", "Defect ID");
                             }
                         }
-
-                        // Meger file TGV
-                        if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+                        catch (Exception ex)
                         {
-                            string selectedSide = null;
-                            if (element.End_Top == "End" && element.End_Bottom == "End")
-                            {
-                                DialogResult ret = MessageBox.Show(
-                                        $"Do you want to Merge TGV at the TOP on Panel {element.PanelNo}",
-                                        "Please Comfirm",
-                                        MessageBoxButtons.YesNo,
-                                        MessageBoxIcon.Question);
+                            hasError = true;
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                        }
+                    }
 
-                                if (ret == DialogResult.Yes)
-                                {
-                                    selectedSide = "Top";
-                                }
-                                else
-                                {
-                                    selectedSide = "Bottom";
-                                }
-                            }
-                            else if (element.End_Top == "End")
+                    // Merge file TGV
+                    if (CommonData.ProgSetting.Version == VmsVersion.TGV)
+                    {
+                        // Check condition to Merge
+                        // Check Have 3 End_subLayer (T/W/B) in Panel -> Merge
+                        var sublayers = listDataInfor
+                                        .Where(x => x.PanelNo == element.PanelNo)
+                                        .Select(x => x.GetConfigDataInfo().SubLayer)
+                                        .Distinct()
+                                        .ToList();
+                        var allSubLayers = Enum.GetValues(typeof(SubLayer)).Cast<SubLayer>().ToList();
+                        bool isAllSubLayer = allSubLayers.All(s => sublayers.Contains(s));
+                        if (!isAllSubLayer)
+                        {
+                            MessageBox.Show($"Panel {element.PanelNo} is not finished classification in {string.Join(", ", allSubLayers.Except(sublayers).Select(x => x.ToString()))} sublayers." +
+                                            $"\nPlease check again.");
+                            ret_merge = false;
+                            continue;
+                        }
+
+                        string selectedSide = null;
+                        if (element.End_Top == "End" && element.End_Bottom == "End")
+                        {
+                            DialogResult ret = MessageBox.Show(
+                                    $"Do you want to Merge TGV at the TOP on Panel {element.PanelNo}",
+                                    "Please Comfirm",
+                                    MessageBoxButtons.YesNo,
+                                    MessageBoxIcon.Question);
+
+                            if (ret == DialogResult.Yes)
                             {
                                 selectedSide = "Top";
                             }
-                            else if (element.End_Bottom == "End")
+                            else
                             {
                                 selectedSide = "Bottom";
                             }
+                        }
+                        else if (element.End_Top == "End")
+                        {
+                            selectedSide = "Top";
+                        }
+                        else if (element.End_Bottom == "End")
+                        {
+                            selectedSide = "Bottom";
+                        }
 
-                            if (selectedSide != null)
+                        if (selectedSide != null)
+                        {
+                            CommonData.IsTopLayer = selectedSide == "Top";
+                            var curParam = new ParamsValue
                             {
-                                CommonData.IsTopLayer = selectedSide == "Top";
-                                var curParam = new ParamsValue
-                                {
-                                    Date = element.Date,
-                                    Tool = txtModel.Text,
-                                    LotID = txt_LotID.Text,
-                                    PanelNo = element.PanelNo
-                                };
-                                if (selectedSide == "Top")
-                                    curParam.TopLayer = element.Layer_Top;
-                                else
-                                    curParam.BottomLayer = element.Layer_Bottom;
+                                Date = element.Date,
+                                Tool = txtModel.Text,
+                                LotID = txt_LotID.Text,
+                                PanelNo = element.PanelNo
+                            };
+                            if (selectedSide == "Top")
+                                curParam.TopLayer = element.Layer_Top;
+                            else
+                                curParam.BottomLayer = element.Layer_Bottom;
 
-                                SplashWaitForm.Show();
-                                ret_merge &= await MergeFileTGVAsync(curParam);
-                                SplashWaitForm.Close();
-                            }
+                            SplashWaitForm.Show();
+                            ret_merge &= await MergeFileTGVAsync(curParam);
+                            SplashWaitForm.Close();
                         }
                     }
                 }
@@ -1353,15 +1445,7 @@ namespace AKC.VMS.FormView
 
         private void btResult_Click(object sender, EventArgs e)
         {
-            List<string> slPanle = new List<string>();
-            for (int i = 0; i < gdvworkPanelInfor.Rows.Count; i++)
-            {
-                if (bool.Parse(gdvworkPanelInfor.Rows[i].Cells["chk"].Value.ToString()))
-                {
-                    slPanle.Add(gdvworkPanelInfor.Rows[i].Cells["PanelNo"].Value.ToString());
-                }
-            }
-            if (slPanle.Count <= 0)
+            if (listDataInforSelected.Count == 0)
             {
                 MessageBox.Show("Please select the data to generate the report!");
                 return;
@@ -1375,43 +1459,38 @@ namespace AKC.VMS.FormView
             if (result == DialogResult.OK)
             {
                 path = folderPicker.ResultPath;
-                foreach (var element in listDataInfor)
+                foreach (var element in listDataInforSelected)
                 {
-                    if (slPanle.Contains(element.PanelNo))
+                    if (element.End_Top == "End")
                     {
-                        if (element.End_Top == "End")
+                        string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + element.PanelNo + "_" + element.Layer_Top + "_" + element.Date + "_TReport.csv";
+                        try
                         {
-                            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + element.PanelNo + "_" + element.Layer_Top + "_" + element.Date + "_TReport.csv";
-                            try
-                            {
-                                var path_des = Path.Combine(path, nameFileSave);
-                                File.Copy(element.Report_path_Top, path_des, true);
+                            var path_des = Path.Combine(path, nameFileSave);
+                            File.Copy(element.Report_path_Top, path_des, true);
 
-                            }
-                            catch (Exception ex)
-                            {
-                                hasError = true;
-                                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-                            }
                         }
-                        if (element.End_Bottom == "End")
+                        catch (Exception ex)
                         {
-                            string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + element.PanelNo + "_" + element.Layer_Bottom + "_" + element.Date + "_BReport.csv";
-                            try
-                            {
-                                var path_des = Path.Combine(path, nameFileSave);
-                                File.Copy(element.Report_path_Bottom, path_des, true);
-
-                            }
-                            catch (Exception ex)
-                            {
-                                hasError = true;
-                                MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
-                            }
+                            hasError = true;
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
                         }
-
                     }
+                    if (element.End_Bottom == "End")
+                    {
+                        string nameFileSave = txtModel.Text + "_" + txt_LotID.Text + "_" + element.PanelNo + "_" + element.Layer_Bottom + "_" + element.Date + "_BReport.csv";
+                        try
+                        {
+                            var path_des = Path.Combine(path, nameFileSave);
+                            File.Copy(element.Report_path_Bottom, path_des, true);
 
+                        }
+                        catch (Exception ex)
+                        {
+                            hasError = true;
+                            MessageBox.Show("Check file err: " + ex.Message + "\r\n" + ex.StackTrace);
+                        }
+                    }
                 }
                 if (!hasError)
                 {
@@ -1517,6 +1596,11 @@ namespace AKC.VMS.FormView
             frmdetailDefect.ShowDialog();
             frmdetailDefect.Focus();
         }
+
+        #region TGV (Merge file)
+        //======================== TGV - Merge File ====================//
+
+        SubLayer currentSubLayer = SubLayer.T;
 
         private List<string> GetListUnitFullPathCSV(ParamsValue curParam)
         {
@@ -2794,8 +2878,13 @@ namespace AKC.VMS.FormView
             int index_selected = cbSubLayerTGV.SelectedIndex;
             currentSubLayer = (SubLayer)index_selected;
             btnInit();
-            ChangelistDataInforSublayer(currentSubLayer);
+            if (listDataInfor == null || listDataInfor.Count == 0)
+                return;
+            LoadFileToGridview(gdvworkPanelInfor, listDataInfor);
+            UpdateDataGridView_TotalTopBottom(gdvworkPanelInfor);
         }
+
+        #endregion
 
         bool bShowSearchClassificated = true;
         private void btnShowSearch_Click(object sender, EventArgs e)
@@ -2811,6 +2900,56 @@ namespace AKC.VMS.FormView
                 pnlSearch.Visible = false;
                 btnShowSearch.IconChar = FontAwesome.Sharp.IconChar.AnglesRight;
             }
+            gridChklag = false;
+        }
+
+        private void gdvworkPanelInfor_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (gdvworkPanelInfor.IsCurrentCellDirty)
+            {
+                gdvworkPanelInfor.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
+
+        private void gdvworkPanelInfor_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (!isLoadDgvWorkPanelInfor) return;
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
+            {
+                if (e.ColumnIndex != Date.Index &&
+                    e.ColumnIndex != Time.Index) return;
+
+                var row = gdvworkPanelInfor.Rows[e.RowIndex];
+                if (e.ColumnIndex == Date.Index)
+                {
+                    var panelNo = row.Cells[PanelNo.Index].Value.NullString();
+                    var date = DateTime.ParseExact(row.Cells[e.ColumnIndex].Value.NullString(), "yyyy-MM-dd", null)
+                              .ToString("yyyyMMdd");
+                    var times = listDataInfor.Where(x => x.PanelNo == panelNo &&
+                                                         x.Date == date)
+                                             .Select(x => DateTime.ParseExact(x.Time, "HHmmss", null)
+                                                                  .ToString("HH:mm:ss"))
+                                             .ToList();
+                    ((DataGridViewComboBoxCell)row.Cells[Time.Index]).DataSource = times;
+                    row.Cells[Time.Index].Value = times.FirstOrDefault();
+                }
+                var data = ConvertRowDgvWorkPanelInfo2DataInfo(row);
+                btnInit();
+                UpdateRowDgvWorkPanelInfor(row, data);
+                UpdateDataGridView_TotalTopBottom(gdvworkPanelInfor);
+            }
+        }
+        private DataInfor ConvertRowDgvWorkPanelInfo2DataInfo(DataGridViewRow RowDgvWorkPanelInfo)
+        {
+            var panelNo = RowDgvWorkPanelInfo.Cells[PanelNo.Index].Value.NullString();
+            var date = DateTime.ParseExact(RowDgvWorkPanelInfo.Cells[Date.Index].Value.NullString(), "yyyy-MM-dd", null)
+                              .ToString("yyyyMMdd");
+            var time = DateTime.ParseExact(RowDgvWorkPanelInfo.Cells[Time.Index].Value.NullString(), "HH:mm:ss", null)
+                                .ToString("HHmmss");
+            return listDataInfor.Where(x => x.PanelNo == panelNo &&
+                                            x.Date == date &&
+                                            x.Time == time)
+                                .FirstOrDefault();
         }
     }
 }

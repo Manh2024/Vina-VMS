@@ -349,7 +349,8 @@ namespace AKC.VMS.Common
                             "End_Bottom$nvarchar(50)",
                             "End_Top$nvarchar(50)",
                             "Version$nvarchar(20)$NOT NULL$DEFAULT 'VMS'",
-                            "End_SubLayer$nvarchar(3)"
+                            "End_SubLayer$nvarchar(3)",
+                            "HTime$nvarchar(6)$NOT NULL",
                         },
                         PrimaryKey = ""
                 },

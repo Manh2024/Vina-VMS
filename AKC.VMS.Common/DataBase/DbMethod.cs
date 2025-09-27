@@ -307,7 +307,7 @@ namespace AKC.VMS.Common.DataBase
             var panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
             string query = DbQuery.CheckClassificatedByLotNo(param.LotID, param.Tool, panelNo,
                                                              param.Date, param.TopLayer, param.BottomLayer,
-                                                             param.JobID, ckTopBotEnd, Version);
+                                                             param.JobID, ckTopBotEnd, Version, param.Time);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable UpdateIntoClassification_Result(ParamsValue param, string Version, string SubLayers)
@@ -315,7 +315,7 @@ namespace AKC.VMS.Common.DataBase
             var panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
             string query = DbQuery.UpdateIntoClassification_Result(param.LotID, param.Tool, panelNo,
                                                                    param.Date, param.BottomLayer, param.TopLayer,
-                                                                   param.JobID, Version, SubLayers);
+                                                                   param.JobID, Version, SubLayers, param.Time);
             return DbExecute.ExcuteQueryTable(query);
         }
         public static DataTable ClearClassificationResult(ParamsValue param, bool isTopBotEnd, string Version)
@@ -323,7 +323,7 @@ namespace AKC.VMS.Common.DataBase
             var panelNo = param.IsRemoveMinusPanelNo ? param.PanelNo.Replace("-", "") : param.PanelNo;
             string query = DbQuery.ClearClassification_Result(param.LotID, param.Tool, panelNo,
                                                               param.Date, param.BottomLayer, param.TopLayer,
-                                                              param.JobID, isTopBotEnd, Version);
+                                                              param.JobID, isTopBotEnd, Version, param.Time);
             return DbExecute.ExcuteQueryTable(query);
         }
         
