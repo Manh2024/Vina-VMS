@@ -616,7 +616,8 @@ namespace AKC.VMS.FormView
             curStrip = GetStripKey(rowIndex);
             curUnit = GetUnitKeyDrillFile(rowIndex);
 
-            lbPanelNo.Text = "Panel No: " + curParam.PanelNo;
+            var panelNo = curParam.IsRemoveMinusPanelNo ? curParam.PanelNo.Replace("-", "") : curParam.PanelNo;
+            lbPanelNo.Text = "Panel No: " + panelNo;
             lbStripNo.Text = "Strip No: " + curStrip;
             lbUnitNo.Text = "Unit No: " + GetUnitKeyDisplay(rowIndex);
 
@@ -2728,8 +2729,7 @@ namespace AKC.VMS.FormView
         }
         private void btnSave_Click(object sender, EventArgs e)
         {
-            //0개도 저장 20241008
-            //if (tbHoleNG.IsNullOrEmpty()) return;
+            if (tbHoleNG.IsNullOrEmpty()) return;
 
             frmSelectNotDefect f = new frmSelectNotDefect();
             var result = f.ShowDialog();
