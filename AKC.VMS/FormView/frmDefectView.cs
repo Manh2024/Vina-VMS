@@ -6,21 +6,16 @@ using AKC.VMS.UserControls;
 using AKC.VMS.AI;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using AKC.VMS.Common.Tool;
 using System.Threading;
-using System.Runtime.InteropServices;
 using System.IO.Compression;
-using System.Collections;
 
 namespace AKC.VMS.FormView
 {
@@ -2849,12 +2844,20 @@ namespace AKC.VMS.FormView
         private void ClassifitionResultSaveToFile(DataTable tbUpdate)
         {
             int totalStrip = holesPanel.Count;
-            int totalUnit = 0;
-            foreach (var strip in holesPanel.Values)
-            {
-                totalUnit += strip.Count;
-            }
-            FileHelper.WriteReportToFile(tbUpdate, curParam, holesPanel.Keys.ToArray(), totalStrip, totalUnit);
+
+            //var MaxStripX = areaPanel.GroupBy(s => s.Value.Min(u => u.Value[idxXMin])).Count();
+            //var MaxStripY = areaPanel.GroupBy(s => s.Value.Min(u => u.Value[idxYMin])).Count();
+
+            //var MaxUnitX = areaPanel.First().Value.GroupBy(s => s.Value[idxXMin]).Count();
+            //var MaxUnitY = areaPanel.First().Value.GroupBy(s => s.Value[idxYMin]).Count();
+
+            //var totalUnitX = MaxStripX * MaxUnitX;
+            //var totalUnitY = MaxStripY * MaxStripY;
+
+            var totalUnitX = areaPanel.SelectMany(s => s.Value.Values).GroupBy(u => u[idxXMin]).Count();
+            var totalUnitY = areaPanel.SelectMany(s => s.Value.Values).GroupBy(u => u[idxYMin]).Count();
+
+            FileHelper.WriteReportToFile(tbUpdate, curParam, totalStrip, totalUnitX, totalUnitY);
         }
         private void frmDefectView_KeyDown(object sender, KeyEventArgs e)
         {
