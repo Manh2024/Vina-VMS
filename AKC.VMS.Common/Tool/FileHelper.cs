@@ -6,6 +6,7 @@ using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Security;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,11 +32,10 @@ namespace AKC.VMS.Common.Tool
         {
             return new StreamWriter(path);
         }
-        public static void WriteReportToFile(DataTable tbHoleNG, ParamsValue param, int totalStripCount, int maxUnitCountX, int maxUnitCountY)
+        public static void WriteReportToFile(DataTable tbHoleNG, ParamsValue param, string[] stripKeys, int totalStripCount, int totalUnitCount)
         {
             try
             {
-                int totalUnitCount = maxUnitCountX * maxUnitCountY;
                 var colsName = CommonData.ColsNameTable.TbHoleNG;
 
                 string folderSave = CommonMethod.GetPathInspFolder(param);
@@ -108,59 +108,16 @@ namespace AKC.VMS.Common.Tool
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
                 {
                     var colName = CommonData.ColsNameTable.TbHoleNG;
-                    sw.WriteLine($"UserID," +
-                                 $"WorkTime," +
-                                 $"HoleId," +
-                                 $"Line," +
-                                 $"HRows," +
-                                 $"PosX," +
-                                 $"PosY," +
-                                 $"PosRX," +
-                                 $"PosRY," +
-                                 $"BottomHoleSize," +
-                                 $"BottomSizeR," +
-                                 $"AreaR," +
-                                 $"Result," +
-                                 $"StripNumX," +
-                                 $"StripNumY," +
-                                 $"UnitNumX," +
-                                 $"UnitNumY," +
-                                 $"UnitArray_X_ID," +
-                                 $"UnitArray_Y_ID," +
-                                 $"DefectClassifitionID," +
-                                 $"PathImage," +
-                                 $"ImageName");
+                    sw.WriteLine($"UserID,WorkTime,HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID,PathImage,ImageName");
                     foreach (DataRow row in holesDefectOnly)
                     {
-                        // Flip Y for UnitArray Index
-                        string UnitArray_Y = (maxUnitCountY + 1 - Convert.ToInt32(row[colName.UnitArray_Y].NullString())).ToString();
-
                         string Result = "NG";
-                        if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK")
-                            Result = "OK";
-
-                        sw.WriteLine($"{CommonData.CurUser.UserID}," +
-                                     $"{worktime:yyyyMMddHHmmss}," +
-                                     $"{row[colName.HoleID].NullString()}," +
-                                     $"{row[colName.Line].NullString()}," +
-                                     $"{row[colName.HRows].NullString()}," +
-                                     $"{row[colName.PosX].NullString()}," +
-                                     $"{row[colName.PosY].NullString()}," +
-                                     $"{row[colName.PosRX].NullString()}," +
-                                     $"{row[colName.PosRY].NullString()}," +
-                                     $"{row[colName.BottomSize].NullString()}," +
-                                     $"{row[colName.BottomSizeResult].NullString()}," +
-                                     $"{row[colName.AreaResult].NullString()}," +
-                                     $"{Result}," +
-                                     $"{row[colName.StripArray_X].NullString()}," +
-                                     $"{row[colName.StripArray_Y].NullString()}," +
-                                     $"{row[colName.UnitArray_X].NullString()}," +
-                                     $"{UnitArray_Y}," +
-                                     $"{row[colName.UnitArray_X_ID].NullString()}," +
-                                     $"{row[colName.UnitArray_Y_ID].NullString()}," +
-                                     $"{CommonMethod.GetDefectID(row)}," +
-                                     $"{imagePath}," +
-                                     $"{row[colName.ImagePath].NullString()}");
+                        if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
+                        sw.WriteLine($"{CommonData.CurUser.UserID},{worktime:yyyyMMddHHmmss},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
+                                     $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
+                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()},{row[colName.AreaResult].NullString()},{Result}," +
+                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()}," +
+                                     $"{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},{imagePath},{row[colName.ImagePath].NullString()}");
                     }
                 }
                 if (isAll)
@@ -519,6 +476,7 @@ namespace AKC.VMS.Common.Tool
             byte UnitX = 23;
             byte UnitY = 24;
 
+
             Parallel.For(0, pathInsp.Length, (i) =>
             {
                 string pathFile = pathInsp[i];
@@ -732,7 +690,6 @@ namespace AKC.VMS.Common.Tool
 
             return dataTable;
         }
-        
         public static string[] Decompress(string compressedString)
         {
             byte[] decompressedBytes;
