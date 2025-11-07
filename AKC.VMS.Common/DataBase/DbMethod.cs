@@ -233,7 +233,12 @@ namespace AKC.VMS.Common.DataBase
 
             return result;
         }
-        
+        public static DataTable GetPanelWorkingSize(ParamsValue param)
+        {
+            string query = DbQuery.GetPanelWorkingSize(param);
+            return DbExecute.ExcuteQueryTable(query);
+        }
+
         // Mapping Defect Class Code
         public static DataTable LoadTableMappingDefectClassCode()
         {

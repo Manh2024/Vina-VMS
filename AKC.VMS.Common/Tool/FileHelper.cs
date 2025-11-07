@@ -104,20 +104,72 @@ namespace AKC.VMS.Common.Tool
                     imagePath = $"/home/mes30eqp{tmpImagePath.Replace("\\", "/").Replace("//", "/")}";
                 }
 
+                float Panel_X = 515000;
+                float Panel_Y = 510000;
+                var tbPanelWorkingSize = DbMethod.GetPanelWorkingSize(param);
+                if (!tbPanelWorkingSize.IsNullOrEmpty())
+                {
+                    var rowPanelWorkingSize = tbPanelWorkingSize.Rows[0];
+                    Panel_X = rowPanelWorkingSize["WorkingSizeX"].ToFloat();
+                    Panel_Y = rowPanelWorkingSize["WorkingSizeY"].ToFloat();
+                }
+
                 DateTime worktime = DateTime.Now;
                 using (StreamWriter sw = new StreamWriter(ITS_pathfile, false, Encoding.UTF8))
                 {
                     var colName = CommonData.ColsNameTable.TbHoleNG;
-                    sw.WriteLine($"UserID,WorkTime,HoleId,Line,HRows,PosX,PosY,PosRX,PosRY,BottomHoleSize,BottomSizeR,AreaR,Result,StripNumX,StripNumY,UnitNumX,UnitNumY,UnitArray_X_ID,UnitArray_Y_ID,DefectClassifitionID,PathImage,ImageName");
+                    sw.WriteLine($"UserID," +
+                                 $"WorkTime," +
+                                 $"HoleId," +
+                                 $"Line," +
+                                 $"HRows," +
+                                 $"PosX," +
+                                 $"PosY," +
+                                 $"PosRX," +
+                                 $"PosRY," +
+                                 $"BottomHoleSize," +
+                                 $"BottomSizeR," +
+                                 $"AreaR," +
+                                 $"Result," +
+                                 $"StripNumX," +
+                                 $"StripNumY," +
+                                 $"UnitNumX," +
+                                 $"UnitNumY," +
+                                 $"UnitArray_X_ID," +
+                                 $"UnitArray_Y_ID," +
+                                 $"DefectClassifitionID," +
+                                 $"PathImage," +
+                                 $"ImageName");
                     foreach (DataRow row in holesDefectOnly)
                     {
                         string Result = "NG";
-                        if (row[colName.AreaResult].NullString().ToUpper() == "OK" && row[colName.BottomSizeResult].NullString().ToUpper() == "OK") Result = "OK";
-                        sw.WriteLine($"{CommonData.CurUser.UserID},{worktime:yyyyMMddHHmmss},{row[colName.HoleID].NullString()},{row[colName.Line].NullString()},{row[colName.HRows].NullString()}," +
-                                     $"{row[colName.PosX].NullString()},{row[colName.PosY].NullString()},{row[colName.PosRX].NullString()},{row[colName.PosRY].NullString()}," +
-                                     $"{row[colName.BottomSize].NullString()},{row[colName.BottomSizeResult].NullString()},{row[colName.AreaResult].NullString()},{Result}," +
-                                     $"{row[colName.StripArray_X].NullString()},{row[colName.StripArray_Y].NullString()},{row[colName.UnitArray_X].NullString()},{row[colName.UnitArray_Y].NullString()}," +
-                                     $"{row[colName.UnitArray_X_ID].NullString()},{row[colName.UnitArray_Y_ID].NullString()},{CommonMethod.GetDefectID(row)},{imagePath},{row[colName.ImagePath].NullString()}");
+                        var PosY_Reverse = Panel_Y - row[colName.PosY].ToFloat();
+                        if (row[colName.AreaResult].NullString().ToUpper() == "OK" &&
+                            row[colName.BottomSizeResult].NullString().ToUpper() == "OK")
+                                Result = "OK";
+
+                        sw.WriteLine($"{CommonData.CurUser.UserID}," +
+                                     $"{worktime:yyyyMMddHHmmss}," +
+                                     $"{row[colName.HoleID].NullString()}," +
+                                     $"{row[colName.Line].NullString()}," +
+                                     $"{row[colName.HRows].NullString()}," +
+                                     $"{row[colName.PosX].NullString()}," +
+                                     $"{PosY_Reverse}," +
+                                     $"{row[colName.PosRX].NullString()}," +
+                                     $"{row[colName.PosRY].NullString()}," +
+                                     $"{row[colName.BottomSize].NullString()}," +
+                                     $"{row[colName.BottomSizeResult].NullString()}," +
+                                     $"{row[colName.AreaResult].NullString()}," +
+                                     $"{Result}," +
+                                     $"{row[colName.StripArray_X].NullString()}," +
+                                     $"{row[colName.StripArray_Y].NullString()}," +
+                                     $"{row[colName.UnitArray_X].NullString()}," +
+                                     $"{row[colName.UnitArray_Y].NullString()}," +
+                                     $"{row[colName.UnitArray_X_ID].NullString()}," +
+                                     $"{row[colName.UnitArray_Y_ID].NullString()}," +
+                                     $"{CommonMethod.GetDefectID(row)}," +
+                                     $"{imagePath}," +
+                                     $"{row[colName.ImagePath].NullString()}");
                     }
                 }
                 if (isAll)

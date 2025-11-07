@@ -478,6 +478,22 @@ namespace AKC.VMS.Common.DataBase
             }
             return query;
         }
+        public static string GetPanelWorkingSize(ParamsValue param)
+        {
+            var layerName = CommonData.IsTopLayer ? param.TopLayer : param.BottomLayer;
+            var suffixSide = CommonData.IsTopLayer ? "T" : "B";
+
+            StringBuilder sql = new StringBuilder();
+            sql.AppendLine($" SELECT WorkingSizeX, WorkingSizeY ");
+            sql.AppendLine($" FROM");
+            sql.AppendLine($"    IpuRecipeList");
+            sql.AppendLine($" WHERE");
+            sql.AppendLine($"       model = '{param.Tool}'  ");
+            sql.AppendLine($"   AND Layer = '{layerName}'  ");
+            sql.AppendLine($"   AND PanelSide = '{suffixSide}'  ");
+
+            return sql.ToString() ;
+        }
         
         // Classification Result
         public static string GetClassificatedSearchLotID(ParamsValue param)
