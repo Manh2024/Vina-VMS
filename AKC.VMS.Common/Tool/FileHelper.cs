@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -106,6 +107,28 @@ namespace AKC.VMS.Common.Tool
 
                 float Panel_X = 515000;
                 float Panel_Y = 510000;
+
+                // Get Offset Point for SMS Data
+                float Offset_X = 0;
+                float Offset_Y = 0;
+                string section = "Config";
+                string offsetPointSMS = "OffsetPointSMS";
+                IniFile iniFile = new IniFile(@"Config\Config.ini");
+
+                var strOffsetPointSMS = iniFile.GetValue(offsetPointSMS, section).ToString();
+                try
+                {
+                    strOffsetPointSMS = strOffsetPointSMS.Trim('(', ')', ' ');
+                    string[] parts = strOffsetPointSMS.Split(',');
+                    if (parts.Length != 2) { throw new FormatException("OffsetPointSMS is incorrect format (x, y)"); }
+                    Offset_X = float.Parse(parts[0], CultureInfo.InvariantCulture);
+                    Offset_Y = float.Parse(parts[1], CultureInfo.InvariantCulture);
+                }
+                catch (Exception e)
+                {
+                    MessageBox.Show(e.Message);
+                }
+
                 var tbPanelWorkingSize = DbMethod.GetPanelWorkingSize(param);
                 if (!tbPanelWorkingSize.IsNullOrEmpty())
                 {
@@ -143,7 +166,30 @@ namespace AKC.VMS.Common.Tool
                     foreach (DataRow row in holesDefectOnly)
                     {
                         string Result = "NG";
+
+                        // Flip(Y) (for Top and Bottom)
                         var PosY_Reverse = Panel_Y - row[colName.PosY].ToFloat();
+                        var PosRY_Reverse = Panel_Y - row[colName.PosRY].ToFloat();
+
+                        // Offset(Y) (for Top and Bottom)
+                        var PosY_Reverse_Offset = PosY_Reverse + Offset_Y;
+                        var PosRY_Reverse_Offset = PosRY_Reverse + Offset_Y;
+
+                        var PosY_SMS = PosY_Reverse_Offset;
+                        var PosRY_SMS = PosRY_Reverse_Offset;
+
+                        //----------------------------------------//
+                        var PosX_Keep = row[colName.PosX].ToFloat();
+                        var PosRX_Keep = row[colName.PosRX].ToFloat();
+
+                        // Flip(X) (for Bottom only)
+                        var PosX_Reverse = Panel_X - PosX_Keep;
+                        var PosRX_Reverse = Panel_X - PosRX_Keep;
+
+                        // Offset(X) (for Top and Bottom)
+                        var PosX_SMS = (CommonData.IsTopLayer) ? PosX_Keep + Offset_X : PosX_Reverse + Offset_X;
+                        var PosRX_SMS = (CommonData.IsTopLayer) ? PosRX_Keep + Offset_X : PosRX_Reverse + Offset_X;
+
                         if (row[colName.AreaResult].NullString().ToUpper() == "OK" &&
                             row[colName.BottomSizeResult].NullString().ToUpper() == "OK")
                                 Result = "OK";
@@ -153,10 +199,10 @@ namespace AKC.VMS.Common.Tool
                                      $"{row[colName.HoleID].NullString()}," +
                                      $"{row[colName.Line].NullString()}," +
                                      $"{row[colName.HRows].NullString()}," +
-                                     $"{row[colName.PosX].NullString()}," +
-                                     $"{PosY_Reverse}," +
-                                     $"{row[colName.PosRX].NullString()}," +
-                                     $"{row[colName.PosRY].NullString()}," +
+                                     $"{PosX_SMS}," +
+                                     $"{PosY_SMS}," +
+                                     $"{PosRX_SMS}," +
+                                     $"{PosRY_SMS}," +
                                      $"{row[colName.BottomSize].NullString()}," +
                                      $"{row[colName.BottomSizeResult].NullString()}," +
                                      $"{row[colName.AreaResult].NullString()}," +
