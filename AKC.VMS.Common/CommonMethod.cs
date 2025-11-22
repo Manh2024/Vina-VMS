@@ -163,6 +163,7 @@ namespace AKC.VMS.Common
         }
         public static string GetPathImagesFolder(this ParamsValue param)
         {
+            if (param.ImagePath.NullString() != String.Empty) return param.ImagePath;
             string pathInspecLayer = GetPathInspecLayer(param);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "Image", param.Time);
@@ -179,6 +180,7 @@ namespace AKC.VMS.Common
         }
         public static string GetPathInspFolder(this ParamsValue param)
         {
+            if (param.CSVPath.NullString() != String.Empty) return param.CSVPath;
             string pathInspecLayer = GetPathInspecLayer(param);
             if (pathInspecLayer == null) return null;
             return Path.Combine(pathInspecLayer, "CSV");

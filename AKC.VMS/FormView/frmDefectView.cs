@@ -1275,14 +1275,14 @@ namespace AKC.VMS.FormView
                     var codetemp = GetDefectCodeFromCode(row[colTbHoles.DefectCode1].NullString());
                     var defectNametemp = codetemp.DefectName.NullString();
                     uc.DefectName = defectNametemp;
-                    type = codetemp.DefectType;                  
+                    type = codetemp.DefectType;
                 }
                 else
                 {
                     uc.DefectName = defectName;
                     type = code.DefectType;
                 }
-                
+
                 var code1 = GetDefectCodeFromCode(row[colTbHoles.DefectCode1].NullString());
                 var defectName1 = code1.DefectName.NullString();
                 uc.Defect1 = defectName1;
@@ -1339,11 +1339,11 @@ namespace AKC.VMS.FormView
             uc.Index = rowIndex;
             uc.HoleID = row[colTbHoles.HoleID].NullString();
             uc.Defect = row[colTbHoles.DefectCode].NullString();
-           
+
             uc.Defect1 = row[colTbHoles.DefectCode1].NullString();
             if (row[colTbHoles.DefectProb1].NullString() == "")
                 uc.DefectProb1 = "0";
-            else 
+            else
                 uc.DefectProb1 = (Convert.ToDouble(row[colTbHoles.DefectProb1]) * 100).NullString();
 
             uc.Defect2 = row[colTbHoles.DefectCode2].NullString();
@@ -1351,7 +1351,7 @@ namespace AKC.VMS.FormView
                 uc.DefectProb2 = "0";
             else
                 uc.DefectProb2 = (Convert.ToDouble(row[colTbHoles.DefectProb2]) * 100).NullString();
-            
+
             uc.Defect3 = row[colTbHoles.DefectCode3].NullString();
             if (row[colTbHoles.DefectProb3].NullString() == "")
                 uc.DefectProb3 = "0";
@@ -2126,8 +2126,8 @@ namespace AKC.VMS.FormView
                 var colsTbDrill = CommonData.ColsNameTable.TbHoleCSV;
 
                 var holesNGInUnit = tbHoleNGDisplay.AsEnumerable().Where(r => GetUnitKeyDrillFile(r) == curUnit);
-                var joinedHolesNGInUnit = holesNGInUnit.Join(listHoleUnit, r => r[colTbHoles.HoleID], r => r[colsTbDrill.ID], 
-                    (r1, r2) => new 
+                var joinedHolesNGInUnit = holesNGInUnit.Join(listHoleUnit, r => r[colTbHoles.HoleID], r => r[colsTbDrill.ID],
+                    (r1, r2) => new
                     {
                         HoleID = r2[colsTbDrill.ID].ToString(),
                         X = r2[colsTbDrill.X].ToFloat(),
@@ -2164,7 +2164,7 @@ namespace AKC.VMS.FormView
                     DrawCircle(g, x, y, row[colsTbDrill.Size].ToFloat() / 2f * ratio, Color.Gainsboro);
                 }
 
-                
+
                 foreach (var holeNG in joinedHolesNGInUnit)
                 {
                     var x = GetXCoordinate(holeNG.X, xMin, xMax, ratio, offsetX);
@@ -2577,6 +2577,15 @@ namespace AKC.VMS.FormView
             curParam.Date = row.Cells[colsName.Date].Value.NullString().Replace("-", "");
             curParam.Time = row.Cells[colsName.Time].Value.NullString().Replace(":", "");
             curParam.PanelNo = row.Cells[colsName.PanelNo].Value.NullString();
+
+            // Get ImagePath and CsvPath
+            var tbMcsPanelInfo = DbMethod.GetMcsPanelInfo(curParam);
+            if (!tbMcsPanelInfo.IsNullOrEmpty())
+            {
+                var rowMcsPanelInfo = tbMcsPanelInfo.Rows[0];
+                curParam.ImagePath = rowMcsPanelInfo["ImagePath"].ToString();
+                curParam.CSVPath = rowMcsPanelInfo["CSVPath"].ToString();
+            }
 
             await ShowHoleList(curParam);
             btnAutoClassify.Enabled = true;

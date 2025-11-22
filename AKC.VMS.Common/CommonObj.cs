@@ -156,7 +156,7 @@ namespace AKC.VMS.Common
             ShiftR = splLine[28];
 
             if (splLine.Count() > 29)
-            { 
+            {
                 FixedHole = splLine[29];
             }
             if (splLine.Count() > 30)
@@ -428,7 +428,7 @@ namespace AKC.VMS.Common
             public string UnitArray_Y_ID { get; } = "UnitArray_Y_ID";
             public string WaistSizeResult { get; } = "WSizeR";
             public string Selected { get; } = "Selected";
-        
+
             public string DefectCode1 { get; } = "DefectCode1";
             public string DefectProb1 { get; } = "DefectProb1";
             public string DefectCode2 { get; } = "DefectCode2";
@@ -542,7 +542,7 @@ namespace AKC.VMS.Common
             public string ClassName { get; set; }
             public string ClassType { get; set; }
             public int TotalCnt { get; set; }
-        }       
+        }
     }
     public class ParamsValue
     {
@@ -574,6 +574,8 @@ namespace AKC.VMS.Common
         public string PanelNo { get; set; } = "";
         public bool IsRemoveMinusPanelNo { get; set; } = false;
         public SubLayer SubLayer { get; set; } = SubLayer.T;
+        public string ImagePath { get; set; } = "";
+        public string CSVPath { get; set; } = "";
 
         public ParamsValue Copy()
         {
@@ -592,7 +594,9 @@ namespace AKC.VMS.Common
                 Date = Date,
                 Time = Time,
                 PanelNo = PanelNo,
-                SubLayer = SubLayer
+                SubLayer = SubLayer,
+                ImagePath = ImagePath,
+                CSVPath = CSVPath
             };
         }
         public struct Shape
