@@ -193,7 +193,8 @@ namespace AKC.VMS.Common.DataBase
 
             sql.AppendLine($" SELECT");
             sql.AppendLine($"     TOP 1000");
-            sql.AppendLine($"      FORMAT(cast(MAX(a.Date) as date), 'yyyy-MM-dd') as '{colsName.Date}'");
+            sql.AppendLine($"      FORMAT(MAX(a.FullDateTime), 'yyyy-MM-dd') as '{colsName.Date}',");
+            sql.AppendLine($"      FORMAT(MAX(a.FullDateTime), 'HH:mm:ss') as '{colsName.Time}'");
             sql.AppendLine($"    , a.LotNo          as '{colsName.LotID}'");
             sql.AppendLine($"    , a.Model          as '{colsName.Tool}'");
             sql.AppendLine($"    , a.JobId          as '{colsName.JobID}'");
@@ -203,8 +204,15 @@ namespace AKC.VMS.Common.DataBase
             sql.AppendLine($"    , b.UnitOKCount    as '{colsName.UnitOKCount}'");
             sql.AppendLine($"    , b.StripOKCount   as '{colsName.StripOKCount}'");
             sql.AppendLine($"    , b.PanelOKCount   as '{colsName.PanelOKCount}'");
-            sql.AppendLine($" FROM");
-            sql.AppendLine($"    IpuInspectResult a");
+            sql.AppendLine($" FROM (");
+                                //Subquery to process tasks by Date + Time before Group By
+            sql.AppendLine($"   SELECT *," +
+                                        $"CAST(" +
+                                            $"CAST({colsName.Date} as VARCHAR(8)) + ' ' + " +
+                                            $"STUFF(STUFF(RIGHT('000000' + CAST({colsName.Time} as VARCHAR(6)), 6), 3, 0, ':'), 6, 0, ':')" +
+                                            $"as DATETIME) AS FullDateTime");
+            sql.AppendLine($"   FROM IpuInspectResult");
+            sql.AppendLine($" ) a");
             sql.AppendLine($"    LEFT OUTER JOIN McsRecipeInfo b ON a.JobId = b.JobId");
             sql.AppendLine($" WHERE");
             sql.AppendLine($"    1 = 1");
@@ -239,7 +247,7 @@ namespace AKC.VMS.Common.DataBase
             }
             sql.AppendLine(" GROUP BY");
             sql.AppendLine("    a.Model , a.LotNo , a.JobId , b.RecipeId , b.TopLayer ,b.BottomLayer , b.UnitOKCount , b.StripOKCount , b.PanelOKCount");
-            sql.AppendLine(" ORDER BY FORMAT(cast(MAX(a.Date) as date), 'yyyy-MM-dd') desc");
+            sql.AppendLine(" ORDER BY MAX(a.FullDateTime) DESC;");
 
             return sql.ToString();
         }

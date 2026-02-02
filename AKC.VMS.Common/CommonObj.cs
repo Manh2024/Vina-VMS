@@ -330,6 +330,7 @@ namespace AKC.VMS.Common
         public class ColumnsNameWorkSearch
         {
             public string Date { get; } = "Date";
+            public string Time { get; } = "Time";
             public string Tool { get; } = "Tool (Model)";
             public string LotID { get; } = "Lot ID";
             public string JobID { get; } = "Job ID";
